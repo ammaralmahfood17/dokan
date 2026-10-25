@@ -31,10 +31,20 @@ function shippedTokens(source: string): Map<string, string> {
 /** Every `| label | `value` | `--color-token` | … |` row in the doc. */
 function documentedRows(source: string): { token: string; value: string }[] {
   const out: { token: string; value: string }[] = [];
-  for (const m of source.matchAll(/\|\s*[^|]+?\s*\|\s*`([^`]+)`\s*\|\s*`(--color-[a-z0-9-]+)`\s*\|/g)) {
+  // Two row shapes: `| label | value | token |` (brand/neutral) and `| label | value | tint | token |`
+  // (semantic). The original pattern demanded the token cell IMMEDIATELY after the value cell, so
+  // every semantic row — the four that were wrong — was skipped and this suite stayed green while
+  // DESIGN_SYSTEM.md documented a palette the product had retired (audit X-10). Allow one optional
+  // cell, and trailing text after the token (`--color-x` / `--color-x-tint`).
+  for (const m of source.matchAll(
+    /\|\s*[^|]+?\s*\|\s*`([^`]+)`\s*\|\s*(?:`[^`]+`\s*\|\s*)?`(--color-[a-z0-9-]+)`[^|]*\|/g
+  )) {
     out.push({ value: m[1].trim(), token: m[2] });
   }
-  return out;
+  // Only rows whose VALUE is a colour literal describe the palette. The button/badge tables use the
+  // same `| a | b | c |` shape for (fill, ink, border) and for Arabic words like «شفاف»; reading
+  // those as palette rows would compare an ink token against a fill token and fail for no reason.
+  return out.filter((r) => /^#[0-9A-Fa-f]{3,8}$/.test(r.value) || /^rgba?\(/i.test(r.value));
 }
 
 const shipped = shippedTokens(css);

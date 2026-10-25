@@ -9,7 +9,7 @@
 ## 0. فلسفة التصميم
 
 1. **الانضباط قبل الشخصية.** كل قيمة (لون، مسافة، نصف قطر) مشتقة من نظام رقمي ثابت — لا قيم عشوائية أبدًا.
-2. **الحياد اللوني.** الرمادي البارد (Slate) هو الأساس؛ اللون (Indigo) يُستخدم فقط للفعل والتركيز، لا للزخرفة.
+2. **الحياد اللوني.** الرمادي البارد (Slate) هو الأساس؛ اللون (البنفسجي `--color-primary`) يُستخدم فقط للفعل والتركيز، لا للزخرفة.
 3. **الكثافة المهنية.** حجم الخط الأساسي 14px — مناسب لواجهة عمل يستخدمها الموظف 8 ساعات، وليس صفحة تسويقية.
 4. **الحدود بدل الظلال.** الفصل البصري الأساسي عبر `border` 1px، والظل للتموضع الطبقي فقط (قوائم منسدلة، نوافذ منبثقة).
 5. **RTL حقيقي لا معكوس.** خصائص منطقية (`margin-inline-start` لا `margin-left`)، لا نسخة "مترجمة" من تصميم LTR.
@@ -51,12 +51,12 @@
 
 | الدور | Hex | Tint | متغير |
 |---|---|---|---|
-| Success | `#059669` | `#047857` | `--color-success` / `--color-success-tint` |
-| Warning | `#D97706` | `#FFFBEB` | `--color-warning` / `--color-warning-tint` |
-| Danger | `#DC2626` | `#B91C1C` | `--color-danger` / `--color-danger-tint` |
-| Info | `#0284C7` | `#0369A1` | `--color-info` / `--color-info-tint` |
+| Success | `#047857` | `#ECFDF5` | `--color-success` / `--color-success-tint` |
+| Warning | `#B45309` | `#FEF3E2` | `--color-warn` / `--color-warn-tint` |
+| Danger | `#B91C1C` | `#FEECEC` | `--color-danger` / `--color-danger-tint` |
+| Info | `#0369A1` | `#F0F9FF` | `--color-info` / `--color-info-tint` |
 
-كل لون دلالي له نسخة `-hover` أغمق بمقدار خطوة واحدة على مقياس Tailwind (600→700) لاستخدامها في الأزرار الثانوية الدلالية (مثال: زر "إلغاء الطلب" بلون Danger).
+لا توجد نسخ `-hover` منفصلة للألوان الدلالية: الأزرار الدلالية تُظلّم بـ`color-mix` على نفس التوكن (مثال: `.btn-danger:hover`). التوكنات الثلاثة القديمة حُذفت لأن قيمتها كانت مطابقة للأساس بلا أي مستهلك.
 
 ---
 
@@ -88,6 +88,14 @@
 أربعة أدوار (label، caption، badge، helper) فبدت السلسلة مسطّحة؛ الرفع إلى 12 لم يكن تجميلًا بل
 إعادة الدور إلى `text-caption`. البوابة: `src/lib/design-tokens.test.ts` ترفض أي `text-[<12px]`.
 
+### 2.2 مقاسات الأيقونات (المستخدمة فعليًا)
+
+القاعدة: `h-4` داخل الأزرار والصفوف (101 عنصرًا) · `h-5` عندما تكون الأيقونة هي التحكم أو رأس بطاقة (27) ·
+`h-3.5` داخل `btn-sm` فقط (20) · `h-8` وأكبر لحالات الفراغ والهيرو.
+
+خطوات موسّعة موجودة في الكود خارج القاعدة، مسجّلة هنا بدل أن تُترك بلا تعريف: `h-3` (14)، `h-6` (8)،
+`h-7` (2)، `h-10` (1)، `h-12` (5)، و`h-[22px]` واحد. لا تُضف خطوة جديدة قبل توثيق دورها.
+
 > **مزلق مسجَّل:** `tailwind-merge` كان يصنّف `text-caption` كـ **لون** لأنها تشارك بادئة `text-`،
 > فيحذفها `cn()` كلما مُرِّرت معها `text-[var(--color-…)]` — ظهرت التسمية 14px بينما الصنف يقول 12.
 > الحل مثبَّت في `src/lib/utils.ts` (`extendTailwindMerge` → مجموعة `font-size`) ومغطّى باختبارين.
@@ -111,10 +119,12 @@
 ```
 
 **قواعد الاستخدام:**
-- الحشو الداخلي لعناصر تفاعلية (زر، حقل): `--space-2` عموديًا × `--space-4` أفقيًا (md)، `--space-1-5`×`--space-3` (sm).
+- الحشو الداخلي لعناصر تفاعلية (زر، حقل): `--space-2` عموديًا × `--space-4` أفقيًا (md)، `--space-1`×`--space-3` (sm).
 - الفجوة بين عناصر متجاورة في نفس المجموعة: `--space-2` أو `--space-3`.
 - الفجوة بين أقسام منفصلة: `--space-6` أو `--space-8`.
 - حواف الصفحة على الموبايل: `--space-4`؛ على سطح المكتب: `--space-8`.
+
+> **حالة المقياس:** `--space-*` معلن في `:root` ومحجوز (قرار D-5): لا مكوّن يستهلكه اليوم، والإيقاع المرئي يأتي من أدوات Tailwind. لا تحذفه ولا تبنّه في تمريرة واحدة.
 
 **إيقاع الأقسام في الصفحة التسويقية (F-11):** حاوية واحدة للهيدر والمحتوى (`max-w-6xl` + `px-4`)
 — قِيست فعليًا عند 1440px: الهيدر والهيرو والشبكة تبدأ كلها عند x=144 بعرض 1152. الأقسام
@@ -140,8 +150,8 @@
 | Token | القيمة | الاستخدام |
 |---|---|---|
 | `--radius-xs` | 4px | **not declared in globals.css and referenced nowhere** (checked 2026-10-06) | Checkbox، مؤشرات صغيرة |
-| `--radius-sm` | 6px | حقول الإدخال، أزرار صغيرة |
-| `--radius-md` | 10px | أزرار، بطاقات فرعية |
+| `--radius-sm` | 6px | شرائح صغيرة وشارات |
+| `--radius-md` | 10px | الحقول، الأزرار، البطاقات الفرعية |
 | `--radius-lg` | 14px | بطاقات رئيسية، نوافذ منبثقة صغيرة |
 | `--radius-xl` | 20px | لوحات كبيرة، Modal |
 | `--radius-full` | 999px | Avatar، نقطة حالة، شارة Pill |
@@ -184,16 +194,17 @@
 | النمط | الخلفية | النص | الحدود |
 |---|---|---|---|
 | Primary | `--color-primary` | أبيض | بلا |
-| Secondary | `#1F2320` | `--color-text` | `1px solid --color-border-strong` |
+| Secondary | `--color-surface` | `--color-text` | `1px solid --color-border-strong` |
 | Ghost | شفاف | `--color-text-secondary` | بلا (خلفية `--color-surface-sunken` عند hover) |
-| Destructive | `#B91C1C` | `--color-danger` | `1px solid` بلون danger بشفافية 20% |
+| Destructive | `--color-danger-tint` | `--color-danger` | `1px solid` بلون danger بشفافية 25% |
+| Ghost-danger / Ghost-success | شفاف | `--color-danger` / `--color-success` | بلا |
 
-الحشو: `sm`: 6px 12px / `md`: 8px 16px / `lg`: 10px 20px. نصف القطر: `--radius-sm` (sm/md)، `--radius-md` (lg).
-حالة التركيز: `--shadow-focus` + بلا outline افتراضي المتصفح. حالة التعطيل: شفافية 45% + `cursor: not-allowed`، بلا تغيير لون.
+الحشو: `sm`: `0 12px` / `md`: `0 16px` / `lg`: `0 20px`. نصف القطر: `--radius-md` للثلاثة.
+حالة التركيز: `outline: 2px solid --color-primary` (offset 2px) + `--shadow-focus` — حلقة واحدة لكل عنصر، تُعلن في `*:focus-visible` وليست shadow خاصًا بالحقل. حالة التعطيل: شفافية 45% + `cursor: not-allowed`، بلا تغيير لون.
 
 ### 6.2 حقول الإدخال
 
-ارتفاع 36px (md) قياسي، 40px للنماذج الحرجة (تسجيل الدخول). خلفية `--color-surface`، حدود `1px solid --color-border`. عند التركيز: حدود `--color-primary` + `--shadow-focus`. عند الخطأ: حدود `--color-danger` + رسالة أسفل الحقل بـ `--text-xs` بلون danger، أيقونة تحذير داخل الحقل (يمين الحقل في RTL = البداية البصرية اليسرى... تُستخدم `inset-inline-end`).
+ارتفاع 36px (md) قياسي، و44px على المؤشر الخشن (حماية من تكبير iOS). خلفية `--color-surface`، حدود `1px solid --color-border-control` (حدّ تحكّم بتباين 3:1 — لا `--color-border` الذي هو فاصل)، ونصف قطر `--radius-md`. عند التركيز: حدود `--color-primary` + الحلقة العامة `*:focus-visible`. عند الخطأ: حدود `--color-danger` + رسالة `.error-text` بمقاس 12px — لا أيقونة تحذير داخل الحقل.
 
 التسمية (Label) دائمًا فوق الحقل، `--text-sm` وزن 500، لون `--color-text-secondary`. لا Placeholder كبديل عن Label أبدًا.
 
@@ -207,13 +218,13 @@ Pill بارتفاع 20-24px، `--text-xs` وزن 600، حشو 2px 8px، خلفي
 |---|---|---|
 | `pending` | Warning | قيد الانتظار |
 | `preparing` | Info | قيد التحضير |
-| `ready` | Success (tint فاتح) | جاهز | 
- | `#64748B` | `--color-text-muted` bg `--color-surface-sunken` | مكتمل |
+| `ready` | Success (tint فاتح) | جاهز |
+| `delivered` | `--color-text-secondary` على `--color-surface-sunken` | مكتمل |
 | `cancelled` | Danger | ملغى |
 
 ### 6.4 البطاقات
 
-`--color-surface` + `1px solid --color-border` + `--radius-lg`. حشو داخلي `--space-4` (موبايل) / `--space-6` (سطح مكتب). لا ظل افتراضيًا؛ `--shadow-sm` فقط عند إمكانية النقر/السحب (Kanban).
+`--color-surface` + `1px solid --color-border` + `--radius-lg`. حشو داخلي `--space-4` (موبايل) / `--space-6` (سطح مكتب). لا ظل افتراضيًا — الحدود هي الفاصل. `--shadow-float` محجوز للعناصر العائمة فقط (سلة، Modal، Dropdown).
 
 ### 6.5 بطاقة KPI (لوحة التحليلات)
 
@@ -272,7 +283,7 @@ Alert مضمّن (Banner) بعرض كامل: خلفية Tint + حد `inline-star
 
 - **لا Dark Mode.** قرار منتج نهائي — يبسّط الاختبار، يوحّد الهوية، ويناسب بيئة استخدام نهارية (كاشير/مطبخ مضاء).
 - **لا خطوط عربية إضافية** (Tajawal, El Messiri, Noto سبق تجربتها — تم التوحيد على خط ثمانية (thmanyah sans) لضبط الاتساق).
-- **لا ألوان زخرفية إضافية** (ذهبي/عنبر كلون علامة تجارية) — اللون الوحيد غير المحايد هو Indigo، والباقي دلالي بحت.
+- **لا ألوان زخرفية إضافية** (ذهبي/عنبر كلون علامة تجارية) — اللون الوحيد غير المحايد هو البنفسجي `--color-primary`، والباقي دلالي بحت.
 - **لا Gradient، لا Glassmorphism، لا حركات دخول متتالية (stagger animations).**
 
 ---
