@@ -137,7 +137,7 @@ export function PushNotificationManager({
     <div className="card card-body">
       <div className="flex items-start gap-3">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] ${
             isActive
               ? 'bg-[var(--color-success-tint)] text-[var(--color-success)]'
               : state === 'denied'

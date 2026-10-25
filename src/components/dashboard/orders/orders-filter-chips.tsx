@@ -26,7 +26,7 @@ export function OrdersFilterChips({
           type="button"
           onClick={() => onFilterChange(f.value)}
           aria-pressed={filter === f.value}
-          className={`flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+          className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors ${
             filter === f.value
               ? 'bg-[var(--color-primary)] text-white'
               : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'

@@ -136,7 +136,7 @@ export function KitchenTicket({
           <li key={l.key} className="text-body leading-6">
             <div className="flex items-center gap-2">
               <span
-                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-primary-tint)] font-mono text-caption font-extrabold tabular-nums text-[var(--color-primary)]"
+                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] font-mono text-caption font-extrabold tabular-nums text-[var(--color-primary)]"
                 dir="ltr"
               >
                 {l.quantity}×
@@ -170,7 +170,7 @@ export function KitchenTicket({
             onClick={onStart}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-primary)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             بدء التحضير
           </button>
@@ -181,7 +181,7 @@ export function KitchenTicket({
             onClick={onReady}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-success-tint)] px-4 text-sm font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-4 text-sm font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             جاهز للتسليم
           </button>
@@ -192,7 +192,7 @@ export function KitchenTicket({
             onClick={onDeliver}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-bg)] px-4 text-label font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-4 text-label font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             تم التسليم ✓
           </button>

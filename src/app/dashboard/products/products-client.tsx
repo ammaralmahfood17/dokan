@@ -247,11 +247,11 @@ export function ProductsClient({
 
           {/* Bulk action bar */}
           {bulk.bulkMode && (
-            <div className="sticky bottom-3 z-[var(--z-sticky)] mt-4 flex items-center justify-between gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-float">
+            <div className="sticky bottom-3 z-[var(--z-sticky)] mt-4 flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-float">
               <button
                 type="button"
                 onClick={bulk.toggleSelectAllVisible}
-                className="flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)]"
+                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)]"
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded border-2 ${

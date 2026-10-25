@@ -154,7 +154,7 @@ export default async function StorefrontPage({
               </p>
               <Link
                 href={`/${projectSlug}/menu/${activeTables[0].slug}`}
-                className="storefront-cta inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-bold backdrop-blur-sm active:scale-95"
+                className="storefront-cta inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold backdrop-blur-sm active:scale-95"
                 style={{
                   background: hero.inkSoft,
                   color: hero.ink,

@@ -111,7 +111,7 @@ export function InstallPrompt() {
          confused assistive tech. It is a passive announcement. */
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 inset-x-0 z-[var(--z-drawer)] mx-auto flex w-[calc(100%-2rem)] max-w-md items-center gap-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-float"
+      className="fixed bottom-20 inset-x-0 z-[var(--z-drawer)] mx-auto flex w-[calc(100%-2rem)] max-w-md items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-float"
     >
       <div className="min-w-0 flex-1">
         <p className="text-label font-bold">ثبّت تطبيق دكان</p>

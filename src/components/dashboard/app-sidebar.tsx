@@ -133,7 +133,7 @@ export function AppSidebar({
         onClick={() => setIsOpen(false)}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'group flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-label font-semibold transition-all duration-[var(--motion-fast)]',
+          'group flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-label font-semibold transition-all duration-[var(--motion-fast)]',
           // Tablet (768–1023): 88px icon rail — icon above a 11.5px label, so
           // the Arabic label is visible without a 270px drawer eating the
           // counter screen. Back to a row at 1024.
@@ -197,7 +197,7 @@ export function AppSidebar({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--color-border)] px-3 py-3 md:justify-center md:px-2 md:py-4 lg:justify-between lg:px-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--color-primary)] text-white md:h-10 md:w-10 lg:h-9 lg:w-9">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-white md:h-10 md:w-10 lg:h-9 lg:w-9">
               <Store className="h-4 w-4" />
             </div>
             <div className="min-w-0 md:hidden lg:block">
@@ -234,7 +234,7 @@ export function AppSidebar({
           <button
             type="button"
             onClick={logout}
-            className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-label font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)] transition-all duration-[var(--motion-fast)] md:min-h-0 md:flex-col md:gap-1 md:px-1 md:py-2 md:text-caption md:leading-tight md:text-center lg:min-h-0 lg:flex-row lg:gap-3 lg:px-3 lg:py-2 lg:text-label"
+            className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-label font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)] transition-all duration-[var(--motion-fast)] md:min-h-0 md:flex-col md:gap-1 md:px-1 md:py-2 md:text-caption md:leading-tight md:text-center lg:min-h-0 lg:flex-row lg:gap-3 lg:px-3 lg:py-2 lg:text-label"
           >
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] md:h-9 md:w-9 lg:h-7 lg:w-7">
               <LogOut className="h-4 w-4 md:h-5 md:w-5 lg:h-4 lg:w-4" />

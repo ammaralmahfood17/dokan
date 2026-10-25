@@ -20,7 +20,7 @@ export function LegalPage({
     <div className="landing-shell min-h-dvh">
       <header className="landing-nav sticky top-0 z-[var(--z-sticky)] border-b border-white/70">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link href="/" className="flex min-h-[44px] items-center gap-2">
+          <Link href="/" className="flex min-h-11 items-center gap-2">
             {/* F-16: the mark's letter is decoration; without aria-hidden the link's accessible
                 name read "ددكان" (letter + name) to a screen reader. */}
             <span
@@ -34,13 +34,13 @@ export function LegalPage({
           <nav className="flex items-center gap-3 text-sm">
             <Link
               href="/terms"
-              className="inline-flex min-h-[44px] items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+              className="inline-flex min-h-11 items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
             >
               الشروط
             </Link>
             <Link
               href="/privacy"
-              className="inline-flex min-h-[44px] items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+              className="inline-flex min-h-11 items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
             >
               الخصوصية
             </Link>

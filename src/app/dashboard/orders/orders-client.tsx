@@ -105,7 +105,7 @@ export function OrdersClient({
               type="button"
               onClick={() => void feed.loadMore()}
               disabled={feed.loadingMore}
-              className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 text-sm font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:opacity-50"
+              className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 text-sm font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:opacity-50"
             >
               {feed.loadingMore ? 'جاري التحميل…' : 'تحميل المزيد'}
             </button>

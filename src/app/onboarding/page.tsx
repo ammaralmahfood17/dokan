@@ -151,7 +151,7 @@ export default function OnboardingPage() {
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-primary-tint)] text-[var(--color-primary)]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]"
                 >
                   <Store className="h-5 w-5" />
                 </div>
@@ -194,14 +194,14 @@ export default function OnboardingPage() {
                   </div>
                   <div className="space-y-2 bg-[var(--color-surface)] p-3">
                     <div className="flex items-center gap-2">
-                      <div className="h-10 w-10 rounded-[6px] bg-[var(--color-bg)]" />
+                      <div className="h-10 w-10 rounded-[var(--radius-sm)] bg-[var(--color-bg)]" />
                       <div className="min-w-0 flex-1">
                         <div className="h-3 w-24 rounded bg-[var(--color-bg)]" />
                         <div className="mt-1 h-2 w-32 rounded bg-[var(--color-bg)]" />
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-10 w-10 rounded-[6px] bg-[var(--color-bg)]" />
+                      <div className="h-10 w-10 rounded-[var(--radius-sm)] bg-[var(--color-bg)]" />
                       <div className="min-w-0 flex-1">
                         <div className="h-3 w-20 rounded bg-[var(--color-bg)]" />
                         <div className="mt-1 h-2 w-28 rounded bg-[var(--color-bg)]" />
@@ -228,7 +228,7 @@ export default function OnboardingPage() {
           {step === 2 && (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
                   <Globe className="h-5 w-5" />
                 </div>
                 <div>
@@ -320,7 +320,7 @@ export default function OnboardingPage() {
           {step === 3 && (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
                   <Palette className="h-5 w-5" />
                 </div>
                 <div>

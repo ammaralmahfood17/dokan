@@ -63,7 +63,7 @@ export function MenuProductArea({
               placeholder="ابحث عن منتج…"
               aria-label="ابحث في القائمة"
               maxLength={60}
-              className="input min-h-[44px] w-full ps-10! pe-10!"
+              className="input min-h-11 w-full ps-10! pe-10!"
               style={{ borderRadius: 'var(--radius-md)' }}
             />
             {query && (
@@ -86,7 +86,7 @@ export function MenuProductArea({
             onClick={onToggleLang}
             aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}
             aria-pressed={lang === 'en'}
-            className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
           >
             <Languages className="h-4 w-4" />
             {lang === 'ar' ? 'EN' : 'عربي'}

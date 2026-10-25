@@ -272,13 +272,13 @@ export default function LandingPage() {
         <div className="mt-2 flex items-center justify-center gap-4">
           <Link
             href="/terms"
-            className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
           >
             الشروط والأحكام
           </Link>
           <Link
             href="/privacy"
-            className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
           >
             سياسة الخصوصية
           </Link>
@@ -286,7 +286,7 @@ export default function LandingPage() {
             href={SUPPORT_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
           >
             واتساب
           </a>

@@ -51,7 +51,7 @@ export default function RegisterPage() {
           لديك حساب؟{' '}
           <Link
             href="/login"
-            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--color-primary)]"
+            className="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)]"
           >
             دخول
           </Link>

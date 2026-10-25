@@ -238,6 +238,19 @@ describe('Arabic legibility floor (audit T1 #19)', () => {
     }
     expect(offenders, 'text below the Arabic floor: use text-caption (12px)').toEqual([]);
   });
+
+  it('no CSS font-size below 12px either (the sheet is not covered by the JSX scan)', () => {
+    // .chip-addon shipped font-size: 11.5px while this suite was green: the loop above only globs
+    // ts/tsx, so a size declared in globals.css was invisible to the floor (audit X-13).
+    const sheet = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
+    const px = (v: string) => (v.endsWith('rem') ? parseFloat(v) * 16 : v.endsWith('px') ? parseFloat(v) : NaN);
+    const offenders: string[] = [];
+    for (const m of sheet.matchAll(/font-size\s*:\s*([^;]+);/g)) {
+      const size = px(m[1].trim());
+      if (Number.isFinite(size) && size < 12) offenders.push(`${m[1].trim()} (${size}px)`);
+    }
+    expect(offenders, 'the 12px floor applies to globals.css too').toEqual([]);
+  });
 });
 
 describe('CSS declarations the browser accepts', () => {

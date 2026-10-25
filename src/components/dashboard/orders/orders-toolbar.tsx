@@ -35,7 +35,7 @@ export function OrdersToolbar({
           type="button"
           onClick={() => onSelectDayOffset(0)}
           aria-pressed={isToday}
-          className={`flex min-h-[44px] items-center rounded-full px-4 text-xs font-bold transition-colors ${
+          className={`flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors ${
             isToday
               ? 'bg-[var(--color-primary)] text-white'
               : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]'
@@ -46,11 +46,11 @@ export function OrdersToolbar({
         <button
           type="button"
           onClick={() => onSelectDayOffset(-1)}
-          className="flex min-h-[44px] items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+          className="flex min-h-11 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
         >
           أمس
         </button>
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
+        <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
           <CalendarDays className="h-4 w-4" aria-hidden="true" />
           <input
             type="date"
@@ -77,7 +77,7 @@ export function OrdersToolbar({
             placeholder="ابحث برقم الطلب أو المنتج أو الطاولة…"
             aria-label="ابحث في الطلبات"
             maxLength={60}
-            className="input min-h-[44px] w-full ps-10! pe-10!"
+            className="input min-h-11 w-full ps-10! pe-10!"
           />
           {query && (
             <button
@@ -90,7 +90,7 @@ export function OrdersToolbar({
             </button>
           )}
         </div>
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
+        <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
           <ArrowUpDown className="h-3.5 w-3.5" />
           <select
             value={sortBy}

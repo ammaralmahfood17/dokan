@@ -252,7 +252,7 @@ export default async function SuperAdminAnalyticsPage({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-[var(--color-border)]/60 last:border-0">
+              <tr key={r.id} className="border-b border-[var(--color-border)] last:border-0">
                 <td className="px-3 py-2.5">
                   <div className="font-bold">{r.name}</div>
                   <div className="flex items-center gap-1.5 text-caption text-[var(--color-text-muted)]">

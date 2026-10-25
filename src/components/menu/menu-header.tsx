@@ -29,7 +29,7 @@ export function MenuHeader({
     >
       <div className="menu-shell flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-text)] font-display text-[18px] font-bold text-[var(--color-bg)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-text)] font-display text-[18px] font-bold text-[var(--color-bg)]">
             {projectName.slice(0, 1)}
           </div>
           <div className="min-w-0">
@@ -49,7 +49,7 @@ export function MenuHeader({
             type="button"
             disabled={busyAction !== null}
             onClick={() => onCallService('waiter')}
-            className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold transition-colors hover:bg-[var(--color-bg)] disabled:opacity-50"
+            className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold transition-colors hover:bg-[var(--color-bg)] disabled:opacity-50"
           >
             موظف
           </button>
@@ -57,7 +57,7 @@ export function MenuHeader({
             type="button"
             disabled={busyAction !== null}
             onClick={() => onCallService('bill')}
-            className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold transition-colors hover:bg-[var(--color-bg)] disabled:opacity-50"
+            className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold transition-colors hover:bg-[var(--color-bg)] disabled:opacity-50"
           >
             فاتورة
           </button>

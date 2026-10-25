@@ -52,7 +52,7 @@ export function NotificationsTest({ projectId }: { projectId: string }) {
         <BellRing className="h-4 w-4" aria-hidden="true" />
         اختبار الإشعارات
       </h2>
-      <p className="mb-3 text-sm text-[var(--color-ink-muted)]">
+      <p className="mb-3 text-sm text-[var(--color-text-secondary)]">
         يرسل تنبيهًا تجريبيًا عبر تيليجرام وإشعارات المتصفح، بنفس طريقة تنبيه الطلب الحقيقي.
       </p>
 

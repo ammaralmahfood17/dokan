@@ -58,7 +58,7 @@ export function CategoryFilterBar({
             type="button"
             onClick={() => onPickCat(null)}
             aria-pressed={!activeCat}
-            className={`flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-all ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-all ${
               !activeCat
                 ? 'bg-[var(--color-primary)] text-white'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]'
@@ -76,7 +76,7 @@ export function CategoryFilterBar({
           {categories.map((c) => (
             <div
               key={c.id}
-              className={`flex min-h-[44px] items-center gap-0.5 rounded-full py-1 pe-1 ps-3 text-xs font-bold transition-all ${
+              className={`flex min-h-11 items-center gap-0.5 rounded-full py-1 pe-1 ps-3 text-xs font-bold transition-all ${
                 activeCat === c.id
                   ? 'bg-[var(--color-primary)] text-white'
                   : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
@@ -86,7 +86,7 @@ export function CategoryFilterBar({
                 type="button"
                 onClick={() => onPickCat(activeCat === c.id ? null : c.id)}
                 aria-pressed={activeCat === c.id}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-full py-1.5"
+                className="flex min-h-11 items-center gap-1.5 rounded-full py-1.5"
               >
                 {c.name}
                 <span
@@ -103,7 +103,7 @@ export function CategoryFilterBar({
                 type="button"
                 onClick={() => onEditCategory(c)}
                 aria-label={`تعديل التصنيف ${c.name}`}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-full transition-opacity hover:opacity-70"
               >
                 <Pencil className="h-3 w-3" />
               </button>
@@ -111,7 +111,7 @@ export function CategoryFilterBar({
                 type="button"
                 onClick={() => onDeleteCategory(c)}
                 aria-label={`حذف التصنيف ${c.name}`}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-full transition-opacity hover:opacity-70"
               >
                 <Trash2 className="h-3 w-3 text-[var(--color-danger)]" />
               </button>

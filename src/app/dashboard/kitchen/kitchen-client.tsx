@@ -303,7 +303,7 @@ export function KitchenClient({
               type="button"
               onClick={() => setTab(t)}
               aria-pressed={tab === t}
-              className={`relative min-h-[44px] font-semibold transition-colors ${
+              className={`relative min-h-11 font-semibold transition-colors ${
                 tab === t
                   ? 'text-[var(--color-text)]'
                   : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
@@ -330,7 +330,7 @@ export function KitchenClient({
             <button
               type="button"
               onClick={startAll}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+              className="flex min-h-11 items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
             >
               ⚡ بدء الكل ({pendingCount})
             </button>
@@ -347,7 +347,7 @@ export function KitchenClient({
             onClick={toggleFullscreen}
             aria-label={isFull ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
             aria-pressed={isFull}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
           >
             {isFull ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </button>
@@ -359,7 +359,7 @@ export function KitchenClient({
             }}
             aria-label={soundOn ? 'كتم الصوت' : 'تفعيل الصوت'}
             aria-pressed={soundOn}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
           >
             {soundOn ? (
               <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -376,7 +376,7 @@ export function KitchenClient({
               toast.success('🔔 صوت التنبيه', { description: 'صوت الإشعار يعمل ✅' });
             }}
             title="اختبار الصوت"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
           >
             <Volume2 className="h-4 w-4" aria-hidden="true" />
             <span className="ms-1">اختبار</span>
@@ -439,7 +439,7 @@ export function KitchenClient({
                 <button
                   type="button"
                   onClick={() => void resolveServiceRequest(r.id)}
-                  className="min-h-[44px] shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+                  className="min-h-11 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
                 >
                   تم ✓
                 </button>

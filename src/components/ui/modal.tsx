@@ -132,7 +132,7 @@ export function Modal({ title, children, onClose }: ModalProps) {
     >
       <div
         ref={trapRef}
-        className={`max-h-dvh w-full max-w-md overflow-y-auto rounded-b-none bg-[var(--color-surface)] sm:max-h-[85vh] sm:rounded-[10px] ${closing ? "modal-exit" : "modal-enter"} pb-safe-bottom`}
+        className={`max-h-dvh w-full max-w-md overflow-y-auto rounded-b-none bg-[var(--color-surface)] sm:max-h-[85vh] sm:rounded-[var(--radius-md)] ${closing ? "modal-exit" : "modal-enter"} pb-safe-bottom`}
         style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
         role="dialog"
         aria-modal="true"

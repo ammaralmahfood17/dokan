@@ -53,7 +53,7 @@ export function PosAddonPicker({
     >
       <div
         ref={panelRef}
-        className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-[12px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:max-h-[85vh] sm:rounded-[10px] animate-slide-up"
+        className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-[12px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:max-h-[85vh] sm:rounded-[var(--radius-md)] animate-slide-up"
       >
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-bold">{picker.name}</h3>
@@ -83,7 +83,7 @@ export function PosAddonPicker({
                           role={single ? 'radio' : 'checkbox'}
                           aria-checked={on}
                           onClick={() => onToggleOption(group, choice.id)}
-                          className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-sm transition-colors ${
+                          className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-sm transition-colors ${
                             on
                               ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] font-semibold'
                               : 'border-[var(--color-border)]'

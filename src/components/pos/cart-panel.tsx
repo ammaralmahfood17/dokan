@@ -132,7 +132,7 @@ export function CartPanel({
               onClick={() => onTypeChange(value)}
               disabled={submitting}
               className={cn(
-                'min-h-[44px] flex-1 rounded-[6px] text-sm font-semibold transition-colors',
+                'min-h-11 flex-1 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors',
                 type === value
                   ? 'bg-[var(--color-surface)] text-[var(--color-text)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
@@ -240,14 +240,14 @@ export function CartPanel({
                   onClear();
                   setConfirmClear(false);
                 }}
-                className="min-h-[44px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-danger)] px-4 text-sm font-bold text-white transition-colors hover:opacity-90"
+                className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-danger)] px-4 text-sm font-bold text-white transition-colors hover:opacity-90"
               >
                 نعم، افرغ السلة
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="min-h-[44px] flex-1 rounded-[var(--radius-md)] border border-[var(--color-border)] px-4 text-sm font-bold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg)]"
+                className="min-h-11 flex-1 rounded-[var(--radius-md)] border border-[var(--color-border)] px-4 text-sm font-bold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg)]"
               >
                 إلغاء
               </button>

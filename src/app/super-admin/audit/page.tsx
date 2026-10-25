@@ -128,7 +128,7 @@ export default async function SuperAdminAuditPage({
                 ? JSON.stringify(meta)
                 : '';
               return (
-                <tr key={l.id as string} className="border-b border-[var(--color-border)]/60 last:border-0">
+                <tr key={l.id as string} className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-3 py-2.5 whitespace-nowrap text-[var(--color-text-secondary)]">
                     {dateFmt.format(new Date(l.created_at as string))}
                   </td>

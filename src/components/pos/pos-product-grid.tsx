@@ -73,7 +73,7 @@ export function PosProductGrid({
             aria-pressed={type === value}
             onClick={() => onTypeChange(value)}
             disabled={submitting}
-            className={`min-h-[44px] flex-1 rounded-[6px] text-sm font-semibold transition-colors ${
+            className={`min-h-11 flex-1 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${
               type === value
                 ? 'bg-[var(--color-surface)] text-[var(--color-text)]'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
@@ -97,7 +97,7 @@ export function PosProductGrid({
           placeholder="ابحث عن منتج… ( / )"
           aria-label="ابحث عن منتج"
           maxLength={60}
-          className="input min-h-[44px] w-full ps-10! pe-12!"
+          className="input min-h-11 w-full ps-10! pe-12!"
           style={{ borderRadius: 'var(--radius-md)' }}
         />
         {query && (

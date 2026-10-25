@@ -151,7 +151,7 @@ export default async function SuperAdminSubscriptionsPage({
               const badge = statusBadge(p);
               const d = daysLeft(p.subscription_expires_at);
               return (
-                <tr key={p.id} className="border-b border-[var(--color-border)]/60 last:border-0">
+                <tr key={p.id} className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-3 py-2.5">
                     <div className="font-bold">{p.name}</div>
                     <div className="text-caption text-[var(--color-text-muted)]" dir="ltr">

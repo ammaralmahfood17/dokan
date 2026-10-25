@@ -69,7 +69,7 @@ export function SuperAdminHeader() {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="ms-1 flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-2 text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:opacity-50"
+            className="ms-1 flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-2 text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" />
             {loggingOut ? 'جاري…' : 'تسجيل الخروج'}

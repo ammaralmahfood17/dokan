@@ -19,7 +19,7 @@ export function StorePreviewHeader({ name, color }: { name: string; color: strin
       className="flex items-center gap-2 px-4 py-3"
       style={{ background: brand.fill, color: brand.ink }}
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-white/20 text-sm font-bold">
+      <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-white/20 text-sm font-bold">
         {name.trim().slice(0, 1)}
       </div>
       <div className="min-w-0">

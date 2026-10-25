@@ -79,7 +79,7 @@ export function NotificationsBanner({
       </p>
       <Link
         href="/dashboard/settings"
-        className="inline-flex min-h-[44px] shrink-0 items-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90"
+        className="inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90"
       >
         تفعيل الإشعارات
       </Link>
@@ -87,7 +87,7 @@ export function NotificationsBanner({
         type="button"
         onClick={dismiss}
         aria-label="إغلاق التنبيه"
-        className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10"
       >
         ×
       </button>

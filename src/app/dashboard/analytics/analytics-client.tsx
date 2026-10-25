@@ -122,7 +122,7 @@ export function AnalyticsClient({
             type="button"
             onClick={() => setRange(r.value)}
             aria-pressed={range === r.value}
-            className={`min-h-[44px] rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+            className={`min-h-11 rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
               range === r.value
                 ? 'bg-[var(--color-primary)] text-white'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'

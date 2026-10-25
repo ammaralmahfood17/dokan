@@ -178,7 +178,7 @@ export function TableSessionDrawer({
         if (e.key === 'Escape') onClose();
       }}
     >
-      <div className="animate-slide-up flex max-h-dvh w-full flex-col overflow-hidden rounded-t-[14px] bg-[var(--color-surface)] pb-safe-bottom shadow-float sm:max-h-[85vh] sm:max-w-lg sm:rounded-[14px] sm:pb-0">
+      <div className="animate-slide-up flex max-h-dvh w-full flex-col overflow-hidden rounded-t-[14px] bg-[var(--color-surface)] pb-safe-bottom shadow-float sm:max-h-[85vh] sm:max-w-lg sm:rounded-[var(--radius-lg)] sm:pb-0">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
           <div>
             <h2 id="session-title" className="text-h2">
@@ -290,7 +290,7 @@ export function TableSessionDrawer({
           }}
         >
           <form
-            className="w-full max-w-md rounded-t-[14px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:rounded-[14px] sm:pb-4"
+            className="w-full max-w-md rounded-t-[14px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:rounded-[var(--radius-lg)] sm:pb-4"
             onSubmit={(e) => {
               e.preventDefault();
               void submitClose(hasActive);

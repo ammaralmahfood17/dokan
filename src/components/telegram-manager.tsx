@@ -95,7 +95,7 @@ export function TelegramManager({ projectId }: { projectId: string }) {
   return (
     <div className="card card-body">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-info-tint)] text-[var(--color-info)]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-info-tint)] text-[var(--color-info)]">
           <Send className="h-5 w-5" />
         </div>
         <div className="flex-1">
@@ -145,7 +145,7 @@ export function TelegramManager({ projectId }: { projectId: string }) {
           {links && links.length > 0 ? 'ربط جهاز/مجموعة إضافية' : 'ربط تيليجرام'}
         </Button>
       ) : (
-        <div className="mt-3 rounded-[10px] border border-sky-200 bg-sky-50 p-3">
+        <div className="mt-3 rounded-[var(--radius-md)] border border-sky-200 bg-sky-50 p-3">
           <p className="text-xs font-bold text-[var(--color-info)]">1. افتح تيليجرام واضغط الرابط:</p>
           <a
             href={pending.url}

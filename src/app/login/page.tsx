@@ -160,7 +160,7 @@ function LoginForm() {
       <div className="mt-3 text-center">
         <Link
             href="/reset-password"
-            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--color-primary)]">
+            className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)]">
           نسيت كلمة المرور؟
         </Link>
       </div>
@@ -183,7 +183,7 @@ export default function LoginPage() {
         </Suspense>
         <p className="mt-4 text-center text-sm text-[var(--color-text-secondary)]">
           ليس لديك حساب؟{' '}
-          <Link href="/register" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--color-primary)]">
+          <Link href="/register" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)]">
             إنشاء حساب
           </Link>
         </p>

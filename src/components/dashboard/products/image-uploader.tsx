@@ -120,13 +120,13 @@ export function ImageUploader({
             alt={productName ? `صورة ${productName}` : 'صورة المنتج'}
             width={112}
             height={112}
-            className="h-28 w-28 rounded-[10px] border border-[var(--color-border)] object-cover"
+            className="h-28 w-28 rounded-[var(--radius-md)] border border-[var(--color-border)] object-cover"
           />
           <button
             type="button"
             onClick={removeImage}
             aria-label="إزالة الصورة"
-            className="absolute -end-3 -top-3 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full"
+            className="absolute -end-3 -top-3 flex min-h-11 min-w-11 items-center justify-center rounded-full"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-danger)] text-white transition-transform hover:scale-110">
               <X className="h-3.5 w-3.5" />
@@ -141,9 +141,9 @@ export function ImageUploader({
           <img
             src={previewUrl}
             alt="معاينة الصورة"
-            className="h-28 w-28 rounded-[10px] border border-[var(--color-border)] object-cover"
+            className="h-28 w-28 rounded-[var(--radius-md)] border border-[var(--color-border)] object-cover"
           />
-          <div className="absolute inset-0 flex items-center justify-center rounded-[10px] bg-black/40">
+          <div className="absolute inset-0 flex items-center justify-center rounded-[var(--radius-md)] bg-black/40">
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
           </div>
           <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">جاري رفع الصورة…</p>
@@ -165,7 +165,7 @@ export function ImageUploader({
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-[10px] border-2 border-dashed p-6 transition-colors ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-[var(--radius-md)] border-2 border-dashed p-6 transition-colors ${
             dragOver
               ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)]'
               : 'border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-primary)]'
