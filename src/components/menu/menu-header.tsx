@@ -36,7 +36,13 @@ export function MenuHeader({
             <h1 lang={langOfText(projectName)} className="truncate font-display text-h2 font-bold">
               {projectName}
             </h1>
-            <p className="text-caption text-[var(--color-text-secondary)]">امسح واطلب من طاولتك</p>
+            {/* truncate, not decoration: this line shipped without it and wrapped to two lines
+                under the system fallback font, then collapsed to one when thmanyah loaded — the
+                header lost 18px and <main> moved with it (CLS 0.0924 in CI, audit follow-up).
+                A wrapped subtitle must never be able to resize the header. */}
+            <p className="truncate text-caption text-[var(--color-text-secondary)]">
+              امسح واطلب من طاولتك
+            </p>
           </div>
         </div>
         {/* Table chip */}
