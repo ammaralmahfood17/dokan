@@ -140,8 +140,8 @@ export function CartSheet({
            menu without scanning (or with a stale link), so tell them exactly what to do
            rather than failing at the server with a 403. */
         <div className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 text-center">
-          <p className="text-[14px] font-bold">امسح رمز QR الموجود على طاولتك</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="text-sm font-bold">امسح رمز QR الموجود على طاولتك</p>
+          <p className="mt-1 text-caption leading-relaxed text-[var(--color-text-secondary)]">
             تقدر تتصفّح القائمة وتجهّز سلتك الآن — ولإتمام الطلب امسح الرمز الموجود على طاولتك.
           </p>
         </div>
@@ -153,7 +153,7 @@ export function CartSheet({
           role="alert"
           className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3 text-center"
         >
-          <p className="mb-2 text-[12.5px] font-semibold text-[var(--color-danger)]">
+          <p className="mb-2 text-caption font-semibold text-[var(--color-danger)]">
             {orderError}
           </p>
           <Button block size="sm" variant="danger" disabled={submitting} onClick={onRetry}>

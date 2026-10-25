@@ -103,11 +103,11 @@ function MenuProductRowBase({
         >
           {/* audit T1 #8: `displayName` is the English `name_en` when the toggle is EN, so an
               Arabic page can hold English text. Marked per element by the text's own script. */}
-          <h3 lang={langOfText(displayName)} className="line-clamp-2 text-[14.5px] font-bold leading-[1.4]">
+          <h3 lang={langOfText(displayName)} className="line-clamp-2 text-sm font-bold leading-[1.4]">
             {displayName}
           </h3>
           {product.description && (
-            <p className="line-clamp-2 text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+            <p className="line-clamp-2 text-caption leading-[1.55] text-[var(--color-text-secondary)]">
               {product.description}
             </p>
           )}
@@ -137,7 +137,7 @@ function MenuProductRowBase({
         </div>
       )}
       <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-2">
-        <span className="whitespace-nowrap font-mono text-[14px] font-bold tabular-nums text-[var(--color-text)]" dir="ltr">
+        <span className="whitespace-nowrap font-mono text-sm font-bold tabular-nums text-[var(--color-text)]" dir="ltr">
           {formatMoney(Number(product.price), currency)}
         </span>
         {soldOut ? (
@@ -166,7 +166,7 @@ function MenuProductRowBase({
             >
               <Minus className="h-4 w-4" />
             </button>
-            <span className="min-w-5 text-center text-[13.5px] font-bold tabular-nums">
+            <span className="min-w-5 text-center text-label font-bold tabular-nums">
               {quantity}
             </span>
             <button

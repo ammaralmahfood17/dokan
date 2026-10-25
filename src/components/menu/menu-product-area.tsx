@@ -101,14 +101,14 @@ export function MenuProductArea({
             <div className="mb-1 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
               <Search className="h-[22px] w-[22px]" />
             </div>
-            <p className="text-[15px] font-bold">ما حصلنا شي يطابق بحثك</p>
-            <p className="max-w-[240px] text-[13px] text-[var(--color-text-secondary)]">
+            <p className="text-body font-bold">ما حصلنا شي يطابق بحثك</p>
+            <p className="max-w-[240px] text-label text-[var(--color-text-secondary)]">
               جرّب كلمة ثانية، أو تصفّح الأقسام من الأعلى
             </p>
             <button
               type="button"
               onClick={() => onQueryChange('')}
-              className="mt-1.5 rounded-[var(--radius-md)] px-3 py-2 text-[13px] font-bold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-tint)]"
+              className="mt-1.5 rounded-[var(--radius-md)] px-3 py-2 text-label font-bold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-tint)]"
             >
               مسح البحث
             </button>
@@ -130,8 +130,8 @@ export function MenuProductArea({
                 return (
                   <section key={cat.id} className="mb-6">
                     <div className="mb-3">
-                      <h2 className="font-display text-[15.5px] font-bold">{cat.name}</h2>
-                      <p className="mt-0.5 text-[12.5px] text-[var(--color-text-tertiary)]">
+                      <h2 className="font-display text-body font-bold">{cat.name}</h2>
+                      <p className="mt-0.5 text-caption text-[var(--color-text-tertiary)]">
                         {catProducts.length} {catProducts.length === 1 ? 'صنف' : 'أصناف'}
                       </p>
                     </div>
@@ -145,8 +145,8 @@ export function MenuProductArea({
               {uncategorized.length > 0 && (
                 <section className="mb-6">
                   <div className="mb-3">
-                    <h2 className="font-display text-[15.5px] font-bold">بدون تصنيف</h2>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--color-text-tertiary)]">
+                    <h2 className="font-display text-body font-bold">بدون تصنيف</h2>
+                    <p className="mt-0.5 text-caption text-[var(--color-text-tertiary)]">
                       {uncategorized.length} {uncategorized.length === 1 ? 'صنف' : 'أصناف'}
                     </p>
                   </div>

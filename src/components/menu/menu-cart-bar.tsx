@@ -32,16 +32,16 @@ export function MenuCartBar({
           className="relative flex w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-[var(--color-text)] px-4 py-3 text-white shadow-float transition-transform active:scale-[0.98]"
         >
           <span className="flex items-center gap-2.5">
-            <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--color-primary)] font-mono text-[12.5px] font-bold tabular-nums text-white">
+            <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--color-primary)] font-mono text-caption font-bold tabular-nums text-white">
               {itemCount}
             </span>
-            <span className="text-[13.5px] font-semibold text-white/85">السلة</span>
+            <span className="text-label font-semibold text-white/85">السلة</span>
           </span>
           <span className="flex items-center gap-3">
-            <span className="font-mono text-[14px] font-bold tabular-nums text-white" dir="ltr">
+            <span className="font-mono text-sm font-bold tabular-nums text-white" dir="ltr">
               {formatMoney(total, currency)}
             </span>
-            <span className="rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 py-2.5 text-[13px] font-bold text-white">
+            <span className="rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 py-2.5 text-label font-bold text-white">
               {orderingEnabled ? 'إتمام الطلب' : 'مسح الرمز'}
             </span>
           </span>

@@ -154,7 +154,7 @@ export function ProductPickerSheet({
                 type="button"
                 onClick={() => onToggleQuickNote(note)}
                 aria-pressed={on}
-                className={`min-h-[44px] rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-full border px-3.5 text-caption font-semibold transition-colors ${
                   on
                     ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
                     : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
@@ -207,7 +207,7 @@ export function ProductPickerSheet({
         أضف إلى السلة
       </Button>
       {violation && (
-        <p role="alert" className="mt-2 text-center text-[12.5px] font-semibold text-[var(--color-danger)]">
+        <p role="alert" className="mt-2 text-center text-caption font-semibold text-[var(--color-danger)]">
           {violation.message}
         </p>
       )}

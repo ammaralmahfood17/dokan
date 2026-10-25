@@ -33,7 +33,7 @@ export function MenuHeader({
             {projectName.slice(0, 1)}
           </div>
           <div className="min-w-0">
-            <h1 lang={langOfText(projectName)} className="truncate font-display text-[17px] font-bold">
+            <h1 lang={langOfText(projectName)} className="truncate font-display text-h2 font-bold">
               {projectName}
             </h1>
             <p className="text-caption text-[var(--color-text-secondary)]">امسح واطلب من طاولتك</p>
@@ -41,7 +41,7 @@ export function MenuHeader({
         </div>
         {/* Table chip */}
         <div className="flex items-center gap-1.5">
-          <div className="rounded-full border border-[var(--color-border-strong)] px-3 py-1 font-mono text-[12px] font-semibold tabular-nums text-[var(--color-text-secondary)]">
+          <div className="rounded-full border border-[var(--color-border-strong)] px-3 py-1 font-mono text-caption font-semibold tabular-nums text-[var(--color-text-secondary)]">
             {lang === 'en' ? 'Table' : 'طاولة'}{' '}
             <span dir="ltr">{String(tableNumber).padStart(2, '0')}</span>
           </div>
