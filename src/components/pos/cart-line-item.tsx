@@ -110,7 +110,7 @@ export function CartLineItem({
                   type="button"
                   onClick={() => onQuickAdd(n)}
                   aria-label={`أضف ${n} إلى كمية ${line.productName}`}
-                  className="flex h-11 min-w-[40px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] px-2 text-[12px] font-bold tabular-nums text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] active:bg-[var(--color-primary-tint)]"
+                  className="flex h-11 min-w-[40px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] px-2 text-caption font-bold tabular-nums text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] active:bg-[var(--color-primary-tint)]"
                 >
                   +{n}
                 </button>

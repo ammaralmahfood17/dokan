@@ -530,7 +530,7 @@ export function PosClient({
         <div
           role="status"
           aria-live="polite"
-          className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-warn)_35%,transparent)] bg-[var(--color-warn-tint)] px-3 py-2 text-[13px] font-semibold text-[var(--color-warn)]"
+          className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-warn)_35%,transparent)] bg-[var(--color-warn-tint)] px-3 py-2 text-label font-semibold text-[var(--color-warn)]"
         >
           <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
@@ -539,7 +539,7 @@ export function PosClient({
           <button
             type="button"
             onClick={() => void flushQueue()}
-            className="ms-auto min-h-11 rounded-[8px] border border-current px-3 text-[13px] font-bold"
+            className="ms-auto min-h-11 rounded-[8px] border border-current px-3 text-label font-bold"
           >
             إرسال الآن
           </button>

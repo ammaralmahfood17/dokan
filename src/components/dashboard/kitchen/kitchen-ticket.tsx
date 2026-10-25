@@ -91,12 +91,12 @@ export function KitchenTicket({
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <p
-            className="font-mono text-[14.5px] font-extrabold tabular-nums text-[var(--color-text)]"
+            className="font-mono text-sm font-extrabold tabular-nums text-[var(--color-text)]"
             dir="ltr"
           >
             #{String(order.order_number).padStart(3, '0')}
           </p>
-          <p className="mt-0.5 text-[14px] font-semibold text-[var(--color-text-secondary)]">
+          <p className="mt-0.5 text-sm font-semibold text-[var(--color-text-secondary)]">
             {typeLabel}{' '}
             <span className="font-mono tabular-nums" dir="ltr">
               {labelNumber}
@@ -104,7 +104,7 @@ export function KitchenTicket({
           </p>
         </div>
         <p
-          className={`rounded-full px-2 py-0.5 font-mono text-[15px] font-extrabold tabular-nums ${
+          className={`rounded-full px-2 py-0.5 font-mono text-body font-extrabold tabular-nums ${
             overdue
               ? 'bg-[var(--color-danger-tint)] text-[var(--color-danger)]'
               : mins >= 10
@@ -125,7 +125,7 @@ export function KitchenTicket({
           word «متأخر» only once the ticket is actually overdue, so the card does not carry
           the same number twice before that. */}
       {overdue ? (
-        <span className="mb-2.5 inline-block rounded-full bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-[12.5px] font-bold text-[var(--color-danger)]">
+        <span className="mb-2.5 inline-block rounded-full bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-caption font-bold text-[var(--color-danger)]">
           ⏱ متأخر — {mins} د
         </span>
       ) : null}
@@ -133,10 +133,10 @@ export function KitchenTicket({
       {/* Items — mockup: qty box + name, addons/notes indented under */}
       <ul className="mb-3 list-none space-y-1.5 p-0">
         {lines.map((l) => (
-          <li key={l.key} className="text-[15px] leading-6">
+          <li key={l.key} className="text-body leading-6">
             <div className="flex items-center gap-2">
               <span
-                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-primary-tint)] font-mono text-[12px] font-extrabold tabular-nums text-[var(--color-primary)]"
+                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-primary-tint)] font-mono text-caption font-extrabold tabular-nums text-[var(--color-primary)]"
                 dir="ltr"
               >
                 {l.quantity}×
@@ -144,19 +144,19 @@ export function KitchenTicket({
               <span className="font-semibold">{l.productName}</span>
             </div>
             {l.addons.length > 0 && (
-              <p className="ms-[30px] mt-0.5 text-[13px] text-[var(--color-text-tertiary)]">
+              <p className="ms-[30px] mt-0.5 text-label text-[var(--color-text-tertiary)]">
                 {l.addons.map((a) => a.name).join(' · ')}
               </p>
             )}
             {l.notes && (
-              <p className="ms-[30px] mt-0.5 text-[13px] text-[var(--color-text-tertiary)]">
+              <p className="ms-[30px] mt-0.5 text-label text-[var(--color-text-tertiary)]">
                 ملاحظة: {l.notes}
               </p>
             )}
           </li>
         ))}
         {order.notes && (
-          <li className="mt-1.5 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-2 py-1.5 text-[13px] text-[var(--color-danger)]">
+          <li className="mt-1.5 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-2 py-1.5 text-label text-[var(--color-danger)]">
             {order.notes}
           </li>
         )}
@@ -170,7 +170,7 @@ export function KitchenTicket({
             onClick={onStart}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-primary)] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-primary)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             بدء التحضير
           </button>
@@ -181,7 +181,7 @@ export function KitchenTicket({
             onClick={onReady}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-success-tint)] px-4 text-[14px] font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-success-tint)] px-4 text-sm font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             جاهز للتسليم
           </button>
@@ -192,7 +192,7 @@ export function KitchenTicket({
             onClick={onDeliver}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-bg)] px-4 text-[13px] font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--color-bg)] px-4 text-label font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             تم التسليم ✓
           </button>

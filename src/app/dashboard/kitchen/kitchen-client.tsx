@@ -265,13 +265,13 @@ export function KitchenClient({
       {/* Header — Scan Grid: title + tabs + actions */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-display text-[16px] font-bold text-[var(--color-text)]">
+          <h1 className="font-display text-body font-bold text-[var(--color-text)]">
             {projectName} — شاشة المطبخ
           </h1>
           <span
             role="status"
             aria-live="polite"
-            className={`flex items-center gap-1.5 text-[12.5px] font-semibold ${
+            className={`flex items-center gap-1.5 text-caption font-semibold ${
               isOnline ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-danger)]'
             }`}
           >
@@ -296,7 +296,7 @@ export function KitchenClient({
           )}
         </div>
 
-        <nav className="flex items-center gap-5 text-[13px]" aria-label="تصنيف الطلبات">
+        <nav className="flex items-center gap-5 text-label" aria-label="تصنيف الطلبات">
           {(['all', 'dinein', 'drivethru', 'walkin'] as const).map((t) => (
             <button
               key={t}
@@ -330,16 +330,16 @@ export function KitchenClient({
             <button
               type="button"
               onClick={startAll}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-[12px] font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
             >
               ⚡ بدء الكل ({pendingCount})
             </button>
           )}
           {/* UX-U15: مؤشر الذروة الحي */}
-          <span className="flex items-center gap-1.5 rounded-[7px] bg-[var(--color-primary-tint)] px-3 py-1.5 text-[12px] font-bold tabular-nums text-[var(--color-primary)]" aria-live="polite">
+          <span className="flex items-center gap-1.5 rounded-[7px] bg-[var(--color-primary-tint)] px-3 py-1.5 text-caption font-bold tabular-nums text-[var(--color-primary)]" aria-live="polite">
             قيد التحضير: {preparingCount}
           </span>
-          <span className="whitespace-nowrap font-mono text-[15px] tabular-nums text-[var(--color-text-muted)]" dir="ltr">
+          <span className="whitespace-nowrap font-mono text-body tabular-nums text-[var(--color-text-muted)]" dir="ltr">
             {time ?? '--:--'}
           </span>
           <button
@@ -388,7 +388,7 @@ export function KitchenClient({
           arrives silently. Ask for the one tap that unlocks it, and disappear
           the moment the context is running (or the cook muted the board). */}
       {soundOn && !audioReady && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-6 py-2 text-[12.5px] font-semibold text-[var(--color-warn)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-6 py-2 text-caption font-semibold text-[var(--color-warn)]">
           <span>صوت التنبيه ما يشتغل قبل أول لمسة — الطلب الأول ممكن يوصلك صامت.</span>
           <button
             type="button"
@@ -396,7 +396,7 @@ export function KitchenClient({
               ensureAudioReady();
               playChime();
             }}
-            className="min-h-[36px] rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-[12.5px] font-bold text-white"
+            className="min-h-[36px] rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
           >
             تفعيل الصوت
           </button>
@@ -412,7 +412,7 @@ export function KitchenClient({
           aria-label="طلبات الخدمة"
         >
           <div className="mb-2 flex items-center gap-2">
-            <h2 className="text-[13.5px] font-bold text-[var(--color-primary)]">
+            <h2 className="text-label font-bold text-[var(--color-primary)]">
               🔔 طلبات الخدمة
             </h2>
             <span className="rounded-full border border-[var(--color-primary)] px-2 py-0.5 text-caption font-bold tabular-nums text-[var(--color-primary)]">
@@ -426,10 +426,10 @@ export function KitchenClient({
                 className="flex min-w-[220px] shrink-0 items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-surface)] px-3.5 py-2.5"
               >
                 <div className="min-w-0">
-                  <p className="text-[13.5px] font-bold text-[var(--color-text)]">
+                  <p className="text-label font-bold text-[var(--color-text)]">
                     {r.type === 'waiter' ? 'طلب موظف' : 'طلب فاتورة'}
                   </p>
-                  <p className="text-[12px] font-semibold text-[var(--color-text-secondary)]">
+                  <p className="text-caption font-semibold text-[var(--color-text-secondary)]">
                     طاولة{' '}
                     <span dir="ltr" className="tabular-nums">
                       {String(r.tables?.number ?? '—').padStart(2, '0')}
@@ -439,7 +439,7 @@ export function KitchenClient({
                 <button
                   type="button"
                   onClick={() => void resolveServiceRequest(r.id)}
-                  className="min-h-[44px] shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-[12.5px] font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+                  className="min-h-[44px] shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
                 >
                   تم ✓
                 </button>
@@ -467,7 +467,7 @@ export function KitchenClient({
             type="button"
             onClick={() => setStage(s)}
             aria-pressed={stage === s}
-            className={`relative min-h-[48px] flex-1 text-[13px] font-bold transition-colors ${
+            className={`relative min-h-[48px] flex-1 text-label font-bold transition-colors ${
               stage === s ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'
             }`}
           >
@@ -499,8 +499,8 @@ export function KitchenClient({
         {sorted.length === 0 ? (
           <div className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-tertiary)]">
             <Inbox className="h-7 w-7" aria-hidden="true" />
-            <span className="mt-2 text-[13px]">بانتظار الطلبات…</span>
-            <span className="mt-1 text-[12px] opacity-70">الطلب الجديد يظهر هنا تلقائيًا</span>
+            <span className="mt-2 text-label">بانتظار الطلبات…</span>
+            <span className="mt-1 text-caption opacity-70">الطلب الجديد يظهر هنا تلقائيًا</span>
           </div>
         ) : (
           STAGE_COLUMNS.map(([columnStage, label]) => {
@@ -515,10 +515,10 @@ export function KitchenClient({
                 aria-label={label}
               >
                 <div className="flex items-center justify-between px-0.5">
-                  <h2 className="text-[15px] font-bold text-[var(--color-text-secondary)]">
+                  <h2 className="text-body font-bold text-[var(--color-text-secondary)]">
                     {label}
                   </h2>
-                  <span className="rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-[var(--color-text-tertiary)]">
+                  <span className="rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 py-0.5 text-caption font-bold tabular-nums text-[var(--color-text-tertiary)]">
                     {stageTickets.length}
                   </span>
                 </div>

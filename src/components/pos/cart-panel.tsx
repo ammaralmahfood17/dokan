@@ -79,7 +79,7 @@ export function CartPanel({
       <header className="shrink-0 border-b border-[var(--color-border)] px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-[20px] font-bold leading-7 text-[var(--color-text)]">
+            <h2 className="text-h2 font-bold leading-7 text-[var(--color-text)]">
               السلة
             </h2>
             <POSBadge variant={lines.length ? 'success' : 'neutral'}>
@@ -153,7 +153,7 @@ export function CartPanel({
           <p className="text-sm font-bold text-[var(--color-text-secondary)]">
             السلة فارغة
           </p>
-          <p className="max-w-[200px] text-[12.5px] leading-5 text-[var(--color-text-tertiary)]">
+          <p className="max-w-[200px] text-caption leading-5 text-[var(--color-text-tertiary)]">
             اضغط على أي صنف من القائمة لإضافته للطلب
           </p>
         </div>
@@ -202,10 +202,10 @@ export function CartPanel({
           </span>
         </div>
         <div className="flex items-baseline justify-between border-t border-[var(--color-border)] pt-3">
-          <span className="text-[16px] font-extrabold text-[var(--color-text)]">
+          <span className="text-body font-extrabold text-[var(--color-text)]">
             الإجمالي
           </span>
-          <span className="text-[16px] font-extrabold tabular-nums text-[var(--color-text)]" dir="ltr">
+          <span className="text-body font-extrabold tabular-nums text-[var(--color-text)]" dir="ltr">
             {formatMoney(subtotal, currency)}
           </span>
         </div>

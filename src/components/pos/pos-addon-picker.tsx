@@ -69,7 +69,7 @@ export function PosAddonPicker({
             const single = bounds.max === 1;
             return (
               <div key={group.id} role={single ? 'radiogroup' : 'group'} aria-label={group.name}>
-                <p className="mb-1 text-[12px] font-bold text-[var(--color-text-secondary)]">
+                <p className="mb-1 text-caption font-bold text-[var(--color-text-secondary)]">
                   {group.name}
                   {bounds.min >= 1 && <span className="ms-1 text-[var(--color-primary)]">(إلزامي)</span>}
                 </p>
@@ -128,7 +128,7 @@ export function PosAddonPicker({
           </Button>
         </div>
         {violation && (
-          <p role="alert" className="mt-2 text-center text-[12.5px] font-semibold text-[var(--color-danger)]">
+          <p role="alert" className="mt-2 text-center text-caption font-semibold text-[var(--color-danger)]">
             {violation.message}
           </p>
         )}

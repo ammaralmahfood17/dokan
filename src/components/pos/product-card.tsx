@@ -52,13 +52,13 @@ export function ProductCard({
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-2.5">
         <p
           data-pos-name
-          className="line-clamp-2 min-h-[2.5rem] text-[13px] font-semibold leading-5 text-[var(--color-text)]"
+          className="line-clamp-2 min-h-[2.5rem] text-label font-semibold leading-5 text-[var(--color-text)]"
         >
           {product.name}
         </p>
         <p
           data-pos-price
-          className="mt-auto text-[13px] font-bold tabular-nums text-[var(--color-primary)]"
+          className="mt-auto text-label font-bold tabular-nums text-[var(--color-primary)]"
         >
           {formatMoney(Number(product.price), currency)}
         </p>
