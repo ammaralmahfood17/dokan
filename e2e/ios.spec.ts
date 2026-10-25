@@ -41,10 +41,23 @@ test.describe('@webkit iOS', () => {
 
     const dialog = page.getByRole('dialog').first();
     await expect(dialog).toBeVisible({ timeout: 5_000 });
-    // The panel slides up over 240ms (--motion-modal). Measuring mid-flight
-    // reports a half-height overflow that does not exist — the first run of
-    // this test "failed" at bottom 992px on a 664px viewport for that reason.
-    await page.waitForTimeout(350);
+    // The panel slides up over 240ms (--motion-modal). Measuring mid-flight reports a
+    // half-height overflow that does not exist: this test failed at bottom 1305px on a
+    // 656px viewport, which is 656 + the panel still translated down by ~100%. A fixed
+    // 350ms sleep is not a synchronisation primitive — on a loaded CI runner the wall
+    // clock and the animation clock diverge, and the assertion measures a frame that
+    // never exists for a user. Wait for the animation itself to finish.
+    await page.waitForFunction(
+      () => {
+        const panel = document.querySelector('[role="dialog"] > div');
+        if (!panel) return false;
+        return panel.getAnimations().every((a) => a.playState === 'finished');
+      },
+      undefined,
+      { timeout: 5_000 }
+    );
+    // No arbitrary sleep after this point: the geometry below is measured once the
+    // animation has actually finished, so the assertion is about the resting layout.
 
     const geometry = await page.evaluate(() => {
       const overlay = document.querySelector<HTMLElement>('[role="dialog"]')!;
