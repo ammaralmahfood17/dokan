@@ -1,0 +1,3948 @@
+{
+  "meta": {
+    "project": "Dokan (dokanstore.xyz)",
+    "revision": "cdde148 (2026-10-24)",
+    "scope": "src/ — 296 TS/TSX + 1 CSS (globals.css, 801 lines), 18,044 lines of TSX",
+    "method": "static extraction (regex + brace-aware TS parse + real module graph), CSS read verbatim, and targeted verification in HeadlessChrome 145 against the compiled stylesheet (cascade, background-position, hover media wrapping). Counts are occurrences, not files.",
+    "date": "2026-10-25",
+    "confidence": "high on counts and file:line; 'usage_count' for components = number of source files importing the module",
+    "fix_pass": {
+      "date": "2026-10-25",
+      "branch": "design/debt-b1-correctness",
+      "commits": {
+        "B1": [
+          "6575999",
+          "89439da"
+        ],
+        "B2": [
+          "ea74611",
+          "01027a8"
+        ],
+        "B3": [
+          "5a3c430"
+        ],
+        "B4": [
+          "2c08de6",
+          "0270b22",
+          "e079ccf",
+          "8aee81e"
+        ],
+        "B5": [
+          "d2ed116"
+        ]
+      },
+      "gates": "tsc 0 · eslint 0 · vitest 526 · build 0 · check-touch-targets · check-focus-visible · check-rtl-logical · check-critical-css · check-js-budget · axe 0 violations on /, /terms, /privacy at 390/768/1280",
+      "status_counts": {
+        "fixed": 14,
+        "accepted": 5,
+        "partial": 1,
+        "documented": 1
+      },
+      "not_visually_verified": "Authenticated screens (dashboard greeting at text-h1, KDS badges at 12px) were converted by token math and class inventory, not by a logged-in screenshot pass — no credentials were used. The dashboard h1 is the only conversion above +2px."
+    }
+  },
+  "colors": {
+    "mode": "light-only",
+    "primary": [
+      {
+        "token": "--color-primary",
+        "value": "#7047EB",
+        "uses": 157,
+        "note": "5.54:1 with white text; 5.26:1 on --color-bg"
+      },
+      {
+        "token": "--color-primary-hover",
+        "value": "#6034DC",
+        "uses": 10
+      },
+      {
+        "token": "--color-primary-active",
+        "value": "#4E27BC",
+        "uses": 1
+      },
+      {
+        "token": "--color-primary-tint",
+        "value": "#F1ECFE",
+        "uses": 38,
+        "note": "primary text on it = 4.79:1"
+      },
+      {
+        "token": "--color-primary-tint-strong",
+        "value": "#E6DBFE",
+        "uses": 5,
+        "note": "glyph-only background (4.2:1 with primary text)"
+      }
+    ],
+    "secondary": [
+      {
+        "token": "--color-text-secondary",
+        "value": "#6B6F68",
+        "uses": 237,
+        "note": "the de-facto body/secondary ink"
+      },
+      {
+        "token": "--color-text-muted",
+        "value": "#64748B",
+        "uses": 84,
+        "note": "cool slate in an otherwise warm-neutral ramp; 4.34:1 on surface-sunken"
+      },
+      {
+        "token": "--color-text-tertiary",
+        "value": "#6B6F68",
+        "uses": 18,
+        "note": "byte-identical to --color-text-secondary"
+      },
+      {
+        "token": "--color-text-disabled",
+        "value": "#CBD5E1",
+        "uses": 0,
+        "note": "1.48:1 on white (disabled-only)"
+      },
+      {
+        "token": "--color-border",
+        "value": "rgba(20,20,15,0.08)",
+        "uses": 150,
+        "note": "divider hairline, 1.18:1 on white"
+      },
+      {
+        "token": "--color-border-strong",
+        "value": "rgba(20,20,15,0.14)",
+        "uses": 27
+      },
+      {
+        "token": "--color-border-control",
+        "value": "#767B74",
+        "uses": 1,
+        "note": "the only 3:1 control boundary, used by .input/.select/.textarea"
+      },
+      {
+        "token": "--color-surface-sunken",
+        "value": "#F1F5F9",
+        "uses": 45,
+        "note": "cool slate surface in a warm palette"
+      }
+    ],
+    "neutral": [
+      {
+        "token": "--color-bg",
+        "value": "#FAF9F6",
+        "uses": 63,
+        "note": "warm off-white"
+      },
+      {
+        "token": "--color-surface",
+        "value": "#FFFFFF",
+        "uses": 95
+      },
+      {
+        "token": "--color-text",
+        "value": "#1F2320",
+        "uses": 79
+      }
+    ],
+    "accent": [
+      {
+        "token": "brand-mark gradient (not a token)",
+        "value": "#E23B7B / #FF9B53 / #A244FF / #FF698F",
+        "uses": "mark only",
+        "note": "lives hardcoded in components/brand/dokan-mark.tsx and the OG image"
+      },
+      {
+        "token": "landing indigo (retired)",
+        "value": "#C7D2FE / rgba(99,102,241)",
+        "uses": "landing only",
+        "note": "not in @theme; contradicts the 'violet only, no decorative gradient' rule"
+      },
+      {
+        "token": "landing teal (retired)",
+        "value": "rgba(20,184,166,0.10)",
+        "uses": "landing only"
+      }
+    ],
+    "semantic": {
+      "success": [
+        {
+          "token": "--color-success",
+          "value": "#047857",
+          "uses": 35,
+          "note": "5.21:1 on success-tint"
+        },
+        {
+          "token": "--color-success-tint",
+          "value": "#ECFDF5",
+          "uses": 11
+        },
+        {
+          "token": "--color-success-hover",
+          "value": "#047857",
+          "uses": 0,
+          "note": "identical to base; no consumer"
+        }
+      ],
+      "warning": [
+        {
+          "token": "--color-warn",
+          "value": "#B45309",
+          "uses": 33,
+          "note": "4.58:1 on warn-tint"
+        },
+        {
+          "token": "--color-warn-tint",
+          "value": "#FEF3E2",
+          "uses": 17
+        },
+        {
+          "token": "--color-warn-hover",
+          "value": "#B45309",
+          "uses": 0,
+          "note": "identical to base; no consumer"
+        }
+      ],
+      "error": [
+        {
+          "token": "--color-danger",
+          "value": "#B91C1C",
+          "uses": 89,
+          "note": "5.68:1 on danger-tint"
+        },
+        {
+          "token": "--color-danger-tint",
+          "value": "#FEECEC",
+          "uses": 35
+        },
+        {
+          "token": "--color-danger-hover",
+          "value": "#B91C1C",
+          "uses": 0,
+          "note": "identical to base; no consumer"
+        }
+      ],
+      "info": [
+        {
+          "token": "--color-info",
+          "value": "#0369A1",
+          "uses": 7,
+          "note": "5.57:1 on info-tint"
+        },
+        {
+          "token": "--color-info-tint",
+          "value": "#F0F9FF",
+          "uses": 3
+        }
+      ]
+    },
+    "opacity": {
+      "distinct_steps": 13,
+      "usages": 51,
+      "values": [
+        "10",
+        "15",
+        "20",
+        "30",
+        "40",
+        "50",
+        "60",
+        "65",
+        "70",
+        "80",
+        "85",
+        "90",
+        "95"
+      ],
+      "top": [
+        {
+          "class": "border-[var(--color-danger)]/20",
+          "count": 6
+        },
+        {
+          "class": "bg-white/20",
+          "count": 6
+        },
+        {
+          "class": "bg-black/40",
+          "count": 6
+        },
+        {
+          "class": "bg-[var(--color-surface)]/95",
+          "count": 3
+        },
+        {
+          "class": "border-[var(--color-border)]/60",
+          "count": 3
+        }
+      ],
+      "note": "no opacity token scale exists; every step is chosen per call site"
+    },
+    "dark_mode": {
+      "present": false,
+      "evidence": "color-scheme: light declared (globals.css:22); no .dark selector, no prefers-color-scheme query, no --color-* override block",
+      "consequence": "components still carry dark-mode-shaped handoffs (bg-white/20 on tenant fills, text-white/85) but no token swaps"
+    },
+    "css_variables": {
+      "source": "src/app/globals.css",
+      "root": {
+        "--space-0-5": "2px",
+        "--space-1": "4px",
+        "--space-2": "8px",
+        "--space-3": "12px",
+        "--space-4": "16px",
+        "--space-5": "20px",
+        "--space-6": "24px",
+        "--space-8": "32px",
+        "--space-10": "40px",
+        "--space-12": "48px",
+        "--space-16": "64px",
+        "--space-20": "80px",
+        "--space-24": "96px",
+        "--motion-instant": "100ms",
+        "--motion-fast": "150ms",
+        "--motion-base": "200ms",
+        "--motion-modal": "240ms",
+        "--ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+        "--bottom-nav-h": "3.5rem"
+      },
+      "theme": {
+        "--color-primary": [
+          "#7047EB"
+        ],
+        "--color-primary-hover": [
+          "#6034DC"
+        ],
+        "--color-primary-active": [
+          "#4E27BC"
+        ],
+        "--color-primary-tint": [
+          "#F1ECFE"
+        ],
+        "--color-primary-tint-strong": [
+          "#E6DBFE"
+        ],
+        "--color-bg": [
+          "#FAF9F6"
+        ],
+        "--color-surface": [
+          "#FFFFFF"
+        ],
+        "--color-surface-sunken": [
+          "#F1F5F9"
+        ],
+        "--color-border": [
+          "rgba(20, 20, 15, 0.08)"
+        ],
+        "--color-border-strong": [
+          "rgba(20, 20, 15, 0.14)"
+        ],
+        "--color-border-control": [
+          "#767B74"
+        ],
+        "--color-text": [
+          "#1F2320"
+        ],
+        "--color-text-secondary": [
+          "#6B6F68"
+        ],
+        "--color-text-muted": [
+          "#64748B"
+        ],
+        "--color-text-disabled": [
+          "#CBD5E1"
+        ],
+        "--color-text-tertiary": [
+          "#6B6F68"
+        ],
+        "--color-success": [
+          "#047857"
+        ],
+        "--color-success-tint": [
+          "#ECFDF5"
+        ],
+        "--color-success-hover": [
+          "#047857"
+        ],
+        "--color-warn": [
+          "#B45309"
+        ],
+        "--color-warn-tint": [
+          "#FEF3E2"
+        ],
+        "--color-warn-hover": [
+          "#B45309"
+        ],
+        "--color-danger": [
+          "#B91C1C"
+        ],
+        "--color-danger-tint": [
+          "#FEECEC"
+        ],
+        "--color-danger-hover": [
+          "#B91C1C"
+        ],
+        "--color-info": [
+          "#0369A1"
+        ],
+        "--color-info-tint": [
+          "#F0F9FF"
+        ],
+        "--font-sans": [
+          "\"thmanyah sans\", ui-sans-serif, system-ui, sans-serif"
+        ],
+        "--font-display": [
+          "\"thmanyah sans\", ui-serif, serif"
+        ],
+        "--font-serif": [
+          "\"thmanyah sans\", ui-serif, serif"
+        ],
+        "--font-mono": [
+          "\"thmanyah sans\", ui-monospace, monospace"
+        ],
+        "--text-display": [
+          "clamp(2.5rem, 6vw, 4rem)"
+        ],
+        "--text-display--line-height": [
+          "1.25"
+        ],
+        "--text-display--font-weight": [
+          "800"
+        ],
+        "--text-h1": [
+          "clamp(1.5rem, 3vw, 1.75rem)"
+        ],
+        "--text-h1--line-height": [
+          "1.3"
+        ],
+        "--text-h1--font-weight": [
+          "700"
+        ],
+        "--text-h2": [
+          "clamp(1.125rem, 2vw, 1.25rem)"
+        ],
+        "--text-h2--line-height": [
+          "1.35"
+        ],
+        "--text-h2--font-weight": [
+          "700"
+        ],
+        "--text-body": [
+          "clamp(0.9375rem, 0.9vw + 0.75rem, 1rem)"
+        ],
+        "--text-body--line-height": [
+          "1.65"
+        ],
+        "--text-label": [
+          "0.8125rem"
+        ],
+        "--text-label--line-height": [
+          "1.5"
+        ],
+        "--text-label--font-weight": [
+          "600"
+        ],
+        "--text-caption": [
+          "0.75rem"
+        ],
+        "--text-caption--line-height": [
+          "1.5"
+        ],
+        "--container-reading": [
+          "45rem"
+        ],
+        "--container-app": [
+          "80rem"
+        ],
+        "--container-wide": [
+          "90rem"
+        ],
+        "--radius-sm": [
+          "6px"
+        ],
+        "--radius-md": [
+          "10px"
+        ],
+        "--radius-lg": [
+          "14px"
+        ],
+        "--radius-xl": [
+          "20px"
+        ],
+        "--radius-full": [
+          "999px"
+        ],
+        "--z-base": [
+          "0"
+        ],
+        "--z-sticky": [
+          "100"
+        ],
+        "--z-dropdown": [
+          "200"
+        ],
+        "--z-drawer": [
+          "300"
+        ],
+        "--z-modal-backdrop": [
+          "400"
+        ],
+        "--z-modal": [
+          "500"
+        ],
+        "--z-popover": [
+          "600"
+        ],
+        "--z-tooltip": [
+          "700"
+        ],
+        "--z-toast": [
+          "800"
+        ],
+        "--z-skip-link": [
+          "900"
+        ],
+        "--shadow-xs": [
+          "0 1px 2px rgba(15, 23, 42, 0.04)"
+        ],
+        "--shadow-lg": [
+          "0 10px 15px rgba(15, 23, 42, 0.06), 0 4px 6px rgba(15, 23, 42, 0.04)"
+        ],
+        "--shadow-focus": [
+          "0 0 0 4px color-mix(in srgb, var(--color-primary) 28%, transparent)"
+        ],
+        "--shadow-float": [
+          "0 8px 28px rgba(20, 20, 15, 0.10), 0 1px 3px rgba(20, 20, 15, 0.06)"
+        ]
+      }
+    },
+    "inconsistencies": [
+      "X-01 semantic -hover tokens are byte-identical to their base colours and unused (no hover state on semantic fills)",
+      "X-02 --color-text-tertiary duplicates --color-text-secondary (#6B6F68)",
+      "X-03 --color-text-muted (#64748B, cool slate) and --color-surface-sunken (#F1F5F9) sit off the warm neutral ramp",
+      "X-04 the landing ships indigo #C7D2FE plus indigo/teal radial gradients that are not tokens and are retired by DESIGN_SYSTEM.md",
+      "X-05 13 opacity steps with no token scale; border-[var(--color-border)]/60 double-composites an 8% alpha to ~4.8%",
+      "X-06 tenant colour is applied raw (text-white on primaryColor) in onboarding while the storefront resolves it through resolveLegibleFill",
+      "X-07 5 buttons try to repaint .btn-ghost with a Tailwind text colour; the unlayered .btn-ghost wins and the colour is dropped"
+    ]
+  },
+  "typography": {
+    "families": [
+      {
+        "token": "--font-sans",
+        "value": "\"thmanyah sans\", ui-sans-serif, system-ui, sans-serif",
+        "usage": "every screen (base body, 14px/1.5)"
+      },
+      {
+        "token": "--font-display",
+        "value": "\"thmanyah sans\", ui-serif, serif",
+        "usage": "all h1-h6 (semantic alias, same face)"
+      },
+      {
+        "token": "--font-serif",
+        "value": "\"thmanyah sans\", ui-serif, serif",
+        "usage": ".legal-prose (alias, same face)"
+      },
+      {
+        "token": "--font-mono",
+        "value": "\"thmanyah sans\", ui-monospace, monospace",
+        "usage": "23 uses as font-mono for numerals — resolves to the sans face, so 'mono' is a name with no monospace in it"
+      },
+      {
+        "token": "fallback (global-error.tsx)",
+        "value": "'thmanyah sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+        "usage": "error boundary that renders without the stylesheet"
+      },
+      {
+        "token": "print document",
+        "value": "system-ui, sans-serif",
+        "usage": "tables-client.tsx QR sheet (standalone HTML)"
+      }
+    ],
+    "loading": {
+      "self_hosted": true,
+      "file": "public/thmanyah.css (212 KB, woff2 inlined as data: URIs, attached after first paint)",
+      "faces": 2,
+      "weight_ranges": [
+        "400 600",
+        "700 800"
+      ],
+      "missing": "no 300/900 face; font-black would be synthesised (0 uses), font-medium 500 falls inside the 400-600 face"
+    },
+    "scale": [
+      {
+        "role": "text-display",
+        "token_value": "clamp(2.5rem, 6vw, 4rem)",
+        "line_height": 1.25,
+        "weight": 800,
+        "uses": 0
+      },
+      {
+        "role": "text-h1",
+        "token_value": "clamp(1.5rem, 3vw, 1.75rem)",
+        "line_height": 1.3,
+        "weight": 700,
+        "uses": 0
+      },
+      {
+        "role": "text-h2",
+        "token_value": "clamp(1.125rem, 2vw, 1.25rem)",
+        "line_height": 1.35,
+        "weight": 700,
+        "uses": 2
+      },
+      {
+        "role": "text-body",
+        "token_value": "clamp(0.9375rem, 0.9vw + 0.75rem, 1rem)",
+        "line_height": 1.65,
+        "weight": null,
+        "uses": 1
+      },
+      {
+        "role": "text-label",
+        "token_value": "0.8125rem",
+        "line_height": 1.5,
+        "weight": 600,
+        "uses": 5
+      },
+      {
+        "role": "text-caption",
+        "token_value": "0.75rem",
+        "line_height": 1.5,
+        "weight": null,
+        "uses": 121
+      }
+    ],
+    "legacy_scale_in_use": [
+      {
+        "class": "text-sm",
+        "px": 14,
+        "line_height_tw": "20px",
+        "uses": 152
+      },
+      {
+        "class": "text-xs",
+        "px": 12,
+        "line_height_tw": "16px",
+        "uses": 135
+      },
+      {
+        "class": "text-base",
+        "px": 16,
+        "uses": 16
+      },
+      {
+        "class": "text-lg",
+        "px": 18,
+        "uses": 21
+      },
+      {
+        "class": "text-xl",
+        "px": 20,
+        "uses": 15
+      },
+      {
+        "class": "text-2xl",
+        "px": 24,
+        "uses": 9
+      },
+      {
+        "class": "text-4xl",
+        "px": 36,
+        "uses": 1
+      }
+    ],
+    "adoption": {
+      "total_font_size_declarations": 584,
+      "role_tokens": 129,
+      "role_tokens_pct": 22,
+      "legacy_tailwind": 349,
+      "legacy_pct": 60,
+      "arbitrary_px": 106,
+      "arbitrary_pct": 18
+    },
+    "outliers": [
+      {
+        "value": "13px",
+        "uses": 26,
+        "files": [
+          "src/components/dashboard/app-sidebar.tsx (4)",
+          "src/components/dashboard/kitchen/kitchen-ticket.tsx (4)",
+          "src/app/dashboard/kitchen/kitchen-client.tsx (3)",
+          "src/app/dashboard/pos/pos-client.tsx (2)"
+        ]
+      },
+      {
+        "value": "12.5px",
+        "uses": 21,
+        "files": [
+          "src/app/dashboard/kitchen/kitchen-client.tsx (4)",
+          "src/app/dashboard/page.tsx (2)",
+          "src/components/menu/cart-sheet.tsx (2)"
+        ]
+      },
+      {
+        "value": "12px (arbitrary, duplicates text-caption/text-xs)",
+        "uses": 20,
+        "files": [
+          "src/app/dashboard/kitchen/kitchen-client.tsx (5)",
+          "src/components/dashboard/kpi-cards.tsx (4)"
+        ]
+      },
+      {
+        "value": "14.5px",
+        "uses": 7,
+        "files": [
+          "charts + product cards"
+        ]
+      },
+      {
+        "value": "15px",
+        "uses": 7
+      },
+      {
+        "value": "14px (arbitrary)",
+        "uses": 6
+      },
+      {
+        "value": "13.5px",
+        "uses": 4
+      },
+      {
+        "value": "26px",
+        "uses": 4,
+        "files": [
+          "src/components/dashboard/kpi-cards.tsx"
+        ]
+      },
+      {
+        "value": "15.5px / 16px / 17px / 18px / 20px / 22px",
+        "uses": 11
+      },
+      {
+        "value": "11.5px",
+        "uses": 1,
+        "files": [
+          "src/app/globals.css:306 (.chip-addon) — breaks the 12px Arabic floor and is invisible to the tsx-only guard"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "class": "font-bold",
+        "value": 700,
+        "uses": 217
+      },
+      {
+        "class": "font-semibold",
+        "value": 600,
+        "uses": 142
+      },
+      {
+        "class": "font-extrabold",
+        "value": 800,
+        "uses": 10
+      },
+      {
+        "class": "font-medium",
+        "value": 500,
+        "uses": 8
+      },
+      {
+        "class": "font-normal",
+        "value": 400,
+        "uses": 5
+      }
+    ],
+    "line_heights": {
+      "body_base": "1.5 (14px base, dashboard)",
+      "storefront": "1.6 (16px, customer subtree)",
+      "role_body": "1.65 (Arabic ascenders/diacritics)",
+      "utility_overrides": {
+        "leading-relaxed": 12,
+        "leading-tight": 5,
+        "leading-none": 4,
+        "leading-[1.4]": 1,
+        "leading-[1.55]": 1
+      }
+    },
+    "responsive_typography": [
+      "clamp() on display/h1/h2/body (viewport-driven, not breakpoint-driven)",
+      "h1-h4 base sizes are fixed rem (globals.css:245-248), overridden only by .page-header h1",
+      "@media (pointer: coarse) raises .input/.select/.textarea to 16px (iOS zoom guard)"
+    ]
+  },
+  "spacing": {
+    "declared_scale_px": [
+      2,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      32,
+      40,
+      48,
+      64,
+      80,
+      96
+    ],
+    "declared_token_consumers": 0,
+    "note": "--space-* have zero var() consumers; the rendered rhythm comes from Tailwind utilities",
+    "utility_frequency": [
+      {
+        "utility": "gap",
+        "uses": 323,
+        "top_steps": {
+          "2": 112,
+          "3": 72,
+          "1": 58,
+          "1.5": 40,
+          "4": 16,
+          "2.5": 12
+        }
+      },
+      {
+        "utility": "px",
+        "uses": 229,
+        "top_steps": {
+          "3": 91,
+          "4": 75,
+          "2": 20,
+          "2.5": 14,
+          "6": 11
+        }
+      },
+      {
+        "utility": "py",
+        "uses": 190,
+        "top_steps": {
+          "2.5": 44,
+          "2": 42,
+          "3": 26,
+          "0.5": 24,
+          "10": 12
+        }
+      },
+      {
+        "utility": "mb",
+        "uses": 166,
+        "top_steps": {
+          "3": 44,
+          "4": 36,
+          "6": 22,
+          "2": 18
+        }
+      },
+      {
+        "utility": "mt",
+        "uses": 159,
+        "top_steps": {
+          "1": 37,
+          "2": 31,
+          "3": 22,
+          "0.5": 20
+        }
+      },
+      {
+        "utility": "p",
+        "uses": 80,
+        "top_steps": {
+          "4": 28,
+          "3": 16,
+          "2": 11,
+          "6": 9
+        }
+      },
+      {
+        "utility": "space-y",
+        "uses": 45,
+        "top_steps": {
+          "4": 12,
+          "2": 11,
+          "3": 9
+        }
+      }
+    ],
+    "off_grid": [
+      {
+        "step": "2px (…-0.5)",
+        "count": 54,
+        "note": "legal: --space-0-5 exists"
+      },
+      {
+        "step": "6px (…-1.5)",
+        "count": 79,
+        "note": "no token; breaks the 'multiples of 4' claim in DESIGN_SYSTEM.md:104"
+      },
+      {
+        "step": "10px (…-2.5)",
+        "count": 77,
+        "note": "no token"
+      },
+      {
+        "step": "14px (…-3.5)",
+        "count": 9
+      }
+    ],
+    "arbitrary_values": [
+      "ms-[30px] ×2",
+      "pb-[env(safe-area-inset-bottom)] ×1"
+    ],
+    "containers": [
+      {
+        "name": ".page",
+        "value": "max-width: 1120px",
+        "file": "globals.css:507",
+        "note": "hardcoded, not a token"
+      },
+      {
+        "name": ".page-wide",
+        "value": "max-width: var(--container-wide) = 1440px",
+        "file": "globals.css:514"
+      },
+      {
+        "name": ".menu-shell",
+        "value": "480px → 760px @768 → 960px @1024",
+        "file": "globals.css:280-292",
+        "note": "the one width source for the customer menu"
+      },
+      {
+        "name": "--container-reading",
+        "value": "45rem (720px)",
+        "consumers": 0
+      },
+      {
+        "name": "--container-app",
+        "value": "80rem (1280px)",
+        "consumers": 0
+      },
+      {
+        "name": ".split-pane",
+        "value": "1fr 380px, stacks below 1024",
+        "file": "globals.css:765"
+      },
+      {
+        "name": "utility max-w-*",
+        "values": {
+          "max-w-sm": 11,
+          "max-w-lg": 8,
+          "max-w-md": 7,
+          "max-w-6xl": 5,
+          "max-w-xs": 4,
+          "max-w-5xl": 3,
+          "max-w-3xl": 3
+        }
+      }
+    ],
+    "grid": {
+      "shared_system": null,
+      "templates_used": 43,
+      "distinct_custom_templates": [
+        "[minmax(0,1fr)_360px] ×2",
+        "[repeat(auto-fill,minmax(140px,1fr))] ×2",
+        "[minmax(0,1fr)_7rem_2.75rem]",
+        "[1.4fr_1fr]",
+        "[repeat(auto-fill,minmax(160px,1fr))]",
+        "[1.1fr_1fr]"
+      ],
+      "common": {
+        "grid-cols-2": 18,
+        "grid-cols-3": 10,
+        "grid-cols-4": 5,
+        "grid-cols-1": 2
+      },
+      "gutters": "gap-2/3/4 (8/12/16px); each grid sets its own, no gutter variable is declared"
+    },
+    "breakpoints": [
+      {
+        "name": "sm",
+        "min_width": 640,
+        "source": "Tailwind default"
+      },
+      {
+        "name": "md",
+        "min_width": 768,
+        "source": "Tailwind default"
+      },
+      {
+        "name": "lg",
+        "min_width": 1024,
+        "source": "Tailwind default"
+      },
+      {
+        "name": "xl",
+        "min_width": 1280,
+        "source": "Tailwind default"
+      },
+      {
+        "name": "custom max-width 639",
+        "source": "globals.css:682 (.page, .card-body, .card-header, .btn-lg, .section-title, .content-area)"
+      },
+      {
+        "name": "custom max-width 1023",
+        "source": "globals.css:768 (.split-pane)"
+      },
+      {
+        "name": "custom min-width 768/1024/1280",
+        "source": "globals.css:287,290,515,665,675"
+      }
+    ],
+    "breakpoint_usage": {
+      "md:hidden": 7,
+      "lg:grid-cols-2": 6,
+      "lg:hidden": 5,
+      "sm:items-center": 5,
+      "sm:py-20": 4,
+      "sm:grid-cols-2": 4,
+      "lg:grid-cols-3": 4,
+      "sm:p-4": 4,
+      "sm:max-h-[85vh]": 4
+    },
+    "z_index": {
+      "ladder": {
+        "--z-base": 0,
+        "--z-sticky": 100,
+        "--z-dropdown": 200,
+        "--z-drawer": 300,
+        "--z-modal-backdrop": 400,
+        "--z-modal": 500,
+        "--z-popover": 600,
+        "--z-tooltip": 700,
+        "--z-toast": 800,
+        "--z-skip-link": 900
+      },
+      "usage": {
+        "z-[var(--z-sticky)]": 13,
+        "z-[var(--z-modal)]": 7,
+        "z-[var(--z-drawer)]": 5,
+        "z-[var(--z-toast)]": 2,
+        "z-10": 2,
+        "z-[var(--z-skip-link)]": 1,
+        "z-auto": 1,
+        "z-[var(--z-modal-backdrop)]": 1
+      },
+      "purpose": "sticky headers < modal backdrop < sheet/modal < toast < skip link"
+    },
+    "radii": {
+      "tokens": {
+        "--radius-sm": "6px",
+        "--radius-md": "10px",
+        "--radius-lg": "14px",
+        "--radius-xl": "20px",
+        "--radius-full": "999px"
+      },
+      "usage": {
+        "rounded-[var(--radius-md)]": 107,
+        "rounded-full": 103,
+        "rounded (4px, off-scale)": 33,
+        "rounded-[10px] (=radius-md)": 23,
+        "rounded-[var(--radius-lg)]": 14,
+        "rounded-xl (Tailwind 12px, not the token!)": 13,
+        "rounded-lg (8px)": 7,
+        "rounded-[6px] (=radius-sm)": 7,
+        "rounded-[7px]": 5,
+        "rounded-[4px]": 5,
+        "rounded-[14px] (=radius-lg)": 2,
+        "rounded-[12px]": 1,
+        "rounded-md (6px)": 1
+      }
+    },
+    "rtl_issues": [
+      {
+        "issue": "physical margin/padding",
+        "count": 0,
+        "note": "clean — enforced by scripts/check-rtl-logical.mjs on added lines"
+      },
+      {
+        "issue": "physical border side",
+        "count": 1,
+        "where": "src/components/ui/skeleton.tsx:30 border-l (sidebar skeleton)"
+      },
+      {
+        "issue": "literal dir=ltr",
+        "count": 89,
+        "where": "41 files; analytics-client, kitchen-client, project-admin-actions, tables-client, kpi-cards …"
+      },
+      {
+        "issue": "physical translate for direction",
+        "count": 2,
+        "where": "src/components/ui/toggle.tsx:53 (translate-x + rtl: override), src/components/dashboard/app-sidebar.tsx:186 (translate-x-full against start-0)"
+      },
+      {
+        "issue": "invalid logical value in CSS",
+        "count": 1,
+        "where": "src/app/globals.css:432 background-position: start … (dropped; chevron lands top-left in RTL)"
+      },
+      {
+        "issue": "directional icon without flip rule",
+        "count": 2,
+        "where": "src/app/reset-password/page.tsx:96 ArrowLeft used for 'back'; checklist.tsx:75 ChevronLeft used for 'next'"
+      },
+      {
+        "issue": "negative letter-spacing",
+        "count": 0,
+        "note": "clean"
+      },
+      {
+        "issue": "logical utilities in use",
+        "counts": {
+          "ms-": 10,
+          "me-": 1,
+          "ps-": 5,
+          "pe-": 7,
+          "start-": 10,
+          "end-": 13,
+          "text-start/end": 17,
+          "border-s/e": 2
+        }
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "path": "src/components/ui/button.tsx",
+      "kind": "ui",
+      "props_type": "ButtonProps (extends ButtonHTMLAttributes<HTMLButtonElement>)",
+      "props": {
+        "variant?": "'primary' | 'secondary' | 'ghost' | 'danger'",
+        "size?": "'sm' | 'md' | 'lg'",
+        "block?": "boolean",
+        "asChild?": "boolean",
+        "isLoading?": "boolean"
+      },
+      "variants": [
+        {
+          "name": "Variant",
+          "values": [
+            "primary",
+            "secondary",
+            "ghost",
+            "danger"
+          ]
+        },
+        {
+          "name": "Size",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        }
+      ],
+      "usage_count": 26,
+      "lines": 103,
+      "internal_sizing": [
+        "h-4",
+        "w-4"
+      ],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "SectionLoading",
+      "path": "src/components/ui/section-loading.tsx",
+      "kind": "ui",
+      "props_type": null,
+      "props": {},
+      "variants": [],
+      "usage_count": 11,
+      "lines": 24,
+      "internal_sizing": [
+        "h-7",
+        "w-40",
+        "h-4",
+        "w-64",
+        "h-24",
+        "h-32"
+      ],
+      "internal_spacing": [
+        "mb-6",
+        "mt-2",
+        "gap-3.5",
+        "gap-4"
+      ],
+      "component_dependencies": [
+        "src/components/ui/skeleton.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "Modal",
+      "path": "src/components/ui/modal.tsx",
+      "kind": "ui",
+      "props_type": "ModalProps",
+      "props": {
+        "title": "string",
+        "children": "ReactNode",
+        "onClose": "() => void"
+      },
+      "variants": [],
+      "usage_count": 9,
+      "lines": 159,
+      "internal_sizing": [
+        "max-h-dvh",
+        "w-full",
+        "max-w-md",
+        "text-sm",
+        "h-4",
+        "w-4"
+      ],
+      "internal_spacing": [
+        "pb-safe-bottom",
+        "px-4",
+        "py-3",
+        "p-4"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "SectionError",
+      "path": "src/components/dashboard/section-error.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "error": "Error & { digest?: string }",
+        "reset": "() => void"
+      },
+      "variants": [],
+      "usage_count": 7,
+      "lines": 38,
+      "internal_sizing": [
+        "min-h-[50vh]",
+        "text-center",
+        "h-12",
+        "w-12",
+        "text-lg",
+        "text-sm",
+        "h-4",
+        "w-4"
+      ],
+      "internal_spacing": [
+        "gap-4",
+        "p-6"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "EmptyState",
+      "path": "src/components/ui/empty-state.tsx",
+      "kind": "ui",
+      "props_type": "EmptyStateProps",
+      "props": {
+        "icon?": "ReactNode",
+        "title": "string",
+        "description?": "string",
+        "action?": "ReactNode",
+        "className?": "string"
+      },
+      "variants": [],
+      "usage_count": 6,
+      "lines": 39,
+      "internal_sizing": [
+        "text-center",
+        "text-base",
+        "max-w-[260px]",
+        "text-sm"
+      ],
+      "internal_spacing": [
+        "py-10",
+        "mb-4",
+        "mb-2",
+        "mb-5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "Toggle",
+      "path": "src/components/ui/toggle.tsx",
+      "kind": "ui",
+      "props_type": "ToggleProps",
+      "props": {
+        "checked": "boolean",
+        "onChange": "(value: boolean) => void",
+        "disabled?": "boolean",
+        "id?": "string",
+        "aria-label?": "string"
+      },
+      "variants": [],
+      "usage_count": 6,
+      "lines": 59,
+      "internal_sizing": [
+        "h-[28px]",
+        "w-[52px]",
+        "h-[24px]",
+        "w-[24px]"
+      ],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "CartSheet",
+      "path": "src/components/menu/cart-sheet.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "open": "boolean",
+        "orderingEnabled?": "boolean",
+        "lines": "CartLine[]",
+        "currency": "string",
+        "orderNotes": "string",
+        "onOrderNotesChange": "(v: string) => void",
+        "onQty": "(key: string, delta: number) => void",
+        "onEdit": "(line: CartLine) => void",
+        "submitting": "boolean",
+        "orderError": "string | null",
+        "onRetry": "() => void",
+        "onPlaceOrder": "() => void",
+        "onClose": "() => void"
+      },
+      "variants": [],
+      "usage_count": 4,
+      "lines": 171,
+      "internal_sizing": [
+        "text-sm",
+        "text-xs",
+        "h-4",
+        "w-4",
+        "text-center",
+        "text-caption",
+        "min-h-[44px]",
+        "min-w-[44px]"
+      ],
+      "internal_spacing": [
+        "mb-4",
+        "gap-2",
+        "mt-1",
+        "gap-1",
+        "mx-auto",
+        "space-y-3",
+        "pb-3",
+        "mt-0.5"
+      ],
+      "component_dependencies": [
+        "src/components/menu/sheet.tsx",
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "ProductPickerSheet",
+      "path": "src/components/menu/product-picker-sheet.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "picker": "ProductWithOptions",
+        "groups": "ProductOptionGroup[]",
+        "selectedOptionIds": "string[]",
+        "total": "number",
+        "currency": "string",
+        "notes": "string",
+        "onNotesChange": "(value: string) => void",
+        "onToggleQuickNote": "(note: string) => void",
+        "onToggleOption": "(group: ProductOptionGroup, choiceId: string) => void",
+        "violation": "{ message: string } | null",
+        "quantity": "number",
+        "maxQuantity": "number",
+        "onQuantityChange": "(next: number) => void",
+        "onConfirm": "() => void",
+        "onClose": "() => void"
+      },
+      "variants": [],
+      "usage_count": 4,
+      "lines": 217,
+      "internal_sizing": [
+        "text-sm",
+        "text-caption",
+        "text-[12.5px]",
+        "h-11",
+        "w-11",
+        "h-4",
+        "w-4",
+        "text-center"
+      ],
+      "internal_spacing": [
+        "mb-3",
+        "gap-2",
+        "px-3",
+        "mb-4",
+        "space-y-4",
+        "px-2",
+        "py-0.5",
+        "space-y-2"
+      ],
+      "component_dependencies": [
+        "src/components/menu/sheet.tsx",
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "Sheet",
+      "path": "src/components/menu/sheet.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "title": "string",
+        "children": "ReactNode",
+        "onClose": "() => void"
+      },
+      "variants": [],
+      "usage_count": 4,
+      "lines": 142,
+      "internal_sizing": [
+        "max-h-dvh",
+        "w-full",
+        "max-w-lg",
+        "h-4",
+        "w-4",
+        "text-sm",
+        "min-h-[44px]",
+        "min-w-[44px]"
+      ],
+      "internal_spacing": [
+        "pb-safe-bottom",
+        "px-4",
+        "py-3",
+        "gap-2",
+        "mx-auto",
+        "p-4"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "PullToRefresh",
+      "path": "src/components/ui/pull-to-refresh.tsx",
+      "kind": "ui",
+      "props_type": "inline",
+      "props": {
+        "onRefresh": "() => void",
+        "children": "ReactNode",
+        "disabled?": "boolean"
+      },
+      "variants": [],
+      "usage_count": 4,
+      "lines": 104,
+      "internal_sizing": [
+        "h-4",
+        "w-4",
+        "text-[12px]"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "py-2"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "OfflineBanner",
+      "path": "src/components/ui/offline-banner.tsx",
+      "kind": "ui",
+      "props_type": "inline",
+      "props": {
+        "placement?": "'top' | 'bottom'",
+        "aboveNav?": "boolean"
+      },
+      "variants": [],
+      "usage_count": 3,
+      "lines": 38,
+      "internal_sizing": [
+        "text-[12.5px]",
+        "text-white",
+        "h-4",
+        "w-4"
+      ],
+      "internal_spacing": [
+        "pb-safe-bottom",
+        "gap-2",
+        "px-4",
+        "py-2"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "Skeleton",
+      "path": "src/components/ui/skeleton.tsx",
+      "kind": "ui",
+      "props_type": "React.HTMLAttributes<HTMLDivElement>",
+      "props": {},
+      "variants": [],
+      "usage_count": 3,
+      "lines": 123,
+      "internal_sizing": [
+        "h-4",
+        "w-full",
+        "h-10",
+        "w-10",
+        "h-3",
+        "min-h-dvh",
+        "h-8",
+        "w-8"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "px-4",
+        "p-4",
+        "py-3",
+        "mb-6",
+        "gap-3",
+        "mx-auto",
+        "mb-5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "StatusChip",
+      "path": "src/components/ui/status-chip.tsx",
+      "kind": "ui",
+      "props_type": "inline",
+      "props": {
+        "status": "string",
+        "className?": "string"
+      },
+      "variants": [
+        {
+          "name": "tone (via ORDER_STATUS_TONES)",
+          "values": [
+            "pending",
+            "preparing",
+            "ready",
+            "delivered",
+            "cancelled"
+          ]
+        }
+      ],
+      "usage_count": 3,
+      "lines": 48,
+      "internal_sizing": [
+        "text-xs",
+        "text-muted",
+        "text-secondary"
+      ],
+      "internal_spacing": [
+        "px-2.5",
+        "py-0.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "DokanCredit",
+      "path": "src/components/brand/dokan-credit.tsx",
+      "kind": "brand",
+      "props_type": "inline",
+      "props": {
+        "className?": "string"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 33,
+      "internal_sizing": [
+        "min-h-11",
+        "text-caption"
+      ],
+      "internal_spacing": [
+        "gap-1"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "DokanMark",
+      "path": "src/components/brand/dokan-mark.tsx",
+      "kind": "brand",
+      "props_type": "inline",
+      "props": {
+        "className?": "string; label?: string"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 78,
+      "internal_sizing": [],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "ImageUploader",
+      "path": "src/components/dashboard/products/image-uploader.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string",
+        "imageUrl": "string",
+        "onImageUrlChange": "(url: string) => void",
+        "productName?": "string"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 197,
+      "internal_sizing": [
+        "h-6",
+        "w-6",
+        "text-caption",
+        "h-28",
+        "w-28",
+        "min-h-[44px]",
+        "min-w-[44px]",
+        "text-white"
+      ],
+      "internal_spacing": [
+        "mt-1.5",
+        "p-6",
+        "mb-2",
+        "mt-0.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "ProductCard",
+      "path": "src/components/dashboard/products/product-card.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "product": "ProductWithOptions",
+        "currency": "string",
+        "bulkMode": "boolean",
+        "selected": "boolean",
+        "onOpen": "() => void",
+        "onToggleSelect": "() => void",
+        "onToggleAvailability": "() => void",
+        "toggling?": "boolean"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 169,
+      "internal_sizing": [
+        "text-caption",
+        "w-full",
+        "text-sm",
+        "text-start",
+        "h-full",
+        "h-7",
+        "w-7",
+        "h-11"
+      ],
+      "internal_spacing": [
+        "px-2",
+        "py-0.5",
+        "p-3",
+        "mt-0.5",
+        "mt-1",
+        "mt-2",
+        "gap-1",
+        "gap-2"
+      ],
+      "component_dependencies": [
+        "src/components/ui/toggle.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "QrReprintBanner",
+      "path": "src/components/dashboard/qr-reprint-banner.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "onDismiss": "() => void"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 54,
+      "internal_sizing": [
+        "h-5",
+        "w-5",
+        "text-[12px]",
+        "text-white",
+        "min-w-0",
+        "text-[13px]",
+        "leading-6",
+        "h-11"
+      ],
+      "internal_spacing": [
+        "mb-4",
+        "gap-3",
+        "px-4",
+        "py-3",
+        "mt-0.5"
+      ],
+      "component_dependencies": [],
+      "has_test": true
+    },
+    {
+      "name": "LegalPage",
+      "path": "src/components/legal-page.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "title": "string",
+        "updatedAt": "string",
+        "sections": "{ heading: string; body: string[] }[]"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 78,
+      "internal_sizing": [
+        "min-h-[44px]",
+        "text-sm",
+        "max-w-3xl",
+        "text-base",
+        "min-h-dvh",
+        "h-8",
+        "w-8",
+        "text-white"
+      ],
+      "internal_spacing": [
+        "mx-auto",
+        "px-4",
+        "mt-2",
+        "mt-6",
+        "py-3",
+        "gap-2",
+        "gap-3",
+        "py-10"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "MenuProductRow",
+      "path": "src/components/menu/product-card.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "product": "MenuProduct",
+        "currency": "string",
+        "isFirst": "boolean",
+        "lastAdded": "boolean",
+        "quantity": "number",
+        "displayName": "string",
+        "onQuickAdd": "(p: MenuProduct) => void",
+        "onAddWithChoice": "(p, choiceId) => void",
+        "onDecrement": "(p: MenuProduct) => void"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 196,
+      "internal_sizing": [
+        "h-11",
+        "w-11",
+        "text-caption",
+        "h-5",
+        "w-5",
+        "text-white",
+        "min-w-0",
+        "h-3"
+      ],
+      "internal_spacing": [
+        "px-3",
+        "px-2",
+        "gap-1",
+        "px-2.5",
+        "py-1",
+        "py-0.5",
+        "pt-2.5",
+        "pt-3"
+      ],
+      "component_dependencies": [],
+      "has_test": true
+    },
+    {
+      "name": "Unavailable",
+      "path": "src/components/menu/unavailable.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "kind": "'store' | 'table'"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 33,
+      "internal_sizing": [
+        "min-h-dvh",
+        "text-center",
+        "text-lg",
+        "text-sm"
+      ],
+      "internal_spacing": [
+        "gap-3",
+        "px-6"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "CartPanel",
+      "path": "src/components/pos/cart-panel.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "lines": "PosLine[]",
+        "products": "(Product & { option_groups?: { id: string }[] })[]",
+        "currency": "string",
+        "type": "OrderType",
+        "onTypeChange": "(t: OrderType) => void",
+        "notes": "string",
+        "onNotesChange": "(v: string) => void",
+        "onClear": "() => void",
+        "onRepeat": "() => void",
+        "repeatLoading": "boolean",
+        "onIncrement": "(key: string) => void",
+        "onDecrement": "(key: string) => void",
+        "onRemove": "(key: string) => void",
+        "onSetQuantity": "(key: string, qty: number) => void",
+        "onAddQuantity": "(key: string, qty: number) => void",
+        "onSubmit": "() => void",
+        "submitting": "boolean",
+        "className?": "string"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 261,
+      "internal_sizing": [
+        "text-sm",
+        "min-h-[44px]",
+        "min-h-0",
+        "h-11",
+        "h-4",
+        "w-4",
+        "text-center",
+        "h-12"
+      ],
+      "internal_spacing": [
+        "px-4",
+        "gap-2",
+        "gap-1",
+        "gap-1.5",
+        "px-2.5",
+        "py-3",
+        "mt-3",
+        "p-1"
+      ],
+      "component_dependencies": [
+        "src/components/pos/cart-line-item.tsx",
+        "src/components/pos/checkout-button.tsx",
+        "src/components/pos/pos-badge.tsx",
+        "src/components/ui/modal.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "ProductCard",
+      "path": "src/components/pos/product-card.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "product": "Product",
+        "currency": "string",
+        "onSelect": "(p: Product) => void",
+        "className?": "string"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 69,
+      "internal_sizing": [
+        "w-full",
+        "text-[13px]",
+        "text-start",
+        "min-h-[44px]",
+        "min-w-0",
+        "min-h-[2.5rem]",
+        "leading-5"
+      ],
+      "internal_spacing": [
+        "gap-1",
+        "p-2.5",
+        "mt-auto"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "CreateProjectForm",
+      "path": "src/components/project-admin-actions.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string",
+        "projectName": "string",
+        "deletedAt": "string | null"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 461,
+      "internal_sizing": [
+        "text-xs",
+        "h-9",
+        "leading-relaxed",
+        "min-h-[80px]",
+        "text-sm",
+        "h-3.5",
+        "w-3.5",
+        "min-h-[60px]"
+      ],
+      "internal_spacing": [
+        "gap-1",
+        "space-y-4",
+        "py-2",
+        "gap-2",
+        "mb-6",
+        "mb-3",
+        "gap-3",
+        "my-store"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/modal.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "ResendConfirmationButton",
+      "path": "src/components/resend-confirmation-button.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "email": "string",
+        "className?": "string"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 75,
+      "internal_sizing": [
+        "min-h-[44px]",
+        "text-sm",
+        "text-[13px]",
+        "leading-6"
+      ],
+      "internal_spacing": [
+        "px-3",
+        "mt-1"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "FilterPill",
+      "path": "src/components/ui/filter-pill.tsx",
+      "kind": "ui",
+      "props_type": "ButtonHTMLAttributes<HTMLButtonElement> & { active: boolean }",
+      "props": {
+        "active": "boolean"
+      },
+      "variants": [],
+      "usage_count": 2,
+      "lines": 41,
+      "internal_sizing": [
+        "min-h-[44px]",
+        "text-[13px]",
+        "text-white"
+      ],
+      "internal_spacing": [
+        "px-4"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "InstallPrompt",
+      "path": "src/components/ui/install-prompt.tsx",
+      "kind": "ui",
+      "props_type": null,
+      "props": {},
+      "variants": [],
+      "usage_count": 2,
+      "lines": 144,
+      "internal_sizing": [
+        "h-11",
+        "h-4",
+        "w-4",
+        "max-w-md",
+        "min-w-0",
+        "text-[13px]",
+        "text-caption",
+        "text-[12.5px]"
+      ],
+      "internal_spacing": [
+        "mx-auto",
+        "gap-3",
+        "p-3",
+        "gap-1.5",
+        "px-3.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "AppSidebar",
+      "path": "src/components/dashboard/app-sidebar.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectName": "string",
+        "role": "StaffRole"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 293,
+      "internal_sizing": [
+        "h-4",
+        "w-4",
+        "text-caption",
+        "w-full",
+        "h-14",
+        "text-[13px]",
+        "h-7",
+        "w-7"
+      ],
+      "internal_spacing": [
+        "px-3",
+        "gap-1",
+        "gap-3",
+        "py-2.5",
+        "space-y-0.5",
+        "p-2",
+        "ms-auto",
+        "py-3"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "ChecklistSection",
+      "path": "src/components/dashboard/checklist.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "checklist": "ChecklistItem[]",
+        "doneCount": "number",
+        "allDone": "boolean"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 82,
+      "internal_sizing": [
+        "text-sm",
+        "text-center",
+        "h-12",
+        "w-12",
+        "h-6",
+        "w-6",
+        "text-base",
+        "min-h-[44px]"
+      ],
+      "internal_spacing": [
+        "mb-8",
+        "mb-3",
+        "gap-2",
+        "py-2",
+        "mt-2",
+        "px-6",
+        "space-y-2"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "FloorPlan",
+      "path": "src/components/dashboard/floor-plan.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string",
+        "tables": "Table[]",
+        "board": "TableBoardRow[]",
+        "onOpen": "(row: TableBoardRow) => void",
+        "onChanged": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 423,
+      "internal_sizing": [
+        "h-3",
+        "w-3",
+        "h-3.5",
+        "w-3.5",
+        "text-xs",
+        "text-caption",
+        "text-sm",
+        "w-full"
+      ],
+      "internal_spacing": [
+        "gap-1.5",
+        "gap-2",
+        "gap-0.5",
+        "mb-3",
+        "mt-3",
+        "gap-x-4",
+        "gap-y-1"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "HourlySalesChart",
+      "path": "src/components/dashboard/hourly-sales-chart.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "hourBuckets": "HourBucket[]",
+        "currency": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 57,
+      "internal_sizing": [
+        "text-caption",
+        "text-[14.5px]",
+        "text-xs",
+        "h-[140px]",
+        "w-full"
+      ],
+      "internal_spacing": [
+        "p-4",
+        "mb-3.5",
+        "gap-2.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "IngredientsTab",
+      "path": "src/components/dashboard/inventory/inventory-tabs.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "ingredients": "Ingredient[]",
+        "suppliers": "Supplier[]",
+        "onNewIngredient": "() => void",
+        "onOpenStockMovement": "(ingredient: Ingredient) => void",
+        "onEditIngredient": "(ingredient: Ingredient) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 249,
+      "internal_sizing": [
+        "text-xs",
+        "h-4",
+        "w-4",
+        "min-w-28",
+        "min-w-[180px]",
+        "text-caption",
+        "text-end",
+        "text-center"
+      ],
+      "internal_spacing": [
+        "gap-3",
+        "p-4",
+        "mt-1",
+        "gap-2",
+        "p-3",
+        "px-2",
+        "py-0.5"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/empty-state.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "KitchenTablesStrip",
+      "path": "src/components/dashboard/kitchen/kitchen-tables-strip.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string",
+        "currency": "string",
+        "selected": "string | null",
+        "onSelect": "(tableId: string | null) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 131,
+      "internal_sizing": [
+        "text-caption",
+        "min-h-9",
+        "text-label",
+        "text-white",
+        "h-3.5",
+        "w-3.5"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "px-2.5",
+        "mb-3",
+        "px-3",
+        "py-2",
+        "gap-1.5",
+        "ms-auto",
+        "gap-1"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "KitchenTicket",
+      "path": "src/components/dashboard/kitchen/kitchen-ticket.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "ticket": "KitchenTicketData",
+        "now": "number | null",
+        "onStart": "() => void",
+        "onReady": "() => void",
+        "onDeliver": "() => void",
+        "disabled?": "boolean"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 204,
+      "internal_sizing": [
+        "text-[13px]",
+        "text-[14px]",
+        "min-h-[44px]",
+        "text-[15px]",
+        "text-[14.5px]",
+        "text-[12.5px]",
+        "leading-6",
+        "h-[22px]"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "mt-0.5",
+        "px-4",
+        "px-2",
+        "py-0.5",
+        "ms-[30px]",
+        "p-3.5",
+        "mb-2"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "KpiCards",
+      "path": "src/components/dashboard/kpi-cards.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "todaySales": "number",
+        "currency": "string",
+        "salesDelta": "number | null",
+        "peakHour": "HourBucket | undefined",
+        "todayOrders": "number | null",
+        "ordersDelta": "number",
+        "pendingCount": "number | null",
+        "pendingValue": "number",
+        "occupiedCount": "number",
+        "totalActiveTables": "number"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 110,
+      "internal_sizing": [
+        "text-caption",
+        "text-[12px]",
+        "text-[26px]",
+        "leading-none",
+        "text-[16px]"
+      ],
+      "internal_spacing": [
+        "mt-1.5",
+        "p-4",
+        "mb-2",
+        "mb-7",
+        "gap-3.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "LiveRefresh",
+      "path": "src/components/dashboard/live-refresh.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 66,
+      "internal_sizing": [],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "NotificationsBanner",
+      "path": "src/components/dashboard/notifications-banner.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "telegramLinked": "boolean",
+        "pushDevices": "number"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 97,
+      "internal_sizing": [
+        "text-white",
+        "h-5",
+        "w-5",
+        "text-[12px]",
+        "min-w-0",
+        "text-[13px]",
+        "leading-6",
+        "min-h-[44px]"
+      ],
+      "internal_spacing": [
+        "px-4",
+        "mx-5",
+        "mt-4",
+        "gap-3",
+        "py-3"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "OrderCard",
+      "path": "src/components/dashboard/orders/order-card.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "order": "OrderRow; currency: string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 114,
+      "internal_sizing": [
+        "text-xs",
+        "text-sm",
+        "text-caption",
+        "h-2",
+        "w-2",
+        "h-0.5"
+      ],
+      "internal_spacing": [
+        "px-4",
+        "py-3",
+        "gap-2",
+        "gap-1",
+        "py-2",
+        "gap-3",
+        "mt-0.5",
+        "py-2.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "OrdersFilterChips",
+      "path": "src/components/dashboard/orders/orders-filter-chips.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "filter": "OrderStatus | 'all'",
+        "counts": "StatusCounts",
+        "onFilterChange": "(value: OrderStatus | 'all') => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 50,
+      "internal_sizing": [
+        "text-white",
+        "min-h-[44px]",
+        "text-xs",
+        "text-caption"
+      ],
+      "internal_spacing": [
+        "gap-1.5",
+        "mb-4",
+        "px-3",
+        "py-1",
+        "px-1.5",
+        "py-0.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "OrdersToolbar",
+      "path": "src/components/dashboard/orders/orders-toolbar.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "dateKey": "string",
+        "isToday": "boolean",
+        "onSelectDate": "(key: string) => void",
+        "onSelectDayOffset": "(offsetDays: number) => void",
+        "query": "string",
+        "onQueryChange": "(value: string) => void",
+        "sortBy": "SortKey",
+        "onSortChange": "(value: SortKey) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 110,
+      "internal_sizing": [
+        "text-xs",
+        "min-h-[44px]",
+        "h-4",
+        "w-4",
+        "text-white",
+        "min-w-[200px]",
+        "w-full",
+        "h-11"
+      ],
+      "internal_spacing": [
+        "gap-1.5",
+        "mb-4",
+        "px-4",
+        "px-3",
+        "gap-2",
+        "ps-10",
+        "pe-10"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "CategoryFilterBar",
+      "path": "src/components/dashboard/products/category-filter-bar.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "searchQuery": "string",
+        "onSearchChange": "(q: string) => void",
+        "activeCat": "string | null",
+        "onPickCat": "(id: string | null) => void",
+        "categories": "Category[]",
+        "totalCount": "number",
+        "counts": "Map<string, number>",
+        "onEditCategory": "(c: Category) => void",
+        "onDeleteCategory": "(c: Category) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 125,
+      "internal_sizing": [
+        "min-h-[44px]",
+        "h-4",
+        "text-xs",
+        "text-white",
+        "text-caption",
+        "min-w-[44px]",
+        "h-3",
+        "w-3"
+      ],
+      "internal_spacing": [
+        "gap-1.5",
+        "mb-4",
+        "px-1.5",
+        "py-0.5",
+        "ps-10",
+        "pe-12",
+        "px-4",
+        "gap-0.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "CategoryManager",
+      "path": "src/components/dashboard/products/category-manager.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "showCategoryForm": "boolean",
+        "catName": "string",
+        "setCatName": "(v: string) => void",
+        "catError": "string",
+        "setCatError": "(v: string) => void",
+        "saveCategory": "(e: React.FormEvent) => void",
+        "loading": "boolean",
+        "onCloseCreate": "() => void",
+        "editingCat": "Category | null",
+        "editCatName": "string",
+        "setEditCatName": "(v: string) => void",
+        "updateCategory": "() => void",
+        "onCloseEdit": "() => void",
+        "confirmDeleteCat": "Category | null",
+        "deleteCategory": "() => void",
+        "onCloseDelete": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 136,
+      "internal_sizing": [
+        "text-center",
+        "h-12",
+        "w-12",
+        "h-6",
+        "w-6",
+        "text-sm",
+        "text-xs"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "space-y-4",
+        "mb-3",
+        "mx-auto",
+        "mb-1",
+        "mb-5"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/modal.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "MenuImportModal",
+      "path": "src/components/dashboard/products/menu-import-modal.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string",
+        "currency": "string",
+        "categories": "Category[]",
+        "existingNames": "string[]",
+        "onClose": "() => void",
+        "onImported": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 209,
+      "internal_sizing": [
+        "text-sm",
+        "h-4",
+        "w-4",
+        "leading-relaxed",
+        "min-h-[180px]",
+        "w-full",
+        "text-base"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "p-3",
+        "gap-1",
+        "gap-4",
+        "gap-3",
+        "mt-2"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/modal.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "OptionGroupEditor",
+      "path": "src/components/dashboard/products/option-group-editor.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "groups": "FormGroup[]",
+        "currency": "string",
+        "onAddGroup": "() => void",
+        "onUpdateGroup": "(key: string, patch: Partial<Pick<FormGroup, 'name' | 'required' | 'single'>>) => void",
+        "onRemoveGroup": "(key: string) => void",
+        "onAddChoice": "(groupKey: string) => void",
+        "onUpdateChoice": "(groupKey: string, choiceKey: string, field: 'name' | 'price', value: string) => void",
+        "onRemoveChoice": "(groupKey: string, choiceKey: string) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 146,
+      "internal_sizing": [
+        "h-3.5",
+        "w-3.5",
+        "text-sm",
+        "text-caption",
+        "min-h-[32px]",
+        "h-4",
+        "w-4",
+        "leading-relaxed"
+      ],
+      "internal_spacing": [
+        "mb-3",
+        "p-3",
+        "gap-1",
+        "mb-2",
+        "gap-2",
+        "gap-1.5",
+        "mb-1",
+        "mb-0"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "ProductFormModal",
+      "path": "src/components/dashboard/products/product-form-modal.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string",
+        "currency": "string",
+        "categories": "Category[]",
+        "products": "ProductWithOptions[]",
+        "editing": "ProductWithOptions | null",
+        "onClose": "() => void",
+        "onSaved": "(product: ProductWithOptions, editingId: string | null) => void",
+        "onRequestDelete": "(p: ProductWithOptions) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 370,
+      "internal_sizing": [
+        "h-4",
+        "w-4",
+        "text-sm",
+        "min-h-[44px]",
+        "min-w-[44px]",
+        "text-xs"
+      ],
+      "internal_spacing": [
+        "gap-3",
+        "gap-2",
+        "space-y-5",
+        "gap-1",
+        "mt-2",
+        "p-2",
+        "mt-1"
+      ],
+      "component_dependencies": [
+        "src/components/dashboard/products/image-uploader.tsx",
+        "src/components/dashboard/products/option-group-editor.tsx",
+        "src/components/ui/button.tsx",
+        "src/components/ui/modal.tsx",
+        "src/components/ui/toggle.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "RecentOrdersTable",
+      "path": "src/components/dashboard/recent-orders-table.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "recentOrders": "RecentOrder[]",
+        "currency": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 72,
+      "internal_sizing": [
+        "text-caption",
+        "text-start",
+        "text-[12px]",
+        "text-[14.5px]",
+        "min-h-[44px]",
+        "h-8",
+        "w-8",
+        "w-full"
+      ],
+      "internal_spacing": [
+        "p-1.5",
+        "p-2",
+        "p-4",
+        "mb-3.5"
+      ],
+      "component_dependencies": [
+        "src/components/ui/empty-state.tsx",
+        "src/components/ui/status-chip.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "TableSessionDrawer",
+      "path": "src/components/dashboard/table-session-drawer.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "row": "TableBoardRow",
+        "currency": "string",
+        "onClose": "() => void",
+        "onChanged": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 365,
+      "internal_sizing": [
+        "text-sm",
+        "text-caption",
+        "text-center",
+        "w-full",
+        "text-h2",
+        "max-h-dvh",
+        "h-11",
+        "w-11"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "px-4",
+        "py-3",
+        "pb-safe-bottom",
+        "py-6",
+        "px-3",
+        "py-2",
+        "mt-4"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/status-chip.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "TopProducts",
+      "path": "src/components/dashboard/top-products.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "top3": "[string, WeekTopStat][]",
+        "currency": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 49,
+      "internal_sizing": [
+        "text-xs",
+        "text-[14.5px]",
+        "min-h-11",
+        "h-6",
+        "w-6",
+        "min-w-0",
+        "w-16",
+        "text-end"
+      ],
+      "internal_spacing": [
+        "mb-4",
+        "space-y-2.5",
+        "gap-3"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "WeeklySalesChart",
+      "path": "src/components/dashboard/weekly-sales-chart.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "byDay7": "DayBucket[]",
+        "currency": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 54,
+      "internal_sizing": [
+        "text-[14.5px]",
+        "h-4",
+        "w-4",
+        "text-xs",
+        "h-28",
+        "w-full",
+        "text-caption"
+      ],
+      "internal_spacing": [
+        "mb-4",
+        "gap-1.5",
+        "gap-1"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "ImpersonateButton",
+      "path": "src/components/impersonate-button.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "ownerUserId": "string | null",
+        "ownerEmail": "string",
+        "projectId": "string",
+        "projectName": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 68,
+      "internal_sizing": [],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "ImpersonationBanner",
+      "path": "src/components/impersonation-banner.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "targetEmail": "string",
+        "expiresAt": "string",
+        "expired?": "boolean"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 99,
+      "internal_sizing": [
+        "text-xs",
+        "w-full",
+        "text-white",
+        "max-w-5xl"
+      ],
+      "internal_spacing": [
+        "px-4",
+        "py-2.5",
+        "mx-auto",
+        "gap-2",
+        "ms-2",
+        "px-3",
+        "py-1.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "MenuCartBar",
+      "path": "src/components/menu/menu-cart-bar.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "itemCount": "number",
+        "total": "number",
+        "currency": "string",
+        "orderingEnabled": "boolean",
+        "onOpen": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 53,
+      "internal_sizing": [
+        "text-white",
+        "w-full",
+        "h-[26px]",
+        "w-[26px]",
+        "text-[12.5px]",
+        "text-[13.5px]",
+        "text-white/85",
+        "text-[14px]"
+      ],
+      "internal_spacing": [
+        "gap-3",
+        "px-4",
+        "p-3",
+        "pb-safe-bottom",
+        "px-1",
+        "pb-1",
+        "py-3",
+        "gap-2.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "MenuCategoryPills",
+      "path": "src/components/menu/menu-category-pills.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "categories": "Category[]",
+        "activeCategory": "string | 'all'",
+        "onSelect": "(categoryId: string | 'all') => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 46,
+      "internal_sizing": [],
+      "internal_spacing": [
+        "gap-2",
+        "px-3",
+        "pb-1",
+        "pt-1"
+      ],
+      "component_dependencies": [
+        "src/components/ui/filter-pill.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "MenuHeader",
+      "path": "src/components/menu/menu-header.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectName": "string",
+        "tableNumber": "number",
+        "lang": "'ar' | 'en'",
+        "busyAction": "'waiter' | 'bill' | null",
+        "onCallService": "(kind: 'waiter' | 'bill') => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 69,
+      "internal_sizing": [
+        "min-w-0",
+        "min-h-[44px]",
+        "text-xs",
+        "h-10",
+        "w-10",
+        "text-[18px]",
+        "text-[17px]",
+        "text-caption"
+      ],
+      "internal_spacing": [
+        "px-3",
+        "px-4",
+        "py-3.5",
+        "gap-3",
+        "gap-2.5",
+        "gap-1.5",
+        "py-1"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "MenuProductArea",
+      "path": "src/components/menu/menu-product-area.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "mainRef": "RefObject<HTMLElement | null>",
+        "showSearch": "boolean",
+        "query": "string",
+        "onQueryChange": "(value: string) => void",
+        "lang": "'ar' | 'en'",
+        "showLangToggle": "boolean",
+        "onToggleLang": "() => void",
+        "filtered": "ProductWithOptions[]",
+        "activeCategory": "string | 'all'",
+        "visibleCategories": "Category[]",
+        "productsByCategory": "Map<string, ProductWithOptions[]>",
+        "uncategorized": "ProductWithOptions[]",
+        "categories": "Category[]",
+        "renderProduct": "(product: ProductWithOptions, isFirst?: boolean) => ReactNode"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 170,
+      "internal_sizing": [
+        "h-4",
+        "w-4",
+        "text-[13px]",
+        "text-[15.5px]",
+        "text-[12.5px]",
+        "min-w-0",
+        "min-h-[44px]",
+        "w-full"
+      ],
+      "internal_spacing": [
+        "px-3",
+        "gap-3",
+        "mb-6",
+        "mb-3",
+        "mt-0.5",
+        "py-4",
+        "mb-4",
+        "gap-2"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "OrderSuccessState",
+      "path": "src/components/menu/order-success-state.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "orderNumber": "number",
+        "orderId?": "string",
+        "projectSlug?": "string",
+        "totalAmount": "number",
+        "currency": "string",
+        "busyAction": "'waiter' | 'bill' | null",
+        "onCallService": "(kind: 'waiter' | 'bill') => void",
+        "onOrderMore": "() => void",
+        "canReorder?": "boolean",
+        "onReorder?": "() => void"
+      },
+      "variants": [
+        {
+          "name": "OrderStatus",
+          "values": [
+            "pending",
+            "preparing",
+            "ready",
+            "delivered",
+            "cancelled"
+          ]
+        }
+      ],
+      "usage_count": 1,
+      "lines": 260,
+      "internal_sizing": [
+        "w-full",
+        "h-4",
+        "w-4",
+        "text-sm",
+        "text-caption",
+        "text-white",
+        "h-8",
+        "w-8"
+      ],
+      "internal_spacing": [
+        "mt-6",
+        "gap-1.5",
+        "gap-3",
+        "gap-2",
+        "px-4",
+        "px-6",
+        "mb-5",
+        "mt-1"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "NotificationPrefs",
+      "path": "src/components/notification-prefs.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 145,
+      "internal_sizing": [
+        "h-4",
+        "w-4",
+        "text-sm",
+        "text-xs",
+        "h-8",
+        "w-8"
+      ],
+      "internal_spacing": [
+        "gap-3",
+        "py-3",
+        "gap-2",
+        "mt-3"
+      ],
+      "component_dependencies": [
+        "src/components/ui/toggle.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "NotificationsTest",
+      "path": "src/components/notifications-test.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 86,
+      "internal_sizing": [
+        "h-4",
+        "w-4",
+        "text-sm",
+        "text-base",
+        "min-h-11",
+        "leading-6"
+      ],
+      "internal_spacing": [
+        "mb-1",
+        "gap-2",
+        "mb-3",
+        "me-2",
+        "mt-3",
+        "mt-1"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "CartLineItem",
+      "path": "src/components/pos/cart-line-item.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "line": "PosLine",
+        "currency": "string",
+        "thumbnail?": "string | null",
+        "onDecrement": "() => void",
+        "onIncrement": "() => void",
+        "onRemove": "() => void",
+        "onSetQuantity?": "(qty: number) => void",
+        "onQuickAdd?": "(qty: number) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 133,
+      "internal_sizing": [
+        "h-11",
+        "w-11",
+        "text-sm",
+        "h-4",
+        "w-4",
+        "min-w-0",
+        "text-center",
+        "text-xs"
+      ],
+      "internal_spacing": [
+        "mt-0.5",
+        "gap-2",
+        "gap-3",
+        "py-3",
+        "mt-2",
+        "p-1",
+        "gap-1",
+        "px-2"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "CheckoutButton",
+      "path": "src/components/pos/checkout-button.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "loading?": "boolean",
+        "disabled?": "boolean",
+        "onClick": "() => void",
+        "children": "React.ReactNode",
+        "className?": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 44,
+      "internal_sizing": [
+        "min-h-[44px]",
+        "w-full",
+        "text-base",
+        "text-white",
+        "h-4",
+        "w-4"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "px-4"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "PosAddonPicker",
+      "path": "src/components/pos/pos-addon-picker.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "picker": "ProductWithOptions",
+        "groups": "ProductOptionGroup[]",
+        "selectedOptionIds": "string[]",
+        "currency": "string",
+        "violation": "{ message: string } | null",
+        "panelRef": "RefObject<HTMLDivElement | null>",
+        "onToggleOption": "(group: ProductOptionGroup, choiceId: string) => void",
+        "onConfirm": "() => void",
+        "onClose": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 139,
+      "internal_sizing": [
+        "w-full",
+        "text-sm",
+        "text-xs",
+        "max-w-md",
+        "max-h-[85dvh]",
+        "h-4",
+        "w-4",
+        "text-[12px]"
+      ],
+      "internal_spacing": [
+        "gap-2",
+        "mb-3",
+        "p-4",
+        "pb-safe-bottom",
+        "mb-4",
+        "space-y-3",
+        "mb-1",
+        "ms-1"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "POSBadge",
+      "path": "src/components/pos/pos-badge.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "variant?": "POSBadgeVariant",
+        "className?": "string",
+        "children": "ReactNode"
+      },
+      "variants": [
+        {
+          "name": "POSBadgeVariant",
+          "values": [
+            "success",
+            "critical",
+            "neutral"
+          ]
+        }
+      ],
+      "usage_count": 1,
+      "lines": 37,
+      "internal_sizing": [
+        "text-xs",
+        "leading-5"
+      ],
+      "internal_spacing": [
+        "gap-1",
+        "px-2",
+        "py-0.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "PosMobileCart",
+      "path": "src/components/pos/pos-mobile-cart.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "panel": "CartPanelProps",
+        "itemCount": "number",
+        "total": "number",
+        "currency": "string",
+        "submitting": "boolean",
+        "open": "boolean",
+        "onOpen": "() => void",
+        "onClose": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 97,
+      "internal_sizing": [
+        "w-full",
+        "h-4",
+        "w-4",
+        "min-h-[48px]",
+        "text-white",
+        "text-sm",
+        "text-base",
+        "h-[85dvh]"
+      ],
+      "internal_spacing": [
+        "px-4",
+        "p-3",
+        "pb-safe-bottom",
+        "gap-3",
+        "gap-2",
+        "gap-1",
+        "py-2",
+        "mx-auto"
+      ],
+      "component_dependencies": [
+        "src/components/pos/cart-panel.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "PosOrderConfirmed",
+      "path": "src/components/pos/pos-order-confirmed.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "order": "{ orderNumber: number; totalAmount: number }",
+        "currency": "string",
+        "onDismiss": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 49,
+      "internal_sizing": [
+        "min-w-0",
+        "text-sm",
+        "leading-tight",
+        "min-h-[52px]",
+        "w-full",
+        "max-w-md",
+        "text-white",
+        "h-7"
+      ],
+      "internal_spacing": [
+        "px-4",
+        "gap-3",
+        "py-2.5",
+        "gap-2.5"
+      ],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "PosProductGrid",
+      "path": "src/components/pos/pos-product-grid.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "type": "OrderType",
+        "onTypeChange": "(value: OrderType) => void",
+        "submitting": "boolean",
+        "query": "string",
+        "onQueryChange": "(value: string) => void",
+        "onSearchKeyDown": "(e: React.KeyboardEvent<HTMLInputElement>) => void",
+        "searchRef": "RefObject<HTMLInputElement | null>",
+        "products": "ProductWithOptions[]",
+        "categories?": "{ id: string; name: string }[]",
+        "category": "string | null",
+        "onCategoryChange": "(id: string | null) => void",
+        "queryIsActive": "boolean",
+        "currency": "string",
+        "onSelect": "(product: Product) => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 155,
+      "internal_sizing": [
+        "min-h-[44px]",
+        "text-sm",
+        "h-4",
+        "w-4",
+        "min-w-0",
+        "w-full",
+        "h-11",
+        "w-11"
+      ],
+      "internal_spacing": [
+        "mb-3",
+        "gap-1",
+        "p-1",
+        "ps-10",
+        "pe-12",
+        "gap-2",
+        "pb-1",
+        "gap-3"
+      ],
+      "component_dependencies": [
+        "src/components/pos/product-card.tsx",
+        "src/components/ui/filter-pill.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "PushNotificationManager",
+      "path": "src/components/push-notification-manager.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string"
+      },
+      "variants": [
+        {
+          "name": "State",
+          "values": [
+            "loading",
+            "unsupported",
+            "denied",
+            "inactive",
+            "subscribed"
+          ]
+        }
+      ],
+      "usage_count": 1,
+      "lines": 201,
+      "internal_sizing": [
+        "h-5",
+        "w-5",
+        "min-h-11",
+        "h-10",
+        "w-10",
+        "text-sm",
+        "text-xs",
+        "h-4"
+      ],
+      "internal_spacing": [
+        "gap-3",
+        "mt-0.5"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "ServiceWorkerRegister",
+      "path": "src/components/service-worker-register.tsx",
+      "kind": "feature",
+      "props_type": null,
+      "props": {},
+      "variants": [],
+      "usage_count": 1,
+      "lines": 86,
+      "internal_sizing": [],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "TelegramManager",
+      "path": "src/components/telegram-manager.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "projectId": "string"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 181,
+      "internal_sizing": [
+        "text-xs",
+        "h-4",
+        "w-4",
+        "text-sm",
+        "text-center",
+        "h-10",
+        "w-10",
+        "h-5"
+      ],
+      "internal_spacing": [
+        "mt-2",
+        "mt-3",
+        "px-3",
+        "py-2",
+        "gap-2",
+        "mt-1",
+        "gap-3",
+        "mt-0.5"
+      ],
+      "component_dependencies": [
+        "src/components/ui/button.tsx"
+      ],
+      "has_test": false
+    },
+    {
+      "name": "TurnstileWidget",
+      "path": "src/components/turnstile-widget.tsx",
+      "kind": "feature",
+      "props_type": "inline",
+      "props": {
+        "onToken": "(token: string) => void",
+        "onExpire": "() => void"
+      },
+      "variants": [],
+      "usage_count": 1,
+      "lines": 107,
+      "internal_sizing": [
+        "min-h-[65px]"
+      ],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    },
+    {
+      "name": "WebVitals",
+      "path": "src/components/web-vitals.tsx",
+      "kind": "feature",
+      "props_type": null,
+      "props": {},
+      "variants": [],
+      "usage_count": 1,
+      "lines": 35,
+      "internal_sizing": [],
+      "internal_spacing": [],
+      "component_dependencies": [],
+      "has_test": false
+    }
+  ],
+  "motion": {
+    "durations": {
+      "tokens": {
+        "--motion-instant": "100ms",
+        "--motion-fast": "150ms",
+        "--motion-base": "200ms",
+        "--motion-modal": "240ms"
+      },
+      "declared_usage": {
+        "duration-[var(--motion-fast)]": 6,
+        "duration-[var(--motion-modal)]": 1,
+        "duration-[var(--motion-instant)]": 0,
+        "duration-[var(--motion-base)]": 0
+      },
+      "literal_usage": {
+        "duration-150": 4,
+        "duration-300": 1,
+        "tailwind default (no class)": "the remaining transitions"
+      },
+      "css_literal": [
+        "0.15s",
+        "0.1s",
+        "0.2s",
+        "0.24s",
+        "0.25s",
+        "1.6s (shimmer)"
+      ]
+    },
+    "easings": {
+      "tokens": {
+        "--ease-standard": "cubic-bezier(0.2, 0, 0, 1)"
+      },
+      "declared_usage": 0,
+      "literal_usage": {
+        "ease-out": 8,
+        "ease-in (modal exit, reversed)": 1,
+        "ease (CSS default)": "most .btn/.card/.tab transitions",
+        "linear": "background-color transitions"
+      }
+    },
+    "keyframes": [
+      {
+        "name": "slide-up",
+        "css": "translateY(100%) → 0 + opacity",
+        "duration": "0.24s ease-out",
+        "used_by": ".animate-slide-up, .modal-enter"
+      },
+      {
+        "name": "fade-in",
+        "css": "opacity 0 → 1",
+        "duration": "0.2s ease-out",
+        "used_by": ".animate-fade-in"
+      },
+      {
+        "name": "shimmer",
+        "css": "translateX(-100%) → 100%",
+        "duration": "1.6s infinite",
+        "used_by": ".skeleton-shimmer"
+      },
+      {
+        "name": "page-enter",
+        "css": "opacity + translateY(6px)",
+        "duration": "0.25s ease-out",
+        "used_by": ".page-enter (no fill-mode, to keep position:fixed working)"
+      },
+      {
+        "name": "tailwind built-ins",
+        "css": "spin, pulse",
+        "used_by": "animate-spin ×11, animate-pulse ×17"
+      }
+    ],
+    "transitions": {
+      "transition-colors": 78,
+      "transition": 20,
+      "transition-all": 13,
+      "transition-transform": 6,
+      "transition-opacity": 5,
+      "transition-none": 2,
+      "total": 124
+    },
+    "hover_issues": [
+      {
+        "rule": ":hover on touch",
+        "count": 14,
+        "detail": "raw CSS :hover rules with no @media (hover: hover) wrapper: .chip-addon, .btn-primary/.btn-secondary/.btn-ghost/.btn-danger, .storefront-cta, .card, .stat-card, .checklist-item, .dashboard-card, .checklist-item-pulse, .landing-feature, .tab, ::-webkit-scrollbar-thumb",
+        "file": "src/app/globals.css",
+        "severity": "medium"
+      },
+      {
+        "rule": "hover: utility",
+        "count": 126,
+        "detail": "SAFE — Tailwind v4.3 emits these inside @media (hover:hover) (verified in the compiled sheet)",
+        "severity": "none"
+      },
+      {
+        "rule": "group-hover: utility",
+        "count": 7,
+        "detail": "also wrapped by v4",
+        "severity": "none"
+      },
+      {
+        "rule": "hover shadow/translate",
+        "count": 1,
+        "detail": ".landing-feature:hover lifts with translateY(-3px) and a bespoke shadow — motion is not in the token set",
+        "severity": "low"
+      }
+    ],
+    "page_transitions": [
+      ".page-enter (0.25s ease-out, layout-level)",
+      ".modal-enter / .modal-exit (slide-up 0.24s / reverse 0.2s)"
+    ],
+    "scroll": {
+      "smooth_scroll": "html { scroll-behavior: smooth }",
+      "scroll_driven_animation": false,
+      "intersection_observer": false,
+      "note": "no scroll-triggered animation library; framer-motion is deliberately absent"
+    },
+    "reduced_motion": {
+      "rules": 9,
+      "global": "@media (prefers-reduced-motion: reduce) disables all animation + transition !important, keeps a 0.01ms focus transition",
+      "component_level": "motion-reduce:transition-none on toggle, spinner, undo"
+    }
+  },
+  "icons": {
+    "system": {
+      "primary": "lucide-react 0.462 (190 imports, 82 distinct icons, 185 rendered icon elements)",
+      "custom_svg": 2,
+      "custom_svg_where": [
+        "src/components/brand/dokan-mark.tsx:30 (brand mark, gradient)",
+        "src/components/dashboard/qr-reprint-banner.tsx:39 (inline glyph)"
+      ],
+      "images": "next/image in 12 places (product photos, demo screenshots)",
+      "top_icons": {
+        "X": 17,
+        "Check": 12,
+        "Plus": 10,
+        "Trash2": 9,
+        "AlertTriangle": 7,
+        "ShoppingBag": 6,
+        "Search": 6,
+        "RefreshCw": 6,
+        "Loader2": 5,
+        "Pencil": 4,
+        "Minus": 4
+      }
+    },
+    "sizes": [
+      {
+        "class": "h-4 (16px)",
+        "elements": 101,
+        "share": "55%",
+        "documented_role": "default inside button/label/row"
+      },
+      {
+        "class": "h-5 (20px)",
+        "elements": 27,
+        "documented_role": "icon IS the control, or card header"
+      },
+      {
+        "class": "h-3.5 (14px)",
+        "elements": 20,
+        "documented_role": "inside .btn-sm"
+      },
+      {
+        "class": "h-3 (12px)",
+        "elements": 14,
+        "documented_role": "none — outside the grammar"
+      },
+      {
+        "class": "h-6 (24px)",
+        "elements": 8,
+        "documented_role": "none"
+      },
+      {
+        "class": "h-8 (32px)",
+        "elements": 5,
+        "documented_role": "empty state / hero"
+      },
+      {
+        "class": "h-12 (48px)",
+        "elements": 5,
+        "documented_role": "hero art"
+      },
+      {
+        "class": "h-7 / h-10 / h-[22px] / none",
+        "elements": 5,
+        "documented_role": "none"
+      }
+    ],
+    "rtl_issues": [
+      {
+        "icon": "ArrowLeft",
+        "where": "src/app/reset-password/page.tsx:96",
+        "issue": "used for 'back to login'; in RTL back points right",
+        "severity": "low"
+      },
+      {
+        "icon": "ChevronLeft",
+        "where": "src/components/dashboard/checklist.tsx:75",
+        "issue": "used as a forward affordance — correct for RTL, but there is no shared directional-icon rule, so the two conventions coexist",
+        "severity": "low"
+      },
+      {
+        "icon": "toggle knob",
+        "where": "src/components/ui/toggle.tsx:53",
+        "issue": "direction handled by a physical transform + rtl: override rather than a logical inset",
+        "severity": "low"
+      },
+      {
+        "icon": "flip utility",
+        "where": "—",
+        "issue": "no mirror/flip rule in the codebase; lucide glyphs are never mirrored",
+        "severity": "low"
+      }
+    ],
+    "assets": {
+      "favicon": [
+        "public/favicon.ico",
+        "public/icon.svg",
+        "public/apple-touch-icon.png"
+      ],
+      "social": "public/og-image.png",
+      "sets": [
+        "public/icons/",
+        "public/splash/",
+        "public/screenshots/",
+        "public/demo/"
+      ],
+      "logo": "inline SVG in components/brand/dokan-mark.tsx (gradient variant) + dokan-credit.tsx"
+    }
+  },
+  "inconsistencies": [
+    {
+      "id": "X-08",
+      "type": "css-bug",
+      "description": "`.select` sets `background-position: start 0.75rem center`, which is not a valid CSS value (CSS.supports → false); the declaration is dropped, so the chevron paints at 0% 0% (physical top-left) while `padding-inline-start: 2rem` reserves the inline-start edge — the RIGHT side in RTL. Every select renders its arrow in the wrong corner with 32px of empty padding opposite it.",
+      "severity": "high",
+      "file_path": "src/app/globals.css",
+      "line": 432,
+      "evidence": "HeadlessChrome 145.0.0.0, compiled sheet: computed background-position = '0% 0%', padding-inline-start = 32px, dir = rtl",
+      "status": "fixed",
+      "resolution_commit": "6575999",
+      "resolution": "Chevron now positions physically (right; left under [dir=rtl]) and reserves the inline-END edge. Verified on the compiled sheet: 12px 50%, padding-inline-end 32px."
+    },
+    {
+      "id": "X-09",
+      "type": "cascade-conflict",
+      "description": "Five buttons append a semantic Tailwind text colour to `btn btn-ghost` (option-group-editor.tsx:75,131 danger · project-admin-actions.tsx:194 danger · :348 success · super-admin/subscriptions:201 danger), but `.btn-ghost` is unlayered CSS and utilities live in @layer utilities, so the utility is discarded. Those buttons render in --color-text-secondary, and the danger/success intent is invisible.",
+      "severity": "high",
+      "file_path": "src/app/globals.css",
+      "line": 358,
+      "evidence": "compiled sheet in Chrome: color = rgb(107,111,104) for both danger and success variants",
+      "status": "fixed",
+      "resolution_commit": "6575999",
+      "resolution": "Added .btn-ghost-danger / .btn-ghost-success; five call sites moved off the repaint. Compiled colour: #B91C1C / #047857."
+    },
+    {
+      "id": "X-10",
+      "type": "design-token-drift",
+      "description": "DESIGN_SYSTEM.md — named the source of truth at globals.css:8 — disagrees with the shipped tokens: success #059669 vs #047857; warning #D97706/#FFFBEB vs #B45309/#FEF3E2; danger #DC2626 vs #B91C1C; info #0284C7 vs #0369A1; `--color-warning`/`--color-warning-tint` do not exist (code ships `--color-warn`); secondary button specified as a #1F2320 fill but ships a white surface; destructive specified as a #B91C1C fill but ships a tint; inputs specified radius-sm but ship radius-md; `--space-1-5` and `--shadow-sm` are referenced but never declared.",
+      "severity": "high",
+      "file_path": "DESIGN_SYSTEM.md",
+      "line": 54,
+      "evidence": "globals.css:71-106 is the shipped table",
+      "status": "fixed",
+      "resolution_commit": "ea74611",
+      "resolution": "Doc corrected to the shipped palette and button grammar; guard regex now reads the semantic table (16 -> 21 rows, 5 failed first)."
+    },
+    {
+      "id": "X-11",
+      "type": "type-scale-fragmentation",
+      "description": "584 font-size declarations: 349 (60%) use Tailwind's legacy text-xs/sm/lg ramp, 106 (18%) are arbitrary px literals in 14 distinct sizes, only 129 (22%) use the six role tokens. `text-sm` (14/20) and `text-body` (15-16/1.65) both mean 'body'; `text-xs` (12/16) and `text-caption` (12/18) both mean 'caption' with different leading.",
+      "severity": "high",
+      "file_path": "src/app/globals.css",
+      "line": 137,
+      "evidence": "26× text-[13px], 21× text-[12.5px], 20× text-[12px], 7× text-[14.5px]",
+      "status": "fixed",
+      "resolution_commit": "8aee81e",
+      "resolution": "99 of 105 arbitrary sizes converted to role tokens across four commits. 6 remain by decision: four 26px KPI numerals and two 18px glyphs inside fixed boxes."
+    },
+    {
+      "id": "X-12",
+      "type": "a11y-contrast",
+      "description": "Onboarding paints `text-white` and `text-white/80` on `style={{ background: primaryColor }}` where primaryColor is the merchant's free-choice brand colour, without resolveLegibleFill (which the storefront uses for exactly this pair). A light tenant colour — #F4A4C0 already exists in tenant data — puts white text at ~1.9:1.",
+      "severity": "high",
+      "file_path": "src/app/onboarding/page.tsx",
+      "line": 186,
+      "evidence": "globals.css:387 records white-on-tenant-pink measured 1.92:1",
+      "status": "fixed",
+      "resolution_commit": "89439da",
+      "resolution": "Preview resolves the tenant fill with resolveLegibleFill; a rendered-pair test asserts every ink >= 4.5:1 for five colours."
+    },
+    {
+      "id": "X-13",
+      "type": "legibility-floor",
+      "description": "`.chip-addon` ships font-size: 11.5px, below the 12px Arabic floor the system declares, and the guard that enforces the floor globs only src/**/*.{ts,tsx} — a CSS declaration is invisible to it.",
+      "severity": "medium",
+      "file_path": "src/app/globals.css",
+      "line": 306,
+      "evidence": "design-tokens.test.ts:231 globSync('src/**/*.{ts,tsx}')",
+      "status": "fixed",
+      "resolution_commit": "d2ed116",
+      "resolution": ".chip-addon reads var(--text-caption); the floor guard now scans globals.css font-size declarations as well as JSX (it flags exactly 11.5px on master)."
+    },
+    {
+      "id": "X-14",
+      "type": "motion-token-bypass",
+      "description": "4 duration tokens and 1 easing token are declared; --ease-standard has 0 consumers and --motion-* has 8, against 124 transition utilities and 12 ad-hoc duration classes. sheet.tsx animates a modal at duration-300 while --motion-modal is 240ms.",
+      "severity": "medium",
+      "file_path": "src/components/menu/sheet.tsx",
+      "line": 112,
+      "status": "fixed",
+      "resolution_commit": "5a3c430",
+      "resolution": "Every transition/animation in globals.css takes --motion-*; --ease-standard is used; sheet moved from duration-300 to --motion-modal. Literals left: the 1.6s shimmer loop and the 0.01ms reduced-motion carve-out."
+    },
+    {
+      "id": "X-15",
+      "type": "hover-on-touch",
+      "description": "14 hand-written :hover rules (all four button variants, card, stat-card, checklist-item, tab, landing-feature, chip-addon) have no @media (hover: hover) wrapper, so a tap leaves the hover paint behind until the next tap. Tailwind's hover:/group-hover: utilities are correctly wrapped by v4.3 (verified in the compiled sheet).",
+      "severity": "medium",
+      "file_path": "src/app/globals.css",
+      "line": 319,
+      "status": "fixed",
+      "resolution_commit": "5a3c430",
+      "resolution": "16 hand-written :hover rules wrapped in @media (hover: hover), in place so cascade order is unchanged. Guard strips those blocks and fails on any bare :hover. Touch/desktop behaviour measured."
+    },
+    {
+      "id": "X-16",
+      "type": "unused-scale",
+      "description": "The declared spacing scale has zero consumers (0 var(--space-*) in src/), and the 'multiples of 4px, no exceptions' rule is already broken in practice: …-1.5 (6px) 79×, …-2.5 (10px) 77×, …-0.5 (2px) 54×. The doc also mandates `--space-1-5`, a token that does not exist.",
+      "severity": "medium",
+      "file_path": "src/app/globals.css",
+      "line": 23,
+      "status": "accepted",
+      "resolution": "D-5: --space-* stays declared and reserved; DESIGN_SYSTEM.md now says so. No consumer added, nothing deleted."
+    },
+    {
+      "id": "X-17",
+      "type": "radius-drift",
+      "description": "Radius is expressed four ways: tokens (107 uses of var(--radius-md)), literal duplicates (rounded-[10px] 23×, rounded-[6px] 7×, rounded-[14px] 2×), bare `rounded` (33×, Tailwind 4px — not on the 6/10/14/20 scale), and `rounded-xl` (13×, Tailwind's 12px — smaller than the token's 20px, the exact inversion the token comment warns about).",
+      "severity": "medium",
+      "file_path": "src/app/globals.css",
+      "line": 167,
+      "evidence": "rounded-xl is Tailwind 12px while --radius-xl is 20px",
+      "status": "partial",
+      "resolution_commit": "d2ed116",
+      "resolution": "Literal duplicates of the tokens are gone (rounded-[10px]/[6px]/[14px], 32 sites). Bare `rounded` (33, 4px) and `rounded-xl` (13, Tailwind 12px) remain: they are different shapes from the 6/10/14/20 scale and need a per-surface visual decision, not a mechanical swap."
+    },
+    {
+      "id": "X-18",
+      "type": "rtl-bidi",
+      "description": "89 literal dir=\"ltr\" attributes across 41 files act as a per-element bidi patch for money, counts, clocks and axes. formatMoney() already returns U+2066…U+2069 isolates, so the attribute is redundant where it wraps money and forks the bidi strategy screen by screen.",
+      "severity": "medium",
+      "file_path": "src/app/dashboard/analytics/analytics-client.tsx",
+      "line": 198,
+      "status": "accepted",
+      "resolution": "89 dir=\"ltr\" attributes kept: no user-visible defect, formatMoney already isolates money, and a bulk bidi change is riskier than the inconsistency."
+    },
+    {
+      "id": "X-19",
+      "type": "colour-literals",
+      "description": "The landing (and the legal page that reuses .landing-shell) paints indigo #C7D2FE borders and indigo/teal radial gradients — exactly the palette DESIGN_SYSTEM.md retires and the decorative-gradient pattern it forbids — while the rest of the product is violet. These hexes are not tokens.",
+      "severity": "medium",
+      "file_path": "src/app/globals.css",
+      "line": 733,
+      "evidence": "DESIGN_SYSTEM.md:12 and :275 say the only non-neutral colour is indigo for action, and no decorative gradient",
+      "status": "fixed",
+      "resolution_commit": "01027a8",
+      "resolution": "Landing repainted from --color-primary; shadow-xl/lg replaced by --shadow-float; a guard rejects #C7D2FE, #4F46E5 and the indigo/teal rgba washes in non-test sources. Layout unchanged (2981/3669px)."
+    },
+    {
+      "id": "X-20",
+      "type": "dead-tokens",
+      "description": "--color-success-hover, --color-warn-hover and --color-danger-hover are byte-identical to their base tokens and have zero consumers; --color-text-tertiary duplicates --color-text-secondary; --container-reading and --container-app have zero consumers while .page hardcodes 1120px.",
+      "severity": "low",
+      "file_path": "src/app/globals.css",
+      "line": 98,
+      "status": "fixed",
+      "resolution_commit": "01027a8",
+      "resolution": "Three dead -hover tokens deleted (0 consumers). Still open and accepted: --container-reading and --container-app are declared with no consumer; .page keeps its literal 1120px."
+    },
+    {
+      "id": "X-21",
+      "type": "magic-number",
+      "description": "The 44px touch target is written as an arbitrary value 71 times across 33 files (min-h-[44px] 58, min-w-[44px] 10, h-[44px] 2, w-[44px] 1); the value is written literally in each call site; no variable holds it.",
+      "severity": "low",
+      "file_path": "src/components/ui/filter-pill.tsx",
+      "line": 31,
+      "status": "fixed",
+      "resolution_commit": "d2ed116",
+      "resolution": "71 arbitrary 44px values replaced by the 11 step (2.75rem = 44px): min-h 58, min-w 10, h 2, w 1."
+    },
+    {
+      "id": "X-22",
+      "type": "undefined-token",
+      "description": "`text-[var(--color-ink-muted)]` references a token that is never declared; the declaration is invalid and the text silently inherits its parent colour.",
+      "severity": "low",
+      "file_path": "src/components/notifications-test.tsx",
+      "line": 55,
+      "status": "fixed",
+      "resolution_commit": "d2ed116",
+      "resolution": "The undefined --color-ink-muted reference now uses --color-text-secondary."
+    },
+    {
+      "id": "X-23",
+      "type": "double-transparency",
+      "description": "`border-[var(--color-border)]/60` composites an already-8%-alpha token down to ~4.8% on three super-admin tables, so the row divider is effectively invisible.",
+      "severity": "low",
+      "file_path": "src/app/super-admin/analytics/page.tsx",
+      "line": 255,
+      "status": "fixed",
+      "resolution_commit": "d2ed116",
+      "resolution": "Three super-admin tables use the token at full strength. One hover background in dashboard/error.tsx still composites it at /60 — an error-page hover, left as-is."
+    },
+    {
+      "id": "X-24",
+      "type": "unmanaged-z",
+      "description": "Two product-card badges use raw z-10 inside a 10-step ladder that starts at 100; they sit two orders of magnitude below every managed layer.",
+      "severity": "low",
+      "file_path": "src/components/menu/product-card.tsx",
+      "line": 64,
+      "status": "accepted",
+      "resolution": "The two z-10 badges sit inside the product card's own stacking context; moving them onto the 100+ ladder would not change paint and would misdescribe them."
+    },
+    {
+      "id": "X-25",
+      "type": "shadow-drift",
+      "description": "The system allows one floating shadow (--shadow-float); the landing adds Tailwind shadow-xl twice and shadow-lg once on the phone mockups, and .landing-feature:hover adds a bespoke 0 16px 30px rgba(15,23,42,.08) + translateY(-3px).",
+      "severity": "low",
+      "file_path": "src/app/page.tsx",
+      "line": 124,
+      "status": "fixed",
+      "resolution_commit": "01027a8",
+      "resolution": "Landing mockups use shadow-float; .landing-feature:hover keeps only the tint border (no lift, no bespoke shadow)."
+    },
+    {
+      "id": "X-26",
+      "type": "icon-scale-drift",
+      "description": "185 lucide elements: h-4 55%, h-5 15%, h-3.5 11% — the documented grammar holds for 81% — but h-3 (14), h-6 (8), h-8/h-12/h-7/h-10 (11) and one h-[22px] have no slot in it, so 30 icons are off-grammar.",
+      "severity": "low",
+      "file_path": "src/components/dashboard/kpi-cards.tsx",
+      "status": "documented",
+      "resolution_commit": "ea74611",
+      "resolution": "Extended icon steps recorded in DESIGN_SYSTEM.md §2.2 instead of being silently off-grammar."
+    },
+    {
+      "id": "X-27",
+      "type": "component-api",
+      "description": "Three components are controlled from their pages with 15-18 props including state setters (cart-panel 18, category-manager 16 with setCatName/setCatError/setEditCatName, product-picker-sheet 15); the boundary is drawn inside the state rather than around it.",
+      "severity": "low",
+      "file_path": "src/components/dashboard/products/category-manager.tsx",
+      "line": 1,
+      "status": "accepted",
+      "resolution": "Component prop inversion (cart-panel 18 props, category-manager 16) is a POS/cart refactor, out of scope for the design-system pass."
+    },
+    {
+      "id": "X-28",
+      "type": "rtl-icon",
+      "description": "ArrowLeft is used for a 'back to login' link (reset-password:96) while ChevronLeft is used as a 'next' affordance (checklist:75); both are correct only if one knows the surrounding sentence direction, and there is no flip rule anywhere in src/.",
+      "severity": "low",
+      "file_path": "src/app/reset-password/page.tsx",
+      "line": 96,
+      "status": "accepted",
+      "resolution": "ArrowLeft-as-back and ChevronLeft-as-next coexist; no flip rule added. Low impact, and the icon set has no directional abstraction to hang it on."
+    }
+  ]
+}
