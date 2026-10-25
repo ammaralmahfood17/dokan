@@ -71,8 +71,11 @@ test.describe('@webkit iOS', () => {
         panelHeight: Math.round(p.height),
         innerHeight: window.innerHeight,
         visualHeight: Math.round(window.visualViewport?.height ?? window.innerHeight),
-        // The shipped fix for the iOS toolbar: the panel is capped in dvh, not vh.
-        usesDvh: panel.className.includes('max-h-dvh'),
+        // The shipped fix for the iOS toolbar: the panel is capped in dvh, not vh. It sits
+        // 0.5rem below the dynamic viewport, because WebKit's visualViewport (656) is a few px
+        // shorter than dvh (661) while the toolbar is visible — dvh alone left the last row of
+        // padding under the toolbar.
+        usesDvh: panel.className.includes('100dvh'),
       };
     });
 

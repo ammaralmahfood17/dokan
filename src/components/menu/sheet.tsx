@@ -109,7 +109,7 @@ export function Sheet({
     >
       <div
         ref={sheetRef}
-        className="max-h-dvh w-full max-w-lg overflow-y-auto rounded-t-[12px] bg-[var(--color-surface)] pb-safe-bottom shadow-float transition-transform duration-[var(--motion-modal)] sm:max-h-[85vh] sm:rounded-[12px] animate-slide-up"
+        className="max-h-[calc(100dvh_-_0.5rem)] w-full max-w-lg overflow-y-auto rounded-t-[12px] bg-[var(--color-surface)] pb-safe-bottom shadow-float transition-transform duration-[var(--motion-modal)] sm:max-h-[85vh] sm:rounded-[12px] animate-slide-up"
       >
         {/* Drag handle + header */}
         <div className="sticky top-0 z-[var(--z-sticky)] flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
