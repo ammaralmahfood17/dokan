@@ -370,6 +370,21 @@
   background: color-mix(in srgb, var(--color-danger-tint) 85%, var(--color-danger));
 }
 
+/* Semantic ghost actions. The colour belongs to the VARIANT, never to the caller: `.btn-ghost` is
+   unlayered CSS and beats every `text-*` utility, so `btn btn-ghost text-[var(--color-danger)]`
+   silently rendered grey (audit X-09). These keep the ghost shape and carry their own ink on
+   hover too, or `.btn-ghost:hover` would repaint the label back to text-secondary. */
+.btn-ghost-danger { background: transparent; color: var(--color-danger); }
+.btn-ghost-danger:hover:not(:disabled) {
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+.btn-ghost-success { background: transparent; color: var(--color-success); }
+.btn-ghost-success:hover:not(:disabled) {
+  background: var(--color-success-tint);
+  color: var(--color-success);
+}
+
 .btn-sm { height: 32px; padding: 0 0.75rem; font-size: 0.8125rem; }
 .btn-lg { height: 44px; padding: 0 1.25rem; font-size: 0.9375rem; border-radius: var(--radius-md); }
 .btn-block { width: 100%; }
@@ -429,7 +444,17 @@
 .select {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23475569%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpolyline points=%276 9 12 15 18 9%27%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: start 0.75rem center; padding-inline-start: 2rem;
+  background-repeat: no-repeat;
+  /* The chevron sits on the inline-END edge — left in RTL, which is where a native <select> puts it —
+     and the padding reserves that edge. `start`/`end` are NOT background-position keywords: using one
+     drops the whole declaration, the image paints at 0% 0%, and `padding-inline-start` reserves the
+     wrong side (audit X-08). Position physically, then flip with [dir]. */
+  background-position: right 0.75rem center;
+  padding-inline-start: 0.75rem;
+  padding-inline-end: 2rem;
+}
+[dir="rtl"] .select {
+  background-position: left 0.75rem center;
 }
 .textarea { min-height: 80px; height: auto; resize: vertical; padding-block: 0.625rem; }
 

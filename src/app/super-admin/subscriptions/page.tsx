@@ -198,7 +198,7 @@ export default async function SuperAdminSubscriptionsPage({
                           method="post"
                           action={`/api/super-admin/deactivate?projectId=${p.id}`}
                         >
-                          <button type="submit" className="btn btn-ghost btn-sm text-[var(--color-danger)]">
+                          <button type="submit" className="btn btn-ghost-danger btn-sm">
                             إيقاف
                           </button>
                         </form>

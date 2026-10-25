@@ -239,3 +239,44 @@ describe('Arabic legibility floor (audit T1 #19)', () => {
     expect(offenders, 'text below the Arabic floor: use text-caption (12px)').toEqual([]);
   });
 });
+
+describe('CSS declarations the browser accepts', () => {
+  // `background-position` has no logical keywords (start/end). A declaration using one is dropped
+  // whole, and the image paints at 0% 0% - which is how every `.select` shipped its chevron in the
+  // physical top-left corner while `padding-inline-start` reserved the opposite edge (audit X-08).
+  // The sheet's other guesswork is invisible to tsc, so it is pinned here.
+  const sheet = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
+
+  it('background-position never uses a logical keyword', () => {
+    const bad = [...sheet.matchAll(/background-position\s*:\s*([^;]+);/g)]
+      .map((m) => m[1].trim())
+      .filter((v) => /\b(?:start|end|inline-start|inline-end)\b/.test(v));
+    expect(bad, 'background-position takes left/right/center, never start/end').toEqual([]);
+  });
+
+  it('the select reserves the inline-END edge for its chevron', () => {
+    const block = sheet.match(/\.select\s*\{([\s\S]*?)\}/);
+    expect(block, '.select rule not found').not.toBeNull();
+    expect(block![1]).toMatch(/padding-inline-end:\s*2rem/);
+    expect(sheet).toMatch(/\[dir="rtl"\]\s+\.select\s*\{[^}]*background-position:\s*left\b/);
+  });
+});
+
+describe('button variants own their colour', () => {
+  // `.btn-ghost` is UNLAYERED CSS, so a Tailwind `text-[var(--color-danger)]` next to it lands in
+  // `@layer utilities` and loses: the button computed #6B6F68 while the source said danger (audit
+  // X-09). Colour belongs to the variant - same rule the UI standards already state for repaints.
+  it('no btn-ghost is repainted with a text colour utility', () => {
+    const offenders: string[] = [];
+    for (const f of globSync('src/**/*.tsx').filter((f) => !/\.test\./.test(f))) {
+      readFileSync(f, 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          if (!/className="[^"]*\bbtn\b[^"]*\bbtn-ghost\b/.test(line)) return;
+          const m = line.match(/\btext-(?:white|black|\[\s*var\(--color-[a-z-]+\)\s*\])/);
+          if (m) offenders.push(`${f}:${i + 1} ${m[0]}`);
+        });
+    }
+    expect(offenders, 'use a variant (btn-ghost-danger / btn-ghost-success); do not repaint it').toEqual([]);
+  });
+});

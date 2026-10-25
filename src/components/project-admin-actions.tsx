@@ -176,7 +176,7 @@ export function ProjectRowActions({
           <button
             type="button"
             onClick={() => setArchiveOpen(true)}
-            className="btn btn-ghost btn-sm text-[var(--color-text-secondary)]"
+            className="btn btn-ghost btn-sm"
           >
             أرشفة
           </button>
@@ -191,7 +191,7 @@ export function ProjectRowActions({
                 ? 'حذف المشروع المؤرشف نهائيًا'
                 : `متاح بعد ${deleteEligibleAt?.toLocaleDateString('ar-BH-u-nu-latn')}`
             }
-            className="btn btn-ghost btn-sm text-[var(--color-danger)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-ghost-danger btn-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
             {canHardDelete ? 'حذف نهائي' : 'فترة الاحتفاظ 30 يومًا'}
           </button>
@@ -345,7 +345,7 @@ export function RecordPaymentButton({
           setClientRequestId(crypto.randomUUID());
           setOpen(true);
         }}
-        className="btn btn-ghost btn-sm text-[var(--color-success)]"
+        className="btn btn-ghost-success btn-sm"
       >
         <CreditCard className="h-3.5 w-3.5" />
         تسجيل دفع

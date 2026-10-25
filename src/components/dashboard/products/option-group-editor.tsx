@@ -72,7 +72,7 @@ export function OptionGroupEditor({
               type="button"
               onClick={() => onRemoveGroup(group.key)}
               aria-label={`حذف الخيار ${group.name || ''}`.trim()}
-              className="btn btn-ghost btn-sm shrink-0 text-[var(--color-danger)]"
+              className="btn btn-ghost-danger btn-sm shrink-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -128,7 +128,7 @@ export function OptionGroupEditor({
                 type="button"
                 onClick={() => onRemoveChoice(group.key, choice.key)}
                 aria-label={`حذف النوع ${choice.name || ''}`.trim()}
-                className="btn btn-ghost btn-sm shrink-0 text-[var(--color-danger)]"
+                className="btn btn-ghost-danger btn-sm shrink-0"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
