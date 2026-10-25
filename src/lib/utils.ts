@@ -148,6 +148,20 @@ export function formatMoney(value: number, currency = 'BHD'): string {
   return `\u2066${formatted} ${currency}\u2069`;
 }
 
+/** Bahrain wall-clock date for a UTC instant.
+ *
+ * Vercel renders on UTC while the merchant reads Asia/Bahrain (UTC+3), so formatting a date
+ * without a timeZone is wrong for three hours every night: 22:00Z is already the NEXT day in
+ * Manama. That produced a hydration mismatch on the analytics print header and a one-day-off
+ * renewal date in the payment message (audit follow-up 2026-10-25). One helper, one timeZone.
+ */
+export function formatBahrainDate(
+  value: Date | string | number,
+  locale = 'ar-BH-u-nu-latn'
+): string {
+  return new Date(value).toLocaleDateString(locale, { timeZone: 'Asia/Bahrain' });
+}
+
 /**
  * Public menu URL. `tableToken` is the table's 128-bit scan token (tables.qrcode) and is
  * what the printed QR encodes — it is REQUIRED for ordering (audit 2026-10-05, T2 #1).

@@ -14,7 +14,9 @@ import { ConfirmUserButton } from '@/components/project-admin-actions';
  */
 export const dynamic = 'force-dynamic';
 
-const dateFmt = new Intl.DateTimeFormat('ar', { dateStyle: 'medium', timeStyle: 'short' });
+// Vercel renders on UTC; the super-admin reads Manama time. Without timeZone the last-sign-in
+// column is three hours behind (same trap as formatBahrainDate).
+const dateFmt = new Intl.DateTimeFormat('ar', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bahrain' });
 
 export default async function SuperAdminUsersPage() {
   await requireSuperAdmin();

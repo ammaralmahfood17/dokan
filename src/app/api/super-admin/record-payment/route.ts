@@ -3,6 +3,7 @@ import { revalidateTag } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 import { withSuperAdmin, readJsonBody, isUuid } from '@/lib/api/handler';
 import { logSuperAdminAction } from '@/lib/super-admin';
+import { formatBahrainDate } from '@/lib/utils';
 
 const PAYMENT_METHODS = ['bank-transfer', 'stc-pay'];
 
@@ -101,6 +102,6 @@ export const POST = withSuperAdmin('record-payment', async (request, { userId, a
   return NextResponse.json({
     ok: true,
     subscription_expires_at: newExpiry,
-    message: `تم تسجيل ${amount} د.ب عبر ${method === 'bank-transfer' ? 'تحويل بنكي' : 'stc pay'} — التجديد حتى ${new Date(newExpiry).toLocaleDateString('ar-BH')}`,
+    message: `تم تسجيل ${amount} د.ب عبر ${method === 'bank-transfer' ? 'تحويل بنكي' : 'stc pay'} — التجديد حتى ${formatBahrainDate(newExpiry, 'ar-BH')}`,
   });
 });

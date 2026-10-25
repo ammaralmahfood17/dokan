@@ -26,7 +26,14 @@ async function callTelegram(method: string, body: Record<string, unknown>) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    return res.json() as Promise<{ ok: boolean; description?: string }>;
+    const json = (await res.json().catch(() => null)) as { ok: boolean; description?: string } | null;
+    // Telegram answers 200 with {ok:false} for a blocked bot / bad chat, so res.ok alone is not
+    // enough — nothing else in the file inspects the result, and a silent failure is a merchant
+    // who never hears an order arrived.
+    if (!res.ok || !json?.ok) {
+      console.error('[telegram] send failed', method, res.status, json?.description ?? 'no body');
+    }
+    return json;
   } catch {
     return null;
   }

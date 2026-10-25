@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { formatMoney } from '@/lib/utils';
 import { requireSuperAdmin } from '@/lib/super-admin';
 
 /**
@@ -67,7 +68,6 @@ function bahrainDaysBack(n: number): string[] {
   return out;
 }
 
-const moneyFmt = new Intl.NumberFormat('ar', { numberingSystem: 'latn', maximumFractionDigits: 3 });
 const numFmt = new Intl.NumberFormat('ar', { numberingSystem: 'latn' });
 
 export default async function SuperAdminAnalyticsPage({
@@ -186,15 +186,15 @@ export default async function SuperAdminAnalyticsPage({
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="card card-body">
           <div className="text-xs font-semibold text-[var(--color-text-secondary)]">إيرادات اليوم</div>
-          <div className="mt-1 text-lg font-bold">{moneyFmt.format(revenueToday)}</div>
+          <div className="mt-1 text-lg font-bold">{formatMoney(revenueToday)}</div>
         </div>
         <div className="card card-body">
           <div className="text-xs font-semibold text-[var(--color-text-secondary)]">آخر 7 أيام</div>
-          <div className="mt-1 text-lg font-bold">{moneyFmt.format(revenueWeek)}</div>
+          <div className="mt-1 text-lg font-bold">{formatMoney(revenueWeek)}</div>
         </div>
         <div className="card card-body">
           <div className="text-xs font-semibold text-[var(--color-text-secondary)]">آخر 30 يوم</div>
-          <div className="mt-1 text-lg font-bold">{moneyFmt.format(revenueMonth)}</div>
+          <div className="mt-1 text-lg font-bold">{formatMoney(revenueMonth)}</div>
         </div>
         <div className="card card-body">
           <div className="text-xs font-semibold text-[var(--color-text-secondary)]">مشاريع نشطة</div>
@@ -211,14 +211,14 @@ export default async function SuperAdminAnalyticsPage({
               <div
                 className="w-full rounded-t bg-[var(--color-primary)]/70 transition-colors group-hover:bg-[var(--color-primary)]"
                 style={{ height: `${Math.max(4, (t.revenue / maxTrend) * 100)}%` }}
-                title={`${t.label}: ${moneyFmt.format(t.revenue)} (${t.orders} طلب)`}
+                title={`${t.label}: ${formatMoney(t.revenue)} (${t.orders} طلب)`}
               />
               <span className="text-caption text-[var(--color-text-muted)]">{t.label}</span>
             </div>
           ))}
         </div>
         <p className="mt-2 text-caption text-[var(--color-text-muted)]">
-          الإجمالي الكلي: {moneyFmt.format(totalRevenue)} · {numFmt.format(totalOrders)} طلب مكتمل
+          الإجمالي الكلي: {formatMoney(totalRevenue)} · {numFmt.format(totalOrders)} طلب مكتمل
         </p>
       </div>
 
@@ -264,9 +264,9 @@ export default async function SuperAdminAnalyticsPage({
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-2.5 font-bold">{moneyFmt.format(r.revenue)}</td>
+                <td className="px-3 py-2.5 font-bold">{formatMoney(r.revenue)}</td>
                 <td className="px-3 py-2.5">{numFmt.format(r.orders)}</td>
-                <td className="px-3 py-2.5">{moneyFmt.format(r.aov)}</td>
+                <td className="px-3 py-2.5">{formatMoney(r.aov)}</td>
                 <td className="px-3 py-2.5 text-[var(--color-text-secondary)]">
                   {r.lastActive ? lastActiveFmt.format(new Date(r.lastActive)) : '—'}
                 </td>

@@ -7,6 +7,7 @@ import {
   money,
   currencyDecimals,
   formatMoney,
+  formatBahrainDate,
   menuPath,
   tableSlugFromNumber,
   generateQrToken,
@@ -272,5 +273,33 @@ describe('cn() and the six type roles', () => {
 
   it('still lets a later font size win', () => {
     expect(cn('text-caption', 'text-xs')).toBe('text-xs');
+  });
+});
+
+describe('formatBahrainDate — the Vercel-UTC trap', () => {
+  // 22:00 UTC is already 01:00 the NEXT day in Manama (UTC+3). Formatting without a timeZone on
+  // the server produced yesterday's date for three hours every night: a hydration mismatch on the
+  // analytics print header, and a one-day-off renewal date in the payment message.
+  const lateUtc = '2026-10-25T22:00:00Z';
+
+  it('rolls to the next day after 21:00 UTC', () => {
+    expect(formatBahrainDate(lateUtc, 'en-CA')).toBe('2026-10-26');
+  });
+
+  it('agrees with an explicit Bahrain instant', () => {
+    expect(formatBahrainDate(lateUtc, 'en-CA')).toBe(
+      formatBahrainDate('2026-10-26T01:00:00+03:00', 'en-CA')
+    );
+  });
+
+  it('is not the UTC date it was given', () => {
+    const utc = new Date(lateUtc).toLocaleDateString('en-CA', { timeZone: 'UTC' });
+    expect(utc).toBe('2026-10-25');
+    expect(formatBahrainDate(lateUtc, 'en-CA')).not.toBe(utc);
+  });
+
+  it('uses Latin digits in the Arabic default locale', () => {
+    expect(formatBahrainDate(lateUtc)).toMatch(/26/);
+    expect(formatBahrainDate(lateUtc)).not.toMatch(/[٠-٩]/);
   });
 });

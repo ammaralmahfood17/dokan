@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { TrendingUp, ShoppingBag, Banknote, ReceiptText, XCircle, Printer, RefreshCcw } from 'lucide-react';
-import { formatMoney } from '@/lib/utils';
+import { formatBahrainDate, formatMoney } from '@/lib/utils';
 import type { AnalyticsData, Range } from './page';
 
 const RANGES: { value: Range; label: string }[] = [
@@ -110,7 +110,7 @@ export function AnalyticsClient({
       <div className="hidden print:block mb-4">
         <h2 className="text-lg font-bold">تقرير الإحصائيات — {projectName}</h2>
         <p className="text-xs text-[var(--color-text-secondary)]">
-          {RANGES.find((r) => r.value === range)?.label} · {new Date().toLocaleDateString('ar-BH-u-nu-latn')}
+          {RANGES.find((r) => r.value === range)?.label} · {formatBahrainDate(new Date())}
         </p>
       </div>
 
