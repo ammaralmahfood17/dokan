@@ -62,7 +62,7 @@ export function ResendConfirmationButton({
       {message && (
         <p
           role="status"
-          className={`mt-1 text-[13px] leading-6 ${
+          className={`mt-1 text-label leading-6 ${
             state === 'error' ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-secondary)]'
           }`}
         >

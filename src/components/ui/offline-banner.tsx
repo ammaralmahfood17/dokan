@@ -28,7 +28,7 @@ export function OfflineBanner({
       aria-live="polite"
       className={`fixed inset-x-0 ${
         placement === 'top' ? 'top-0' : bottomClass
-      } z-[var(--z-toast)] flex items-center justify-center gap-2 bg-[var(--color-danger)] px-4 py-2 text-[12.5px] font-bold text-white`}
+      } z-[var(--z-toast)] flex items-center justify-center gap-2 bg-[var(--color-danger)] px-4 py-2 text-caption font-bold text-white`}
     >
       <WifiOff className="h-4 w-4" />
       أنت غير متصل — يمكنك متابعة التصفح وإرسال الطلب عند عودة الاتصال

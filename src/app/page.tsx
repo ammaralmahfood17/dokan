@@ -155,7 +155,7 @@ export default function LandingPage() {
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mb-1 text-sm font-bold">{f.title}</h3>
-                  <p className="text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                  <p className="text-label leading-relaxed text-[var(--color-text-secondary)]">
                     {f.desc}
                   </p>
                 </div>

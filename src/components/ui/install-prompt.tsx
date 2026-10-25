@@ -114,7 +114,7 @@ export function InstallPrompt() {
       className="fixed bottom-20 inset-x-0 z-[var(--z-drawer)] mx-auto flex w-[calc(100%-2rem)] max-w-md items-center gap-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-float"
     >
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-bold">ثبّت تطبيق دكان</p>
+        <p className="text-label font-bold">ثبّت تطبيق دكان</p>
         <p className="text-caption text-[var(--color-text-secondary)]">
           أضف دكان إلى شاشتك الرئيسية لفتح أسرع
         </p>
@@ -125,7 +125,7 @@ export function InstallPrompt() {
           await deferred.prompt();
           setDeferred(null);
         }}
-        className="flex h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-3.5 text-[12.5px] font-bold text-white transition-colors hover:opacity-90"
+        className="flex h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-3.5 text-caption font-bold text-white transition-colors hover:opacity-90"
       >
         <Download className="h-4 w-4" />
         تثبيت

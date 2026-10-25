@@ -279,7 +279,7 @@ export default async function SuperAdminAnalyticsPage({
       {ordersCapped && (
         <div
           role="alert"
-          className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-3 py-2 text-[12px] font-semibold text-[var(--color-warn)]"
+          className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-3 py-2 text-caption font-semibold text-[var(--color-warn)]"
         >
           تنبيه: وصل الاستعلام إلى سقف 5000 طلب — الأرقام أدناه ناقصة. مطلوب جدول تجميع (rollup) الآن.
         </div>

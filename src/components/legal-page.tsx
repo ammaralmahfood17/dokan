@@ -60,7 +60,7 @@ export function LegalPage({
             <section key={s.heading}>
               <h2 className="text-base font-bold text-[var(--color-text)]">{s.heading}</h2>
               {s.body.map((p, i) => (
-                <p key={i} className="mt-2 text-[15px] leading-7 text-[var(--color-text-secondary)]">
+                <p key={i} className="mt-2 text-body leading-7 text-[var(--color-text-secondary)]">
                   {p}
                 </p>
               ))}
