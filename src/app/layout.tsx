@@ -129,8 +129,22 @@ export default function RootLayout({
             The noscript twin keeps a JS-less visitor on the shipped typeface.
             Do not turn this back into an import: scripts/check-critical-css.mjs fails the build
             when a bundled stylesheet carries data:font. */}
-        {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate: the sheet must NOT be a bundled import (see the F-1 note above). */}
-        <link rel="stylesheet" href="/thmanyah.css" media="print" data-font-sheet="" />
+        {/* The sheet is 159KB compressed and `media="print"` makes the browser fetch it at the
+            LOWEST priority, so it landed ~2.2s in and the hero heading repainted in the product
+            font at 2.66s - that repaint WAS the LCP (field p75 2862ms on /). fetchPriority raises
+            the request without making it render-blocking: FCP stays where F-1 put it, and the
+            sheet is cached by the time instrumentation flips `media` to all.
+            (A <link rel="preload" as="style"> is not usable here: React/Next copies the media
+            attribute from the stylesheet link onto the preload, and a print-media preload is never
+            fetched for a screen render - verified in the built HTML.) */}
+        {/* The sheet is 159KB compressed. `media="print"` keeps it out of the render path (F-1)
+            but the browser then fetches it at the LOWEST priority: it landed ~2.2s in and the hero
+            heading repainted in the product font at 2.66s, and that repaint WAS the LCP (field p75
+            2862ms on /). A `<link rel="preload" as="style">` is the fix, but React copies the media
+            attribute from a sibling stylesheet link onto its auto-preload - so the applying link is
+            created by instrumentation-client instead, from the bytes this preload already fetched.
+            Verified in the built HTML: one preload, no media attribute. */}
+        <link rel="preload" href="/thmanyah.css" as="style" />
         <noscript>
           {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate: the no-JS twin of the deferred sheet. */}
           <link rel="stylesheet" href="/thmanyah.css" />

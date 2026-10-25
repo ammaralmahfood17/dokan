@@ -40,14 +40,30 @@ import { shouldEnableSentry } from '@/lib/sentry-env';
  * absent (the layout is the only place that emits it).
  */
 if (typeof document !== 'undefined') {
-  const promoteFontSheet = () => {
-    const link = document.querySelector<HTMLLinkElement>('link[data-font-sheet]');
-    if (link && link.media !== 'all') link.media = 'all';
+  /**
+   * Apply the Thmanyah sheet from the preloaded bytes.
+   *
+   * The layout emits `<link rel="preload" as="style" href="/thmanyah.css">` and NOT a stylesheet
+   * link, because React copies the media attribute from a stylesheet sibling onto the auto-preload
+   * it generates — with `media="print"` that preload is never fetched for a screen render, which is
+   * how the sheet ended up arriving after first paint and moving the LCP. Creating the applying
+   * link here consumes the preload (same URL, same cache entry), so the font applies without a
+   * second request. A no-op when the stylesheet is already there (noscript twin, or a second call).
+   */
+  const applyFontSheet = () => {
+    const existing = document.querySelector<HTMLLinkElement>('link[data-font-sheet]');
+    if (existing) {
+      if (existing.media !== 'all') existing.media = 'all';
+      return;
+    }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/thmanyah.css';
+    link.setAttribute('data-font-sheet', '');
+    document.head.appendChild(link);
   };
-  // Already parsed (the common case: instrumentation loads after the HTML head).
-  promoteFontSheet();
-  // Belt and braces for a streamed/slow head.
-  document.addEventListener('DOMContentLoaded', promoteFontSheet, { once: true });
+  applyFontSheet();
+  document.addEventListener('DOMContentLoaded', applyFontSheet, { once: true });
 }
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
