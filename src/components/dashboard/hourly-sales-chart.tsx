@@ -15,7 +15,7 @@ export function HourlySalesChart({
 
   return (
     <div className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-      <h2 className="mb-3.5 flex items-center justify-between font-display text-[14.5px] font-bold">
+      <h2 className="mb-3.5 flex items-center justify-between font-display text-sm font-bold">
         المبيعات بالساعة
         <span className="text-caption font-normal text-[var(--color-text-secondary)]">
           آخر 7 ساعات

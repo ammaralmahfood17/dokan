@@ -78,7 +78,7 @@ export function OptionGroupEditor({
             </button>
           </div>
 
-          <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
+          <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-caption">
             <label className="flex min-h-[32px] cursor-pointer items-center gap-1.5">
               <input
                 type="checkbox"

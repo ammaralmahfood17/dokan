@@ -15,7 +15,7 @@ export function WeeklySalesChart({
   return (
     <div className="chart-container card card-body">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-[14.5px] font-bold">مبيعات آخر 7 أيام</h2>
+        <h2 className="font-display text-sm font-bold">مبيعات آخر 7 أيام</h2>
         <TrendingUp className="h-4 w-4 text-[var(--color-text-muted)]" />
       </div>
       {byDay7.every((d) => d.revenue === 0) ? (

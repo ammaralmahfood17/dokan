@@ -70,16 +70,16 @@ export function NotificationsBanner({
     >
       <span
         aria-hidden="true"
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-warn)] text-[12px] font-bold text-white"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-warn)] text-caption font-bold text-white"
       >
         !
       </span>
-      <p className="min-w-0 flex-1 text-[13px] font-semibold leading-6 text-[var(--color-warn)]">
+      <p className="min-w-0 flex-1 text-label font-semibold leading-6 text-[var(--color-warn)]">
         {text}
       </p>
       <Link
         href="/dashboard/settings"
-        className="inline-flex min-h-[44px] shrink-0 items-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-[12.5px] font-bold text-white transition-opacity hover:opacity-90"
+        className="inline-flex min-h-[44px] shrink-0 items-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90"
       >
         تفعيل الإشعارات
       </Link>

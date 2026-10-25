@@ -15,7 +15,7 @@ export function RecentOrdersTable({
 }) {
   return (
     <div className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-      <h2 className="mb-3.5 flex items-center justify-between font-display text-[14.5px] font-bold">
+      <h2 className="mb-3.5 flex items-center justify-between font-display text-sm font-bold">
         آخر الطلبات
         <Link
           href="/dashboard/orders"
@@ -36,7 +36,7 @@ export function RecentOrdersTable({
           }
         />
       ) : (
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-label">
           {/* FIX-T-004: رأس ثابت عند التمرير في الجداول الطويلة */}
           <thead className="sticky top-0 z-[var(--z-sticky)]">
             <tr>
@@ -49,13 +49,13 @@ export function RecentOrdersTable({
           <tbody>
             {recentOrders.map((o) => (
               <tr key={o.id} className="h-11">
-                <td className="border-b border-[var(--color-border)] p-2 font-mono text-[12px] tabular-nums" dir="ltr">
+                <td className="border-b border-[var(--color-border)] p-2 font-mono text-caption tabular-nums" dir="ltr">
                   #{String(o.order_number).padStart(3, '0')}
                 </td>
-                <td className="border-b border-[var(--color-border)] p-2 font-mono text-[12px] tabular-nums">
+                <td className="border-b border-[var(--color-border)] p-2 font-mono text-caption tabular-nums">
                   {tableLabel(o)}
                 </td>
-                <td className="border-b border-[var(--color-border)] p-2 font-mono text-[12px] font-bold tabular-nums">
+                <td className="border-b border-[var(--color-border)] p-2 font-mono text-caption font-bold tabular-nums">
                   {formatMoney(Number(o.total_amount), currency)}
                 </td>
                 <td className="border-b border-[var(--color-border)] p-2">

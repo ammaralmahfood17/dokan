@@ -13,7 +13,7 @@ export function TopProducts({
   return (
     <div className="card card-body">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-[14.5px] font-bold">الأكثر مبيعًا هذا الأسبوع</h2>
+        <h2 className="font-display text-sm font-bold">الأكثر مبيعًا هذا الأسبوع</h2>
         <Link
           href="/dashboard/analytics"
           className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)]"

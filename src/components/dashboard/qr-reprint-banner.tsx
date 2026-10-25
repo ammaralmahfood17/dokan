@@ -23,11 +23,11 @@ export function QrReprintBanner({ onDismiss }: { onDismiss: () => void }) {
     >
       <span
         aria-hidden="true"
-        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-warn)] text-[12px] font-bold text-white"
+        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-warn)] text-caption font-bold text-white"
       >
         !
       </span>
-      <p className="min-w-0 flex-1 text-[13px] font-semibold leading-6 text-[var(--color-warn)]">
+      <p className="min-w-0 flex-1 text-label font-semibold leading-6 text-[var(--color-warn)]">
         أعد طباعة رموز QR، الرموز القديمة لن تسمح بالطلب قريباً
       </p>
       <button

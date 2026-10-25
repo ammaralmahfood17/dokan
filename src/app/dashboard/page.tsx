@@ -207,15 +207,15 @@ export default async function DashboardPage() {
       {/* Topbar — greeting + today chip */}
       <div className="mb-7 flex items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-[22px] font-bold">
+          <h1 className="font-display text-h1 font-bold">
             مرحبًا، {ctx.project.name} ☕
           </h1>
-          <p className="mt-0.5 text-[12.5px] text-[var(--color-text-secondary)]">
+          <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
             {todayLabel}
           </p>
         </div>
         <div
-          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-mono text-[12.5px] tabular-nums text-[var(--color-text)]"
+          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-mono text-caption tabular-nums text-[var(--color-text)]"
         >
           اليوم · {nowTime}
         </div>

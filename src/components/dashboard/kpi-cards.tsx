@@ -34,7 +34,7 @@ export function KpiCards({
         href="/dashboard/analytics"
         className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
       >
-        <p className="mb-2 text-[12px] text-[var(--color-text-secondary)]">إجمالي مبيعات اليوم</p>
+        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">إجمالي مبيعات اليوم</p>
         <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
           {formatMoney(todaySales, currency)}
         </p>
@@ -61,7 +61,7 @@ export function KpiCards({
         href="/dashboard/orders"
         className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
       >
-        <p className="mb-2 text-[12px] text-[var(--color-text-secondary)]">عدد الطلبات</p>
+        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">عدد الطلبات</p>
         <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
           {todayOrders ?? 0}
         </p>
@@ -78,7 +78,7 @@ export function KpiCards({
         href="/dashboard/kitchen"
         className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
       >
-        <p className="mb-2 text-[12px] text-[var(--color-text-secondary)]">قيد التنفيذ</p>
+        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">قيد التنفيذ</p>
         <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
           {pendingCount ?? 0}
         </p>
@@ -95,10 +95,10 @@ export function KpiCards({
         href="/dashboard/tables"
         className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
       >
-        <p className="mb-2 text-[12px] text-[var(--color-text-secondary)]">الطاولات النشطة</p>
+        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">الطاولات النشطة</p>
         <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
           {occupiedCount}
-          <span className="text-[16px] text-[var(--color-text-muted)]">/{totalActiveTables}</span>
+          <span className="text-body text-[var(--color-text-muted)]">/{totalActiveTables}</span>
         </p>
         <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">
           {occupiedCount > 0 ? `${occupiedCount} مشغولة الآن` : '— كلها متاحة'}

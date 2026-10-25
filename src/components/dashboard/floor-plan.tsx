@@ -376,7 +376,7 @@ export function FloorPlan({
                 background: style.background,
               }}
             >
-              <span className="text-[13px] font-bold" dir="ltr">
+              <span className="text-label font-bold" dir="ltr">
                 {String(t.number).padStart(2, '0')}
               </span>
               {sub ? (

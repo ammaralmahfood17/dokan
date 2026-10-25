@@ -35,7 +35,7 @@ export function ChecklistSection({
   return (
     <section className="mb-8">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-display text-[15px] font-bold">قائمة الإعداد</h2>
+        <h2 className="font-display text-body font-bold">قائمة الإعداد</h2>
         <span dir="ltr" className="text-xs font-semibold text-[var(--color-text-secondary)]">
           {doneCount} / {checklist.length}
         </span>
