@@ -121,7 +121,7 @@ export default function LandingPage() {
             </div>
             <div className="hidden shrink-0 lg:block">
               <div className="relative mx-auto" style={{ width: '250px' }}>
-                <div className="overflow-hidden rounded-[2.5rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-xl">
+                <div className="overflow-hidden rounded-[2.5rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-float">
                   <div className="mx-auto my-2 h-5 w-28 rounded-full bg-[var(--color-text)]" />
                   {/* A real menu from a live store — the screenshot is the proof, not an illustration. */}
                   <Image
@@ -197,7 +197,7 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="mx-auto w-full max-w-[300px]">
-              <div className="overflow-hidden rounded-[2rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-xl">
+              <div className="overflow-hidden rounded-[2rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-float">
                 <Image
                   src="/demo/menu.png"
                   alt="لقطة من قائمة عميل حقيقية على دكان"
@@ -222,7 +222,7 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="mx-auto max-w-sm">
-            <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-[var(--color-primary)] bg-[var(--color-surface)] shadow-lg">
+            <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-[var(--color-primary)] bg-[var(--color-surface)] shadow-float">
               <div className="bg-[var(--color-primary)] px-6 py-5 text-center text-white">
                 <CreditCard className="mx-auto mb-2 h-6 w-6 text-white/90" />
                 <h3 className="text-lg font-bold">باقة دكان</h3>

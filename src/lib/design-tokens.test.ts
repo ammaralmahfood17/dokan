@@ -280,3 +280,24 @@ describe('button variants own their colour', () => {
     expect(offenders, 'use a variant (btn-ghost-danger / btn-ghost-success); do not repaint it').toEqual([]);
   });
 });
+
+describe('retired palette', () => {
+  // The product retired indigo when the brand became violet #7047EB, but the landing kept painting
+  // indigo #C7D2FE and indigo/teal radial gradients (audit X-19) while DESIGN_SYSTEM.md says the
+  // only non-neutral colour is the brand and forbids decorative gradients. Owner decision D-1
+  // (2026-10-25): the public pages follow the product. This keeps them from drifting back.
+  const retired = /#C7D2FE|#4F46E5|rgba\(\s*99\s*,\s*102\s*,\s*241|rgba\(\s*20\s*,\s*184\s*,\s*166/i;
+  const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+  it('nothing paints the retired indigo/teal palette', () => {
+    const hits: string[] = [];
+    for (const f of globSync('src/**/*.{tsx,ts,css}').filter((f) => !/\.test\./.test(f))) {
+      strip(readFileSync(f, 'utf8'))
+        .split('\n')
+        .forEach((line, i) => {
+          if (retired.test(line)) hits.push(`${f}:${i + 1} ${line.trim().slice(0, 90)}`);
+        });
+    }
+    expect(hits, 'the public palette is violet; indigo/teal are retired').toEqual([]);
+  });
+});

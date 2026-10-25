@@ -95,13 +95,10 @@
   /* Semantic — desaturated, no "game" colors */
   --color-success: #047857; /* a11y: 3.58→5.36:1 on success-tint; 5.48:1 vs white text */
   --color-success-tint: #ECFDF5;
-  --color-success-hover: #047857;
   --color-warn: #B45309; /* v1.1 Calm Surface */
   --color-warn-tint: #FEF3E2; /* v1.1 Calm Surface */
-  --color-warn-hover: #B45309;
   --color-danger: #B91C1C; /* v1.1 Calm Surface */
   --color-danger-tint: #FEECEC; /* v1.1 Calm Surface */
-  --color-danger-hover: #B91C1C;
   --color-info: #0369A1; /* a11y: 3.84→5.64:1 on info-tint; 5.93:1 on white */
   --color-info-tint: #F0F9FF;
 
@@ -755,14 +752,24 @@
 /* ==========================================================================
    Landing page (keep existing)
    ========================================================================== */
-.landing-shell { background: radial-gradient(circle at 85% 7%, rgba(99, 102, 241, 0.16), transparent 25rem), radial-gradient(circle at 12% 25%, rgba(20, 184, 166, 0.10), transparent 20rem), var(--color-bg); }
+/* D-1 (2026-10-25): the public pages carry the product's violet. The indigo/teal radial pair was
+   the last surface still painting the retired palette, while DESIGN_SYSTEM.md said the only
+   non-neutral colour is the brand and forbade decorative gradients. ONE wash now, mixed from the
+   brand token, so the hue can never drift from --color-primary again. */
+.landing-shell {
+  background:
+    radial-gradient(circle at 85% 7%, color-mix(in srgb, var(--color-primary) 6%, transparent), transparent 25rem),
+    var(--color-bg);
+}
 .landing-nav { background: color-mix(in srgb, var(--color-surface) 88%, transparent); backdrop-filter: blur(14px); }
 .landing-hero { position: relative; overflow: hidden; }
-.landing-eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid #C7D2FE; border-radius: 999px; background: rgba(238, 242, 255, 0.72); color: var(--color-primary); padding: 0.35rem 0.7rem; font-size: 0.75rem; font-weight: 700; }
+.landing-eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--color-primary-tint-strong); border-radius: 999px; background: var(--color-primary-tint); color: var(--color-primary); padding: 0.35rem 0.7rem; font-size: 0.75rem; font-weight: 700; }
 .landing-title { font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1.15; }
 .landing-title-accent { color: var(--color-primary); }
 .landing-feature { position: relative; overflow: hidden; padding: 1.4rem; }
-.landing-feature:hover { border-color: #C7D2FE; box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08); transform: translateY(-3px); }
+/* Cards are border-first in this system; the lift and the bespoke shadow left with the palette.
+   --shadow-float is the only elevation token and is reserved for floating surfaces. */
+.landing-feature:hover { border-color: var(--color-primary-tint-strong); }
 
 /* ==========================================================================
    Tabs
