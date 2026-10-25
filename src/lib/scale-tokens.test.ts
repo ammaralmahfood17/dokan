@@ -108,3 +108,52 @@ describe('Arabic type scale', () => {
     expect(offenders, 'negative letter-spacing found').toEqual([]);
   });
 });
+
+describe('hover and motion are device-aware', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
+
+  /** Remove every `@media (hover: hover) { … }` block, brace-matched. */
+  function withoutHoverBlocks(source: string): string {
+    let out = source;
+    const marker = '@media (hover: hover)';
+    let at = out.indexOf(marker);
+    while (at !== -1) {
+      const open = out.indexOf('{', at);
+      let depth = 0;
+      let end = -1;
+      for (let i = open; i < out.length; i++) {
+        if (out[i] === '{') depth++;
+        else if (out[i] === '}') {
+          depth--;
+          if (depth === 0) { end = i; break; }
+        }
+      }
+      if (end === -1) break;
+      out = out.slice(0, at) + out.slice(end + 1);
+      at = out.indexOf(marker);
+    }
+    return out;
+  }
+
+  it('every :hover rule sits inside @media (hover: hover)', () => {
+    // A tap on a touch device leaves a hover paint behind until the next tap elsewhere. Tailwind v4
+    // wraps its own hover:/group-hover: utilities; the hand-written CSS in this sheet did not, so
+    // 14 rules applied on phones (audit X-15). Wrapped 2026-10-25.
+    const bare = withoutHoverBlocks(css).replace(/\/\*[\s\S]*?\*\//g, '');
+    const offenders = [...bare.matchAll(/^[^\n{}]*:hover[^\n{}]*\{/gm)].map((m) => m[0].trim());
+    expect(offenders, 'wrap the rule in @media (hover: hover)').toEqual([]);
+  });
+
+  it('every transition/animation duration comes from --motion-*', () => {
+    // 107 transitions used to hard-code their own timing before Wave 0 declared the scale; after the
+    // sweep, only the shimmer loop and the 0.01ms focus carve-out are allowed to be literal (X-14).
+    const allowed = new Set(['1.6s', '0.01ms']);
+    const literal: string[] = [];
+    for (const m of withoutHoverBlocks(css).matchAll(/(?:transition|animation)(?:-property)?\s*:\s*([^;]+);/g)) {
+      for (const t of m[1].matchAll(/(?<![\w-])\d*\.?\d+m?s\b/g)) {
+        if (!allowed.has(t[0])) literal.push(`${t[0]} in "${m[1].trim().slice(0, 60)}"`);
+      }
+    }
+    expect(literal, 'use var(--motion-fast|base|modal|instant)').toEqual([]);
+  });
+});

@@ -303,7 +303,7 @@
   font-size: 11.5px;
   font-weight: 600;
   color: var(--color-text-secondary);
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--motion-fast), border-color var(--motion-fast);
 }
 /* The chip stays small; the 44px touch target is the ::before ring (the same
    trick ui/toggle uses). Growing the visible box to 44px made every card with
@@ -313,7 +313,10 @@
   position: absolute;
   inset: -6px;
 }
-.chip-addon:hover { border-color: var(--color-primary); color: var(--color-primary); }
+@media (hover: hover) {
+  .chip-addon:hover { border-color: var(--color-primary); color: var(--color-primary); }
+}
+
 
 /* ==========================================================================
    Buttons — 4 styles × 3 sizes (spec §6.1)
@@ -331,9 +334,12 @@
 .btn-primary {
   background: var(--color-primary); color: #fff;
 }
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
 }
+
 .btn-primary:active:not(:disabled) {
   background: var(--color-primary-active);
 }
@@ -342,9 +348,12 @@
   background: var(--color-surface); color: var(--color-text);
   border-color: var(--color-border-strong);
 }
-.btn-secondary:hover:not(:disabled) {
-  background: var(--color-surface-sunken);
+@media (hover: hover) {
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-surface-sunken);
+  }
 }
+
 /* FIX-S-001: حالة active للأزرار الثانوية والشفافة */
 .btn-secondary:active:not(:disabled),
 .btn-ghost:active:not(:disabled) {
@@ -355,32 +364,44 @@
 .btn-ghost {
   background: transparent; color: var(--color-text-secondary);
 }
-.btn-ghost:hover:not(:disabled) {
-  background: var(--color-surface-sunken); color: var(--color-text);
+@media (hover: hover) {
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-surface-sunken); color: var(--color-text);
+  }
 }
+
 
 .btn-danger {
   background: var(--color-danger-tint); color: var(--color-danger);
   border-color: color-mix(in srgb, var(--color-danger) 25%, transparent); /* F-15: was the retired #DC2626 */
 }
-.btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-danger-tint) 85%, var(--color-danger));
+@media (hover: hover) {
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-danger-tint) 85%, var(--color-danger));
+  }
 }
+
 
 /* Semantic ghost actions. The colour belongs to the VARIANT, never to the caller: `.btn-ghost` is
    unlayered CSS and beats every `text-*` utility, so `btn btn-ghost text-[var(--color-danger)]`
    silently rendered grey (audit X-09). These keep the ghost shape and carry their own ink on
    hover too, or `.btn-ghost:hover` would repaint the label back to text-secondary. */
 .btn-ghost-danger { background: transparent; color: var(--color-danger); }
-.btn-ghost-danger:hover:not(:disabled) {
-  background: var(--color-danger-tint);
-  color: var(--color-danger);
+@media (hover: hover) {
+  .btn-ghost-danger:hover:not(:disabled) {
+    background: var(--color-danger-tint);
+    color: var(--color-danger);
+  }
 }
+
 .btn-ghost-success { background: transparent; color: var(--color-success); }
-.btn-ghost-success:hover:not(:disabled) {
-  background: var(--color-success-tint);
-  color: var(--color-success);
+@media (hover: hover) {
+  .btn-ghost-success:hover:not(:disabled) {
+    background: var(--color-success-tint);
+    color: var(--color-success);
+  }
 }
+
 
 .btn-sm { height: 32px; padding: 0 0.75rem; font-size: 0.8125rem; }
 .btn-lg { height: 44px; padding: 0 1.25rem; font-size: 0.9375rem; border-radius: var(--radius-md); }
@@ -401,11 +422,14 @@
    whatever the merchant's colour is.
    ========================================================================== */
 .storefront-cta {
-  transition: background-color 0.2s ease-out;
+  transition: background-color var(--motion-base) var(--ease-standard);
 }
-.storefront-cta:hover {
-  background: var(--cta-hover, var(--color-primary-hover));
+@media (hover: hover) {
+  .storefront-cta:hover {
+    background: var(--cta-hover, var(--color-primary-hover));
+  }
 }
+
 
 /* ==========================================================================
    Form controls (spec §6.2) — height 36px, radius-sm, focus = primary + ring
@@ -424,7 +448,7 @@
      is unlayered, so it outranked the one inside @layer base (cascade layers lose to unlayered
      rules at equal specificity). The ring is now declared by *:focus-visible, and a vitest
      guard asserts this declaration cannot come back. */
-  transition: border-color 0.1s linear, box-shadow 0.1s linear;
+  transition: border-color var(--motion-instant) linear, box-shadow var(--motion-instant) linear;
 }
 .input:focus, .select:focus, .textarea:focus {
   border-color: var(--color-primary);
@@ -474,9 +498,12 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-standard);
 }
-.card:hover { border-color: var(--color-border-strong); }
+@media (hover: hover) {
+  .card:hover { border-color: var(--color-border-strong); }
+}
+
 .card-body { padding: 1.5rem; }
 .card-header {
   padding: 1rem 1.5rem;
@@ -490,9 +517,12 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-standard);
 }
-.stat-card:hover { border-color: var(--color-border-strong); }
+@media (hover: hover) {
+  .stat-card:hover { border-color: var(--color-border-strong); }
+}
+
 
 /* ==========================================================================
    Badges / order status (spec §6.3) — pill 20-24px, tint bg + colored text
@@ -565,9 +595,12 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  transition: border-color 0.15s;
+  transition: border-color var(--motion-fast) var(--ease-standard);
 }
-.checklist-item:hover { border-color: var(--color-primary-tint-strong); }
+@media (hover: hover) {
+  .checklist-item:hover { border-color: var(--color-primary-tint-strong); }
+}
+
 .checklist-item.done { opacity: 0.7; }
 .check-dot {
   width: 1.25rem; height: 1.25rem; border-radius: var(--radius-full);
@@ -584,7 +617,10 @@
   background: var(--color-text-muted);
   border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); }
+@media (hover: hover) {
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); }
+}
+
 
 /* ==========================================================================
    Focus ring — an outline, NOT a shadow (spec §8 kept the shadow only as support)
@@ -613,13 +649,13 @@
   from { transform: translateY(100%); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
-.animate-slide-up { animation: slide-up 0.24s ease-out; }
+.animate-slide-up { animation: slide-up var(--motion-modal) var(--ease-standard); }
 
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-.animate-fade-in { animation: fade-in 0.2s ease-out; }
+.animate-fade-in { animation: fade-in var(--motion-base) var(--ease-standard); }
 
 /* Skeleton shimmer — lightweight sweep for loading placeholders */
 .skeleton-shimmer {
@@ -652,7 +688,7 @@
    (cart bar, sheets, modals) — they anchor to the page height instead of the
    viewport and end up off-screen. Natural state (opacity 1, translateY(0))
    already equals the end keyframe, so dropping the fill is visually identical. */
-.page-enter { animation: page-enter 0.25s ease-out; }
+.page-enter { animation: page-enter var(--motion-modal) var(--ease-standard); }
 
 /* ==========================================================================
    Reduced motion — FIX-M-001: full disable (not 0.01ms — some screen
@@ -727,27 +763,33 @@
 .product-grid { contain: layout; }
 
 /* FIX-O-002: exit animation للمودال — transition بدل framer-motion (لا اعتماد) */
-.modal-enter { animation: slide-up 0.24s ease-out; }
+.modal-enter { animation: slide-up var(--motion-modal) var(--ease-standard); }
 .modal-exit {
-  animation: slide-up 0.2s ease-in reverse forwards;
+  animation: slide-up var(--motion-base) ease-in reverse forwards;
   pointer-events: none;
 }
 
 /* ==========================================================================
    Missing classes (restored from previous design)
    ========================================================================== */
-.dashboard-card:hover {
-  border-color: var(--color-border-strong);
+@media (hover: hover) {
+  .dashboard-card:hover {
+    border-color: var(--color-border-strong);
+  }
 }
+
 .dashboard-stat {
   position: relative;
   overflow: hidden;
 }
-.checklist-item-pulse:hover {
-  border-color: var(--color-primary-tint-strong);
-  box-shadow: 0 0 0 2px var(--color-primary-tint);
-  transition: all 0.15s;
+@media (hover: hover) {
+  .checklist-item-pulse:hover {
+    border-color: var(--color-primary-tint-strong);
+    box-shadow: 0 0 0 2px var(--color-primary-tint);
+    transition: all var(--motion-fast);
+  }
 }
+
 
 /* ==========================================================================
    Landing page (keep existing)
@@ -769,7 +811,10 @@
 .landing-feature { position: relative; overflow: hidden; padding: 1.4rem; }
 /* Cards are border-first in this system; the lift and the bespoke shadow left with the palette.
    --shadow-float is the only elevation token and is reserved for floating surfaces. */
-.landing-feature:hover { border-color: var(--color-primary-tint-strong); }
+@media (hover: hover) {
+  .landing-feature:hover { border-color: var(--color-primary-tint-strong); }
+}
+
 
 /* ==========================================================================
    Tabs
@@ -783,9 +828,12 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--motion-fast), border-color var(--motion-fast);
 }
-.tab:hover { color: var(--color-text); }
+@media (hover: hover) {
+  .tab:hover { color: var(--color-text); }
+}
+
 .tab.active {
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
