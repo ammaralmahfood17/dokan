@@ -7,6 +7,8 @@ import { getSiteHost } from '@/lib/site-url';
 import { CURRENCIES, DEFAULT_PRIMARY_COLOR } from '@/lib/types';
 import { MENU_TEMPLATES, MENU_TEMPLATE_IDS, type MenuTemplateId } from '@/lib/menu-templates';
 import { Button } from '@/components/ui/button';
+import { StorePreviewHeader } from '@/components/onboarding/store-preview-header';
+import { resolveLegibleFill } from '@/lib/contrast';
 import { createClient } from '@/lib/supabase/client';
 import { Store, Globe, Palette, Check } from 'lucide-react';
 
@@ -27,6 +29,8 @@ export default function OnboardingPage() {
   const [checking, setChecking] = useState(true);
 
   const autoSlug = useMemo(() => generateSlug(name), [name]);
+  // The 48px preview bar below paints the same tenant fill; resolve it once per render.
+  const previewBrand = resolveLegibleFill(primaryColor);
 
   const effectiveSlug = slugTouched ? slug : autoSlug;
 
@@ -182,18 +186,7 @@ export default function OnboardingPage() {
               {/* Live store preview */}
               {name.trim().length >= 2 && (
                 <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] transition-all">
-                  <div
-                    className="flex items-center gap-2 px-4 py-3 text-white"
-                    style={{ background: primaryColor }}
-                  >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-white/20 text-sm font-bold">
-                      {name.trim().slice(0, 1)}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold">{name.trim() || 'اسم المتجر'}</p>
-                      <p className="text-caption text-white/80">طاولة 1</p>
-                    </div>
-                  </div>
+                  <StorePreviewHeader name={name} color={primaryColor} />
                   <div className="flex gap-1 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
                     <span className="rounded-full bg-[var(--color-primary-tint)] px-3 py-1 text-caption font-bold text-[var(--color-primary)]">الكل</span>
                     <span className="rounded-full border border-[var(--color-border)] px-3 py-1 text-caption font-bold text-[var(--color-text-secondary)]">مشروبات</span>
@@ -300,8 +293,8 @@ export default function OnboardingPage() {
                   />
                 </div>
                 <div
-                  className="mt-3 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-sm font-bold text-white transition-all"
-                  style={{ background: primaryColor }}
+                  className="mt-3 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-sm font-bold transition-all"
+                  style={{ background: previewBrand.fill, color: previewBrand.ink }}
                 >
                   معاينة: رأس القائمة
                 </div>
