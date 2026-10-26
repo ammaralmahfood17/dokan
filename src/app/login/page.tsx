@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+// NOT a static import: @supabase/supabase-js was ~80KB of the 246KB this page shipped
+// before first paint, for a client that is only needed when the form is SUBMITTED.
+// Deferred to the submit handler, the SDK is fetched during the seconds a human takes
+// to type. Measured: scripts/check-route-budgets.mjs.
 import { DokanMark } from '@/components/brand/dokan-mark';
 import { classifyAuthError } from '@/lib/auth-errors';
 import { ResendConfirmationButton } from '@/components/resend-confirmation-button';
@@ -46,6 +49,7 @@ function LoginForm() {
     setCanResend(false);
     setLoading(true);
 
+    const { createClient } = await import('@/lib/supabase/client');
     const supabase = createClient();
     const { data, error: authError } = await supabase.auth.signInWithPassword({
       email: email.trim(),

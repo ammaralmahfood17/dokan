@@ -100,6 +100,25 @@ problem (Phase 2 of the plan), not a font problem.
 Nothing about the licence is now load-bearing on performance: the font is a normal asset that
 can be cached, preloaded, and replaced.
 
+## Initial bytes per route — measured 2026-10-26
+
+`node scripts/check-route-budgets.mjs` counts resources whose request STARTS before
+DOMContentLoaded (the critical path), not everything the trace sees.
+
+| Route | Initial JS | After | Ceiling |
+|---|---|---|---|
+| `/` | 160 KB | — | 186 KB |
+| `/login` | **246 KB** | **175 KB** (−71 KB) | 195 KB |
+| `/estikana/menu/table-1` | 214 KB | — | 236 KB |
+
+The login page was the heaviest because it statically imported `@supabase/supabase-js` for a
+client that is only needed when the form is submitted; it is now a dynamic import inside the
+submit handler. The menu's JS is the interface a customer taps at the table, so its ceiling
+follows the measurement instead of forcing a cut.
+
+The check runs in `quality-watch` (Responsive job) as a hard gate: bytes are deterministic,
+which is why they can be asserted where LCP is only bounded.
+
 ## Next action
 
 Delivery is done and legal. What is left is the queue in front of the font:

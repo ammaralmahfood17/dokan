@@ -39,6 +39,12 @@ jobs:
         env:
           PW_CHANNEL: chromium
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+      # Bytes, not milliseconds: this fails when a route starts shipping more JS/CSS than it
+      # did on 2026-10-26 (+10%). Deterministic, so it can be a hard gate where LCP is a bound.
+      - name: Route byte budgets
+        run: node scripts/check-route-budgets.mjs
+        env:
+          E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
       - name: Upload failure screenshots
         if: failure()
         uses: actions/upload-artifact@v4
