@@ -10,7 +10,7 @@ Multi-tenant PWA SaaS for cafés, restaurants, and food trucks in the Gulf.
 - Tailwind CSS + enterprise design tokens
 - Supabase (Auth, Postgres, Realtime, RLS)
 - `qrcode` for table QR generation
-- Cairo font, Lucide icons
+- Noto Sans Arabic (self-hosted, OFL) + Lucide icons
 - Arabic-first RTL, mobile-first
 
 ## Features (MVP)
@@ -89,7 +89,7 @@ supabase/migrations/0001_dokan_schema.sql
 | Text | `#1F2320` / `#6B6F68` |
 | Border | `rgba(20,20,15,0.08)` |
 | Radius | 10–14px |
-| Font | Cairo |
+| Font | Noto Sans Arabic |
 ## Production Status
 
 - Live at https://www.dokanstore.xyz (Vercel auto-deploy from `master`)
