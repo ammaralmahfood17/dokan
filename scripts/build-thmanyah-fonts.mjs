@@ -28,6 +28,8 @@
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 
 const SRC = process.argv[2];
 if (!SRC) {
@@ -79,8 +81,13 @@ const NOTICE = `/* =============================================================
 
    Embedded under the Thmanyah font licence, in the only form it permits for the
    web: as part of this compiled product. No font file is served from a URL, and
-   the family names below are the font's own — nothing is renamed, modified or
-   subsetted. Full text of the licence ships with the font (ترخيص خط ثمانية.pdf).
+   the family names below are the font's own — nothing is renamed. Full text of the
+   licence ships with the font (ترخيص خط ثمانية.pdf).
+
+   SUBSET 2026-10-26 — owner decision D1. Arabic + Latin essentials only, hinting
+   and DSIG dropped, presentation forms omitted (shaping uses GSUB). 158,224 ->
+   81,104 bytes across the two faces. Recorded here, inside the notice the licence
+   requires to travel with the bytes, because a separate file can be lost.
 
    GENERATED FILE — do not edit by hand.
    Rebuild with: node scripts/build-thmanyah-fonts.mjs "<thmanyah typeface dir>"
@@ -100,15 +107,60 @@ function face(entry, b64, order) {
 }`;
 }
 
+/* Subset ranges. Arabic blocks are whole — a merchant can type any Arabic character
+ * into a product name, so a text-sampled subset would break tomorrow. Latin is the
+ * ASCII range plus the few punctuation marks the UI actually sets around Arabic.
+ * Presentation forms (FB50-FDFF, FE70-FEFF) are omitted: modern shaping uses GSUB,
+ * and src/ contains exactly one such codepoint (U+FE0F, an emoji selector, not type). */
+const SUBSET_UNICODES =
+  'U+0020-007E,U+00A9,U+00AB,U+00BB,U+0600-06FF,U+0750-077F,U+0660-0669,' +
+  'U+06F0-06F9,U+200C-200F,U+2010-2015,U+2018-201D,U+2026,U+20AC';
+const SUBSET_FEATURES = 'init,medi,fina,isol,rlig,liga,clig,calt,kern,mark,mkmk,ccmp,locl';
+
+/**
+ * pyftsubset (ttf -> ttf) then woff2_compress, because the build machine's fontTools
+ * has no brotli binding. Requires: fonttools + woff2_compress on PATH.
+ * public/thmanyah.css must stay under 90KB of inlined bytes — src/lib/font-payload.test.ts
+ * fails the build otherwise, which is what stops an unsubsetted rebuild shipping silently.
+ */
+function subsetFace(entry, outWoff2) {
+  const ttf = [
+    join(SRC, entry.dir, `${entry.file}.ttf`),
+    join(SRC, entry.dir, 'ttf', `${entry.file}.ttf`),
+  ].find(existsSync);
+  if (!ttf) {
+    console.error(`missing source TTF for ${entry.file} — the subset step needs it`);
+    process.exit(1);
+  }
+  const subTtf = outWoff2.replace(/\.woff2$/, '.subset.ttf');
+  const sub = spawnSync(
+    'pyftsubset',
+    [ttf, `--unicodes=${SUBSET_UNICODES}`, `--layout-features=${SUBSET_FEATURES}`,
+      '--no-hinting', '--desubroutinize', '--drop-tables+=DSIG', `--output-file=${subTtf}`],
+    { encoding: 'utf8' },
+  );
+  if (sub.status !== 0) {
+    console.error(sub.stderr || 'pyftsubset failed — pip install fonttools');
+    process.exit(1);
+  }
+  const zip = spawnSync('woff2_compress', [subTtf], { encoding: 'utf8' });
+  if (zip.status !== 0) {
+    console.error(zip.stderr || 'woff2_compress failed');
+    process.exit(1);
+  }
+  return outWoff2;
+}
+
 function build(entries, outFile, title) {
   const parts = [NOTICE, '', `/* ${title} */`, ''];
   let raw = 0;
   for (const entry of entries) {
-    const woff2 = join(SRC, entry.dir, 'woff2', `${entry.file}.woff2`);
-    if (!existsSync(woff2)) {
-      console.error(`missing: ${woff2}`);
+    const source = join(SRC, entry.dir, 'woff2', `${entry.file}.woff2`);
+    if (!existsSync(source)) {
+      console.error(`missing: ${source}`);
       process.exit(1);
     }
+    const woff2 = subsetFace(entry, join(tmpdir(), `${entry.file}.woff2`));
     const bytes = readFileSync(woff2);
     raw += bytes.length;
     parts.push(face(entry, bytes.toString('base64')));
