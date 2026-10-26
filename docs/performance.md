@@ -50,7 +50,9 @@ is not a result; it is a coin flip.
 - `scripts/perf-baseline.mjs` — median-of-N with the spread printed; a 300 ms "win" on a
   900 ms spread cannot be claimed again.
 - `lighthouserc.js` — LCP is a **warning** at 3000 ms (it cannot be gated while ±30 % noisy);
-  script / stylesheet / font **bytes** are hard errors (deterministic, ~15 % above today).
+  stylesheet and font **bytes** are hard errors (~15 % above today). Script bytes are deliberately
+  *not* gated there: `resource-summary:script:size` counts chunks fetched after `load` (Sentry now
+  lives there), so it measured 413–450 KB against a 295 KB initial payload — the wrong quantity.
 - `node scripts/cwv-report.mjs` — the field p75, which is the number that decides whether any
   of this worked.
 - `src/lib/early-errors.test.ts` — the deferral cannot silently swallow the first errors.

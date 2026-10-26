@@ -73,10 +73,16 @@ module.exports = {
         // scripts/cwv-report.mjs (p75: 1800 landing / 2500 menu), which is currently red on /
         // and is the number a real performance pass has to move.
         'largest-contentful-paint': ['warn', { maxNumericValue: 3000 }],
-        // Bytes, by contrast, are deterministic: same build, same number, every run. These are
-        // regression bounds set ~15% above today's measurements (script 295KB, stylesheet 170KB,
-        // font 155KB), not targets — the targets live in docs/performance.md.
-        'resource-summary:script:size': ['error', { maxNumericValue: 380_000 }],
+        // Bytes are deterministic: same build, same number, every run. Bounds sit ~15% above
+        // today's measurements (stylesheet 170KB, font 155KB) and are regression guards, not
+        // targets — the targets live in docs/performance.md.
+        //
+        // NO script assertion here, deliberately. `resource-summary:script:size` counts every
+        // script the trace loads, including chunks fetched AFTER window.load — which is exactly
+        // where @sentry/nextjs now lives. It measured 413-450KB while the initial payload was
+        // 295KB, i.e. it would gate the wrong quantity. The critical-path JS budget belongs in
+        // scripts/check-js-budget.mjs, which reads the build manifest and cannot see lazy chunks
+        // as initial ones.
         'resource-summary:stylesheet:size': ['error', { maxNumericValue: 220_000 }],
         'resource-summary:font:size': ['error', { maxNumericValue: 170_000 }],
         'cumulative-layout-shift': ['error', { maxNumericValue: 0.05 }],
