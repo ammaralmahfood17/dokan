@@ -1,9 +1,13 @@
 name: Quality watch
 
-# Nightly lab measurement + responsive matrix. Both read production, write
-# nothing, and create no fixtures — which is why they are the only e2e-derived
-# checks allowed to run on a timer (the functional suite writes to the live
-# merchant database and stays manual, see ci.yml's e2e-readiness job).
+# Nightly lab measurement + responsive matrix.
+#
+# READ-ONLY UNLESS THE SUPABASE SECRETS EXIST. responsive / lighthouse / webkit
+# only GET production. `merchant` is different: it needs a signed-in session, so it
+# creates a throwaway user + project through the service-role key and deletes them
+# in afterAll — that is why it is the ONE job here that writes to the live database,
+# and why it refuses to run without those secrets instead of silently passing.
+# The functional e2e suite still stays manual (ci.yml's e2e-readiness job).
 #
 # A red run here opens a task; it does not page anyone.
 
