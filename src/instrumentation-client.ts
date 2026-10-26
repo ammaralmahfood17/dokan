@@ -41,8 +41,10 @@ import { shouldEnableSentry } from '@/lib/sentry-env';
  */
 if (typeof document !== 'undefined') {
   const promoteFontSheet = () => {
-    const link = document.querySelector<HTMLLinkElement>('link[data-font-sheet]');
-    if (link && link.media !== 'all') link.media = 'all';
+    // Two sheets since 2026-10-26 (700-800 preloaded, 400-600 deferred); promote both.
+    for (const link of document.querySelectorAll<HTMLLinkElement>('link[data-font-sheet]')) {
+      if (link.media !== 'all') link.media = 'all';
+    }
   };
   // Already parsed (the common case: instrumentation loads after the HTML head).
   promoteFontSheet();

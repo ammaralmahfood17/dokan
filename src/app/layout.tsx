@@ -129,10 +129,18 @@ export default function RootLayout({
             The noscript twin keeps a JS-less visitor on the shipped typeface.
             Do not turn this back into an import: scripts/check-critical-css.mjs fails the build
             when a bundled stylesheet carries data:font. */}
+        {/* Split by weight (2026-10-26). The LCP element on every screen is a heading, and headings
+            are 700-800; the body face is 400-600. Shipping one 159KB sheet meant the heading waited
+            for the body's bytes too (field p75 4.6s on /). The strong sheet is preloaded; the text
+            sheet keeps the F-1 behaviour and arrives after first paint. Both are inline data: URIs —
+            the licence permits no font file at a URL, and nothing is subsetted. */}
+        <link rel="preload" href="/thmanyah-strong.css" as="style" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate: the sheet must NOT be a bundled import (see the F-1 note above). */}
-        <link rel="stylesheet" href="/thmanyah.css" media="print" data-font-sheet="" />
+        <link rel="stylesheet" href="/thmanyah-strong.css" media="print" data-font-sheet="" />
+        {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate, same reason. */}
+        <link rel="stylesheet" href="/thmanyah-text.css" media="print" data-font-sheet="" />
         <noscript>
-          {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate: the no-JS twin of the deferred sheet. */}
+          {/* eslint-disable-next-line @next/next/no-css-tags -- the no-JS twin: one combined sheet. */}
           <link rel="stylesheet" href="/thmanyah.css" />
         </noscript>
         {/* Supabase: early connect */}
