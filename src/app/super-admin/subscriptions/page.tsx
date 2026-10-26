@@ -89,6 +89,13 @@ export default async function SuperAdminSubscriptionsPage({
   // expensive one (see ownerEmails above).
   // .catch keeps the promise handled even when the table is empty and it is never awaited.
   const emailsPromise = ownerEmails(admin).catch(() => new Map<string, string>());
+  // Owners of EVERY project, not just the ones this page renders: one owner row per project is
+  // a few hundred rows, and asking for all of them removes the last serial hop (projects ->
+  // staff). Rows for projects outside this page's filter are simply never looked up.
+  const ownersPromise = admin
+    .from('staff_members')
+    .select('project_id, user_id')
+    .eq('role', 'owner');
 
   let queryBuilder = admin
     .from('projects')
@@ -111,15 +118,7 @@ export default async function SuperAdminSubscriptionsPage({
   // Owner lookup: first 'owner' staff member per project (emails via auth admin).
   const ownerByProject = new Map<string, { email: string; userId: string }>();
   if (rows.length) {
-    const { data: owners } = await admin
-      .from('staff_members')
-      .select('project_id, user_id')
-      .in(
-        'project_id',
-        rows.map((r) => r.id)
-      )
-      .eq('role', 'owner');
-    const emailById = await emailsPromise;
+    const [{ data: owners }, emailById] = await Promise.all([ownersPromise, emailsPromise]);
     for (const o of owners ?? []) {
       if (!ownerByProject.has(o.project_id as string)) {
         ownerByProject.set(o.project_id as string, {
