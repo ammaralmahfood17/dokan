@@ -123,16 +123,32 @@ export default function LandingPage() {
               <div className="relative mx-auto" style={{ width: '250px' }}>
                 <div className="overflow-hidden rounded-[2.5rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-float">
                   <div className="mx-auto my-2 h-5 w-28 rounded-full bg-[var(--color-text)]" />
-                  {/* A real menu from a live store — the screenshot is the proof, not an illustration. */}
-                  <Image
-                    src="/demo/menu.png"
-                    alt="قائمة QR حقيقية لمتجر على دكان"
-                    width={390}
-                    height={844}
-                    sizes="250px"
-                    className="h-[430px] w-full object-cover object-top"
-                    priority
-                  />
+                  {/* A real menu from a live store — the screenshot is the proof, not an illustration.
+                      Served STATICALLY (AVIF + WebP, pre-resized) instead of through /_next/image:
+                      the optimizer answered in 870ms on production, at high priority, right in
+                      front of the font the heading needs. Measured ablation: removing it moved FCP
+                      1068 -> 616ms. fetchPriority is low because the heading is the LCP element. */}
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcSet="/demo/menu-480.avif 480w, /demo/menu-960.avif 960w"
+                      sizes="250px"
+                    />
+                    <source
+                      type="image/webp"
+                      srcSet="/demo/menu-480.webp 480w, /demo/menu-960.webp 960w"
+                      sizes="250px"
+                    />
+                    <img
+                      src="/demo/menu-480.webp"
+                      alt="قائمة QR حقيقية لمتجر على دكان"
+                      width={390}
+                      height={844}
+                      fetchPriority="low"
+                      decoding="async"
+                      className="h-[430px] w-full object-cover object-top"
+                    />
+                  </picture>
                 </div>
                 <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
                   قائمة حقيقية — جرّبها بنفسك
