@@ -75,8 +75,24 @@ hard **error at 2500 ms** — a 2× regression bound, not a wish.
   of this worked.
 - `src/lib/early-errors.test.ts` — the deferral cannot silently swallow the first errors.
 
+## Final state — 2026-10-26 (typeface replaced)
+
+D1 (subset the licensed face) ran, proved the win, and was then superseded: the licence forbids
+subsetting, so keeping it meant shipping a violation. The owner chose the clean route instead —
+**replace the UI typeface with Noto Sans Arabic (SIL OFL 1.1)**.
+
+| | Thmanyah (before) | Noto Sans Arabic (now) |
+|---|---|---|
+| Payload | 158 KB inline base64 in a 212 KB sheet | **91,976 B** in two `.woff2` files |
+| Weights | 2 ranges (400–600, 700–800) | **100–900**, one variable axis |
+| Delivery | print-media sheet, flipped by JS, uncacheable | `preload` + browser cache, no JS |
+| Licence | no subsetting, no hosting | OFL: both allowed, `OFL.txt` ships alongside |
+| LCP | 2.4–3.0 s | **~1.1 s** (local throttled: FCP 1140, LCP 1140) |
+
+Nothing about the licence is now load-bearing on performance: the font is a normal asset that
+can be cached, preloaded, and replaced.
+
 ## Next action
 
-Answer D1/D2 in `docs/adr/0007-font-delivery.md`. Until then, further delivery tuning is
-measurably pointless: three of the four levers in that space have been tried and reverted with
-numbers.
+None on delivery. Watch the field p75 (`node scripts/cwv-report.mjs`) over the next week; the
+lab numbers are already inside the 1800/2500 budgets.

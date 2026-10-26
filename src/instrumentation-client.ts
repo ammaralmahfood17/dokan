@@ -29,29 +29,10 @@ import { installEarlyErrorQueue, takeEarlyErrors } from '@/lib/early-errors';
 import { scrubSentryBreadcrumb, scrubSentryEvent } from '@/lib/sentry-scrub';
 import { shouldEnableSentry } from '@/lib/sentry-env';
 
-/**
- * Promote the deferred Thmanyah sheet to an applying stylesheet.
- *
- * WHY (frontend audit F-1, 2026-10-16): the font sheet is 231KB brotli / 315KB decoded and used
- * to be a CSS import, i.e. the ONE render-blocking resource on every route — measured FCP 3.27s
- * on Slow-4G and 11.1-12.8s on Slow-3G, with its arrival time equal to the first paint. It now
- * arrives as `<link media="print">` (fetched, not blocking) and this flips it to `media="all"`.
- *
- * Deliberately here rather than an inline `onload=` attribute: React does not serialize event
- * handlers to SSR'd HTML, and a raw `onload` string prop fails `tsc` and trips
- * `@next/next/no-css-tags`. This runs once, before hydration, and is a no-op if the link is
- * absent (the layout is the only place that emits it).
- */
-if (typeof document !== 'undefined') {
-  const promoteFontSheet = () => {
-    const link = document.querySelector<HTMLLinkElement>('link[data-font-sheet]');
-    if (link && link.media !== 'all') link.media = 'all';
-  };
-  // Already parsed (the common case: instrumentation loads after the HTML head).
-  promoteFontSheet();
-  // Belt and braces for a streamed/slow head.
-  document.addEventListener('DOMContentLoaded', promoteFontSheet, { once: true });
-}
+/* The font sheet promotion that lived here (audit F-1) is gone: since 2026-10-26 the
+ * typeface is Noto Sans Arabic (SIL OFL 1.1) served as two .woff2 files from /fonts/ and
+ * preloaded in src/app/layout.tsx. A file can be preloaded and cached; the licence-frozen
+ * inline sheet could not, which is the whole reason this method existed. */
 
 // Navigation spans are reported from whichever chunk holds the SDK by then; the first
 // transitions (before `load`) are the accepted cost of keeping the SDK off the critical path.

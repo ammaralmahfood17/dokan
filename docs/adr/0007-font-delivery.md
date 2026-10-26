@@ -20,7 +20,17 @@ field p75 LCP on / : 4670 ms (103 samples)
 
 FCP is fast. The gap is the brand face arriving. TBT says it is not scripting.
 
-## Outcome (2026-10-26)
+## Outcome — superseded the same day
+
+D1 was taken, measured, and then withdrawn: subsetting is a licence breach, and a 2 s win does
+not buy that. The final decision is the one below the line: the UI typeface is **Noto Sans Arabic
+(SIL OFL 1.1)** — two subset `.woff2` files (91,976 B), `preload`ed, cacheable, no licence
+constraint on any future change. See docs/performance.md for the numbers.
+
+The Thmanyah experiment stays in the record because its measurements are what proved the LCP was
+font-bound, which is what justified changing a brand face at all.
+
+## Outcome (subset experiment, 2026-10-26)
 
 D1 was taken: the faces are subset before embedding (`1c121fc`). 158,224 → 81,104 bytes across
 the two faces; inlined CSS 212 KB → 110 KB; font transfer 155 KB → 79 KB.

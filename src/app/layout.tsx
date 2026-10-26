@@ -1,24 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-// خط ثمانية (Thmanyah Typeface) — the faces live INLINE in public/thmanyah.css as data: URIs.
-// Two reasons, both load-bearing:
-//   1. LICENCE. The Thmanyah licence permits embedding the font in a website/app only as part
-//      of a compiled product, and forbids hosting it or making it available as a font file at
-//      any URL. A plain `url('/fonts/x.woff2')` would break that; a data: URI does not.
-//   2. OFFLINE BUILD. next/font/google fetched from Google at BUILD time and broke CI twice
-//      with "Module not found: @vercel/turbopack-next/internal/font/google/font" — a build
-//      failure caused by something no file in this repo controls.
-// Cost, measured: ~315KB of base64 (three weights of one family; the licence forbids
-// subsetting). Was ~425KB until the owner unified the product on "thmanyah sans" and
-// the two serif faces were dropped (2026-10-07). It is content-hashed and
-// immutable-cached, so it is paid once per user.
-// Rebuild: node scripts/build-thmanyah-fonts.mjs "<thmanyah typeface dir>"
+// TYPE — Noto Sans Arabic (SIL OFL 1.1). Owner decision 2026-10-26, replacing the Thmanyah
+// faces. Why that change happened, in one line: the Thmanyah licence forbids subsetting AND
+// hosting, so the face had to ship as 158KB of base64 inside a deferred sheet — and that face
+// IS the LCP element's font, which put LCP at 2.4-3.0s on a phone. OFL allows both, so the
+// typeface is now two subset .woff2 files in public/fonts/ (91,976 bytes, weights 100-900 from
+// one variable axis), preloaded below and cached by the browser. History and numbers:
+// docs/performance.md, docs/adr/0007-font-delivery.md.
 //
-// DELIVERY (2026-10-16, frontend audit F-1): this sheet is NOT imported any more. As an import
-// it became a render-blocking bundled stylesheet — 231KB brotli on every route, arriving at
-// 2.6s on Slow-4G and 10.5-12.2s on Slow-3G, which WAS the first paint (measured: FCP 3.3s/4G,
-// 11.1-12.8s/3G). It is now served from public/ and attached after first paint, which is the
-// only licence-safe lever: the base64 embedding is untouched, only its arrival moved.
-// scripts/check-critical-css.mjs fails the build if it ever returns to the critical path.
+// Two rules survived all of it and still apply:
+//   1. OFFLINE BUILD. next/font/google fetched from Google at BUILD time and broke CI twice
+//      with "Module not found: @vercel/turbopack-next/internal/font/google/font". The files
+//      are committed, never fetched at build time.
+//   2. NO BUNDLED FONT SHEET. scripts/check-critical-css.mjs fails the build if font data ever
+//      returns to the critical path; the @font-face rules live in globals.css and point at
+//      /fonts/*.woff2.
 import { Toaster } from 'sonner';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { WebVitals } from '@/components/web-vitals';
@@ -120,21 +115,21 @@ export default function RootLayout({
       dir="rtl"
       suppressHydrationWarning
       /* The family is applied through --font-sans (globals.css); the @font-face rules arrive
-         with the deferred /thmanyah.css sheet, so no variable class is needed. */
+         from /fonts/ (see the @font-face block in globals.css), so no variable class is needed. */
     >
       <head>
-        {/* Thmanyah faces, OUT of the critical path (audit F-1). media="print" makes the browser
-            fetch it without blocking paint; src/instrumentation-client.ts flips it to "all" before
-            hydration (React cannot serialize an `onload` attribute, and an inline one fails tsc).
-            The noscript twin keeps a JS-less visitor on the shipped typeface.
-            Do not turn this back into an import: scripts/check-critical-css.mjs fails the build
-            when a bundled stylesheet carries data:font. */}
-        {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate: the sheet must NOT be a bundled import (see the F-1 note above). */}
-        <link rel="stylesheet" href="/thmanyah.css" media="print" data-font-sheet="" />
-        <noscript>
-          {/* eslint-disable-next-line @next/next/no-css-tags -- deliberate: the no-JS twin of the deferred sheet. */}
-          <link rel="stylesheet" href="/thmanyah.css" />
-        </noscript>
+        {/* Arabic face, preloaded. It is a FILE now (Noto Sans Arabic, SIL OFL 1.1 — see the
+            @font-face block in globals.css), which is exactly what the previous licence forbade.
+            The heading IS the LCP element, so this 71KB fetch is the first-paint font; the Latin
+            range (20KB) is not preloaded because unicode-range fetches it only when needed.
+            crossOrigin is required: fonts are always fetched in CORS mode. */}
+        <link
+          rel="preload"
+          href="/fonts/noto-sans-arabic-arabic.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {/* Supabase: early connect */}
         {supabaseUrl && (
           <>
@@ -197,7 +192,7 @@ export default function RootLayout({
           dir="rtl"
           // Sonner ships its own system-font stack and injects it inline on the
           // toast subtree, so toasts were the ONE piece of UI still rendering in
-          // a system font instead of thmanyah sans. Single-family decision
+          // a system font instead of the brand face. Single-family decision
           // (2026-10-07): give them the same family as the rest of the product.
           style={{ fontFamily: 'var(--font-sans)' }}
           toastOptions={{

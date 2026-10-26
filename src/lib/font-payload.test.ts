@@ -1,41 +1,47 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The font payload is the single largest asset on every page, and it is the reason the
- * LCP element repaints late (docs/performance.md). These are byte guards, not style
- * preferences: 158KB was the pre-subset state, 81KB is the shipped subset, 90KB is the
- * ceiling that fails a rebuild which forgets the subsetting step.
+ * The typeface is Noto Sans Arabic (SIL OFL 1.1) since 2026-10-26, replacing the
+ * Thmanyah faces whose licence forbade subsetting AND hosting — which is why the LCP
+ * element's font used to sit at 158KB inside an inlined sheet (docs/performance.md).
+ *
+ * OFL allows both, so the payload is now two preloadable, cacheable files. These
+ * assertions are what stops a regression back to an inlined blob, an unsubsetted
+ * file, or a third-party font host.
  */
-const css = readFileSync('public/thmanyah.css', 'utf8');
+const ARABIC = 'public/fonts/noto-sans-arabic-arabic.woff2';
+const LATIN = 'public/fonts/noto-sans-arabic-latin.woff2';
+const CSS = readFileSync('src/app/globals.css', 'utf8');
+const LAYOUT = readFileSync('src/app/layout.tsx', 'utf8');
 
-function inlinedBytes(source: string): number {
-  return [...source.matchAll(/base64,([A-Za-z0-9+/=]+)/g)].reduce(
-    (total, match) => total + Buffer.from(match[1], 'base64').length,
-    0,
-  );
-}
-
-describe('thmanyah font payload', () => {
-  it('stays under the 90KB byte ceiling', () => {
-    expect(inlinedBytes(css)).toBeLessThan(90_000);
+describe('typeface payload', () => {
+  it('ships two subset files under a 110KB total', () => {
+    expect(existsSync(ARABIC)).toBe(true);
+    expect(existsSync(LATIN)).toBe(true);
+    const total = statSync(ARABIC).size + statSync(LATIN).size;
+    expect(total).toBeLessThan(110_000); // 91,976 today
   });
 
-  it('ships exactly the two weights the design system uses', () => {
-    expect([...css.matchAll(/font-weight:\s*([\d ]+);/g)].map((m) => m[1].trim())).toEqual([
-      '400 600',
-      '700 800',
-    ]);
+  it('preloads the Arabic range, because the LCP element is a heading in it', () => {
+    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}noto-sans-arabic-arabic\.woff2/);
+    expect(LAYOUT).toMatch(/as="font"/);
   });
 
-  it('never turns the embedding into a font file at a URL', () => {
-    // The licence permits the faces only inside the compiled product.
-    expect(css).not.toMatch(/url\(\s*['"]?\/[^)]*\.(woff2?|ttf|otf)/);
-    expect(css).toMatch(/data:font\/woff2;base64,/);
+  it('declares the family once, variable, with unicode ranges', () => {
+    expect(CSS).toMatch(/--font-sans:\s*"Noto Sans Arabic"/);
+    expect(CSS).toContain('font-weight: 100 900;');
+    expect(CSS).toMatch(/unicode-range:[^;]*U\+0600-06FF/);
   });
 
-  it('keeps the licence notice and records the subset', () => {
-    expect(css).toContain('شركة ثمانية');
-    expect(css).toContain('Subset 2026-10-26');
+  it('never inlines font data and never fetches from a third-party host', () => {
+    expect(CSS).not.toContain('data:font');
+    expect(CSS).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    expect(CSS).toContain('url("/fonts/noto-sans-arabic-arabic.woff2")');
+  });
+
+  it('ships the OFL licence next to the files, as the OFL requires', () => {
+    const ofl = readFileSync('public/fonts/OFL.txt', 'utf8');
+    expect(ofl).toMatch(/SIL OPEN FONT LICENSE/i);
   });
 });

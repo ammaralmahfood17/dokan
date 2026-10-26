@@ -3,16 +3,25 @@
  *
  *   node scripts/build-brand-images.mjs
  *
- * These are RENDERED PAGES, not hand-drawn files: the HTML pulls the real
- * @font-face rules out of public/thmanyah.css (the same inlined data: URIs
- * the app ships) and the real artwork out of assets/brand/, so a regenerated card
- * can never drift from the product's typography or mark. Rendering offline needs
- * no dev server and no network — the fonts are already base64 in that CSS.
+ * These are RENDERED PAGES, not hand-drawn files: the HTML is set in the same
+ * @font-face the app ships (public/fonts/noto-sans-arabic-*.woff2, SIL OFL 1.1),
+ * inlined as data: URIs at render time, and the artwork comes out of assets/brand/,
+ * so a regenerated card can never drift from the product's typography or mark.
+ * Rendering stays offline: no dev server, no network.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const FONT_CSS = readFileSync('public/thmanyah.css', 'utf8');
+const FONT_CSS = [
+  ['arabic', 'U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F'],
+  ['latin', 'U+0000-00FF'],
+]
+  .map(([range, unicodeRange]) => {
+    const bytes = readFileSync(`public/fonts/noto-sans-arabic-${range}.woff2`).toString('base64');
+    return `@font-face { font-family: 'Noto Sans Arabic'; font-style: normal; font-weight: 100 900;
+  src: url(data:font/woff2;base64,${bytes}) format('woff2'); unicode-range: ${unicodeRange}; }`;
+  })
+  .join('\n');
 const markBlack = readFileSync('assets/brand/dokan-logo-black.svg', 'utf8');
 const markWhite = readFileSync('assets/brand/dokan-logo-white.svg', 'utf8');
 
@@ -30,7 +39,7 @@ ${FONT_CSS}
   body {
     width:${size[0]}px; height:${size[1]}px; background:${bg};
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-family:'thmanyah sans', system-ui, sans-serif; color:${INK};
+    font-family:'Noto Sans Arabic', system-ui, sans-serif; color:${INK};
     -webkit-font-smoothing:antialiased; overflow:hidden; position:relative;
   }
   .glow { position:absolute; inset:0; ${extraBg} }

@@ -7,8 +7,9 @@
  * FCP 3.27s on Slow-4G and 11.1-12.8s on Slow-3G, and `PerformanceResourceTiming
  * .renderBlockingStatus` showed that sheet's arrival time WAS the FCP.
  *
- * The fix moved it to a static asset attached after first paint (public/thmanyah.css, linked with
- * media="print" + onload). A later `import '../public/thmanyah.css'` anywhere in the app would put
+ * The rule that survives (2026-10-26): never `import` a font sheet, and never inline font data
+ * into a bundled stylesheet. The typeface is now two .woff2 files under /fonts/, referenced from
+ * globals.css — a bundled `import` of either would put
  * it straight back — and nothing else in the repo would fail: the build stays green, the unit
  * tests stay green, and only a throttled browser would notice. So this reads the BUILT output.
  *
@@ -55,7 +56,7 @@ for (const file of files) {
   if (source.includes('data:font')) {
     offenders.push(
       `${file}: contains inlined font data (${(bytes / 1024).toFixed(0)}KB) — the font sheet must ` +
-        `stay OUT of the bundler (see src/app/layout.tsx and public/thmanyah.css)`
+        `must stay OUT of the bundler (see the @font-face block in globals.css)`,
     );
   }
   if (bytes > MAX_CSS_BYTES) {

@@ -37,7 +37,7 @@ export function MenuHeader({
               {projectName}
             </h1>
             {/* truncate, not decoration: this line shipped without it and wrapped to two lines
-                under the system fallback font, then collapsed to one when thmanyah loaded — the
+                under the system fallback font, then collapsed to one when the brand face loaded — the
                 header lost 18px and <main> moved with it (CLS 0.0924 in CI, audit follow-up).
                 A wrapped subtitle must never be able to resize the header. */}
             <p className="truncate text-caption text-[var(--color-text-secondary)]">
