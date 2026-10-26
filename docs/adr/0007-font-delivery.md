@@ -25,7 +25,9 @@ FCP is fast. The gap is the brand face arriving. TBT says it is not scripting.
 D1 was taken, measured, and then withdrawn: subsetting is a licence breach, and a 2 s win does
 not buy that. The final decision is the one below the line: the UI typeface is **Noto Sans Arabic
 (SIL OFL 1.1)** — two subset `.woff2` files (91,976 B), `preload`ed, cacheable, no licence
-constraint on any future change. See docs/performance.md for the numbers.
+constraint on any future change. Cold LCP is 1.37–2.58 s (median ≈ 2.1 s) against 2.4–3.0 s
+before; repeat visits are ~1.0 s because the font is cached. See docs/performance.md, including
+the correction that the 1.09 s figure was a warm-cache artefact.
 
 The Thmanyah experiment stays in the record because its measurements are what proved the LCP was
 font-bound, which is what justified changing a brand face at all.

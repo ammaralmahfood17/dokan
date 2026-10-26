@@ -87,12 +87,26 @@ subsetting, so keeping it meant shipping a violation. The owner chose the clean 
 | Weights | 2 ranges (400–600, 700–800) | **100–900**, one variable axis |
 | Delivery | print-media sheet, flipped by JS, uncacheable | `preload` + browser cache, no JS |
 | Licence | no subsetting, no hosting | OFL: both allowed, `OFL.txt` ships alongside |
-| LCP | 2.4–3.0 s | **~1.1 s** (local throttled: FCP 1140, LCP 1140) |
+| LCP (cold) | 2.4–3.0 s | **1.37–2.58 s** (median ≈ 2.1 s) |
+| LCP (warm) | ~2.7 s (the sheet is not cache-friendly) | **~1.0–1.1 s** (font is cached) |
+
+**Correction, because an earlier line in this file claimed ~1.1 s flat:** the 1093–1271 ms runs
+measured during the subset experiment were warm-cache artefacts — LHCI reuses the browser profile
+across its three runs, and the alternating 155 KB/79 KB transfers are the proof. Cold, the font is
+preloaded at **High** priority at t=0 but on a 1.6 Mbps link it still finishes at ~1.4 s because
+71 KB queues behind ~370 KB of CSS + JS. That queue is the remaining work, and it is a bundle
+problem (Phase 2 of the plan), not a font problem.
 
 Nothing about the licence is now load-bearing on performance: the font is a normal asset that
 can be cached, preloaded, and replaced.
 
 ## Next action
 
-None on delivery. Watch the field p75 (`node scripts/cwv-report.mjs`) over the next week; the
-lab numbers are already inside the 1800/2500 budgets.
+Delivery is done and legal. What is left is the queue in front of the font:
+
+1. Measure the landing's initial JS with `node scripts/check-js-budget.mjs` and a per-route
+   breakdown (the plan's Task 2.2), then cut it — every 100 KB removed moves the font ~0.5 s
+   earlier on a phone.
+2. Only if that stalls: `font-display: optional` makes LCP = FCP (≈0.95 s) at the cost of the
+   brand face on a first visit. It is now a performance trade, not a licence one.
+3. Watch the field p75: `node scripts/cwv-report.mjs`, weekly.
