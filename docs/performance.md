@@ -75,21 +75,25 @@ hard **error at 2500 ms** — a 2× regression bound, not a wish.
   of this worked.
 - `src/lib/early-errors.test.ts` — the deferral cannot silently swallow the first errors.
 
-## Final state — 2026-10-26 (two static weights + `font-display: optional`)
+## Final state — 2026-10-26 (`font-display: optional`, variable weight axis kept)
 
-Owner decision, after the numbers below: the variable font was instanced to the two weights
-the UI resolves to, and first paint is allowed to win.
+Two levers were tried. One stuck, one was reverted after it damaged the type system.
 
-| | before this step | now |
-|---|---|---|
-| Typeface payload | 91,976 B (variable, all weights) | **57,508 B** (400 + 700, Arabic + Latin) |
-| Preloaded file | 71,520 B | **22,764 B** (Arabic 700 — headings are the LCP element) |
-| font-display | `swap` (late repaint) | **`optional`** (no late swap) |
-| LCP (lab, local throttled) | 1128–1136 ms, FCP 1128 | **976–984 ms, LCP = FCP** |
+| Step | Payload | LCP (lab, local throttled) | Verdict |
+|---|---|---|---|
+| `swap` + variable | 91,976 B | 1128–1136 ms (late repaint) | reference |
+| `optional` + variable | 91,976 B | **1124 ms, LCP = FCP** | **shipped** |
+| `optional` + instanced 400/700 | 57,508 B | 976–984 ms | **reverted** |
 
-Cost, stated plainly: a first visit that misses the ~100ms block window paints in the system
-Arabic face and never swaps in that page view; the brand face is there from the second visit
-(cached). Weights 500/600 resolve to the 700 instance and 800 resolves to 700.
+The instanced version was 37% lighter and 150 ms faster, and it was still wrong: the codebase
+sets `font-semibold` **143 times** and `font-medium` 8 times, so shipping only 400/700 made every
+one of those render bold. Three instances (400/600/700) cost ~87KB — no saving against the
+variable file — so the weight axis stays. **150 ms does not buy a design change.**
+
+`optional` is where the LCP win actually came from: it removes the late swap, so LCP equals FCP
+whether the face is 22KB or 71KB. Cost: a first visit that misses the ~100ms block window paints
+in the system Arabic face and does not swap in that page view; the brand face is cached from the
+second visit.
 
 ## Previous state — typeface replaced
 

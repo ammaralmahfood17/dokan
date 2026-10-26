@@ -14,14 +14,12 @@ import { chromium } from '@playwright/test';
 
 const ARABIC_RANGE = 'U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F';
 const FONT_CSS = [
-  ['arabic-400-82ca8e06', 400, ARABIC_RANGE],
-  ['arabic-700-17c45cc0', 700, ARABIC_RANGE],
-  ['latin-400-648c61de', 400, 'U+0000-00FF'],
-  ['latin-700-5fbbee2d', 700, 'U+0000-00FF'],
+  ['arabic-30c151ad', ARABIC_RANGE],
+  ['latin-61a766a2', 'U+0000-00FF'],
 ]
-  .map(([file, weight, unicodeRange]) => {
+  .map(([file, unicodeRange]) => {
     const bytes = readFileSync(`public/fonts/noto-sans-arabic-${file}.woff2`).toString('base64');
-    return `@font-face { font-family: 'Noto Sans Arabic'; font-style: normal; font-weight: ${weight};
+    return `@font-face { font-family: 'Noto Sans Arabic'; font-style: normal; font-weight: 100 900;
   src: url(data:font/woff2;base64,${bytes}) format('woff2'); unicode-range: ${unicodeRange}; }`;
   })
   .join('\n');

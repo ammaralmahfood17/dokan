@@ -84,7 +84,7 @@ for (const p of PATHS) {
     google.length === 0 &&
     offOrigin.length === 0 &&
     woff2.length > 0 &&
-    preloaded.some((h) => /noto-sans-arabic-arabic-700-[0-9a-f]{8}\.woff2$/.test(h || '')) &&
+    preloaded.some((h) => /noto-sans-arabic-arabic-[0-9a-f]{8}\.woff2$/.test(h || '')) &&
     offFamily.length === 0;
   if (!pass) {
     console.log(
