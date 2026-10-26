@@ -40,7 +40,10 @@ export function onRouterTransitionStart(
   href: string,
   navigationType: 'push' | 'replace' | 'traverse',
 ) {
-  void import('@sentry/nextjs').then((S) => S.captureRouterTransitionStart(href, navigationType));
+  void import('@sentry/nextjs')
+    .then((S) => S.captureRouterTransitionStart(href, navigationType))
+    // Fire-and-forget: a failed chunk must not become an unhandled rejection.
+    .catch(() => {});
 }
 
 const clientDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;

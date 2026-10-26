@@ -49,7 +49,6 @@ for (const route of Object.keys(BUDGETS)) {
       .map((e) => ({ name: e.name, bytes: e.transferSize || 0, type: e.initiatorType }));
   });
 
-  const sum = (test) => Math.round(rows.filter(test).reduce((n, r) => n + r.bytes, 0) / 1024);
   const js = rows.filter((r) => /\.js(\?|$)/.test(r.name)).reduce((n, r) => n + r.bytes, 0);
   const css = rows.filter((r) => /\.css(\?|$)/.test(r.name)).reduce((n, r) => n + r.bytes, 0);
   measured[route] = { js: Math.round(js / 1024), css: Math.round(css / 1024) };

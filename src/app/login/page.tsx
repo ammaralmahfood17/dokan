@@ -13,6 +13,11 @@ import { ResendConfirmationButton } from '@/components/resend-confirmation-butto
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
 
+async function loadClient() {
+  const { createClient } = await import('@/lib/supabase/client');
+  return createClient();
+}
+
 function RegisteredNotice() {
   const searchParams = useSearchParams();
   if (searchParams.get('registered') !== '1') return null;
@@ -49,8 +54,18 @@ function LoginForm() {
     setCanResend(false);
     setLoading(true);
 
-    const { createClient } = await import('@/lib/supabase/client');
-    const supabase = createClient();
+    // The SDK is a dynamic import here (see the note at the top of the file), so it can fail
+    // on a flaky network or a blocked chunk — and before this try/catch that left the button
+    // disabled with no message and an unhandled rejection. Auth errors are handled below;
+    // this only covers "the code never ran".
+    let supabase: Awaited<ReturnType<typeof loadClient>>;
+    try {
+      supabase = await loadClient();
+    } catch {
+      setLoading(false);
+      setError('تعذّر تحميل صفحة الدخول. تحقّق من الاتصال وحاول مرة أخرى.');
+      return;
+    }
     const { data, error: authError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
