@@ -73,6 +73,12 @@ module.exports = {
         // scripts/cwv-report.mjs (p75: 1800 landing / 2500 menu), which is currently red on /
         // and is the number a real performance pass has to move.
         'largest-contentful-paint': ['warn', { maxNumericValue: 3000 }],
+        // Bytes, by contrast, are deterministic: same build, same number, every run. These are
+        // regression bounds set ~15% above today's measurements (script 295KB, stylesheet 170KB,
+        // font 155KB), not targets — the targets live in docs/performance.md.
+        'resource-summary:script:size': ['error', { maxNumericValue: 380_000 }],
+        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 220_000 }],
+        'resource-summary:font:size': ['error', { maxNumericValue: 170_000 }],
         'cumulative-layout-shift': ['error', { maxNumericValue: 0.05 }],
         'total-blocking-time': ['warn', { maxNumericValue: 600 }],
         'total-byte-weight': ['warn', { maxNumericValue: 600000 }],

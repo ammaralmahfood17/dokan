@@ -1,0 +1,59 @@
+# ADR 0007 — How the Thmanyah faces reach the browser
+
+**Status:** accepted (2026-10-26) · **Supersedes:** the F-1 note in `src/app/layout.tsx` as the
+record of *why*, not as a rule (F-1 still governs: the sheet must never become a bundled import).
+
+## Context
+
+The LCP element on every screen is a heading, and headings are set in `thmanyah sans` 700–800.
+The licence (`public/thmanyah.css:1-14`) permits the faces only as base64 `data:` URIs inside the
+compiled product — no font file at a URL, and **no subsetting**. The two faces are 79 KB each,
+158 KB together, incompressible (WOFF2 is already compressed; base64 adds ~33 % and compresses
+back to roughly the binary size).
+
+Measured on 2026-10-26 (Lighthouse mobile 360, 4× CPU, 1.6 Mbps):
+
+```
+FCP 940 ms · LCP 2661–3487 ms · TBT 106–138 ms · Script 295 KB · CSS 170 KB · Font 155 KB
+field p75 LCP on / : 4670 ms (103 samples)
+```
+
+FCP is fast. The gap is the brand face arriving. TBT says it is not scripting.
+
+## Decisions
+
+**D-7.1 — One sheet stays (the split was tried).** Shipping `thmanyah-strong.css` (700–800) and
+`thmanyah-text.css` (400–600) separately and preloading the strong one measured **neutral**
+(2685–2701 ms vs 2661 ms) and cost two files plus a generator change. Reverted (`f9aaa2c`).
+
+**D-7.2 — The heading sheet is NOT render-blocking.** Blocking on it made LCP equal FCP but pushed
+FCP from 940 ms to **2452 ms**: the 79 KB still queues behind the critical CSS/JS, so blocking
+converts a late paint into a slow first paint. Reverted.
+
+**D-7.3 — No preload of the font sheet.** Preloading the full sheet improved `/` but took the
+menu's FCP from 939 ms to **1784 ms**. The menu is the paying-customer surface; the trade was
+rejected and reverted (`c45b42e`).
+
+**D-7.4 — JS off the critical path is fine, and shipped.** `@sentry/nextjs` is now dynamically
+imported after `window.load`, guarded by `src/lib/early-errors.ts` (two listeners, 25-entry cap,
+drained once). LCP moved 2685–2701 → 2419–2685 ms — **inside the noise band**, so this was shipped
+for the byte reduction, not as an LCP fix.
+
+## Consequences
+
+- The LCP on public routes stays ~2.4–2.7 s in the lab and ~4.7 s at field p75 until one of the
+  two byte-level options is chosen.
+- Every future proposal in this space must come with `PERF_RUNS=5 node scripts/perf-baseline.mjs`
+  output; single runs are noise (±30 %).
+- `lighthouserc.js` reports LCP as a warning at 3000 ms and gates bytes instead.
+
+## Reopening conditions
+
+1. **The licence changes** to permit subsetting → subset to Arabic + Latin + punctuation, target
+   ≤60 KB total, and expect the field p75 to halve.
+2. **The owner accepts a fallback first paint** (`font-display: optional`) → LCP ≈ FCP ≈ 940 ms;
+   the brand face appears from cache from the second visit.
+3. **A self-hosted, licence-compatible face is chosen** → the whole constraint disappears.
+
+Until one of those happens, delivery tuning is exhausted: three experiments, three reverts, all
+measured.
