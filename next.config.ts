@@ -31,6 +31,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // Barrel imports: `import { X } from 'lucide-react'` otherwise ships every icon in the
+    // library to the client, and sonner's barrel pulls its whole surface into the landing.
+    // Measured on the landing: 295KB of JS before this, so the icons were paying rent.
+    optimizePackageImports: ['lucide-react', 'sonner'],
+  },
   // A Sentry DSN is intentionally public: the browser SDK must ship it to send
   // events. Vercel already stores SENTRY_DSN for the server, so expose the same
   // project DSN at build time when a dedicated public value is not configured.

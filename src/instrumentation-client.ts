@@ -22,7 +22,10 @@
  * This is a copy of the old sentry.client.config.ts, kept verbatim so the PII
  * policy stays identical (sendDefaultPii off, ip_address stripped).
  */
-import * as Sentry from '@sentry/nextjs';
+// Sentry is NOT statically imported any more: it was ~40KB of the initial bundle on every
+// route, ahead of the font the LCP element needs. `installEarlyErrorQueue` is dependency-free
+// and catches anything thrown before the SDK boots, which is what makes the deferral safe.
+import { installEarlyErrorQueue, takeEarlyErrors } from '@/lib/early-errors';
 import { scrubSentryBreadcrumb, scrubSentryEvent } from '@/lib/sentry-scrub';
 import { shouldEnableSentry } from '@/lib/sentry-env';
 
@@ -50,7 +53,14 @@ if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', promoteFontSheet, { once: true });
 }
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+// Navigation spans are reported from whichever chunk holds the SDK by then; the first
+// transitions (before `load`) are the accepted cost of keeping the SDK off the critical path.
+export function onRouterTransitionStart(
+  href: string,
+  navigationType: 'push' | 'replace' | 'traverse',
+) {
+  void import('@sentry/nextjs').then((S) => S.captureRouterTransitionStart(href, navigationType));
+}
 
 const clientDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 // Deployment gate for the browser bundle — see src/lib/sentry-env.ts. The browser
@@ -58,10 +68,15 @@ const clientDsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 // NEXT_PUBLIC_VERCEL_ENV is the signal; a local `next dev`/`next start` has neither.
 const clientVercelEnv = process.env.NEXT_PUBLIC_VERCEL_ENV;
 
+if (typeof window !== 'undefined') installEarlyErrorQueue();
+
 if (
   clientDsn &&
   shouldEnableSentry(clientVercelEnv, process.env.NEXT_PUBLIC_SENTRY_ENABLE_DEV)
 ) {
+  const bootSentry = async () => {
+  // Dynamic import: webpack keeps the SDK in its own chunk, off the critical path.
+  const Sentry = await import('@sentry/nextjs');
   Sentry.init({
     dsn: clientDsn,
     tracesSampleRate: 0.1,
@@ -90,4 +105,15 @@ if (
       return scrubSentryBreadcrumb(breadcrumb);
     },
   });
+
+  // Anything thrown before the SDK existed is reported now, once, in order.
+  for (const early of takeEarlyErrors()) {
+    if (early.kind === 'error') Sentry.captureException(new Error(early.message));
+    else Sentry.captureMessage(early.message, 'error');
+  }
+  };
+
+  // After `load`: the SDK must never compete with the LCP element's own resources.
+  if (document.readyState === 'complete') setTimeout(bootSentry, 0);
+  else window.addEventListener('load', () => setTimeout(bootSentry, 0), { once: true });
 }
