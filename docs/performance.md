@@ -25,9 +25,27 @@ The landing is the only public route over budget, and it is 2.6× over.
 | 2 | Split by weight + preload 700–800 | 940–1397 | 2685–2701 | **reverted** — neutral, +2 files |
 | 3 | 700–800 sheet render-blocking | 2452 | 2452 | **reverted** — LCP = FCP, but FCP +1.5 s |
 | 4 | Sentry after `load` + `optimizePackageImports` | 919–1397 | 2419–2685 | **shipped** (`b56d9ce`), inside the noise band |
+| 5 | **Subset the faces (D1)** — 158 KB → 81 KB | 937–1136 | **1093–1271** | **shipped** (`1c121fc`) — the one that worked |
 
 Run-to-run spread on the *same build*: 2661 → 3487 ms (±30 %). Anything smaller than ~700 ms
 is not a result; it is a coin flip.
+
+## Result — 2026-10-26, after the subset
+
+| Route | LCP before (font 155 KB) | LCP after (font 79 KB) | Δ |
+|---|---|---|---|
+| `/` | 1329–2427 | **1099** | −0.2…−1.3 s |
+| `/login` | 1136–2592 | **1271** | −0.3 s |
+| `/estikana` | 1124–1527 | **1095** | −0.4 s |
+| `/estikana/menu/table-1` | 2440–3039 | **1093** | **−1.3…−1.9 s** |
+
+The menu — the one surface a paying customer loads on a phone at a table — moved by ~2 s.
+The font transfer went 155 KB → **79 KB**; the sheet 212 KB → 110 KB; inlined bytes
+158,224 → 81,104. Visual check: 540 px screenshots of `/` and the menu show correct joins,
+no tofu, no clipped diacritics.
+
+With the floor at ~1.1 s the ±30 % runner noise is ±380 ms, so the LCP assertion is back to a
+hard **error at 2500 ms** — a 2× regression bound, not a wish.
 
 ## What the numbers say
 

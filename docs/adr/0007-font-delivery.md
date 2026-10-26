@@ -20,6 +20,17 @@ field p75 LCP on / : 4670 ms (103 samples)
 
 FCP is fast. The gap is the brand face arriving. TBT says it is not scripting.
 
+## Outcome (2026-10-26)
+
+D1 was taken: the faces are subset before embedding (`1c121fc`). 158,224 → 81,104 bytes across
+the two faces; inlined CSS 212 KB → 110 KB; font transfer 155 KB → 79 KB.
+
+LCP, same runner, same method: `/` 1329–2427 → **1099** · `/login` 2592 → **1271** ·
+`/estikana` 1527 → **1095** · menu 2440–3039 → **1093**.
+
+That is the whole programme's win, and it came from the only lever that was left — bytes.
+The three delivery experiments above remain the record of why nothing else worked.
+
 ## Decisions
 
 **D-7.1 — One sheet stays (the split was tried).** Shipping `thmanyah-strong.css` (700–800) and
@@ -48,6 +59,9 @@ for the byte reduction, not as an LCP fix.
 - `lighthouserc.js` reports LCP as a warning at 3000 ms and gates bytes instead.
 
 ## Reopening conditions
+
+0. **Already opened and taken:** D1 (subset), 2026-10-26 — see Outcome.
+
 
 1. **The licence changes** to permit subsetting → subset to Arabic + Latin + punctuation, target
    ≤60 KB total, and expect the field p75 to halve.

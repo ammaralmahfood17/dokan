@@ -68,11 +68,11 @@ module.exports = {
         // FCP went 939 -> 1784ms — and reverted. That is a product decision (accept a fallback
         // first paint, or negotiate subsetting), not something a lab threshold can fix.
         //
-        // So the deterministic assertions stay hard errors (CLS is layout, not load; axe is
-        // static), and LCP is reported as a warning plus the FIELD budget in
-        // scripts/cwv-report.mjs (p75: 1800 landing / 2500 menu), which is currently red on /
-        // and is the number a real performance pass has to move.
-        'largest-contentful-paint': ['warn', { maxNumericValue: 3000 }],
+        // RE-ARMED 2026-10-26 after the font subset (D1). The measured floor is now 1093-1271ms
+        // on all four routes, so 2500 is a 2x regression bound rather than a number the site has
+        // never met: the ±30% runner noise that made the old gate a coin flip is ±380ms here.
+        // The FIELD budget (scripts/cwv-report.mjs, p75 1800/2500) remains the real target.
+        'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
         // Bytes are deterministic: same build, same number, every run. Bounds sit ~15% above
         // today's measurements (stylesheet 170KB, font 155KB) and are regression guards, not
         // targets — the targets live in docs/performance.md.
