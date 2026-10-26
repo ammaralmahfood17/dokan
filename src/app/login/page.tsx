@@ -9,6 +9,7 @@ import { FormEvent, Suspense, useState } from 'react';
 // to type. Measured: scripts/check-route-budgets.mjs.
 import { DokanMark } from '@/components/brand/dokan-mark';
 import { classifyAuthError } from '@/lib/auth-errors';
+import { safeNextPath } from '@/lib/safe-redirect';
 import { ResendConfirmationButton } from '@/components/resend-confirmation-button';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
@@ -31,7 +32,8 @@ function RegisteredNotice() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextParam = searchParams.get('next');
+  // Sanitised: `?next=` is attacker-controlled (see src/lib/safe-redirect.ts).
+  const nextParam = safeNextPath(searchParams.get('next'));
 
   const [showPass, setShowPass] = useState(false); // FIX-S-007
   const [email, setEmail] = useState('');
