@@ -121,10 +121,4 @@ function build(entries, outFile, title) {
   );
 }
 
-// Two files, split by weight (2026-10-26). The LCP element on every screen is a heading
-// (700-800); shipping one sheet made the heading wait for the body's 79KB. The strong sheet is
-// preloaded in the layout, the text sheet stays deferred, and the combined file remains for the
-// <noscript> path. Same bytes, same licence form, three entry points.
-build(CORE.filter((f) => f.weights === '700 800'), 'public/thmanyah-strong.css', 'UI: sans 700-800');
-build(CORE.filter((f) => f.weights === '400 600'), 'public/thmanyah-text.css', 'UI: sans 400-600');
-build(CORE, 'public/thmanyah.css', 'UI: sans 400/500-600/700-800 (one family, noscript)');
+build(CORE, 'public/thmanyah.css', 'UI: sans 400/500-600/700-800 (one family)');
