@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { DokanMark } from '@/components/brand/dokan-mark';
 import {
   QrCode,
@@ -214,14 +213,29 @@ export default function LandingPage() {
             </div>
             <div className="mx-auto w-full max-w-[300px]">
               <div className="overflow-hidden rounded-[2rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-float">
-                <Image
-                  src="/demo/menu.png"
-                  alt="لقطة من قائمة عميل حقيقية على دكان"
-                  width={390}
-                  height={844}
-                  sizes="300px"
-                  className="h-[520px] w-full object-cover object-top"
-                />
+                {/* Same asset, same static files as the hero — the LAST /_next/image call on
+                    this page. The optimizer answered in 870ms; a cached file answers in ~40ms. */}
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet="/demo/menu-480.avif 480w, /demo/menu-960.avif 960w"
+                    sizes="300px"
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet="/demo/menu-480.webp 480w, /demo/menu-960.webp 960w"
+                    sizes="300px"
+                  />
+                  <img
+                    src="/demo/menu-480.webp"
+                    alt="لقطة من قائمة عميل حقيقية على دكان"
+                    width={390}
+                    height={844}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[520px] w-full object-cover object-top"
+                  />
+                </picture>
               </div>
             </div>
           </div>
