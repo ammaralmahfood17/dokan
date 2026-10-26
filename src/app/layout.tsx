@@ -125,7 +125,7 @@ export default function RootLayout({
             crossOrigin is required: fonts are always fetched in CORS mode. */}
         <link
           rel="preload"
-          href="/fonts/noto-sans-arabic-arabic.woff2"
+          href="/fonts/noto-sans-arabic-arabic-30c151ad.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

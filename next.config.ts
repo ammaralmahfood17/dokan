@@ -104,6 +104,14 @@ const nextConfig: NextConfig = {
         source: '/:projectSlug/menu/:path*',
         headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
+      // Fonts are immutable: the filename carries a content hash, so a changed face is a
+      // changed URL. Without this, Next served them `max-age=0, must-revalidate`, which made
+      // every return visit spend a round trip revalidating 71KB before the face could apply —
+      // measured on production, 2026-10-26.
+      {
+        source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
     ];
   },
 };

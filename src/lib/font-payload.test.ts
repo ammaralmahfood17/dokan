@@ -10,8 +10,9 @@ import { describe, expect, it } from 'vitest';
  * assertions are what stops a regression back to an inlined blob, an unsubsetted
  * file, or a third-party font host.
  */
-const ARABIC = 'public/fonts/noto-sans-arabic-arabic.woff2';
-const LATIN = 'public/fonts/noto-sans-arabic-latin.woff2';
+// The hash in the filename is what makes the immutable Cache-Control below safe.
+const ARABIC = 'public/fonts/noto-sans-arabic-arabic-30c151ad.woff2';
+const LATIN = 'public/fonts/noto-sans-arabic-latin-61a766a2.woff2';
 const CSS = readFileSync('src/app/globals.css', 'utf8');
 const LAYOUT = readFileSync('src/app/layout.tsx', 'utf8');
 
@@ -24,7 +25,7 @@ describe('typeface payload', () => {
   });
 
   it('preloads the Arabic range, because the LCP element is a heading in it', () => {
-    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}noto-sans-arabic-arabic\.woff2/);
+    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}noto-sans-arabic-arabic-[0-9a-f]{8}\.woff2/);
     expect(LAYOUT).toMatch(/as="font"/);
   });
 
@@ -37,7 +38,7 @@ describe('typeface payload', () => {
   it('never inlines font data and never fetches from a third-party host', () => {
     expect(CSS).not.toContain('data:font');
     expect(CSS).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
-    expect(CSS).toContain('url("/fonts/noto-sans-arabic-arabic.woff2")');
+    expect(CSS).toMatch(/url\("\/fonts\/noto-sans-arabic-arabic-[0-9a-f]{8}\.woff2"\)/);
   });
 
   it('ships the OFL licence next to the files, as the OFL requires', () => {

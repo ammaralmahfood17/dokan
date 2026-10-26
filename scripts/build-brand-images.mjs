@@ -13,11 +13,11 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const FONT_CSS = [
-  ['arabic', 'U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F'],
-  ['latin', 'U+0000-00FF'],
+  ['arabic-30c151ad', 'U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F'],
+  ['latin-61a766a2', 'U+0000-00FF'],
 ]
-  .map(([range, unicodeRange]) => {
-    const bytes = readFileSync(`public/fonts/noto-sans-arabic-${range}.woff2`).toString('base64');
+  .map(([file, unicodeRange]) => {
+    const bytes = readFileSync(`public/fonts/noto-sans-arabic-${file}.woff2`).toString('base64');
     return `@font-face { font-family: 'Noto Sans Arabic'; font-style: normal; font-weight: 100 900;
   src: url(data:font/woff2;base64,${bytes}) format('woff2'); unicode-range: ${unicodeRange}; }`;
   })
