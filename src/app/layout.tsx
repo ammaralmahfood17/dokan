@@ -118,14 +118,14 @@ export default function RootLayout({
          from /fonts/ (see the @font-face block in globals.css), so no variable class is needed. */
     >
       <head>
-        {/* Arabic face, preloaded. It is a FILE now (Noto Sans Arabic, SIL OFL 1.1 — see the
-            @font-face block in globals.css), which is exactly what the previous licence forbade.
-            The heading IS the LCP element, so this 71KB fetch is the first-paint font; the Latin
-            range (20KB) is not preloaded because unicode-range fetches it only when needed.
+        {/* Arabic 700, preloaded: the LCP element on every screen is a heading, and headings
+            resolve to the 700 instance. 22.8KB, not 71.5KB — the variable font was instanced to
+            the two weights the UI uses (see the @font-face block in globals.css). The 400 body
+            face and the Latin range are not preloaded; unicode-range fetches them on use.
             crossOrigin is required: fonts are always fetched in CORS mode. */}
         <link
           rel="preload"
-          href="/fonts/noto-sans-arabic-arabic-30c151ad.woff2"
+          href="/fonts/noto-sans-arabic-arabic-700-17c45cc0.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

@@ -20,6 +20,21 @@ field p75 LCP on / : 4670 ms (103 samples)
 
 FCP is fast. The gap is the brand face arriving. TBT says it is not scripting.
 
+## Final: two static weights + optional (2026-10-26, owner decision)
+
+The variable face was instanced to 400 and 700 (the only weights the UI resolves to) and
+`font-display` became `optional`:
+
+```
+91,976 B variable  ->  57,508 B across four subset files (Arabic/Latin × 400/700)
+71,520 B preloaded ->  22,764 B preloaded (Arabic 700: the LCP element is a heading)
+LCP 1128-1136 ms with a late swap -> 976-984 ms with LCP = FCP
+```
+
+The trade is explicit: a first visit that misses the block window shows the system Arabic
+face for that page view. The brand face is cached from the second visit. This replaces the
+"no fallback ever" stance recorded above — the owner weighed it and chose the metric.
+
 ## Outcome — superseded the same day
 
 D1 was taken, measured, and then withdrawn: subsetting is a licence breach, and a 2 s win does

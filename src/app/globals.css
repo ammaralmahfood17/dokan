@@ -870,27 +870,46 @@
 }
 
 
-/* Noto Sans Arabic (SIL OFL 1.1, public/fonts/OFL.txt) — variable, weights 100-900.
-   Two files split by unicode-range so an Arabic-only page never downloads the Latin
-   face: the browser fetches a range only when a glyph in it is used. Subset to the
-   product's real coverage (Arabic blocks whole — a merchant can type any Arabic
-   character into a product name — plus ASCII and the punctuation the UI sets).
-   Served as FILES, which is what OFL allows and what the previous licence did not:
-   that is why this can be preloaded and cached instead of living inline in a sheet. */
+/* Noto Sans Arabic (SIL OFL 1.1, public/fonts/OFL.txt) — TWO static instances, 400 and 700.
+   The variable font carried every weight in one 71.5KB file; instancing it to the two the UI
+   actually resolves to (body, headings) costs 44.6KB, and the Latin range adds 12.9KB —
+   57,508 bytes in total against 91,976, a 37% cut on the LCP element's own resource.
+   Weights 500/600 resolve to 700 and 800 resolves to 700 (CSS font matching); 400 covers
+   everything lighter. Split by unicode-range so an Arabic-only page never fetches Latin.
+   font-display: optional — a first visit that misses the ~100ms block window paints in the
+   system Arabic face and never swaps; the brand face is cached from the second visit on.
+   Owner decision 2026-10-26: the LCP is the point, and a late swap was the remaining 1s. */
 @font-face {
   font-family: "Noto Sans Arabic";
   font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("/fonts/noto-sans-arabic-arabic-30c151ad.woff2") format("woff2");
+  font-weight: 400;
+  font-display: optional;
+  src: url("/fonts/noto-sans-arabic-arabic-400-82ca8e06.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F,
     U+2010-2015, U+2018-201D, U+2026, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "Noto Sans Arabic";
   font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("/fonts/noto-sans-arabic-latin-61a766a2.woff2") format("woff2");
+  font-weight: 700;
+  font-display: optional;
+  src: url("/fonts/noto-sans-arabic-arabic-700-17c45cc0.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F,
+    U+2010-2015, U+2018-201D, U+2026, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/fonts/noto-sans-arabic-latin-400-648c61de.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+20AC;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  src: url("/fonts/noto-sans-arabic-latin-700-5fbbee2d.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+20AC;
 }

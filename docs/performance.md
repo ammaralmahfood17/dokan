@@ -75,7 +75,23 @@ hard **error at 2500 ms** — a 2× regression bound, not a wish.
   of this worked.
 - `src/lib/early-errors.test.ts` — the deferral cannot silently swallow the first errors.
 
-## Final state — 2026-10-26 (typeface replaced)
+## Final state — 2026-10-26 (two static weights + `font-display: optional`)
+
+Owner decision, after the numbers below: the variable font was instanced to the two weights
+the UI resolves to, and first paint is allowed to win.
+
+| | before this step | now |
+|---|---|---|
+| Typeface payload | 91,976 B (variable, all weights) | **57,508 B** (400 + 700, Arabic + Latin) |
+| Preloaded file | 71,520 B | **22,764 B** (Arabic 700 — headings are the LCP element) |
+| font-display | `swap` (late repaint) | **`optional`** (no late swap) |
+| LCP (lab, local throttled) | 1128–1136 ms, FCP 1128 | **976–984 ms, LCP = FCP** |
+
+Cost, stated plainly: a first visit that misses the ~100ms block window paints in the system
+Arabic face and never swaps in that page view; the brand face is there from the second visit
+(cached). Weights 500/600 resolve to the 700 instance and 800 resolves to 700.
+
+## Previous state — typeface replaced
 
 D1 (subset the licensed face) ran, proved the win, and was then superseded: the licence forbids
 subsetting, so keeping it meant shipping a violation. The owner chose the clean route instead —
