@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState, useCallback, useEffect, useRef } from 'react';
-import { Plus, Copy, ExternalLink, Printer, Trash2, LayoutGrid, List, Clock } from 'lucide-react';
+import { Plus, Copy, ExternalLink, Printer, Trash2, LayoutGrid, List, Clock, Pencil } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
   generateQrToken,
@@ -10,6 +10,7 @@ import {
 } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { Toggle } from '@/components/ui/toggle';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import { QrReprintBanner } from '@/components/dashboard/qr-reprint-banner';
 import { FloorPlan } from '@/components/dashboard/floor-plan';
@@ -129,6 +130,12 @@ export function TablesClient({
   } | null>(null);
   const [loading, setLoading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Table | null>(null);
+  const [editTable, setEditTable] = useState<Table | null>(null);
+  const [editNumber, setEditNumber] = useState('');
+  const [editSlug, setEditSlug] = useState('');
+  const [editSeats, setEditSeats] = useState('');
+  const [editZone, setEditZone] = useState('');
+  const [editActive, setEditActive] = useState(true);
 
   const refresh = useCallback(async () => { router.refresh(); }, [router]);
 
@@ -318,6 +325,73 @@ export function TablesClient({
     toast.success('تم حذف الطاولة');
   }
 
+  function openEdit(table: Table) {
+    setEditTable(table);
+    setEditNumber(String(table.number));
+    setEditSlug(table.slug);
+    setEditSeats(table.seats != null ? String(table.seats) : '');
+    setEditZone(table.zone ?? '');
+    setEditActive(table.is_active);
+  }
+
+  async function saveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editTable) return;
+    const number = Number(editNumber);
+    if (!Number.isInteger(number) || number < 1 || number > 999) {
+      toast.error('رقم الطاولة بين 1 و 999');
+      return;
+    }
+    // Same normalization + validation as create: lowercase, spaces→dashes, [a-z0-9-].
+    const rawSlug = editSlug.trim().toLowerCase().replace(/\s+/g, '-');
+    if (!/^[a-z0-9-]{1,60}$/.test(rawSlug)) {
+      toast.error('المعرّف يجب أن يكون أحرف إنجليزية وأرقام وشرطات فقط');
+      return;
+    }
+    const slug = rawSlug || tableSlugFromNumber(number);
+    // seats: empty → NULL ("not set"), else 1..999 — mirrors the DB CHECK.
+    let seats: number | null = null;
+    if (editSeats.trim() !== '') {
+      const n = Number(editSeats);
+      if (!Number.isInteger(n) || n < 1 || n > 999) {
+        toast.error('عدد المقاعد بين 1 و 999');
+        return;
+      }
+      seats = n;
+    }
+    // zone: trimmed, empty → NULL. The DB CHECK allows 1..40 after btrim.
+    const zone = editZone.trim() || null;
+    if (zone && zone.length > 40) {
+      toast.error('اسم المنطقة بحد أقصى 40 حرفًا');
+      return;
+    }
+
+    setLoading(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('tables')
+      .update({ number, slug, seats, zone, is_active: editActive })
+      .eq('id', editTable.id)
+      .eq('project_id', projectId)
+      .select('*')
+      .single();
+    setLoading(false);
+    if (error || !data) {
+      const msg = error?.message ?? '';
+      toast.error(
+        msg.includes('duplicate') || msg.includes('unique')
+          ? 'الرقم أو المعرّف مستخدم في طاولة أخرى'
+          : 'فشل حفظ التعديلات'
+      );
+      return;
+    }
+    setTables((prev) => prev.map((t) => (t.id === data.id ? (data as TableRow) : t)));
+    setEditTable(null);
+    toast.success('تم حفظ التعديلات');
+    void loadBoard();
+    router.refresh();
+  }
+
   return (
     <div className="page">
       <PullToRefresh onRefresh={refresh}>
@@ -477,6 +551,14 @@ export function TablesClient({
                     <Button
                       variant="secondary"
                       size="sm"
+                      onClick={() => openEdit(t)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      تعديل
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => showQr(t)}
                     >
                       عرض QR
@@ -566,6 +648,90 @@ export function TablesClient({
                 إنشاء + توليد QR
               </Button>
               <Button type="button" variant="secondary" onClick={() => setShowTable(false)}>
+                إلغاء
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Edit Table Modal — sibling of PullToRefresh */}
+      {editTable && (
+        <Modal title={`تعديل طاولة ${editTable.number}`} onClose={() => setEditTable(null)}>
+          <form onSubmit={saveEdit}>
+            <div className="field">
+              <label htmlFor="edit-number" className="label">رقم الطاولة</label>
+              <input
+                id="edit-number"
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={999}
+                required
+                dir="ltr"
+                value={editNumber}
+                onChange={(e) => setEditNumber(e.target.value)}
+              />
+              <p className="hint">رقم الطاولة بين 1 و 999</p>
+            </div>
+            <div className="field">
+              <label htmlFor="edit-slug" className="label">معرّف الرابط (slug)</label>
+              <input
+                id="edit-slug"
+                className="input"
+                required
+                maxLength={60}
+                dir="ltr"
+                value={editSlug}
+                onChange={(e) => setEditSlug(e.target.value)}
+              />
+              <p className="hint">/{projectSlug}/menu/{editSlug || '…'}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="field">
+                <label htmlFor="edit-seats" className="label">المقاعد (اختياري)</label>
+                <input
+                  id="edit-seats"
+                  className="input"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={999}
+                  dir="ltr"
+                  placeholder="—"
+                  value={editSeats}
+                  onChange={(e) => setEditSeats(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="edit-zone" className="label">المنطقة (اختياري)</label>
+                <input
+                  id="edit-zone"
+                  className="input"
+                  maxLength={40}
+                  value={editZone}
+                  onChange={(e) => setEditZone(e.target.value)}
+                  placeholder="داخل / خارج"
+                />
+              </div>
+            </div>
+            <div className="field">
+              <div className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2.5">
+                <div className="pe-3">
+                  <p className="text-sm font-semibold">الطاولة مفعّلة</p>
+                  <p className="text-caption text-[var(--color-text-secondary)]">
+                    {editActive ? 'تظهر للعملاء ويقدرون يطلبون منها' : 'موقوفة — لا تظهر في قائمة العملاء'}
+                  </p>
+                </div>
+                <Toggle id="edit-active" checked={editActive} onChange={setEditActive} aria-label="تفعيل الطاولة" />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" block disabled={loading}>
+                {loading ? 'جاري…' : 'حفظ'}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setEditTable(null)}>
                 إلغاء
               </Button>
             </div>
