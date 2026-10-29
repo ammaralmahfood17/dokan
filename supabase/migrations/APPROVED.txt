@@ -57,3 +57,5 @@
 20261023120000_table_sessions.sql 2026-10-23
 20261023130000_table_sessions_hardening.sql 2026-10-23
 20261023150000_table_session_extras.sql 2026-10-23
+20261029120000_close_session_unpaid_guard.sql 2026-10-29
+20261029121000_clear_bill_on_new_order.sql 2026-10-29
