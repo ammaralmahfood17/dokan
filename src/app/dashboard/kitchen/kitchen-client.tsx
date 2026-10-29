@@ -290,6 +290,12 @@ export function KitchenClient({
                 {new Date(lastSync).toLocaleTimeString('en-GB', {
                   hour: '2-digit',
                   minute: '2-digit',
+                  hour12: false,
+                  // Deterministic across hydration: the server renders in UTC, the
+                  // merchant's browser in +03, and without a pinned zone the two HH:MM
+                  // strings never match (React #418). Pin to the same zone the analytics
+                  // and dashboard clocks already use.
+                  timeZone: 'Asia/Bahrain',
                 })}
               </span>
             </span>
