@@ -152,7 +152,7 @@ BEGIN
     PERFORM public.close_table_session(s1, NULL, false);
     RAISE EXCEPTION 'closing with an active order should have been refused';
   EXCEPTION WHEN check_violation THEN
-    IF SQLERRM NOT LIKE 'TABLE_HAS_ACTIVE_ORDERS%' THEN RAISE; END IF;
+    IF SQLERRM NOT LIKE 'TABLE_HAS_OPEN_ITEMS%' THEN RAISE; END IF;
   END;
 
   BEGIN
