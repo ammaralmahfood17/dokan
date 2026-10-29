@@ -65,6 +65,7 @@ export function TableSessionDrawer({
       .select('id, order_number, status, total_amount, paid_at, created_at')
       .eq('session_id', row.session_id)
       .is('service_type', null)
+      .neq('status', 'cancelled')
       .order('created_at');
     if (error) {
       toast.error('ما قدرنا نقرأ طلبات الطاولة');
@@ -146,7 +147,7 @@ export function TableSessionDrawer({
 
     if (error) {
       if (error.message.includes('REASON_REQUIRED')) {
-        setReasonError('السبب مطلوب عند وجود طلبات لم تُسلَّم');
+        setReasonError('السبب مطلوب عند وجود طلبات نشطة أو مبالغ غير مدفوعة');
         return;
       }
       if (error.message.includes('NOT_AUTHORIZED')) {
@@ -164,6 +165,10 @@ export function TableSessionDrawer({
 
   const unpaid = row.unpaid_amount;
   const hasActive = row.active_orders > 0;
+  // A close that hides money must be deliberate: unpaid delivered orders vanish
+  // from table_board the instant the session closes, so they demand the same
+  // forced reason as active orders.
+  const needsReason = hasActive || unpaid > 0;
 
   return (
     <div
@@ -267,7 +272,9 @@ export function TableSessionDrawer({
         ) : (
           <div className="px-4 py-8 text-center">
             <p className="text-sm text-[var(--color-text-secondary)]">
-              هذي الطاولة متاحة — أول طلب من باركودها يفتح جلسة تلقائيًا.
+              {row.is_active
+                ? 'هذي الطاولة متاحة — أول طلب من باركودها يفتح جلسة تلقائيًا.'
+                : 'هذي الطاولة موقوفة — لا تظهر في قائمة العملاء ولا تقبل طلبات.'}
             </p>
             <Button className="mt-4" variant="secondary" size="sm" onClick={onClose}>
               تم
@@ -293,24 +300,28 @@ export function TableSessionDrawer({
             className="w-full max-w-md rounded-t-[14px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:rounded-[var(--radius-lg)] sm:pb-4"
             onSubmit={(e) => {
               e.preventDefault();
-              void submitClose(hasActive);
+              void submitClose(needsReason);
             }}
           >
             <h3 id="close-title" className="text-h2">
               إغلاق طاولة {row.number}
             </h3>
-            {hasActive ? (
+            {needsReason ? (
               <p className="mt-2 rounded-[var(--radius-md)] border border-[var(--color-warn)] bg-[var(--color-warn-tint)] px-3 py-2 text-sm text-[var(--color-warn)]">
-                فيها {row.active_orders} طلب لم يُسلَّم بعد. الإغلاق لا يلغي الطلبات — المطبخ يظل يشوفها.
+                {hasActive && unpaid > 0
+                  ? `فيها ${row.active_orders} طلب لم يُسلَّم، و${formatMoney(unpaid, currency)} غير مدفوعة.`
+                  : hasActive
+                    ? `فيها ${row.active_orders} طلب لم يُسلَّم بعد. الإغلاق لا يلغي الطلبات — المطبخ يظل يشوفها.`
+                    : `فيها ${formatMoney(unpaid, currency)} غير مدفوعة — حصّل أولًا أو اكتب السبب.`}
               </p>
             ) : (
               <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-                كل الطلبات مسلّمة. تقدر تضيف سببًا اختياريًا للسجل.
+                كل الطلبات مسلّمة ومحصّلة. تقدر تضيف سببًا اختياريًا للسجل.
               </p>
             )}
 
             <label className="label mt-3" htmlFor="close-reason">
-              سبب الإغلاق {hasActive ? '(إلزامي)' : '(اختياري)'}
+              سبب الإغلاق {needsReason ? '(إلزامي)' : '(اختياري)'}
             </label>
             <textarea
               id="close-reason"
@@ -323,7 +334,7 @@ export function TableSessionDrawer({
               maxLength={200}
               aria-invalid={Boolean(reasonError)}
               aria-describedby={reasonError ? 'close-reason-error' : undefined}
-              placeholder={hasActive ? 'مثال: الزبون خرج قبل التقديم' : 'مثال: انتهت الجلسة'}
+              placeholder={needsReason ? 'مثال: الزبون خرج قبل التقديم' : 'مثال: انتهت الجلسة'}
             />
             {reasonError && (
               <p id="close-reason-error" role="alert" className="error-text">
@@ -333,7 +344,7 @@ export function TableSessionDrawer({
 
             <div className="mt-4 flex gap-2">
               <Button type="submit" variant="danger" size="sm" disabled={busy}>
-                {hasActive ? 'أغلق رغم ذلك' : 'إغلاق الطاولة'}
+                {needsReason ? 'أغلق رغم ذلك' : 'إغلاق الطاولة'}
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setClosing(false)}>
                 رجوع
