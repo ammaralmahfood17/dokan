@@ -39,7 +39,7 @@
 |---|---|---|
 | Background | `#FAF9F6` | `--color-bg` |
 | Surface (بطاقات/لوحات) | `#FFFFFF` | `--color-surface` |
-| Surface Sunken (مناطق ثانوية) | `#F1F5F9` | `--color-surface-sunken` |
+| Surface Sunken (مناطق ثانوية) | `#F5F3EA` | `--color-surface-sunken` |
 | Border | `rgba(20, 20, 15, 0.08)` | `--color-border` |
 | Border Strong | `rgba(20, 20, 15, 0.14)` | `--color-border-strong` |
 | Text Primary | `#1F2320` | `--color-text` |

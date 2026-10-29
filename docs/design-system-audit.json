@@ -514,7 +514,7 @@
     "inconsistencies": [
       "X-01 semantic -hover tokens are byte-identical to their base colours and unused (no hover state on semantic fills)",
       "X-02 --color-text-tertiary duplicates --color-text-secondary (#6B6F68)",
-      "X-03 --color-text-muted (#64748B, cool slate) and --color-surface-sunken (#F1F5F9) sit off the warm neutral ramp",
+      "X-03 [FIXED 2026-10-29] --color-text-muted (#64748B→#6E6B5F) and --color-surface-sunken (#F1F5F9→#F5F3EA) were cool slate off the warm neutral ramp — both warmed, muted-on-sunken 4.34→4.81",
       "X-04 the landing ships indigo #C7D2FE plus indigo/teal radial gradients that are not tokens and are retired by DESIGN_SYSTEM.md",
       "X-05 13 opacity steps with no token scale; border-[var(--color-border)]/60 double-composites an 8% alpha to ~4.8%",
       "X-06 tenant colour is applied raw (text-white on primaryColor) in onboarding while the storefront resolves it through resolveLegibleFill",

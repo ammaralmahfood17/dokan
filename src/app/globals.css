@@ -74,10 +74,10 @@
   --color-primary-tint: #F1ECFE; /* violet tint — primary text on it = 4.79:1 */
   --color-primary-tint-strong: #E6DBFE;
 
-  /* Neutral — cool slate */
+  /* Neutral — warm (2026-10-29: muted + sunken warmed off cool slate) */
   --color-bg: #FAF9F6; /* v1.1 Calm Surface: warm off-white */
   --color-surface: #FFFFFF;
-  --color-surface-sunken: #F1F5F9;
+  --color-surface-sunken: #F5F3EA; /* v1.1 warm recessed — was #F1F5F9 (cool slate) */
   --color-border: rgba(20, 20, 15, 0.08);
   --color-border-strong: rgba(20, 20, 15, 0.14);
   /* audit T1 #2 (WCAG 1.4.11): --color-border is rgba(20,20,15,.08) -> #ECECEC on white, a
