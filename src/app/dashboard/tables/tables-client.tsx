@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState, useCallback, useEffect, useRef } from 'react';
+import { FormEvent, useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { Plus, Copy, ExternalLink, Printer, Trash2, LayoutGrid, List, Clock, Pencil } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -9,6 +9,7 @@ import {
   tableSlugFromNumber,
 } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { FilterPill } from '@/components/ui/filter-pill';
 import { Modal } from '@/components/ui/modal';
 import { Toggle } from '@/components/ui/toggle';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
@@ -61,6 +62,7 @@ export function TablesClient({
   const [tables, setTables] = useState(initialTables);
   const [board, setBoard] = useState<TableBoardRow[]>(initialBoard);
   const [view, setView] = useState<'floor' | 'list'>('floor');
+  const [zoneFilter, setZoneFilter] = useState<string | null>(null);
   // Mount timestamp: the «أُغلق آليًا» marker is relative to NOW, and reading the
   // clock during render is both a hydration mismatch (React #418) and impure.
   const [mountedAt, setMountedAt] = useState<number | null>(null);
@@ -74,6 +76,20 @@ export function TablesClient({
 
   const boardByTable = new Map(board.map((r) => [r.table_id, r]));
   const stateByTable = new Map(board.map((r) => [r.table_id, tableState(r)]));
+
+  // Zone filter — the pills are derived from the tables' zones, so a zone only
+  // appears when at least one table carries it (filtering can never empty the
+  // list). `activeZone` re-checks membership so a stale filter after a delete
+  // falls back to "all" instead of rendering nothing.
+  const zones = useMemo(() => {
+    const seen = new Set<string>();
+    for (const t of tables) if (t.zone && !seen.has(t.zone)) seen.add(t.zone);
+    return [...seen];
+  }, [tables]);
+  const activeZone = zoneFilter && zones.includes(zoneFilter) ? zoneFilter : null;
+  const visibleTables = activeZone ? tables.filter((t) => t.zone === activeZone) : tables;
+  const visibleTableIds = new Set(visibleTables.map((t) => t.id));
+  const visibleBoard = board.filter((r) => visibleTableIds.has(r.table_id));
 
   /**
    * Re-read from the RPC, never recompute in the browser: these are money
@@ -445,11 +461,25 @@ export function TablesClient({
         </button>
       </div>
 
+      {zones.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          <FilterPill active={activeZone === null} onClick={() => setZoneFilter(null)}>
+            الكل
+          </FilterPill>
+          {zones.map((z) => (
+            <FilterPill key={z} active={activeZone === z} onClick={() => setZoneFilter(z)}>
+              {z}
+            </FilterPill>
+          ))}
+        </div>
+      )}
+
       {view === 'floor' ? (
         <FloorPlan
           projectId={projectId}
-          tables={tables}
-          board={board}
+          tables={visibleTables}
+          board={visibleBoard}
+          currency={currency}
           onOpen={setActiveRow}
           onChanged={() => void loadBoard()}
         />
@@ -496,7 +526,7 @@ export function TablesClient({
           <div className="grid gap-2 lg:grid-cols-2">
             {/* Two columns on a desktop: a full-width row left ~700px of empty
                 card beside the actions once they moved next to the identity. */}
-            {tables.map((t) => {
+            {visibleTables.map((t) => {
               // Audit T2 #1: the copyable link must carry the scan token too, otherwise the
               // merchant copies a link that cannot complete an order once enforcement is on.
               const path = menuPath(projectSlug, t.slug, t.qrcode);

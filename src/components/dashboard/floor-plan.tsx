@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Download, GripVertical, LayoutGrid } from 'lucide-react';
+import { Armchair, Download, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
 import type { Table, TableBoardRow } from '@/lib/types';
 import { chipSubline, tableState, OCCUPANCY_LABEL } from '@/lib/floor-plan';
+import { formatMoney } from '@/lib/utils';
 import { drawFloorPlan, planChips } from '@/lib/floor-plan-image';
 import { toast } from 'sonner';
 
@@ -57,16 +58,41 @@ const CHIP_STYLE: Record<string, { background: string; border: string }> = {
   inactive: { background: 'var(--color-surface-sunken)', border: 'var(--color-border)' },
 };
 
+/** One figure in the shift summary strip above the plan. */
+function SummaryStat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string | number;
+  tone?: 'warn';
+}) {
+  return (
+    <div className="flex min-w-0 items-baseline gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
+      <span className="text-caption text-[var(--color-text-secondary)]">{label}</span>
+      <span
+        className={`text-sm font-bold tabular-nums ${tone === 'warn' ? 'text-[var(--color-warn)]' : 'text-[var(--color-text)]'}`}
+        dir="ltr"
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
 export function FloorPlan({
   projectId,
   tables,
   board,
+  currency,
   onOpen,
   onChanged,
 }: {
   projectId: string;
   tables: Table[];
   board: TableBoardRow[];
+  currency: string;
   onOpen: (row: TableBoardRow) => void;
   onChanged: () => void;
 }) {
@@ -313,9 +339,16 @@ export function FloorPlan({
 
   const busyCount = board.filter((r) => r.session_id).length;
   const awaitingBill = board.filter((r) => r.bill_requested_at).length;
+  const totalUnpaid = board.reduce((sum, r) => sum + (r.unpaid_amount ?? 0), 0);
 
   return (
     <>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <SummaryStat label="مشغولة" value={busyCount} />
+        <SummaryStat label="بانتظار الفاتورة" value={awaitingBill} />
+        <SummaryStat label="غير محصَّل" value={formatMoney(totalUnpaid, currency)} tone={totalUnpaid > 0 ? 'warn' : undefined} />
+      </div>
+
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-[var(--color-text-secondary)]">
           اسحب الطاولة على مكانها — الحفظ تلقائي. ومن الكيبورد: ركّز الطاولة وحرّكها بالأسهم، وEnter
@@ -411,10 +444,6 @@ export function FloorPlan({
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm border-2 border-[var(--color-warn)] bg-[var(--color-warn-tint)]" />
           بانتظار الفاتورة
-        </span>
-        <span className="flex items-center gap-1.5">
-          <GripVertical className="h-3.5 w-3.5" />
-          {busyCount} مشغولة{awaitingBill > 0 ? ` · ${awaitingBill} تنتظر الفاتورة` : ''}
         </span>
       </div>
     </>
