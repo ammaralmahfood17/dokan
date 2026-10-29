@@ -220,7 +220,7 @@ priority={index < 2}   // أول صفّين فقط
 | BG / Surface | `#FAF9F6` / `#FFFFFF` | صفحة / بطاقة | — |
 | Text | `#1F2320` | أساسي | 15.9:1 على الأبيض |
 | Text secondary | `#6B6F68` | تسميات | 5.12:1 |
-| Text muted | `#64748B` | مساعد | 4.76:1 |
+| Text muted | `#6E6B5F` | مساعد | 5.34:1 |
 | Border control | `#767B74` | حدود الحقول | ≥3:1 |
 | Success / Warn / Danger / Info | `#047857` / `#B45309` / `#B91C1C` / `#0369A1` | دلالي فقط | كلها ≥4.5:1 على tint |
 

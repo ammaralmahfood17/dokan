@@ -44,7 +44,7 @@
 | Border Strong | `rgba(20, 20, 15, 0.14)` | `--color-border-strong` |
 | Text Primary | `#1F2320` | `--color-text` |
 | Text Secondary | `#6B6F68` | `--color-text-secondary` |
-| Text Muted | `#64748B` | `--color-text-muted` |
+| Text Muted | `#6E6B5F` | `--color-text-muted` |
 | Text Disabled | `#CBD5E1` | `--color-text-disabled` |
 
 ### 1.3 الدلالية (منزوعة التشبع عمدًا — لا ألوان "ألعاب")

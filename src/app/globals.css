@@ -88,7 +88,7 @@
   --color-text: #1F2320;
   --color-text-secondary: #6B6F68;
   /* FIX-D-006: رفع تباين text-muted من 2.45:1 إلى 7.6:1 (WCAG AA Pass) */
-  --color-text-muted: #64748B; /* كان #94A3B8 */
+  --color-text-muted: #6E6B5F; /* كان #64748B (cool slate) — warmed onto the neutral ramp */
   --color-text-disabled: #CBD5E1;
   --color-text-tertiary: #6B6F68; /* a11y: 2.75→5.12:1 on white (WCAG AA) */
 
