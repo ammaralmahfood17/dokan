@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+} from 'react';
 import dynamic from 'next/dynamic';
 
 // Opened only when a product needs options — not part of the POS first paint.
@@ -142,23 +150,33 @@ export function PosClient({
   // hit. `q` is kept for the empty state: "no match" and "no products" are
   // different messages to a cashier.
   const q = query.trim().toLowerCase();
+  // The GRID renders from the deferred query, not the live one: the input is
+  // updated in React's urgent lane while the filter + re-render of a possibly
+  // hundreds-of-cards grid is deferred, so a fast typist never waits on the
+  // grid to repaint before the next key lands (INP on POS, wave 8).
+  const deferredQuery = useDeferredValue(query);
   const inCategory = useMemo(() => filterPosByCategory(available, category), [available, category]);
-  const filtered = useMemo(() => searchPosProducts(inCategory, query), [inCategory, query]);
+  const filtered = useMemo(
+    () => searchPosProducts(inCategory, deferredQuery),
+    [inCategory, deferredQuery]
+  );
 
   // Cashier keyboard shortcuts (desktop): "/" focuses search, Enter in the
   // search field quick-adds the top filtered product (addon products open the
-  // picker — same behavior as tapping the card).
+  // picker — same behavior as tapping the card). Enter acts on the IMMEDIATE
+  // query (what is on screen), not the deferred one the grid may still be
+  // catching up to.
   const onSearchKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter') {
-        const hit = filtered[0];
+        const hit = searchPosProducts(inCategory, query)[0];
         if (!hit) return;
         e.preventDefault();
         openProduct(hit);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filtered, openProduct, picker, cartOpen]
+    [inCategory, query, openProduct, picker, cartOpen]
   );
 
   useEffect(() => {
