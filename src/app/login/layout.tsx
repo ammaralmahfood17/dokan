@@ -9,8 +9,9 @@ import type { Metadata } from 'next';
  * «دكان — منصة إدارة المطاعم» while `/login`'s canonical pointed at the homepage, i.e. every auth
  * page told Google it was a duplicate of the landing page.
  *
- * The same file fixes the missing landmark: /login, /register and /reset-password had NO <main>
- * (axe: `landmark-one-main` + `region` x3-7), so the skip link in the root layout jumped to a div.
+ * The landmark finding (axe: `landmark-one-main` + `region` x3-7) is now fixed INSIDE the pages
+ * by `AuthShell`, which renders the <main> every auth screen sits in. This layout therefore must
+ * NOT add its own <main>: a second one nested inside the shell is an invalid landmark tree.
  */
 /** F-18: rendered per request so the proxy's CSP nonce reaches this client page. */
 export const dynamic = 'force-dynamic';
@@ -23,5 +24,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return <main className="min-h-dvh">{children}</main>;
+  return children;
 }

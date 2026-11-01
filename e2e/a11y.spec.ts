@@ -29,7 +29,9 @@ import {
  * finding is about.
  */
 
-const PUBLIC_ROUTES = ['/login', '/register'];
+// v2.0: the landing is the product's public face and the owner's highest-leverage
+// surface, so it is part of the blocking set — not just the auth screens.
+const PUBLIC_ROUTES = ['/', '/login', '/register'];
 // Owner decision 6 also names a public menu URL. Its path contains a store and table slug,
 // which only the operator knows for a live deployment, so it is passed in:
 //   E2E_MENU_PATH=/estikana/menu/table-1 npm run a11y

@@ -3,11 +3,16 @@
 import { FILTERS } from '@/lib/order-filters';
 import type { StatusCounts } from '@/lib/order-stats';
 import type { OrderStatus } from '@/lib/types';
+import { FilterChip } from '@/components/ui/filter-chip';
 
 /**
  * The status chips, each carrying a live count from the FULL-DAY read (not from
- * the loaded page — see use-orders-feed). Extracted verbatim from
- * `orders-client.tsx` (architecture review 2026-10-13, wave 4).
+ * the loaded page — see use-orders-feed).
+ *
+ * v2.0 (N10): one row that scrolls sideways instead of wrapping into a second
+ * line with two orphan chips. The edges are masked so the row reads as
+ * scrollable rather than clipped — the mask paints nothing, it only hides the
+ * cut edge.
  */
 export function OrdersFilterChips({
   filter,
@@ -19,30 +24,25 @@ export function OrdersFilterChips({
   onFilterChange: (value: OrderStatus | 'all') => void;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-1.5">
+    <div
+      className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1"
+      style={{
+        scrollbarWidth: 'none',
+        maskImage:
+          'linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent)',
+        WebkitMaskImage:
+          'linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent)',
+      }}
+    >
       {FILTERS.map((f) => (
-        <button
+        <FilterChip
           key={f.value}
-          type="button"
+          selected={filter === f.value}
           onClick={() => onFilterChange(f.value)}
-          aria-pressed={filter === f.value}
-          className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors ${
-            filter === f.value
-              ? 'bg-[var(--color-primary)] text-white'
-              : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
-          }`}
+          count={counts[f.value]}
         >
           {f.label}
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-caption tabular-nums ${
-              filter === f.value
-                ? 'bg-white/20 text-white'
-                : 'bg-[var(--color-bg)] text-[var(--color-text-muted)]'
-            }`}
-          >
-            {counts[f.value]}
-          </span>
-        </button>
+        </FilterChip>
       ))}
     </div>
   );

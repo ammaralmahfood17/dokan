@@ -18,7 +18,7 @@ import Link from 'next/link';
 export function Unavailable({ kind }: { kind: 'store' | 'table' }) {
   const msg = kind === 'table'
     ? 'رمز الطاولة غير صالح أو الطاولة غير مفعّلة — امسح رمز QR الموجود على طاولتك'
-    : 'هذا المتجر غير متاح حالياً';
+    : 'هذا المتجر غير متاح حاليًا';
   return (
     <main dir="rtl" className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="text-lg font-bold">{msg}</h1>

@@ -7,10 +7,10 @@ import { FormEvent, Suspense, useState } from 'react';
 // before first paint, for a client that is only needed when the form is SUBMITTED.
 // Deferred to the submit handler, the SDK is fetched during the seconds a human takes
 // to type. Measured: scripts/check-route-budgets.mjs.
-import { DokanMark } from '@/components/brand/dokan-mark';
 import { classifyAuthError } from '@/lib/auth-errors';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { ResendConfirmationButton } from '@/components/resend-confirmation-button';
+import { AuthShell } from '@/components/ui/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -23,7 +23,10 @@ function RegisteredNotice() {
   const searchParams = useSearchParams();
   if (searchParams.get('registered') !== '1') return null;
   return (
-    <p className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-primary-tint)] px-3 py-2 text-center text-xs font-semibold text-[var(--color-primary)]">
+    <p
+      role="status"
+      className="mb-4 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-3 py-2 text-center text-small font-semibold text-[var(--color-success)]"
+    >
       تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.
     </p>
   );
@@ -112,14 +115,15 @@ function LoginForm() {
   const blur = (field: 'email' | 'password') => () => setTouched((t) => ({ ...t, [field]: true }));
 
   return (
-    <form onSubmit={onSubmit} className="card card-body space-y-1">
-      <div className="field">
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div>
         <label className="label" htmlFor="email">البريد الإلكتروني</label>
         <input
           id="email"
           name="email"
           className={`input ${emailErr ? 'input-error' : ''}`}
           type="email"
+          inputMode="email"
           autoComplete="email"
           required
           maxLength={254}
@@ -136,13 +140,14 @@ function LoginForm() {
           </p>
         )}
       </div>
-      <div className="field">
+
+      <div>
         <label className="label" htmlFor="password">كلمة المرور</label>
         <div className="relative">
           <input
             id="password"
             name="password"
-            className={`input pe-10 ${passErr ? 'input-error' : ''}`}
+            className={`input pe-12 ${passErr ? 'input-error' : ''}`}
             type={showPass ? 'text' : 'password'}
             autoComplete="current-password"
             required
@@ -160,9 +165,9 @@ function LoginForm() {
             onClick={() => setShowPass((v) => !v)}
             aria-label={showPass ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
             aria-pressed={showPass}
-            className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)]"
+            className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]"
           >
-            {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPass ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
           </button>
         </div>
         {passErr && (
@@ -171,44 +176,59 @@ function LoginForm() {
           </p>
         )}
       </div>
-      {error && <p className="error-text mb-3">{error}</p>}
-      {canResend && email.trim() !== '' && (
-        <ResendConfirmationButton email={email.trim()} className="mb-2 text-center" />
-      )}
-      <Button type="submit" block disabled={loading || !!emailErr || !!passErr}>
-        {loading ? 'جاري الدخول…' : 'دخول'}
-      </Button>
-      <div className="mt-3 text-center">
+
+      <div className="flex justify-end">
         <Link
-            href="/reset-password"
-            className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)]">
+          href="/reset-password"
+          className="inline-flex min-h-11 items-center text-small font-semibold text-[var(--color-accent)] hover:underline"
+        >
           نسيت كلمة المرور؟
         </Link>
       </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-[var(--radius-md)] border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-3 py-2 text-small text-[var(--color-danger)]"
+        >
+          {error}
+        </p>
+      )}
+      {canResend && email.trim() !== '' && (
+        <ResendConfirmationButton email={email.trim()} className="text-center" />
+      )}
+
+      <Button type="submit" size="lg" block disabled={loading || !!emailErr || !!passErr}>
+        {loading ? 'جاري الدخول…' : 'دخول'}
+      </Button>
     </form>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="storefront flex min-h-dvh items-center justify-center bg-[var(--color-bg)] px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <DokanMark className="mx-auto mb-3 h-14 w-14" label="دكان" />
-          <h1 className="text-xl font-bold">تسجيل الدخول</h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">مرحباً بك في دكان</p>
-        </div>
-        <Suspense fallback={<div className="card card-body">جاري التحميل…</div>}>
-          <LoginForm />
-          <RegisteredNotice />
-        </Suspense>
-        <p className="mt-4 text-center text-sm text-[var(--color-text-secondary)]">
+    <AuthShell
+      title="تسجيل الدخول"
+      subtitle="مرحبًا بك في دكان"
+      footer={
+        <>
           ليس لديك حساب؟{' '}
-          <Link href="/register" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)]">
+          <Link href="/register" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
             إنشاء حساب
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <Suspense
+        fallback={
+          <p role="status" className="text-small text-[var(--color-text-secondary)]">
+            جاري التحميل…
+          </p>
+        }
+      >
+        <RegisteredNotice />
+        <LoginForm />
+      </Suspense>
+    </AuthShell>
   );
 }

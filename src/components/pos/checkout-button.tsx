@@ -1,10 +1,12 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Polaris-style checkout CTA: full-width brand primary (--color-primary),
- * 16px / 600, 8px radius, ≥44px touch target. Shows a spinner while
- * submitting. Follows the app's primary token so it stays in sync with the
- * brand (indigo) in both light and dark themes.
+ * The POS confirm CTA. Primary = INK (v2.0), 52px tall — the one action a
+ * cashier hits with a queue in front of them, and the spec's floor for POS
+ * payment/confirm.
+ *
+ * Disabled is a NEUTRAL surface, not a faded ink fill: an empty cart must not
+ * look like a live button (N9). Shows a spinner while submitting.
  */
 export function CheckoutButton({
   loading,
@@ -28,14 +30,15 @@ export function CheckoutButton({
       onClick={onClick}
       disabled={disabled || loading}
       className={cn(
-        'flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-base font-semibold text-white',
-        'transition-colors duration-150 hover:bg-[var(--color-primary-hover)] active:scale-[0.98]',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-4 text-base font-bold',
+        'bg-[var(--color-ink)] text-white transition-colors duration-150',
+        'enabled:hover:bg-[var(--color-primary-hover)] enabled:active:scale-[0.99]',
+        'disabled:cursor-not-allowed disabled:bg-[var(--color-surface-sunken)] disabled:text-[var(--color-text-secondary)]',
         className
       )}
     >
       {loading && (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white motion-reduce:hidden" />
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:hidden" />
       )}
       {children}
     </button>

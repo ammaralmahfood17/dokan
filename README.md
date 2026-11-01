@@ -81,15 +81,22 @@ supabase/migrations/0001_dokan_schema.sql
 
 ## Design tokens
 
+Design System v2.0 (2026-11-01) — full contract in `DESIGN_SYSTEM.md`.
+
 | Token | Value |
 |-------|-------|
-| Primary | `#4F46E5` |
+| Ink (primary action) | `#1F2320` |
+| Accent (focus / links / selected) | `#4F46E5` |
 | Background | `#FAF9F6` |
 | Surface | `#FFFFFF` |
 | Text | `#1F2320` / `#6B6F68` |
-| Border | `rgba(20,20,15,0.08)` |
-| Radius | 10–14px |
+| Border | `rgba(20,20,15,0.08)` / `.16` strong |
+| Radius | 10 / 14 / 20px |
+| Type | Noto Sans Arabic · body 16/1.7 · display 56/40 |
 | Font | Noto Sans Arabic |
+
+Gate: `npm run check:design` (no hex, gradients, emoji, physical direction
+classes, negative tracking, or manual currency concatenation).
 ## Production Status
 
 - Live at https://www.dokanstore.xyz (Vercel auto-deploy from `master`)

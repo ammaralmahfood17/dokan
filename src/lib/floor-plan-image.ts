@@ -116,7 +116,7 @@ const CHIP_FILL: Record<ExportState, string> = {
 
 const CHIP_BORDER: Record<ExportState, string> = {
   free: '#16a34a',
-  busy: '#7047eb',
+  busy: '#1F2320',
   awaiting_bill: '#b45309',
   inactive: '#9ca3af',
 };

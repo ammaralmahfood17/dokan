@@ -76,9 +76,25 @@ describe('containers', () => {
 });
 
 describe('Arabic type scale', () => {
-  it('the fluid roles use clamp() so they breathe between 320 and 1440', () => {
-    for (const role of ['display', 'h1', 'h2', 'body']) {
-      expect(token(`text-${role}`), `--text-${role} must be fluid`).toContain('clamp(');
+  it('v2.0 scale: display is fluid, the fixed roles carry the exact sizes', () => {
+    // v2.0 (2026-11-01): only the marketing display breathes (56→40). H1/H2/H3/body
+    // are FIXED by the spec — the old clamp() ladder let headings drift to 28px on a
+    // phone where the spec demands 32.
+    expect(token('text-display'), '--text-display must be fluid').toContain('clamp(');
+    const fixed: [string, number][] = [
+      ['text-h1', 32],
+      ['text-h2', 24],
+      ['text-h3', 18],
+      ['text-body', 16],
+      ['text-small', 14],
+      ['text-caption', 12],
+    ];
+    for (const [name, sizePx] of fixed) {
+      const raw = token(name);
+      const m = raw.match(/^([\d.]+)(rem|px)$/);
+      expect(m, `--${name} must be a px/rem value, got "${raw}"`).not.toBeNull();
+      const px = m![2] === 'rem' ? Number(m![1]) * 16 : Number(m![1]);
+      expect(px, `--${name} must be ${sizePx}px, got ${px}px`).toBe(sizePx);
     }
   });
 

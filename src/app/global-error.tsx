@@ -46,7 +46,7 @@ export default function GlobalError({
             type="button"
             onClick={reset}
             style={{
-              background: '#7047EB',
+              background: '#1F2320',
               color: '#fff',
               border: 0,
               borderRadius: 8,

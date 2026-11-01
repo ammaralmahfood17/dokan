@@ -94,6 +94,16 @@ toward caution over speed; for trivial tasks (typo fixes, one-liners) use judgme
 - Orders: `.is('service_type', null)` = real order (not waiter/bill). Never
   direct `supabase.update({status:'cancelled'})` — POST `/api/pos/cancel`.
 
+### Design System v2.0 (binding)
+- `DESIGN_SYSTEM.md` is the contract. Tokens live ONLY in `src/app/globals.css`;
+  no hex colours, sizes or shadows in components.
+- Primary action = ink (`--color-primary` = #1F2320). Indigo (`--color-accent`)
+  is reserved for focus ring, links and the selected indicator. Never a gradient.
+- Logical direction properties only; numbers in `Num`, money in `Money`
+  (`src/lib/money.ts`), never append a currency by hand.
+- Touch targets >= 44px. No emoji as icons. No English labels in Arabic UI.
+- Grep gate: `npm run check:design`.
+
 ### Workflow
 - Single branch (`master`), sequential commits — no feature branches.
 - `git push origin master` → GitHub → Vercel auto-deploy. Manual

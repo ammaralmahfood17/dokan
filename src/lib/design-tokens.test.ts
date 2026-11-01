@@ -109,13 +109,13 @@ describe('design tokens meet WCAG AA (4.5:1) for normal-size text', () => {
  * to #D3D1F8 on white - a measured 1.47:1, so keyboard focus was effectively invisible.
  */
 describe('focus indicator is perceivable (WCAG 2.2 SC 2.4.11 / 1.4.11: 3:1)', () => {
-  it(':focus-visible uses a solid outline in --color-primary', () => {
+  it(':focus-visible uses a solid outline in --color-accent (v2.0)', () => {
     const block = rule('*:focus-visible');
     const outline = declaration(block, 'outline');
     expect(outline, 'outline must not be none').not.toMatch(/none/);
-    expect(outline).toMatch(/var\(--color-primary\)/);
-    expect(ratio(token('color-primary'), token('color-surface'))).toBeGreaterThanOrEqual(3);
-    expect(ratio(token('color-primary'), token('color-bg'))).toBeGreaterThanOrEqual(3);
+    expect(outline).toMatch(/var\(--color-accent\)/);
+    expect(ratio(token('color-accent'), token('color-surface'))).toBeGreaterThanOrEqual(3);
+    expect(ratio(token('color-accent'), token('color-bg'))).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -190,7 +190,7 @@ describe('the focus ring cannot be defeated by a control rule (audit T1 #1)', ()
     // makes the ring win, so the rule that DECLARES it must start at column 0.
     const topLevel = css.match(/^\*:focus-visible\s*\{([\s\S]*?)\n\}/m);
     expect(topLevel, 'a top-level *:focus-visible rule must exist').toBeTruthy();
-    expect(topLevel![1]).toMatch(/outline:\s*2px solid var\(--color-primary\)/);
+    expect(topLevel![1]).toMatch(/outline:\s*2px solid var\(--color-accent\)/);
 
     // A nested copy may only adjust transitions (the reduced-motion block does exactly that);
     // it must never re-declare the ring, where an unlayered rule could outrank it again.
@@ -299,12 +299,16 @@ describe('retired palette', () => {
   // indigo #C7D2FE and indigo/teal radial gradients (audit X-19) while DESIGN_SYSTEM.md says the
   // only non-neutral colour is the brand and forbids decorative gradients. Owner decision D-1
   // (2026-10-25): the public pages follow the product. This keeps them from drifting back.
-  const retired = /#C7D2FE|#4F46E5|rgba\(\s*99\s*,\s*102\s*,\s*241|rgba\(\s*20\s*,\s*184\s*,\s*166/i;
+  // v2.0: the platform retired VIOLET (the old brand fill). Indigo #4F46E5 is now
+  // the shipped accent, so it is no longer on the retired list. The brand mark
+  // (src/components/brand) keeps the logo's own violet gradient as a documented
+  // identity exception (DESIGN_SYSTEM §8), so it is excluded from this scan.
+  const retired = /#C7D2FE|#7047EB|#6034DC|#4E27BC|#F1ECFE|#E6DBFE|rgba\(\s*99\s*,\s*102\s*,\s*241|rgba\(\s*20\s*,\s*184\s*,\s*166/i;
   const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-  it('nothing paints the retired indigo/teal palette', () => {
+  it('nothing paints the retired indigo/teal/violet palette', () => {
     const hits: string[] = [];
-    for (const f of globSync('src/**/*.{tsx,ts,css}').filter((f) => !/\.test\./.test(f))) {
+    for (const f of globSync('src/**/*.{tsx,ts,css}').filter((f) => !/\.test\./.test(f) && !f.includes('components/brand/'))) {
       strip(readFileSync(f, 'utf8'))
         .split('\n')
         .forEach((line, i) => {

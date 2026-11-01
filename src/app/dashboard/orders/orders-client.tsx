@@ -11,18 +11,26 @@
 //     use-orders-feed.ts                  state, paging, realtime
 //     orders-toolbar.tsx                  day nav + search + sort
 //     orders-filter-chips.tsx             status chips with live counts
-//     order-card.tsx                      one order
+//     order-card.tsx                      one compact row
+//     order-detail-sheet.tsx              the read-only detail
 //
 // Nothing about the behaviour changed — the comments that explain WHY (day
 // boundary, hasMore, the header coming from a full-day read, the three refresh
 // cadences) moved with the code they explain.
-import { formatMoney } from '@/lib/utils';
+import { useState } from 'react';
+import { WifiOff } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { StatCard } from '@/components/ui/card';
+import { Money } from '@/components/ui/money';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
+import { formatDateDisplay } from '@/components/ui/date-field';
 import { useOrdersFeed, type OrderRow } from '@/components/dashboard/orders/use-orders-feed';
 import { OrdersToolbar } from '@/components/dashboard/orders/orders-toolbar';
 import { OrdersFilterChips } from '@/components/dashboard/orders/orders-filter-chips';
 import { OrderCard } from '@/components/dashboard/orders/order-card';
+import { OrderDetailSheet } from '@/components/dashboard/orders/order-detail-sheet';
 
 export function OrdersClient({
   projectId,
@@ -34,39 +42,42 @@ export function OrdersClient({
   initialOrders: OrderRow[];
 }) {
   const feed = useOrdersFeed({ projectId, initialOrders });
+  // The sheet holds an ID, not a row: a realtime status change must land inside
+  // the open sheet. The snapshot is only the fallback for the moment the chosen
+  // order drops out of the current filter.
+  const [selected, setSelected] = useState<{ id: string; snapshot: OrderRow } | null>(null);
+  const selectedOrder = selected
+    ? (feed.filtered.find((o) => o.id === selected.id) ?? selected.snapshot)
+    : null;
 
   return (
     <div className="page">
       <PullToRefresh onRefresh={() => void feed.refresh()}>
-        <div className="page-header">
-          <div>
-            <h1>الطلبات</h1>
-            <p>متابعة فقط · الحالة تتحدث من شاشة المطبخ</p>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            <p className="text-caption text-[var(--color-text-secondary)]">مبيعات اليوم</p>
-            <p
-              className="font-mono text-lg font-bold tabular-nums text-[var(--color-text)]"
-              dir="ltr"
-            >
-              {formatMoney(feed.dayTotal, currency)}
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title="الطلبات"
+          description="متابعة مباشرة · الحالة تتحدث من شاشة المطبخ"
+          action={
+            <StatCard
+              label="مبيعات اليوم"
+              value={<Money amount={feed.dayTotal} currency={currency} />}
+              hint={formatDateDisplay(feed.dateKey)}
+              className="px-4 py-2.5"
+            />
+          }
+        />
 
         {feed.realtimeOffline && (
           <div
             role="status"
-            className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-3 py-2 text-xs font-medium text-[var(--color-danger)]"
+            className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-danger)_25%,transparent)] bg-[var(--color-danger-tint)] px-3 py-2 text-small font-semibold text-[var(--color-danger)]"
           >
-            <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[var(--color-danger)]" />
-            انقطع الاتصال المباشر — يُحدَّث تلقائيًا كل 30 ثانية
+            <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+            انقطع الاتصال المباشر — تحديث تلقائي كل 15 ثانية
           </div>
         )}
 
         <OrdersToolbar
           dateKey={feed.dateKey}
-          isToday={feed.isToday}
           onSelectDate={feed.selectDate}
           onSelectDayOffset={feed.selectDayOffset}
           query={feed.query}
@@ -87,11 +98,17 @@ export function OrdersClient({
             description={feed.isToday ? 'أول طلب بيظهر هنا مباشرة.' : 'جرب اختيار يوم آخر.'}
           />
         ) : (
-          <div className="space-y-3">
+          <ul className="space-y-2">
             {feed.filtered.map((order) => (
-              <OrderCard key={order.id} order={order} currency={currency} />
+              <li key={order.id}>
+                <OrderCard
+                  order={order}
+                  currency={currency}
+                  onOpen={(o) => setSelected({ id: o.id, snapshot: o })}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
 
         {/* تحميل المزيد — صفحة تالية (50/صفحة).
@@ -101,17 +118,24 @@ export function OrdersClient({
             silently capped the merchant at page 1 of that filter. */}
         {feed.hasMore && (
           <div className="mt-5 flex justify-center">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => void feed.loadMore()}
               disabled={feed.loadingMore}
-              className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-6 text-sm font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:opacity-50"
             >
               {feed.loadingMore ? 'جاري التحميل…' : 'تحميل المزيد'}
-            </button>
+            </Button>
           </div>
         )}
       </PullToRefresh>
+
+      {selectedOrder && (
+        <OrderDetailSheet
+          order={selectedOrder}
+          currency={currency}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }

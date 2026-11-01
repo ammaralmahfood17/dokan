@@ -1,6 +1,7 @@
 // D1: Top products (by revenue) — extracted from dashboard/page.tsx.
+// v2.0: neutral rank pill, quantities in <Num>, revenue through <Money>.
 import Link from 'next/link';
-import { formatMoney } from '@/lib/utils';
+import { Money, Num } from '@/components/ui/money';
 import type { WeekTopStat } from '@/lib/dashboard-data';
 
 export function TopProducts({
@@ -11,38 +12,49 @@ export function TopProducts({
   currency: string;
 }) {
   return (
-    <div className="card card-body">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-sm font-bold">الأكثر مبيعًا هذا الأسبوع</h2>
+    <section className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
+        <h2 className="text-h3 font-semibold text-[var(--color-text)]">
+          الأكثر مبيعًا هذا الأسبوع
+        </h2>
         <Link
           href="/dashboard/analytics"
-          className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)]"
+          className="inline-flex min-h-11 items-center text-caption font-semibold text-[var(--color-accent)]"
         >
           التفاصيل
         </Link>
       </div>
-      {top3.length === 0 ? (
-        <p className="text-xs text-[var(--color-text-muted)]">
-          ما فيه منتجات مباعة هالأسبوع.
-        </p>
-      ) : (
-        <ul className="space-y-2.5">
-          {top3.map(([name, stat], idx) => (
-            <li key={name} className="flex items-center gap-3 text-xs">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-tint)] font-bold text-[var(--color-primary)]">
-                {idx + 1}
-              </span>
-              <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
-              <span className="shrink-0 text-[var(--color-text-secondary)]">
-                {stat.qty} قطعة
-              </span>
-              <span className="w-16 shrink-0 text-end font-bold tabular-nums text-[var(--color-text)]" dir="ltr">
-                {formatMoney(stat.revenue, currency)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <div className="px-5 py-4">
+        {top3.length === 0 ? (
+          <p className="text-small text-[var(--color-text-secondary)]">
+            ما فيه منتجات مباعة هذا الأسبوع.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[var(--color-border)]">
+            {top3.map(([name, stat], idx) => (
+              <li key={name} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-tint)] text-caption font-bold text-[var(--color-text)]"
+                >
+                  <Num>{idx + 1}</Num>
+                </span>
+                <span className="min-w-0 flex-1 truncate text-label font-semibold text-[var(--color-text)]">
+                  {name}
+                </span>
+                <span className="shrink-0 text-caption text-[var(--color-text-secondary)]">
+                  <Num>{stat.qty}</Num> قطعة
+                </span>
+                <Money
+                  amount={stat.revenue}
+                  currency={currency}
+                  className="w-20 shrink-0 text-end text-label font-bold text-[var(--color-text)]"
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }
