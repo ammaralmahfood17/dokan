@@ -75,7 +75,7 @@ function MenuProductRowBase({
         onClick={() => (soldOut ? undefined : onQuickAdd(product))}
         aria-label={soldOut ? `${displayName} — غير متوفر` : `إضافة ${displayName} إلى السلة`}
         aria-disabled={soldOut}
-        className={`flex min-w-0 flex-col text-start lg:flex-none ${soldOut ? 'cursor-default' : ''}`}
+        className={`flex min-w-0 flex-col text-start lg:flex-none ${product.image_url ? '' : 'min-h-11 justify-center'} ${soldOut ? 'cursor-default' : ''}`}
       >
         {product.image_url ? (
           <Image
