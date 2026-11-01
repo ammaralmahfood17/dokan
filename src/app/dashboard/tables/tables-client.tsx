@@ -284,6 +284,7 @@ export function TablesClient({
           .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
           .card { border: 1px solid #E1E1DF; border-radius: 8px; padding: 12px; text-align: center; break-inside: avoid; }
           .card img { width: 160px; height: 160px; margin: 0 auto 8px; display: block; }
+          .card .scan { font-size: 12px; font-weight: 700; color: #1F2320; margin-bottom: 4px; }
           .card .label { font-weight: 700; font-size: 14px; color: #1F2320; }
           .card .slug { font-size: 11px; color: #6B6F68; direction: ltr; }
           /* 15 tables in a 3-column grid spilled one row onto a second A4 page —
@@ -298,10 +299,11 @@ export function TablesClient({
         </style>
       </head>
       <body>
-        <h1>QR الطاولات — ${projectSlug}</h1>
+        <h1>امسح واطلب — QR الطاولات</h1>
         <div class="grid">
           ${qrData.map((q) => `
             <div class="card">
+              <div class="scan">امسح واطلب</div>
               <img src="${q.dataUrl}" alt="رمز QR لطاولة ${q.number}" />
               <div class="label">طاولة ${q.number}</div>
               <div class="slug">${q.slug}</div>

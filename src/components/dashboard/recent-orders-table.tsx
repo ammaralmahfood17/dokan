@@ -1,9 +1,9 @@
-// D1: Recent orders table — extracted from dashboard/page.tsx.
+// D1: Recent orders list — extracted from dashboard/page.tsx.
+// v2.0: list rows instead of a 4-column table (the table clipped its amount and
+// status columns below 420px), StatusBadge = colour + word, Money once.
 import Link from 'next/link';
-import { ShoppingBag } from 'lucide-react';
-import { formatMoney } from '@/lib/utils';
-import { EmptyState } from '@/components/ui/empty-state';
-import { StatusChip } from '@/components/ui/status-chip';
+import { Money, Num } from '@/components/ui/money';
+import { StatusBadge } from '@/components/ui/badge';
 import { tableLabel, type RecentOrder } from '@/lib/dashboard-data';
 
 export function RecentOrdersTable({
@@ -14,58 +14,53 @@ export function RecentOrdersTable({
   currency: string;
 }) {
   return (
-    <div className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-      <h2 className="mb-3.5 flex items-center justify-between font-display text-sm font-bold">
-        آخر الطلبات
+    <section className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
+        <h2 className="text-h3 font-semibold text-[var(--color-text)]">آخر الطلبات</h2>
         <Link
           href="/dashboard/orders"
-          className="inline-flex min-h-11 items-center text-caption font-normal text-[var(--color-primary)]"
+          className="inline-flex min-h-11 items-center text-caption font-semibold text-[var(--color-accent)]"
         >
           عرض الكل
         </Link>
-      </h2>
+      </div>
+
       {!recentOrders?.length ? (
-        <EmptyState
-          icon={<ShoppingBag className="h-8 w-8" />}
-          title="ما فيه طلبات حالياً"
-          description="أول طلب بيظهر هنا مباشرة."
-          action={
-            <Link href="/dashboard/pos" className="btn btn-primary">
-              افتح POS
-            </Link>
-          }
-        />
+        <div className="px-5 py-6">
+          <p className="text-small text-[var(--color-text-secondary)]">
+            ما فيه طلبات حاليًا — أول طلب يظهر هنا مباشرة.
+          </p>
+          <Link
+            href="/dashboard/pos"
+            className="mt-2 inline-flex min-h-11 items-center text-label font-semibold text-[var(--color-accent)]"
+          >
+            افتح نقطة البيع
+          </Link>
+        </div>
       ) : (
-        <table className="w-full border-collapse text-label">
-          {/* FIX-T-004: رأس ثابت عند التمرير في الجداول الطويلة */}
-          <thead className="sticky top-0 z-[var(--z-sticky)]">
-            <tr>
-              <th className="border-b border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-1.5 text-start text-caption font-medium text-[var(--color-text-secondary)]">#</th>
-              <th className="border-b border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-1.5 text-start text-caption font-medium text-[var(--color-text-secondary)]">الطاولة</th>
-              <th className="border-b border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-1.5 text-start text-caption font-medium text-[var(--color-text-secondary)]">المبلغ</th>
-              <th className="border-b border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-1.5 text-start text-caption font-medium text-[var(--color-text-secondary)]">الحالة</th>
-            </tr>
-          </thead>
-          <tbody>
-            {recentOrders.map((o) => (
-              <tr key={o.id} className="h-11">
-                <td className="border-b border-[var(--color-border)] p-2 font-mono text-caption tabular-nums" dir="ltr">
-                  #{String(o.order_number).padStart(3, '0')}
-                </td>
-                <td className="border-b border-[var(--color-border)] p-2 font-mono text-caption tabular-nums">
+        <ul>
+          {recentOrders.map((o) => (
+            <li
+              key={o.id}
+              className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3 last:border-b-0"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-label font-semibold text-[var(--color-text)]">
+                  <Num>#{String(o.order_number).padStart(3, '0')}</Num>
+                  <span className="text-[var(--color-text-secondary)]"> · </span>
                   {tableLabel(o)}
-                </td>
-                <td className="border-b border-[var(--color-border)] p-2 font-mono text-caption font-bold tabular-nums">
-                  {formatMoney(Number(o.total_amount), currency)}
-                </td>
-                <td className="border-b border-[var(--color-border)] p-2">
-                  <StatusChip status={o.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </p>
+                <StatusBadge status={o.status} className="mt-1" />
+              </div>
+              <Money
+                amount={Number(o.total_amount)}
+                currency={currency}
+                className="shrink-0 text-label font-bold text-[var(--color-text)]"
+              />
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

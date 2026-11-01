@@ -72,50 +72,25 @@ export default async function DashboardLayout({
         />
       )}
 
-      <div className="flex min-h-0 flex-1">
-        {/* Sidebar */}
-        <AppSidebar
-          projectName={ctx.project.name}
-          role={ctx.membership.role}
-        />
-
-        {/* Content */}
-        <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile header */}
-        <header className="sticky top-0 z-[var(--z-sticky)] flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-md px-4 py-3 lg:hidden print:hidden">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-xs font-bold text-white">
-              {ctx.project.name.slice(0, 1)}
-            </div>
-            <span className="text-sm font-bold text-[var(--color-text)]">
-              {ctx.project.name}
-            </span>
-          </div>
-          <span className="text-caption font-medium text-[var(--color-text-secondary)]">
-            دكان
-          </span>
-        </header>
-
-        {expiryWarn && (
-          <div className="border-b border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-4 py-2.5 text-center text-xs font-semibold text-[var(--color-danger)]">
-            {expiryWarn}
-          </div>
-        )}
-
-        {/* Merchant-side connection state: the kitchen claimed «متصل مباشر»
-            with no connection check until the 2026-10-22 audit, and this banner
-            existed only on the customer menu. Bottom placement so it cannot
-            cover the support-mode bar. */}
-        <OfflineBanner placement="bottom" aboveNav />
-
-        {/* Main */}
-        <main className="flex-1 pb-bottom-nav">
-          <div>
-            {children}
-          </div>
-        </main>
+      {expiryWarn && (
+        <div className="border-b border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-4 py-2.5 text-center text-caption font-semibold text-[var(--color-danger)]">
+          {expiryWarn}
         </div>
+      )}
+
+      {/* Owner shell — sidebar at ≥1024, app bar + bottom nav + drawer below.
+          It owns the content column so page headers and the shell agree. */}
+      <div className="flex min-h-0 flex-1">
+        <AppSidebar projectName={ctx.project.name} role={ctx.membership.role}>
+          {children}
+        </AppSidebar>
       </div>
+
+      {/* Merchant-side connection state: the kitchen claimed «متصل مباشر»
+          with no connection check until the 2026-10-22 audit, and this banner
+          existed only on the customer menu. Bottom placement so it cannot
+          cover the support-mode bar. */}
+      <OfflineBanner placement="bottom" aboveNav />
     </div>
   );
 }

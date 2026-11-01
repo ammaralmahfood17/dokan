@@ -14,64 +14,96 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Store,
   Menu,
   X,
+  ChevronsUpDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useFinePointer } from '@/lib/use-fine-pointer';
+import { AppBar } from '@/components/ui/app-bar';
 import { toast } from 'sonner';
 import type { StaffRole } from '@/lib/types';
 
 type NavItem = {
   href: string;
   label: string;
-  shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
   roles?: readonly StaffRole[];
 };
 
-const NAV_MAIN: NavItem[] = [
-  { href: '/dashboard', label: 'الرئيسية', shortLabel: 'الرئيسية', icon: LayoutDashboard },
-  { href: '/dashboard/analytics', label: 'الإحصائيات', shortLabel: 'إحصائيات', icon: BarChart3, roles: ['owner', 'manager'] },
-  { href: '/dashboard/products', label: 'المنتجات', shortLabel: 'منتجات', icon: Package, roles: ['owner', 'manager'] },
-  { href: '/dashboard/inventory', label: 'المخزون', shortLabel: 'المخزون', icon: Boxes, roles: ['owner', 'manager'] },
-  { href: '/dashboard/orders', label: 'الطلبات', shortLabel: 'طلبات', icon: ClipboardList },
-  { href: '/dashboard/kitchen', label: 'شاشة المطبخ', shortLabel: 'مطبخ', icon: ChefHat },
-  { href: '/dashboard/pos', label: 'نقطة البيع', shortLabel: 'POS', icon: Monitor },
-  { href: '/dashboard/tables', label: 'الطاولات و QR', shortLabel: 'طاولات', icon: QrCode, roles: ['owner', 'manager'] },
-];
+type NavGroup = { title?: string; items: NavItem[] };
 
-const NAV_BOTTOM: NavItem[] = [
-  { href: '/dashboard/settings', label: 'الإعدادات', shortLabel: 'إعدادات', icon: Settings, roles: ['owner'] },
+/**
+ * Owner shell nav (§5 «Owner shell»). Two groups keep the six operational
+ * destinations apart from the three the owner visits weekly; role filtering is
+ * unchanged from the previous shell.
+ */
+const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [
+      { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard },
+      { href: '/dashboard/orders', label: 'الطلبات', icon: ClipboardList },
+      { href: '/dashboard/products', label: 'المنتجات', icon: Package, roles: ['owner', 'manager'] },
+      { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode, roles: ['owner', 'manager'] },
+      { href: '/dashboard/pos', label: 'نقطة البيع', icon: Monitor },
+      { href: '/dashboard/kitchen', label: 'شاشة المطبخ', icon: ChefHat },
+    ],
+  },
+  {
+    title: 'الإدارة',
+    items: [
+      { href: '/dashboard/inventory', label: 'المخزون', icon: Boxes, roles: ['owner', 'manager'] },
+      { href: '/dashboard/analytics', label: 'الإحصائيات', icon: BarChart3, roles: ['owner', 'manager'] },
+      { href: '/dashboard/settings', label: 'الإعدادات', icon: Settings, roles: ['owner'] },
+    ],
+  },
 ];
 
 /**
- * Bottom nav (phones only, <768). Four destinations a waiter switches between
- * dozens of times a shift, plus «المزيد» which opens the drawer with the rest.
- * Deliberately NOT derived from NAV_MAIN: the owner's first four entries are
- * analytics/products/inventory, while the floor staff needs orders/POS/kitchen.
+ * Bottom nav (below 1024): the four destinations an owner flips between all
+ * shift, plus «المزيد» which opens the drawer with the rest. Deliberately not
+ * derived from NAV_GROUPS — the owner's first desktop entries include tables
+ * and POS, while a phone needs products in one tap.
  */
 const NAV_BAR: NavItem[] = [
-  { href: '/dashboard', label: 'الرئيسية', shortLabel: 'الرئيسية', icon: LayoutDashboard },
-  { href: '/dashboard/orders', label: 'الطلبات', shortLabel: 'طلبات', icon: ClipboardList },
-  { href: '/dashboard/pos', label: 'نقطة البيع', shortLabel: 'POS', icon: Monitor },
-  { href: '/dashboard/kitchen', label: 'شاشة المطبخ', shortLabel: 'مطبخ', icon: ChefHat },
+  { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard },
+  { href: '/dashboard/orders', label: 'الطلبات', icon: ClipboardList },
+  { href: '/dashboard/products', label: 'المنتجات', icon: Package, roles: ['owner', 'manager'] },
 ];
+
+const ROLE_LABEL: Record<StaffRole, string> = {
+  owner: 'مالك',
+  manager: 'مدير',
+  staff: 'موظف',
+};
 
 export function AppSidebar({
   projectName,
   role,
+  children,
 }: {
   projectName: string;
   role: StaffRole;
+  /** The page content. The shell owns the content column so the app bar and the
+   *  bottom nav stay in one place for every dashboard route. */
+  children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [storeMenuOpen, setStoreMenuOpen] = useState(false);
   // Prefetch is a desktop affordance: on a phone/tablet it spends the waiter's
   // data on routes they may never open.
   const canPrefetch = useFinePointer();
+  // Close the drawer on navigation. Reset state during RENDER (not in an
+  // effect) so a route change that re-renders this shell also folds the drawer
+  // without a cascading second render.
+  const [prevPath, setPrevPath] = useState(pathname);
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
+    setIsOpen(false);
+    setStoreMenuOpen(false);
+  }
 
   useEffect(() => {
     if (!canPrefetch) return;
@@ -122,7 +154,12 @@ export function AppSidebar({
     return pathname.startsWith(href);
   }
 
-  function navItem(item: NavItem) {
+  function allowed(item: NavItem) {
+    return !item.roles || item.roles.includes(role);
+  }
+
+  /** One nav row — desktop sidebar and mobile drawer share the markup. */
+  function navRow(item: NavItem, onNavigate?: () => void) {
     const active = isActive(item.href);
     const Icon = item.icon;
     return (
@@ -130,130 +167,200 @@ export function AppSidebar({
         key={item.href}
         href={item.href}
         prefetch={canPrefetch}
-        onClick={() => setIsOpen(false)}
+        onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'group flex items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-label font-semibold transition-all duration-[var(--motion-fast)]',
-          // Tablet (768–1023): 88px icon rail — icon above a 11.5px label, so
-          // the Arabic label is visible without a 270px drawer eating the
-          // counter screen. Back to a row at 1024.
-          'md:flex-col md:gap-1 md:px-1 md:py-2 md:text-caption md:leading-tight md:text-center',
-          'lg:flex-row lg:gap-3 lg:px-3 lg:py-2 lg:text-label',
+          'flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-label font-semibold transition-colors duration-[var(--motion-fast)]',
           active
-            ? 'text-[var(--color-primary)]'
-            : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]'
+            ? 'bg-[var(--color-primary-tint)] text-[var(--color-text)]'
+            : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]'
         )}
       >
-        <div className={cn(
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] transition-all duration-[var(--motion-fast)]',
-          'md:h-9 md:w-9 lg:h-7 lg:w-7',
-          active
-            ? 'bg-[var(--color-primary-tint-strong)] text-[var(--color-primary)]'
-            : 'bg-transparent text-[var(--color-text-muted)] group-hover:text-[var(--color-text)]'
-        )}>
-          <Icon className={cn('h-4 w-4 md:h-5 md:w-5 lg:h-4 lg:w-4', active ? 'text-[var(--color-primary)]' : '')} />
-        </div>
-        <span className="md:max-w-full md:truncate">{item.label}</span>
-        {active && (
-          <div className="ms-auto h-1.5 w-1.5 rounded-full bg-[var(--color-primary)] md:hidden lg:block" />
-        )}
+        <Icon
+          aria-hidden="true"
+          className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[var(--color-text)]' : 'text-[var(--color-text-secondary)]')}
+        />
+        <span className="truncate">{item.label}</span>
       </Link>
     );
   }
 
+  function navList(onNavigate?: () => void) {
+    return (
+      <nav aria-label="التنقل الرئيسي" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+        {NAV_GROUPS.map((group, index) => {
+          const items = group.items.filter(allowed);
+          if (!items.length) return null;
+          return (
+            <div key={group.title ?? `group-${index}`} className="flex flex-col gap-0.5">
+              {group.title && (
+                <p className="px-3 pb-1 text-caption font-semibold text-[var(--color-text-secondary)]">
+                  {group.title}
+                </p>
+              )}
+              {items.map((item) => (
+                <div key={item.href}>{navRow(item, onNavigate)}</div>
+              ))}
+            </div>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  const initial = projectName.trim().slice(0, 1) || 'د';
+
   return (
     <>
-      {/* The floating hamburger is gone on phones: the bottom nav below is the
-          entry point, and «المزيد» opens this drawer. On a tablet (768–1023)
-          the sidebar is a permanent 88px rail, so there is nothing to open. */}
-
-      {/* Backdrop — phones only; the rail is static at 768+ */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[var(--z-drawer)] bg-black/50 backdrop-blur-sm md:hidden animate-fade-in"
-          /* audit T1 #20: a backdrop is not a control; the drawer's own close button is. */
-          role="presentation"
-          onClick={() => setIsOpen(false)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false); }}
-        />
-      )}
-
-      {/* Sidebar — z-drawer stays BELOW Modal/Sheet z-modal (300 < 500) so it never overlaps
-          a modal backdrop on mobile or intercepts its backdrop-click-to-close. */}
-      <aside
-        className={cn(
-          'fixed start-0 top-0 z-[var(--z-drawer)] flex h-dvh w-[270px] flex-col border-e border-[var(--color-border)] bg-[var(--color-surface)] transition-transform duration-[var(--motion-modal)]',
-          isOpen ? 'translate-x-0' : 'translate-x-full',
-          // 768–1023: a permanent 88px icon rail (a drawer would cost the
-          // cashier a tap on every switch); 1024+: the familiar 224px sidebar.
-          // Sticky at md+: a long products list must not scroll the nav (and
-          // the logout row) out of reach — that was the behaviour with
-          // `md:h-auto`, measured on a 20-card page.
-          'md:sticky md:top-0 md:z-auto md:h-dvh md:w-[88px] md:translate-x-0 md:self-start md:shadow-none',
-          'lg:w-56',
-          'print:hidden'
-        )}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-3 py-3 md:justify-center md:px-2 md:py-4 lg:justify-between lg:px-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-white md:h-10 md:w-10 lg:h-9 lg:w-9">
-              <Store className="h-4 w-4" />
-            </div>
-            <div className="min-w-0 md:hidden lg:block">
-              <div className="truncate text-sm font-bold text-[var(--color-text)]">
-                {projectName}
-              </div>
-              <div className="flex items-center gap-1 text-caption text-[var(--color-text-muted)]">
-                <span>دكان</span>
-                <span className="h-1 w-1 rounded-full bg-[var(--color-text-muted)]" />
-                <span>المطعم</span>
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-bg)] md:hidden"
-            aria-label="إغلاق"
+      {/* Desktop sidebar — 240px at the inline START (right in RTL). Sits above
+          the page scroll so a long product list never scrolls the nav away. */}
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-e border-[var(--color-border)] bg-[var(--color-surface)] lg:flex print:hidden">
+        <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-ink)] text-small font-bold text-white"
           >
-            <X className="h-4 w-4 text-[var(--color-text-muted)]" />
-          </button>
+            د
+          </span>
+          <span className="text-h3 font-bold text-[var(--color-text)]">دكان</span>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-2 md:px-1.5 lg:p-2">
-          {NAV_MAIN.filter((item) => !item.roles || item.roles.includes(role)).map(navItem)}
-        </nav>
+        {navList()}
 
-        {/* Bottom */}
-        <div className="border-t border-[var(--color-border)] p-2 space-y-0.5 md:px-1.5 lg:p-2">
-          {NAV_BOTTOM.filter((item) => !item.roles || item.roles.includes(role)).map(navItem)}
-
-          {/* Logout */}
+        {/* Store switcher at the bottom. The sign-out path lives here (and in the
+            drawer) — same logout() as before, no duplicate auth logic. */}
+        <div className="relative shrink-0 border-t border-[var(--color-border)] p-3">
+          {storeMenuOpen && (
+            <>
+              <div
+                role="presentation"
+                className="fixed inset-0 z-[var(--z-dropdown)]"
+                onClick={() => setStoreMenuOpen(false)}
+              />
+              <div
+                id="store-switcher-menu"
+                className="absolute inset-inline-3 bottom-[calc(100%-0.25rem)] z-[var(--z-drawer)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-float"
+              >
+                {role === 'owner' && (
+                  <Link
+                    href="/dashboard/settings"
+                    className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                  >
+                    <Settings className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
+                    إعدادات المتجر
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+                >
+                  <LogOut className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
+                  تسجيل الخروج
+                </button>
+              </div>
+            </>
+          )}
           <button
             type="button"
-            onClick={logout}
-            className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-label font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)] transition-all duration-[var(--motion-fast)] md:min-h-0 md:flex-col md:gap-1 md:px-1 md:py-2 md:text-caption md:leading-tight md:text-center lg:min-h-0 lg:flex-row lg:gap-3 lg:px-3 lg:py-2 lg:text-label"
+            aria-expanded={storeMenuOpen}
+            aria-controls="store-switcher-menu"
+            onClick={() => setStoreMenuOpen((open) => !open)}
+            className="flex w-full items-center gap-2.5 rounded-[var(--radius-md)] p-1.5 text-start transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-hover)]"
           >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] md:h-9 md:w-9 lg:h-7 lg:w-7">
-              <LogOut className="h-4 w-4 md:h-5 md:w-5 lg:h-4 lg:w-4" />
-            </div>
-            <span className="md:hidden lg:inline lg:max-w-full lg:truncate">تسجيل الخروج</span>
-            <span className="hidden md:inline lg:hidden">خروج</span>
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-primary-tint)] text-small font-bold text-[var(--color-text)]"
+            >
+              {initial}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-label font-semibold text-[var(--color-text)]">
+                {projectName}
+              </span>
+              <span className="block text-caption text-[var(--color-text-secondary)]">
+                {ROLE_LABEL[role]}
+              </span>
+            </span>
+            <ChevronsUpDown className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
           </button>
         </div>
       </aside>
 
-      {/* Bottom nav — phones only. 56px + the home-indicator inset; the same
-          destinations a waiter toggles between all shift, and «المزيد» opens the
-          drawer holding products/tables/analytics/settings. */}
+      {/* Content column — shared by both breakpoints. */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppBar storeName={projectName} onMenuOpen={() => setIsOpen(true)} />
+
+        <main className="mx-auto w-full max-w-[1200px] flex-1 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+          {children}
+        </main>
+      </div>
+
+      {/* Drawer — phones and tablets (<1024). Holds every destination the bottom
+          nav cannot fit; the z-index stays below Modal/Sheet (300 < 500). */}
+      {isOpen && (
+        <div className="lg:hidden">
+          <div
+            role="presentation"
+            className="fixed inset-0 z-[var(--z-drawer)] bg-black/40 animate-fade-in"
+            onClick={() => setIsOpen(false)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false); }}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="قائمة التنقل"
+            className="fixed inset-y-0 start-0 z-[var(--z-drawer)] flex w-[280px] max-w-[85vw] flex-col border-e border-[var(--color-border)] bg-[var(--color-surface)] shadow-float"
+          >
+            <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-border)] px-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-ink)] text-small font-bold text-white"
+                >
+                  {initial}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-caption text-[var(--color-text-secondary)]">دكان</span>
+                  <span className="block truncate text-label font-bold text-[var(--color-text)]">
+                    {projectName}
+                  </span>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="إغلاق القائمة"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {navList(() => setIsOpen(false))}
+
+            <div className="shrink-0 border-t border-[var(--color-border)] p-3">
+              <button
+                type="button"
+                onClick={logout}
+                className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-start text-label font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                تسجيل الخروج
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom nav — below 1024. Never more than five slots: three
+          destinations plus «المزيد», which opens the drawer above. */}
       <nav
         aria-label="التنقل السريع"
-        className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md lg:hidden print:hidden"
       >
-        <ul className="flex h-14 items-stretch">
-          {NAV_BAR.filter((item) => !item.roles || item.roles.includes(role)).map((item) => {
+        <ul className="flex h-16 items-stretch">
+          {NAV_BAR.filter(allowed).map((item) => {
             const active = isActive(item.href);
             const Icon = item.icon;
             return (
@@ -263,14 +370,14 @@ export function AppSidebar({
                   prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-14 w-full flex-col items-center justify-center gap-1 text-caption font-semibold',
+                    'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-semibold transition-colors duration-[var(--motion-fast)]',
                     active
-                      ? 'text-[var(--color-primary)]'
-                      : 'text-[var(--color-text-secondary)]'
+                      ? 'text-[var(--color-text)]'
+                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
                   )}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                  <span>{item.shortLabel}</span>
+                  <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
+                  <span>{item.label}</span>
                 </Link>
               </li>
             );
@@ -279,9 +386,10 @@ export function AppSidebar({
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              className="flex h-14 w-full flex-col items-center justify-center gap-1 text-caption font-semibold text-[var(--color-text-secondary)]"
+              aria-expanded={isOpen}
+              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:text-[var(--color-text)]"
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-[22px] w-[22px]" aria-hidden="true" />
               <span>المزيد</span>
             </button>
           </li>

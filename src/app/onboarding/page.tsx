@@ -11,6 +11,12 @@ import { StorePreviewHeader } from '@/components/onboarding/store-preview-header
 import { resolveLegibleFill } from '@/lib/contrast';
 import { createClient } from '@/lib/supabase/client';
 import { Store, Globe, Palette, Check } from 'lucide-react';
+import { Stepper } from '@/components/ui/stepper';
+
+/** D2: 8 merchant brand presets — neutral default + a spread; free hex stays. */
+const BRAND_PRESETS = [
+  '#1F2320', '#4F46E5', '#0F766E', '#B45309', '#C2362B', '#334155', '#7C3AED', '#047857',
+];
 
 type Step = 1 | 2 | 3;
 
@@ -125,19 +131,7 @@ export default function OnboardingPage() {
     <div className="storefront flex min-h-dvh items-center justify-center bg-[var(--color-bg)] px-4 py-10">
       <div className="w-full max-w-md">
         {/* Progress indicator */}
-        <div className="mb-6">
-          <p className="section-title">الخطوة {step} من 3</p>
-          <div className="mt-2 flex gap-1.5">
-            {([1, 2, 3] as const).map((s) => (
-              <div
-                key={s}
-                className={`h-1 flex-1 rounded-full transition-colors ${
-                  s <= step ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border)]'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
+        <Stepper step={step} total={3} className="mb-6" />
 
         {error && (
           <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-3 py-2 text-xs text-[var(--color-danger)]">
@@ -258,6 +252,24 @@ export default function OnboardingPage() {
                 <p className="hint">
                   سيظهر في الرابط: /{effectiveSlug || '…'}/menu/table-1
                 </p>
+                {autoSlug && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {[autoSlug, autoSlug.slice(0, 12).replace(/-+$/, ''), autoSlug.slice(0, 8).replace(/-+$/, '')]
+                      .filter((v, i, arr) => v && arr.indexOf(v) === i)
+                      .slice(0, 3)
+                      .map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => { setSlug(s); setSlugTouched(true); }}
+                          className="min-h-9 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-text)]"
+                          dir="ltr"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                  </div>
+                )}
               </div>
               <div className="field">
                 <label htmlFor="currency-step2" className="label">العملة</label>
@@ -281,7 +293,7 @@ export default function OnboardingPage() {
                     type="color"
                     value={primaryColor}
                     onChange={(e) => setPrimaryColor(e.target.value)}
-                    className="h-10 w-12 cursor-pointer rounded border border-[var(--color-border)]"
+                    className="h-11 w-12 cursor-pointer rounded border border-[var(--color-border)]"
                   />
                   <input
                     className="input flex-1"
@@ -291,6 +303,23 @@ export default function OnboardingPage() {
                     onChange={(e) => setPrimaryColor(e.target.value)}
                     pattern="^#[0-9A-Fa-f]{6}$"
                   />
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="ألوان جاهزة">
+                  {BRAND_PRESETS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setPrimaryColor(c)}
+                      aria-pressed={primaryColor.toLowerCase() === c.toLowerCase()}
+                      aria-label={`اللون ${c}`}
+                      className={`h-11 w-11 rounded-full border-2 transition-transform ${
+                        primaryColor.toLowerCase() === c.toLowerCase()
+                          ? 'border-[var(--color-ink)]'
+                          : 'border-transparent'
+                      }`}
+                      style={{ background: c }}
+                    />
+                  ))}
                 </div>
                 <div
                   className="mt-3 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-sm font-bold transition-all"

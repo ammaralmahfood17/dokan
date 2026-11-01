@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { UpdateBanner } from '@/components/ui/update-banner';
 import {
   isPendingOrderSyncMessage,
   PENDING_ORDER_EVENT,
@@ -17,6 +18,9 @@ import {
  * user to reload when convenient.
  */
 export function ServiceWorkerRegister() {
+  const [updateReady, setUpdateReady] = useState(false);
+  const dismissUpdate = useCallback(() => setUpdateReady(false), []);
+
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
 
@@ -29,24 +33,9 @@ export function ServiceWorkerRegister() {
     const hadController = Boolean(navigator.serviceWorker.controller);
 
     const showUpdateToast = () => {
-      toast('🔄 تحديث متوفر', {
-        description: 'نسخة جديدة من دكان جاهزة — أعد تحميل الصفحة للاستخدام',
-        // top-center it is. F5 moved this to bottom-center to clear the header,
-        // but on a phone the bottom of the viewport is where the money is: the
-        // cart sheet's «تأكيد الطلب» and the POS checkout button both sit in
-        // their footer, so the toast landed ON them and swallowed taps for the
-        // full 8s after every deploy (caught by pos-path: "element is visible,
-        // enabled and stable" followed by the click never landing). A toast
-        // that blocks a customer from paying is worse than one that covers
-        // navigation, and this is also the app-wide Toaster position.
-        position: 'top-center',
-        duration: 8000,
-        id: 'sw-update',
-        action: {
-          label: 'إعادة تحميل',
-          onClick: () => window.location.reload(),
-        },
-      });
+      // v2.0: a bottom banner that knows how much chrome sits under it, not a
+      // top toast over the store header (F5/N21).
+      setUpdateReady(true);
     };
 
     // New SW took control (skipWaiting fired) — prompt, don't auto-reload.
@@ -81,5 +70,7 @@ export function ServiceWorkerRegister() {
     };
   }, []);
 
-  return null;
+  return updateReady ? (
+    <UpdateBanner onUpdate={() => window.location.reload()} onDismiss={dismissUpdate} />
+  ) : null;
 }

@@ -62,24 +62,29 @@
 }
 
 @theme {
-  /* Brand — خط ثمانية identity (logo 2026-10-06).
-     The primary is the logo's dominant violet, #7047EB: white on it measures
-     5.54:1 and it measures 5.26:1 on the warm page background, so it clears the
-     WCAG AA 4.5:1 text floor and the 3:1 control-boundary floor on its own.
-     The rest of the logo gradient (pink #E23B7B / coral #FF9B53) is reserved for
-     the mark itself — semantic UI colour stays functional, never decorative. */
-  --color-primary: #7047EB;
-  --color-primary-hover: #6034DC;
-  --color-primary-active: #4E27BC;
-  --color-primary-tint: #F1ECFE; /* violet tint — primary text on it = 4.79:1 */
-  --color-primary-tint-strong: #E6DBFE;
+  /* Design System v2.0 (2026-11-01). The platform's action colour is INK, not a
+     hue: the store mark, the primary button and active nav text are the same
+     near-black. Indigo survives only as the focus/link/selection accent.
+     Legacy token names (--color-primary*) keep their meaning so the 300+ existing
+     call sites change appearance without changing classes. */
+  --color-ink: #1F2320;
+  --color-ink-hover: #3A403C;
+  --color-accent: #4F46E5;
+  --color-accent-tint: #EEEDFC;
+
+  --color-primary: #1F2320;
+  --color-primary-hover: #3A403C;
+  --color-primary-active: #1F2320;
+  --color-primary-tint: rgba(20, 20, 15, 0.06); /* selected nav / chips = neutral */
+  --color-primary-tint-strong: rgba(20, 20, 15, 0.10);
 
   /* Neutral — warm (2026-10-29: muted + sunken warmed off cool slate) */
   --color-bg: #FAF9F6; /* v1.1 Calm Surface: warm off-white */
   --color-surface: #FFFFFF;
   --color-surface-sunken: #F5F3EA; /* v1.1 warm recessed — was #F1F5F9 (cool slate) */
   --color-border: rgba(20, 20, 15, 0.08);
-  --color-border-strong: rgba(20, 20, 15, 0.14);
+  --color-border-strong: rgba(20, 20, 15, 0.16);
+  --color-hover: rgba(20, 20, 15, 0.04);
   /* audit T1 #2 (WCAG 1.4.11): --color-border is rgba(20,20,15,.08) -> #ECECEC on white, a
      1.18:1 hairline. That is right for a DIVIDER and a failure as a CONTROL boundary, so
      controls get their own token. #767B74 measures well above the 3:1 floor on every surface
@@ -92,14 +97,14 @@
   --color-text-disabled: #CBD5E1;
   --color-text-tertiary: #6B6F68; /* a11y: 2.75→5.12:1 on white (WCAG AA) */
 
-  /* Semantic — desaturated, no "game" colors */
-  --color-success: #047857; /* a11y: 3.58→5.36:1 on success-tint; 5.48:1 vs white text */
-  --color-success-tint: #ECFDF5;
-  --color-warn: #B45309; /* v1.1 Calm Surface */
-  --color-warn-tint: #FEF3E2; /* v1.1 Calm Surface */
-  --color-danger: #B91C1C; /* v1.1 Calm Surface */
-  --color-danger-tint: #FEECEC; /* v1.1 Calm Surface */
-  --color-info: #0369A1; /* a11y: 3.84→5.64:1 on info-tint; 5.93:1 on white */
+  /* Semantic — functional only, always paired with a text label */
+  --color-success: #1F7A4D;
+  --color-success-tint: #E8F3EC;
+  --color-warn: #8A5A12;
+  --color-warn-tint: #FAF1DF;
+  --color-danger: #C2362B;
+  --color-danger-tint: #FBEAE8;
+  --color-info: #0369A1;
   --color-info-tint: #F0F9FF;
 
   /* Typography — ONE family for the whole product: Noto Sans Arabic (SIL OFL 1.1).
@@ -118,18 +123,25 @@
   /* Six-role fluid scale (Wave 2). Arabic needs a taller body line (1.65) than
      Latin 1.5: diacritics and dots need vertical room. No negative tracking.
      `text-caption` is the 12px floor — nothing in the UI may render smaller. */
-  --text-display: clamp(2.5rem, 6vw, 4rem);
+  /* Design System v2.0 typography — Display 56/40 · H1 32 · H2 24 · H3 18 ·
+     Body 16 · Small 14 · Caption 12. Weights 400/600/700 only. */
+  --text-display: clamp(2.5rem, 7vw, 3.5rem);
   --text-display--line-height: 1.25;
-  --text-display--font-weight: 800;
-  --text-h1: clamp(1.5rem, 3vw, 1.75rem);
+  --text-display--font-weight: 700;
+  --text-h1: 2rem;
   --text-h1--line-height: 1.3;
   --text-h1--font-weight: 700;
-  --text-h2: clamp(1.125rem, 2vw, 1.25rem);
+  --text-h2: 1.5rem;
   --text-h2--line-height: 1.35;
   --text-h2--font-weight: 700;
-  --text-body: clamp(0.9375rem, 0.9vw + 0.75rem, 1rem);
-  --text-body--line-height: 1.65;
-  --text-label: 0.8125rem;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+  --text-label: 0.875rem;
   --text-label--line-height: 1.5;
   --text-label--font-weight: 600;
   --text-caption: 0.75rem;
@@ -208,8 +220,8 @@
   body {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: 0.875rem;      /* 14px — enterprise density */
-    line-height: 1.5;         /* 20px */
+    font-size: 1rem;          /* v2.0 Body 16 — Arabic needs 1.7 leading */
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-variant-numeric: tabular-nums;
@@ -226,10 +238,10 @@
     font-weight: 700;
     font-family: var(--font-display);
   }
-  h1 { font-size: 1.5rem; }
-  h2 { font-size: 1.25rem; }
-  h3 { font-size: 1.0625rem; }
-  h4 { font-size: 0.9375rem; }
+  h1 { font-size: var(--text-h1); }
+  h2 { font-size: var(--text-h2); }
+  h3 { font-size: var(--text-h3); }
+  h4 { font-size: 1rem; }
   p { margin: 0; }
   a { color: inherit; text-decoration: none; }
 }
@@ -272,7 +284,9 @@
   .menu-shell { max-width: 760px; }
 }
 @media (min-width: 1024px) {
-  .menu-shell { max-width: 960px; }
+  /* v2.0: list rows read better in a 760px column than across a 960px board —
+     the name/price pair stays legible and the add control does not drift away. */
+  .menu-shell { max-width: 760px; }
 }
 
 /* Add-on chip on a product card — the free varieties («نعناع», «حبق») the
@@ -312,12 +326,13 @@
    sm 32px / md 36px / lg 44px. Radius: sm for sm/md, md for lg.
    ========================================================================== */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
-  border-radius: var(--radius-md); font-weight: 600; font-size: 0.875rem;
-  height: 36px; padding: 0 1rem; border: 1px solid transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: var(--radius-md); font-weight: 600; font-size: 0.9375rem;
+  height: 44px; padding: 0 1rem; border: 1px solid transparent; cursor: pointer;
   white-space: nowrap;
-  transition: background var(--motion-instant) linear, border-color var(--motion-instant) linear, color var(--motion-instant) linear;
+  transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
 }
+.btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-primary {
@@ -347,7 +362,6 @@
 .btn-secondary:active:not(:disabled),
 .btn-ghost:active:not(:disabled) {
   background: var(--color-surface-sunken);
-  transform: translateY(1px);
 }
 
 .btn-ghost {
@@ -392,8 +406,8 @@
 }
 
 
-.btn-sm { height: 32px; padding: 0 0.75rem; font-size: 0.8125rem; }
-.btn-lg { height: 44px; padding: 0 1.25rem; font-size: 0.9375rem; border-radius: var(--radius-md); }
+.btn-sm { height: 36px; padding: 0 0.75rem; font-size: 0.875rem; }
+.btn-lg { height: 52px; padding: 0 1.5rem; font-size: 1rem; border-radius: var(--radius-md); }
 .btn-block { width: 100%; }
 
 /* Touch targets — a FINGER needs ≥44px at ANY width. Keying this on
@@ -425,14 +439,13 @@
    ========================================================================== */
 .input, .select, .textarea {
   width: 100%;
-  height: 36px;
-  /* audit T1 #2: a control boundary, not a divider (see --color-border-control). */
-  border: 1px solid var(--color-border-control);
+  height: 44px;
+  border: 1px solid var(--color-border-control); /* 3:1 control boundary (WCAG 1.4.11) */
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
-  font: inherit; font-size: 0.875rem;
-  padding: 0 0.75rem;
+  font: inherit; font-size: 1rem;
+  padding: 0 0.875rem;
   /* audit T1 #1: `outline: none` used to live here and it DEFEATED the focus ring - this rule
      is unlayered, so it outranked the one inside @layer base (cascade layers lose to unlayered
      rules at equal specificity). The ring is now declared by *:focus-visible, and a vitest
@@ -440,11 +453,11 @@
   transition: border-color var(--motion-instant) linear, box-shadow var(--motion-instant) linear;
 }
 .input:focus, .select:focus, .textarea:focus {
-  border-color: var(--color-primary);
+  border-color: var(--color-accent);
+}
   /* F-12: no box-shadow here on purpose. This rule (0,2,0) used to override *:focus-visible's
      band (0,1,0) with a 3px version, so the documented geometry was false on exactly the controls
      a form is made of. One rule now owns the indicator; this one only recolours the border. */
-}
 /* iOS PWA: <16px inputs trigger Safari auto-zoom on focus, and <44px
    targets violate the touch contract. Only on coarse pointers — the
    compact 36px/14px desktop admin density (DESIGN_SYSTEM.md) stays. */
@@ -505,7 +518,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 1.25rem;
+  padding: 1.5rem;
   transition: border-color var(--motion-fast) var(--ease-standard);
 }
 @media (hover: hover) {
@@ -524,8 +537,8 @@
   font-size: 0.75rem; font-weight: 600; line-height: 1;
   white-space: nowrap;
 }
-.badge-pending { background: var(--color-warn-tint); color: var(--color-warn); }
-.badge-preparing { background: var(--color-info-tint); color: var(--color-info); }
+.badge-pending { background: var(--color-accent-tint); color: var(--color-accent); }
+.badge-preparing { background: var(--color-warn-tint); color: var(--color-warn); }
 .badge-ready { background: var(--color-success-tint); color: var(--color-success); }
 /* delivered = text-secondary, NOT text-muted: muted on the sunken surface is 4.34:1,
    below the 4.5:1 WCAG AA bar for 12px badge text (guarded by design-tokens.test.ts). */
@@ -536,17 +549,16 @@
    Section title — tracking instead of uppercase (Arabic-safe, spec §6.6)
    ========================================================================== */
 .section-title {
-  /* FIX-T-001: تخفيف التتبع على العربي (0.03em → 0.01em) */
   font-size: var(--text-caption); line-height: var(--text-caption--line-height);
   font-weight: 600;
-  letter-spacing: 0.01em; color: var(--color-text-secondary); margin-bottom: 0.75rem;
+  color: var(--color-text-secondary); margin-bottom: 0.75rem;
 }
 
 /* ==========================================================================
    Page structure
    ========================================================================== */
 .page {
-  max-width: 1120px; margin: 0 auto;
+  max-width: 75rem; margin: 0 auto;
   padding: 1.5rem 1rem 4rem;
 }
 /* Opt-in wider column. Unlayered like `.page`, and declared after it, so it
@@ -620,14 +632,9 @@
    where a box-shadow is not painted at all.
    ========================================================================== */
 *:focus-visible {
-    /* audit T1 #1 (WCAG 2.2 SC 2.4.11): the old ring was rgba(79,70,229,.25), which composites
-       to #D3D1F8 on white — a measured 1.47:1, far under the 3:1 floor, so keyboard focus was
-       effectively invisible on the POS. A solid brand outline measures 6.29:1 on white and
-       5.97:1 on the page background, and survives forced-colors mode where a box-shadow does
-       not get painted at all. */
-    outline: 2px solid var(--color-primary);
+    /* v2.0: the ring is the ACCENT, the only place indigo is allowed outside links. */
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    box-shadow: var(--shadow-focus); /* F-12: one band, from the brand token */
   border-radius: 4px;
 }
 
@@ -731,7 +738,7 @@
   .page-header { margin-bottom: 1.15rem; }
   .card-body { padding: 1rem; }
   .card-header { padding: 0.875rem 1rem; }
-  .section-title { letter-spacing: 0.02em; }
+  .section-title { margin-bottom: 0.5rem; }
   .btn-lg { min-height: 3rem; padding-inline: 1rem; }
 }
 
@@ -783,14 +790,8 @@
 /* ==========================================================================
    Landing page (keep existing)
    ========================================================================== */
-/* D-1 (2026-10-25): the public pages carry the product's violet. The indigo/teal radial pair was
-   the last surface still painting the retired palette, while DESIGN_SYSTEM.md said the only
-   non-neutral colour is the brand and forbade decorative gradients. ONE wash now, mixed from the
-   brand token, so the hue can never drift from --color-primary again. */
 .landing-shell {
-  background:
-    radial-gradient(circle at 85% 7%, color-mix(in srgb, var(--color-primary) 6%, transparent), transparent 25rem),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 .landing-nav { background: color-mix(in srgb, var(--color-surface) 88%, transparent); backdrop-filter: blur(14px); }
 .landing-hero { position: relative; overflow: hidden; }
@@ -799,7 +800,7 @@
    a one-word orphan line above the accent. Balancing distributes the same two lines evenly; at 390
    it keeps the current break. Free — no width clamp, no <br>. */
 .landing-title { font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1.15; text-wrap: balance; }
-.landing-title-accent { color: var(--color-primary); }
+.landing-title-accent { color: inherit; }
 .landing-feature { position: relative; overflow: hidden; padding: 1.4rem; }
 /* Cards are border-first in this system; the lift and the bespoke shadow left with the palette.
    --shadow-float is the only elevation token and is reserved for floating surfaces. */

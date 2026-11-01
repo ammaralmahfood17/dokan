@@ -1,16 +1,22 @@
 'use client';
 
-import { ArrowUpDown, CalendarDays, Search, X } from 'lucide-react';
-import { toDateKey, type SortKey } from '@/lib/order-filters';
+import { DateField } from '@/components/ui/date-field';
+import { FilterChip } from '@/components/ui/filter-chip';
+import { SearchInput } from '@/components/ui/search-input';
+import { shiftDateKey, toDateKey, type SortKey } from '@/lib/order-filters';
 
 /**
  * The orders page's controls: day navigation, instant search, sort. Extracted
  * verbatim from `orders-client.tsx` (architecture review 2026-10-13, wave 4) —
  * markup only, no behaviour of its own.
+ *
+ * v2.0: the date is a `DateField` (DD/MM/YYYY, no native MM/DD) and اليوم/أمس
+ * are `FilterChip`s that know which one is active — «أمس» used to be a button
+ * with no selected state at all. The native control still cannot reach the
+ * future; the guard is in the handler because `max` is only a hint.
  */
 export function OrdersToolbar({
   dateKey,
-  isToday,
   onSelectDate,
   onSelectDayOffset,
   query,
@@ -19,7 +25,6 @@ export function OrdersToolbar({
   onSortChange,
 }: {
   dateKey: string;
-  isToday: boolean;
   onSelectDate: (key: string) => void;
   onSelectDayOffset: (offsetDays: number) => void;
   query: string;
@@ -27,83 +32,50 @@ export function OrdersToolbar({
   sortBy: SortKey;
   onSortChange: (value: SortKey) => void;
 }) {
+  const todayKey = toDateKey(new Date());
+  const yesterdayKey = shiftDateKey(todayKey, -1);
+
   return (
-    <>
-      {/* Date picker — اليوم/أمس + تقويم (لا مستقبل) */}
-      <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => onSelectDayOffset(0)}
-          aria-pressed={isToday}
-          className={`flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors ${
-            isToday
-              ? 'bg-[var(--color-primary)] text-white'
-              : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]'
-          }`}
-        >
+    <div className="mb-4 space-y-3">
+      {/* Day — اليوم/أمس + تقويم (لا مستقبل) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <DateField
+          value={dateKey}
+          label="اختيار تاريخ الطلبات"
+          onChange={(value) => {
+            if (value && value <= todayKey) onSelectDate(value);
+          }}
+        />
+        <FilterChip selected={dateKey === todayKey} onClick={() => onSelectDayOffset(0)}>
           اليوم
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectDayOffset(-1)}
-          className="flex min-h-11 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
-        >
+        </FilterChip>
+        <FilterChip selected={dateKey === yesterdayKey} onClick={() => onSelectDayOffset(-1)}>
           أمس
-        </button>
-        <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
-          <CalendarDays className="h-4 w-4" aria-hidden="true" />
-          <input
-            type="date"
-            value={dateKey}
-            max={toDateKey(new Date())}
-            onChange={(e) => {
-              if (e.target.value) onSelectDate(e.target.value);
-            }}
-            className="bg-transparent text-xs font-semibold"
-            aria-label="اختيار تاريخ"
-          />
-        </label>
+        </FilterChip>
       </div>
 
       {/* بحث فوري + فرز */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
-          <input
-            type="search"
-            inputMode="search"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="ابحث برقم الطلب أو المنتج أو الطاولة…"
-            aria-label="ابحث في الطلبات"
-            maxLength={60}
-            className="input min-h-11 w-full ps-10! pe-10!"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => onQueryChange('')}
-              aria-label="مسح البحث"
-              className="absolute end-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-text-muted)] hover:bg-[var(--color-surface-sunken)]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-        <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
-          <ArrowUpDown className="h-3.5 w-3.5" />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <SearchInput
+          className="min-w-0 flex-1"
+          value={query}
+          onChange={onQueryChange}
+          placeholder="رقم الطلب أو المنتج"
+        />
+        <label className="flex items-center gap-2">
+          <span className="whitespace-nowrap text-small text-[var(--color-text-secondary)]">ترتيب</span>
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortKey)}
             aria-label="ترتيب الطلبات"
-            className="bg-transparent text-xs font-semibold"
+            className="input h-11 w-full font-semibold sm:w-44"
           >
-            <option value="newest">الأحدث</option>
-            <option value="oldest">الأقدم</option>
+            <option value="newest">الأحدث أولًا</option>
+            <option value="oldest">الأقدم أولًا</option>
             <option value="amount">الأعلى مبلغًا</option>
           </select>
         </label>
       </div>
-    </>
+    </div>
   );
 }

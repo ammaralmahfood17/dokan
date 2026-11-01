@@ -9,7 +9,7 @@ import {
   type OrderRow,
 } from '@/lib/kitchen-tickets';
 import { toast } from 'sonner';
-import { Inbox, Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
+import { Bell, Check, Inbox, Maximize2, Minimize2, Radio, Volume2, VolumeX, Zap } from 'lucide-react';
 import type { OrderStatus } from '@/lib/types';
 import { arabicNewOrders } from '@/lib/arabic';
 
@@ -102,7 +102,7 @@ export function KitchenClient({
       playChime();
       try { navigator.vibrate?.(200); } catch {}
     }
-    toast.message('🔔 طلب جديد', {
+    toast.message('طلب جديد', {
       description: `#${orderNum}`,
     });
     setNewOrderCount((c) => c + 1);
@@ -136,7 +136,7 @@ export function KitchenClient({
         playChime();
         try { navigator.vibrate?.(200); } catch {}
       }
-      toast.message(kind === 'waiter' ? '🔔 طلب موظف' : '🧾 طلب فاتورة', {
+      toast.message(kind === 'waiter' ? 'طلب موظف' : 'طلب فاتورة', {
         description: tableNumber !== null ? `طاولة ${tableNumber}` : undefined,
       });
       setNewOrderCount((c) => c + 1);
@@ -338,7 +338,8 @@ export function KitchenClient({
               onClick={startAll}
               className="flex min-h-11 items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
             >
-              ⚡ بدء الكل ({pendingCount})
+              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+              بدء الكل ({pendingCount})
             </button>
           )}
           {/* UX-U15: مؤشر الذروة الحي */}
@@ -379,7 +380,7 @@ export function KitchenClient({
               e.stopPropagation();
               if (!soundOn) setSoundOn(true);
               playChime();
-              toast.success('🔔 صوت التنبيه', { description: 'صوت الإشعار يعمل ✅' });
+              toast.success('صوت التنبيه', { description: 'صوت الإشعار يعمل' });
             }}
             title="اختبار الصوت"
             className="flex min-h-11 min-w-11 items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
@@ -418,8 +419,9 @@ export function KitchenClient({
           aria-label="طلبات الخدمة"
         >
           <div className="mb-2 flex items-center gap-2">
-            <h2 className="text-label font-bold text-[var(--color-primary)]">
-              🔔 طلبات الخدمة
+            <h2 className="flex items-center gap-1.5 text-label font-bold text-[var(--color-text)]">
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              طلبات الخدمة
             </h2>
             <span className="rounded-full border border-[var(--color-primary)] px-2 py-0.5 text-caption font-bold tabular-nums text-[var(--color-primary)]">
               {serviceRequests.length}
@@ -447,7 +449,8 @@ export function KitchenClient({
                   onClick={() => void resolveServiceRequest(r.id)}
                   className="min-h-11 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
                 >
-                  تم ✓
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  تم
                 </button>
               </li>
             ))}
@@ -529,6 +532,12 @@ export function KitchenClient({
                   </span>
                 </div>
                 <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pb-2">
+                  {stageTickets.length === 0 && (
+                    <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--color-border)] py-8 text-[var(--color-text-secondary)]">
+                      <Radio className="h-5 w-5" aria-hidden="true" />
+                      <span className="text-caption">ما فيه طلبات هنا</span>
+                    </div>
+                  )}
                   {stageTickets.map((t) => (
                     <KitchenTicket
                       key={t.order.id}

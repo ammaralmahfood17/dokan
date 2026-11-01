@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import RegisterForm from './register-form';
+import { AuthShell } from '@/components/ui/auth-shell';
 import { SIGNUP_WHATSAPP_URL } from '@/lib/support';
 
 /**
@@ -19,44 +20,34 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="storefront flex min-h-dvh items-center justify-center bg-[var(--color-bg)] px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] font-bold text-white">
-            د
-          </div>
-          <h1 className="text-xl font-bold">التسجيل الذاتي متوقف مؤقتاً</h1>
-          <p className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">
-            نفتح المتاجر يدوياً هذه الفترة: ننشئ لك الحساب، ونرفع قائمتك، ونشغّل شاشة
-            المطبخ ونقطة البيع معك. راسلنا على واتساب ونجهّزها في نفس اليوم.
-          </p>
-        </div>
-
-        <div className="card card-body">
-          <a
-            href={SIGNUP_WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary btn-lg w-full"
-          >
-            <MessageCircle className="h-4 w-4" />
-            اطلب فتح متجرك
-          </a>
-          <p className="mt-3 text-center text-caption leading-6 text-[var(--color-text-tertiary)]">
-            14 يوم تجربة مجانية كاملة — بلا بطاقة ائتمان.
-          </p>
-        </div>
-
-        <p className="mt-4 text-center text-sm text-[var(--color-text-secondary)]">
+    <AuthShell
+      title="التسجيل الذاتي متوقف مؤقتًا"
+      subtitle="نفتح المتاجر يدويًا هذه الفترة"
+      footer={
+        <>
           لديك حساب؟{' '}
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)]"
-          >
+          <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
             دخول
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p className="text-small leading-7 text-[var(--color-text-secondary)]">
+        ننشئ لك الحساب، ونرفع قائمتك، ونشغّل شاشة المطبخ ونقطة البيع معك. راسلنا على
+        واتساب ونجهّزها في نفس اليوم.
+      </p>
+      <a
+        href={SIGNUP_WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-primary btn-lg btn-block mt-4"
+      >
+        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+        اطلب فتح متجرك
+      </a>
+      <p className="mt-3 text-center text-caption leading-6 text-[var(--color-text-secondary)]">
+        14 يوم تجربة مجانية كاملة — بلا بطاقة ائتمان.
+      </p>
+    </AuthShell>
   );
 }

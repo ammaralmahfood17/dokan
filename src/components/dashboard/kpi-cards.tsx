@@ -1,8 +1,12 @@
-// D1: KPI stat cards — extracted from dashboard/page.tsx. All four cards are
-// links to their detail page (analytics / orders / kitchen / tables).
+// D1: KPI stat cards — the dashboard's 2×2 mobile grid (4-up at ≥1024).
+// v2.0: no emoji, no indigo, money through <Money>, counters through <Num>,
+// tables read «0 من 0» or «أضف أول طاولة» instead of a bare «0/0».
 import Link from 'next/link';
-import { formatMoney } from '@/lib/utils';
+import { StatCard } from '@/components/ui/card';
+import { Money, Num } from '@/components/ui/money';
 import type { HourBucket } from '@/lib/dashboard-data';
+
+const LINK_CLASS = 'block h-full rounded-[var(--radius-lg)]';
 
 export function KpiCards({
   todaySales,
@@ -28,81 +32,95 @@ export function KpiCards({
   occupiedCount: number;
   totalActiveTables: number;
 }) {
+  const hasTables = totalActiveTables > 0;
+
   return (
-    <div className="mb-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-      <Link
-        href="/dashboard/analytics"
-        className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
-      >
-        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">إجمالي مبيعات اليوم</p>
-        <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
-          {formatMoney(todaySales, currency)}
-        </p>
-        {salesDelta !== null ? (
-          <p className={`mt-1.5 text-caption font-semibold ${salesDelta >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'}`}>
-            {salesDelta >= 0 ? '↑' : '↓'} {Math.abs(salesDelta)}٪ عن أمس
-          </p>
-        ) : (
-          <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">— لا مبيعات أمس</p>
-        )}
-        {pendingValue > 0 && (
-          <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">
-            منها {formatMoney(pendingValue, currency)} قيد التحضير
-          </p>
-        )}
-        {peakHour && peakHour.revenue > 0 && (
-          <p className="mt-1.5 text-caption text-[var(--color-text-secondary)]">
-            ⏰ وقت الذروة: {peakHour.label} — {formatMoney(peakHour.revenue, currency)}
-          </p>
-        )}
+    <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Link href="/dashboard/analytics" className={LINK_CLASS}>
+        <StatCard
+          className="h-full p-4 lg:p-6"
+          label="مبيعات اليوم"
+          value={
+            <span className="text-h3 lg:text-h2">
+              <Money amount={todaySales} currency={currency} />
+            </span>
+          }
+          hint={
+            <>
+              {salesDelta !== null ? (
+                <span
+                  className={`block font-semibold ${
+                    salesDelta >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
+                  }`}
+                >
+                  {salesDelta >= 0 ? '↑' : '↓'} <Num>{Math.abs(salesDelta)}</Num>٪ عن أمس
+                </span>
+              ) : (
+                <span className="block">لا مبيعات أمس</span>
+              )}
+              {pendingValue > 0 && (
+                <span className="mt-0.5 block">
+                  منها <Money amount={pendingValue} currency={currency} /> قيد التحضير
+                </span>
+              )}
+              {peakHour && peakHour.revenue > 0 && (
+                <span className="mt-0.5 block">وقت الذروة <Num>{peakHour.label}</Num></span>
+              )}
+            </>
+          }
+        />
       </Link>
 
-      <Link
-        href="/dashboard/orders"
-        className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
-      >
-        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">عدد الطلبات</p>
-        <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
-          {todayOrders ?? 0}
-        </p>
-        {ordersDelta !== 0 ? (
-          <p className={`mt-1.5 text-caption font-semibold ${ordersDelta > 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'}`}>
-            {ordersDelta > 0 ? '↑' : '↓'} {Math.abs(ordersDelta)} طلبات
-          </p>
-        ) : (
-          <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">— مثل أمس</p>
-        )}
+      <Link href="/dashboard/orders" className={LINK_CLASS}>
+        <StatCard
+          className="h-full p-4 lg:p-6"
+          label="عدد الطلبات"
+          value={<Num className="text-h3 lg:text-h2">{todayOrders ?? 0}</Num>}
+          hint={
+            ordersDelta !== 0 ? (
+              <span
+                className={`block font-semibold ${
+                  ordersDelta > 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
+                }`}
+              >
+                {ordersDelta > 0 ? '↑' : '↓'} <Num>{Math.abs(ordersDelta)}</Num> عن أمس
+              </span>
+            ) : (
+              <span className="block">مثل أمس</span>
+            )
+          }
+        />
       </Link>
 
-      <Link
-        href="/dashboard/kitchen"
-        className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
-      >
-        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">قيد التنفيذ</p>
-        <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
-          {pendingCount ?? 0}
-        </p>
-        {(pendingCount ?? 0) > 0 ? (
-          <span className="mt-1.5 inline-block text-caption font-semibold text-[var(--color-primary)]">
-            شاشة المطبخ ←
-          </span>
-        ) : (
-          <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">— كل شيء جاهز</p>
-        )}
+      <Link href="/dashboard/kitchen" className={LINK_CLASS}>
+        <StatCard
+          className="h-full p-4 lg:p-6"
+          label="قيد التنفيذ"
+          value={<Num className="text-h3 lg:text-h2">{pendingCount ?? 0}</Num>}
+          hint={(pendingCount ?? 0) > 0 ? 'شاشة المطبخ' : 'كل شيء جاهز'}
+        />
       </Link>
 
-      <Link
-        href="/dashboard/tables"
-        className="block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors hover:border-[var(--color-border-strong)]"
-      >
-        <p className="mb-2 text-caption text-[var(--color-text-secondary)]">الطاولات النشطة</p>
-        <p className="font-mono text-[26px] font-bold tabular-nums leading-none" dir="ltr">
-          {occupiedCount}
-          <span className="text-body text-[var(--color-text-muted)]">/{totalActiveTables}</span>
-        </p>
-        <p className="mt-1.5 text-caption text-[var(--color-text-muted)]">
-          {occupiedCount > 0 ? `${occupiedCount} مشغولة الآن` : '— كلها متاحة'}
-        </p>
+      <Link href="/dashboard/tables" className={LINK_CLASS}>
+        {hasTables ? (
+          <StatCard
+            className="h-full p-4 lg:p-6"
+            label="الطاولات النشطة"
+            value={
+              <span className="text-h3 lg:text-h2">
+                <Num>{occupiedCount}</Num> من <Num>{totalActiveTables}</Num>
+              </span>
+            }
+            hint={occupiedCount > 0 ? 'مشغولة الآن' : 'كلها متاحة'}
+          />
+        ) : (
+          <StatCard
+            className="h-full p-4 lg:p-6"
+            label="الطاولات النشطة"
+            value={<span className="text-h3">أضف أول طاولة</span>}
+            hint="أنشئ طاولة ورمز QR ليطلب العملاء من الجوال"
+          />
+        )}
       </Link>
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { formatMoney } from '@/lib/utils';
 
 /**
@@ -24,8 +24,8 @@ export function PosOrderConfirmed({
     <div className="fixed inset-x-0 top-3 z-[var(--z-modal)] flex justify-center px-4">
       <div className="flex min-h-[52px] w-full max-w-md items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-[var(--color-success)] px-4 py-2.5 text-white shadow-float">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-bold">
-            ✓
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20">
+            <Check className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-bold leading-tight">وصل الطلب للمطبخ</p>

@@ -38,9 +38,6 @@ export default function PublicMenuError({
         color: 'var(--color-text)',
       }}
     >
-      <span style={{ fontSize: '40px' }} aria-hidden="true">
-        ☕
-      </span>
       <h1 style={{ fontSize: '20px', fontWeight: 700 }}>حصل خطأ غير متوقع</h1>
       <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', maxWidth: '320px' }}>
         ما قدرت أحمّل القائمة الحين — جرّب مرة ثانية، وإذا استمرت المشكلة اسأل الكاشير.

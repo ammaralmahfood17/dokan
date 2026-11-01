@@ -1,0 +1,200 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
+import { Num, Money } from '@/components/ui/money';
+import { StatusBadge } from '@/components/ui/badge';
+import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
+import { STATUS_STEPS } from '@/lib/order-filters';
+import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, type OrderItemOption } from '@/lib/types';
+import {
+  formatOrderDateTime,
+  orderItemCount,
+} from '@/components/dashboard/orders/order-card';
+import type { OrderRow } from '@/components/dashboard/orders/use-orders-feed';
+
+/**
+ * Order detail — a bottom sheet, because the list row is a tap target on a
+ * tablet held in one hand and the detail is a read, not a destination.
+ *
+ * READ ONLY on purpose: status changes come from the kitchen screen
+ * (`advance_order_status`), so this sheet never writes and the stepper only
+ * reflects the process order.
+ *
+ * The sheet owns its Escape handling, body-scroll lock and focus return —
+ * the same contract as the app's Modal, with the bottom-anchored shape the
+ * operations screens use.
+ */
+export function OrderDetailSheet({
+  order,
+  currency,
+  onClose,
+}: {
+  order: OrderRow;
+  currency: string;
+  onClose: () => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    document.addEventListener('keydown', onKey);
+    const unlockBody = lockBodyScroll();
+    const opener = document.activeElement as HTMLElement | null;
+    // Deferred a frame: the panel is not painted yet when the effect runs.
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.clearTimeout(focusTimer);
+      unlockBody();
+      opener?.focus?.();
+    };
+  }, []);
+
+  const stepIndex = STATUS_STEPS.indexOf(order.status);
+
+  return (
+    <div
+      className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-detail-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
+    >
+      <div className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] bg-[var(--color-surface)] shadow-float sm:max-w-lg sm:rounded-[var(--radius-lg)]">
+        <header className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id="order-detail-title" className="text-h3 font-bold text-[var(--color-text)]">
+                طلب <Num>#{order.order_number}</Num>
+              </h2>
+              <StatusBadge status={order.status} />
+            </div>
+            <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
+              {order.tables ? (
+                <>
+                  طاولة <Num>{order.tables.number}</Num>
+                </>
+              ) : (
+                ORDER_TYPE_LABELS[order.type]
+              )}
+              <span aria-hidden="true"> · </span>
+              <Num>{formatOrderDateTime(order.created_at)}</Num>
+            </p>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-small text-[var(--color-text-secondary)]">
+              <Num>{orderItemCount(order)}</Num> صنف
+            </span>
+            <Money
+              amount={Number(order.total_amount)}
+              currency={currency}
+              className="text-h3 font-bold text-[var(--color-text)]"
+            />
+          </div>
+
+          {/* Read-only stepper — يعكس تسلسل العملية الحقيقية */}
+          {order.status !== 'cancelled' ? (
+            <div className="mt-4">
+              <div className="flex items-center gap-1" dir="ltr">
+                {STATUS_STEPS.map((step, i) => {
+                  const done = i < stepIndex;
+                  const active = i === stepIndex;
+                  return (
+                    <div key={step} className="flex flex-1 items-center gap-1 last:flex-none">
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                          done
+                            ? 'bg-[var(--color-success)]'
+                            : active
+                              ? 'bg-[var(--color-ink)]'
+                              : 'bg-[var(--color-border-strong)]'
+                        }`}
+                      />
+                      {i < STATUS_STEPS.length - 1 && (
+                        <span
+                          className={`h-0.5 flex-1 rounded ${
+                            i < stepIndex ? 'bg-[var(--color-success)]' : 'bg-[var(--color-border-strong)]'
+                          }`}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-1.5 text-caption font-semibold text-[var(--color-text-secondary)]">
+                {ORDER_STATUS_LABELS[order.status]}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-4 text-caption font-bold text-[var(--color-danger)]">
+              {ORDER_STATUS_LABELS.cancelled}
+            </p>
+          )}
+
+          {order.order_items && order.order_items.length > 0 ? (
+            <ul className="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+              {order.order_items.map((item) => (
+                <li key={item.id} className="flex items-start justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-small font-semibold text-[var(--color-text)]">
+                      <Num>{item.quantity}</Num>× {item.product_name}
+                    </p>
+                    {Array.isArray(item.addons) && item.addons.length > 0 && (
+                      <p className="text-caption text-[var(--color-text-secondary)]">
+                        {(item.addons as OrderItemOption[]).map((a) => a.name).join(' · ')}
+                      </p>
+                    )}
+                    {item.notes && (
+                      <p className="text-caption text-[var(--color-text-secondary)]">{item.notes}</p>
+                    )}
+                  </div>
+                  <Money
+                    amount={Number(item.unit_price) * item.quantity}
+                    currency={currency}
+                    className="shrink-0 text-small text-[var(--color-text-secondary)]"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {order.notes && (
+            <div className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2">
+              <p className="text-caption font-bold text-[var(--color-text-secondary)]">ملاحظات الطلب</p>
+              <p className="text-small text-[var(--color-text)]">{order.notes}</p>
+            </div>
+          )}
+
+          <p className="mt-4 text-caption text-[var(--color-text-secondary)]">
+            الحالة تتغير من شاشة المطبخ، وتظهر هنا مباشرة.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

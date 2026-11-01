@@ -18,8 +18,9 @@ export function OfflineBanner({
 
   if (isOnline) return null;
 
+  const isTop = placement === 'top';
   const bottomClass = aboveNav
-    ? 'bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:bottom-0'
+    ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0'
     : 'bottom-0 pb-safe-bottom';
 
   return (
@@ -27,11 +28,15 @@ export function OfflineBanner({
       role="status"
       aria-live="polite"
       className={`fixed inset-x-0 ${
-        placement === 'top' ? 'top-0' : bottomClass
-      } z-[var(--z-toast)] flex items-center justify-center gap-2 bg-[var(--color-danger)] px-4 py-2 text-caption font-bold text-white`}
+        isTop ? 'top-0' : bottomClass
+      } z-[var(--z-toast)] flex items-center justify-center gap-2 border-[var(--color-warn)]/25 bg-[var(--color-warn-tint)] px-4 py-2.5 text-caption font-semibold text-[var(--color-warn)] ${
+        isTop ? 'border-b' : 'border-t'
+      }`}
     >
-      <WifiOff className="h-4 w-4" />
-      أنت غير متصل — يمكنك متابعة التصفح وإرسال الطلب عند عودة الاتصال
+      <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="text-center">
+        أنت غير متصل — يمكنك متابعة التصفح وإرسال الطلب عند عودة الاتصال
+      </span>
     </div>
   );
 }

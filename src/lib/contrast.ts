@@ -146,7 +146,7 @@ export function resolveLegibleFill(
   options: { min?: number; fallback?: string } = {}
 ): LegibleFill {
   const min = options.min ?? MIN_RATIO;
-  const fallback = options.fallback ?? '#7047EB';
+  const fallback = options.fallback ?? '#1F2320';
   const start = parseHex(brandColor ?? '') ? (brandColor as string) : fallback;
 
   const inks = [WHITE, DARK_INK] as const;

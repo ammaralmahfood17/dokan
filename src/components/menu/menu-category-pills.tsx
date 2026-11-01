@@ -21,14 +21,16 @@ export function MenuCategoryPills({
   onSelect: (categoryId: string | 'all') => void;
 }) {
   return (
-    <div className="sticky top-[57px] z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+    <div className="sticky top-[64px] z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
       {/* FIX-R-003: fade على الحواف يشير لوجود محتوى إضافي (scrollbar مخفي) */}
       <div
-        className="menu-shell flex gap-2 overflow-x-auto px-3 pb-1 pt-1"
+        className="menu-shell flex gap-2 overflow-x-auto px-4 py-2"
         style={{
           scrollbarWidth: 'none',
-          maskImage: 'linear-gradient(to left, transparent, black 24px)',
-          WebkitMaskImage: 'linear-gradient(to left, transparent, black 24px)',
+          maskImage:
+            'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
         }}
       >
         <FilterPill active={activeCategory === 'all'} onClick={() => onSelect('all')}>

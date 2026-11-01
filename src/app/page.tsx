@@ -1,333 +1,378 @@
 import Link from 'next/link';
-import { DokanMark } from '@/components/brand/dokan-mark';
 import {
   QrCode,
   ChefHat,
-  ClipboardList,
-  Store,
   Smartphone,
-  Zap,
-  CreditCard,
+  Store,
   MessageCircle,
-  ExternalLink,
+  ArrowLeft,
+  Check,
 } from 'lucide-react';
 import { SUPPORT_WHATSAPP_URL, SIGNUP_WHATSAPP_URL } from '@/lib/support';
+import { serializeJsonLd } from '@/lib/jsonld';
+import { getSiteUrl } from '@/lib/site-url';
+import { Num } from '@/components/ui/money';
+import { DokanMark } from '@/components/brand/dokan-mark';
 
 /** A real, publicly readable menu. Browse-only (a table token is required to order). */
 const DEMO_MENU = '/estikana/menu/table-1';
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
-// سنة الحقوق بتوقيت البحرين (خادم UTC قد يعرض 2026 بينما البحرين في 2027
-// عند منتصف ليلة 31 ديسمبر — Intl مرة واحدة لا إعادة حساب في كل render)
+
 const COPYRIGHT_YEAR = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   timeZone: 'Asia/Bahrain',
 }).format(new Date());
 
+const STEPS = [
+  { title: 'أنشئ متجرك', body: 'اسم المتجر ورابط القائمة، في دقيقة.' },
+  { title: 'أضف منتجاتك', body: 'الأصناف والأسعار والصور، أو ابدأ بمنتجات جاهزة.' },
+  { title: 'استقبل الطلبات', body: 'اطبع QR للطاولات، وتابع الطلبات لحظيًا.' },
+];
+
 const FEATURES = [
   {
     icon: QrCode,
-    title: 'قائمة QR للطاولات',
-    desc: 'كل طاولة لها رابط ورمز QR. العميل يطلب خلال ثوانٍ.',
-  },
-  {
-    icon: ClipboardList,
-    title: 'طلبات لحظية',
-    desc: 'الطلبات تصل فوراً إلى لوحة الطلبات ونقطة البيع.',
+    title: 'QR للطاولات',
+    body: 'كل طاولة لها رمز ورابط خاص. العميل يمسح ويطلب خلال ثوانٍ، بلا تطبيق.',
   },
   {
     icon: ChefHat,
-    title: 'شاشة مطبخ (KDS)',
-    desc: 'شاشة مطبخ فاتحة عالية التباين، تميّز حالة كل طلب بلونها مع تنبيه صوتي للطلبات الجديدة.',
+    title: 'طلبات لحظية وشاشة مطبخ',
+    body: 'الطلب يظهر في المطبخ فور وصوله، مع تنبيه صوتي وحالة واضحة لكل تذكرة.',
   },
   {
     icon: Smartphone,
-    title: 'PWA قابل للتثبيت',
-    desc: 'ثبّت التطبيق على الجوال أو التابلت بدون متجر.',
+    title: 'تطبيق قابل للتثبيت',
+    body: 'ثبّت دكان على جوال الكاشير أو تابلت المطبخ من المتصفح مباشرة.',
   },
   {
     icon: Store,
     title: 'متعدد الفروع',
-    desc: 'إدارة الفروع والطاولات والمنتجات من مكان واحد.',
+    body: 'أدر فروعك وطاولاتك ومنتجاتك من حساب واحد، مع تقارير موحّدة.',
+  },
+];
+
+const PLAN_ITEMS = [
+  'قائمة QR غير محدودة',
+  'شاشة مطبخ (KDS)',
+  'نقطة بيع (POS)',
+  'لوحة تحكم كاملة',
+  'طلبات غير محدودة',
+  'دعم عبر تيليجرام',
+  'بدون عمولة على الطلبات',
+];
+
+const FAQ = [
+  {
+    q: 'هل أحتاج بطاقة ائتمان للتجربة؟',
+    a: 'لا. نفتح لك الحساب ونجهّزه معك، والتجربة 14 يومًا كاملة بلا بطاقة. تدفع فقط إذا قررت الاستمرار.',
   },
   {
-    icon: Zap,
-    title: 'جاهز في 7 دقائق',
-    desc: 'من التسجيل إلى أول طلب حقيقي في أقل من سبع دقائق.',
+    q: 'هل تاخذون عمولة على الطلبات؟',
+    a: 'لا. الاشتراك الشهري ثابت، وكل مبلغ الطلب يصل لك.',
   },
-] as const;
+  {
+    q: 'وش الأجهزة المطلوبة؟',
+    a: 'جوال للعميل، وتابلت أو جوال للكاشير والمطبخ. تشتغل من المتصفح، وتقدر تثبّتها كتطبيق.',
+  },
+  {
+    q: 'كيف يكون الدعم؟',
+    a: 'عبر تيليجرام خلال ساعات العمل. نساعدك في الإعداد وأي استفسار تشغيلي.',
+  },
+];
+
 export default function LandingPage() {
-  // One source of truth for the signup path. When self-serve is open the CTAs must land on the
-  // form, not on WhatsApp — otherwise flipping SIGNUP_ENABLED still needs a code edit, which is
-  // exactly what the register page's comment promises it does not.
-  const signupOpen = process.env.SIGNUP_ENABLED === 'true';
-  const signupHref = signupOpen ? '/register' : SIGNUP_WHATSAPP_URL;
-  const signupLinkProps = signupOpen
-    ? {}
-    : { target: '_blank' as const, rel: 'noopener noreferrer' };
+  const platformJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${getSiteUrl()}#org`,
+        name: 'دكان',
+        url: getSiteUrl(),
+        logo: `${getSiteUrl()}/og-image.png`,
+        areaServed: 'BH',
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'دكان — إدارة المطاعم والمقاهي',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: getSiteUrl(),
+        inLanguage: 'ar',
+        description:
+          'منصة إدارة مطاعم ومقاهي مع قائمة QR للطاولات، طلبات لحظية، شاشة مطبخ ونقطة بيع — في البحرين والخليج.',
+        offers: {
+          '@type': 'Offer',
+          price: '7.000',
+          priceCurrency: 'BHD',
+          description: 'اشتراك شهري بعد تجربة 14 يومًا',
+        },
+      },
+    ],
+  };
 
   return (
-    <div className="storefront landing-shell min-h-dvh">
-      <header className="landing-nav sticky top-0 z-[var(--z-sticky)] border-b border-white/70">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <DokanMark className="h-9 w-9" />
-            <span className="text-base font-bold">دكان</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="btn btn-ghost btn-sm">
+    <div className="storefront min-h-dvh bg-[var(--color-bg)]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[var(--z-skip-link)] focus:rounded-[var(--radius-md)] focus:bg-[var(--color-surface)] focus:px-4 focus:py-2"
+      >
+        تخطَّ إلى المحتوى
+      </a>
+
+      <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
+        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-[var(--radius-md)]"
+            aria-label="دكان — الرئيسية"
+          >
+            <DokanMark className="h-8 w-8" />
+            <span className="text-h3 font-bold">دكان</span>
+          </Link>
+          <nav className="flex items-center gap-1">
+            <Link href="/login" className="btn btn-ghost">
               دخول
             </Link>
             <a
-              href={signupHref}
-              {...signupLinkProps}
-              className="btn btn-primary btn-sm"
+              href={SIGNUP_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
             >
-              اطلب متجرك
+              اطلب تجربتك
             </a>
-          </div>
+          </nav>
         </div>
       </header>
-      <main>
-        <section className="landing-hero mx-auto max-w-6xl px-4 py-20 text-center sm:py-28">
-          <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-start lg:text-start">
-            <div className="flex-1">
-              <p className="section-title mb-3">للمقاهي والمطاعم وعربات الطعام</p>
-              <h1 className="landing-title mx-auto max-w-3xl font-extrabold text-[var(--color-text)] lg:mx-0">
-                {'من التسجيل إلى أول طلب '}
-                <br />
-                <span className="landing-title-accent">في أقل من 7 دقائق</span>
-              </h1>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[var(--color-text-secondary)] lg:mx-0">
-                أنشئ متجرك، أضف منتجاتك، اطبع QR للطاولات، واستقبل الطلبات على
-                شاشة المطبخ ونقطة البيع — بالعربية وRTL بالكامل.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                <a
-                  href={signupHref}
-                  {...signupLinkProps}
-                  className="btn btn-primary btn-lg"
-                >
-                  {!signupOpen && <MessageCircle className="h-4 w-4" />}
-                  اطلب متجرك — 14 يوم مجاناً
-                </a>
-                <Link href={DEMO_MENU} className="btn btn-secondary btn-lg">
-                  <ExternalLink className="h-4 w-4" />
-                  شاهد قائمة حقيقية
-                </Link>
-              </div>
+
+      <main id="main">
+        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-24 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <h1 className="max-w-[18ch] text-display font-bold leading-[1.25] text-[var(--color-text)] [text-wrap:balance]">
+              من التسجيل إلى أول طلب في أقل من 7 دقائق
+            </h1>
+            <p className="mt-5 max-w-[34em] text-body text-[var(--color-text-secondary)]">
+              دكان منصة إدارة مطاعم ومقاهي: قائمة QR لكل طاولة، طلبات تصل لحظيًا، شاشة مطبخ
+              ونقطة بيع — بالعربية وRTL بالكامل.
+            </p>
+            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <a
+                href={SIGNUP_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-lg w-full sm:w-auto"
+              >
+                <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                ابدأ تجربة 14 يومًا مجانًا
+              </a>
+              <Link
+                href={DEMO_MENU}
+                className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+              >
+                شاهد قائمة حقيقية
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-            <div className="hidden shrink-0 lg:block">
-              <div className="relative mx-auto" style={{ width: '250px' }}>
-                <div className="overflow-hidden rounded-[2.5rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-float">
-                  <div className="mx-auto my-2 h-5 w-28 rounded-full bg-[var(--color-text)]" />
-                  {/* A real menu from a live store — the screenshot is the proof, not an illustration.
-                      Served STATICALLY (AVIF + WebP, pre-resized) instead of through /_next/image:
-                      the optimizer answered in 870ms on production, at high priority, right in
-                      front of the font the heading needs. Measured ablation: removing it moved FCP
-                      1068 -> 616ms. fetchPriority is low because the heading is the LCP element. */}
-                  <picture>
-                    <source
-                      type="image/avif"
-                      srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
-                      sizes="250px"
-                    />
-                    <source
-                      type="image/webp"
-                      srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
-                      sizes="250px"
-                    />
-                    <img
-                      src="/demo/menu-480.webp"
-                      alt="قائمة QR حقيقية لمتجر على دكان"
-                      width={390}
-                      height={844}
-                      fetchPriority="low"
-                      decoding="async"
-                      className="h-[430px] w-full object-cover object-top"
-                    />
-                  </picture>
-                </div>
-                <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
-                  قائمة حقيقية — جرّبها بنفسك
-                </p>
-              </div>
-            </div>
+            <p className="mt-4">
+              <Link
+                href="/register"
+                className="inline-flex min-h-11 items-center text-small text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
+              >
+                أنشئ حسابك بنفسك
+              </Link>
+            </p>
           </div>
+
+          <figure className="mx-auto w-full max-w-[260px]">
+            <div className="overflow-hidden rounded-[2.25rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)]">
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
+                  sizes="260px"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
+                  sizes="260px"
+                />
+                <img
+                  src="/demo/menu-480.webp"
+                  alt="قائمة متجر يعمل الآن على دكان"
+                  width={390}
+                  height={844}
+                  fetchPriority="low"
+                  decoding="async"
+                  className="h-[440px] w-full object-cover object-top"
+                />
+              </picture>
+            </div>
+            <figcaption className="mt-4 text-center text-small text-[var(--color-text-secondary)]">
+              قائمة متجر يعمل الآن على دكان
+            </figcaption>
+          </figure>
         </section>
-        {/* F-11: one vertical rhythm for the landing — content sections carry py-16/sm:py-20 on
-            the CONTAINER (the bordered strip below puts it on its inner grid so the border stays
-            tight to the content), and the hero is allowed exactly one step more. Measured before
-            the change: hero 112 · strip 56 · pricing 80 at >=640px. */}
-        <section className="border-y border-white/80 bg-white/65">
-          {/* Heading order: the seven feature titles are h3, and the section had no h2 of its own,
-              so the outline read h1 → h3 → h3 … before the first real h2. An sr-only section
-              heading closes the gap without adding visible chrome. */}
-          <h2 className="sr-only">مزايا دكان</h2>
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-16 sm:grid-cols-2 sm:py-20 lg:grid-cols-3">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <div key={f.title} className="landing-feature card">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
-                    <Icon className="h-5 w-5" />
+
+        <section className="border-y border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
+            <h2 className="text-h2 font-bold">ثلاث خطوات، وبس</h2>
+            <ol className="mt-10 grid gap-10 md:grid-cols-3">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-small font-bold">
+                    <Num>{index + 1}</Num>
+                  </span>
+                  <div>
+                    <h3 className="text-h3 font-semibold">{step.title}</h3>
+                    <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{step.body}</p>
                   </div>
-                  <h3 className="mb-1 text-sm font-bold">{f.title}</h3>
-                  <p className="text-label leading-relaxed text-[var(--color-text-secondary)]">
-                    {f.desc}
-                  </p>
-                </div>
-              );
-            })}
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* Proof — a live menu, not a mockup. The rest of the landing is words; this is the
-            one section a sceptical owner can verify in ten seconds on their own phone. */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
-            <div>
-              <p className="section-title mb-2">شاهد المنتج</p>
-              <h2 className="text-2xl font-extrabold text-[var(--color-text)]">
-                قائمة حقيقية، لا لقطات تصميم
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--color-text-secondary)]">
-                هذه قائمة متجر يعمل على دكان الآن. افتحها من جوالك، أو راسلنا على واتساب ونرتب
-                لك عرضاً مباشراً على متجرك أنت.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href={DEMO_MENU} className="btn btn-primary btn-lg">
-                  <ExternalLink className="h-4 w-4" />
-                  افتح القائمة
-                </Link>
-                <a
-                  href={SUPPORT_WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary btn-lg"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  واتساب الدعم
-                </a>
-              </div>
-              <p className="mt-3 text-caption text-[var(--color-text-muted)]" dir="ltr">
-                +973 3689 7959
-              </p>
-            </div>
-            <div className="mx-auto w-full max-w-[300px]">
-              <div className="overflow-hidden rounded-[2rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)] shadow-float">
-                {/* Same asset, same static files as the hero — the LAST /_next/image call on
-                    this page. The optimizer answered in 870ms; a cached file answers in ~40ms. */}
-                <picture>
-                  <source
-                    type="image/avif"
-                    srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
-                    sizes="300px"
-                  />
-                  <source
-                    type="image/webp"
-                    srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
-                    sizes="300px"
-                  />
-                  <img
-                    src="/demo/menu-480.webp"
-                    alt="لقطة من قائمة عميل حقيقية على دكان"
-                    width={390}
-                    height={844}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[520px] w-full object-cover object-top"
-                  />
-                </picture>
-              </div>
-            </div>
-          </div>
+        <section className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
+          <h2 className="text-h2 font-bold">كل ما تحتاجه لتشغيل الطلبات</h2>
+          <ul className="mt-10 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <li key={feature.title} className="grid gap-3 py-8 md:grid-cols-[240px_1fr] md:gap-10">
+                  <div className="flex items-center gap-3">
+                    <Icon className="h-5 w-5 shrink-0 text-[var(--color-text)]" aria-hidden="true" />
+                    <h3 className="text-h3 font-semibold">{feature.title}</h3>
+                  </div>
+                  <p className="max-w-[48ch] text-body text-[var(--color-text-secondary)]">
+                    {feature.body}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
         </section>
-        {/* ── E2: Pricing ── */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-          <div className="text-center">
-            <p className="section-title mb-2">الأسعار</p>
-            <h2 className="mb-4 text-2xl font-extrabold text-[var(--color-text)]">
-              باقة واحدة بسيطة
-            </h2>
-            <p className="mx-auto mb-10 max-w-lg text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              لا رسوم خفية. لا عقود. جرّب 14 يوماً كاملة وادفع لما تكون جاهز.
-            </p>
-          </div>
-          <div className="mx-auto max-w-sm">
-            <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-[var(--color-primary)] bg-[var(--color-surface)] shadow-float">
-              <div className="bg-[var(--color-primary)] px-6 py-5 text-center text-white">
-                <CreditCard className="mx-auto mb-2 h-6 w-6 text-white/90" />
-                <h3 className="text-lg font-bold">باقة دكان</h3>
-                <p className="mt-1 text-sm text-white/90">كل شي تحتاجه لإدارة مطعمك</p>
-              </div>
-              <div className="px-6 py-6 text-center">
-                <div className="mb-1 flex items-baseline justify-center gap-1">
-                  <span className="text-4xl font-extrabold text-[var(--color-text)]" dir="ltr">7</span>
-                  <span className="text-lg font-semibold text-[var(--color-text-secondary)]">د.ب</span>
-                  <span className="text-sm text-[var(--color-text-muted)]">/ شهرياً</span>
-                </div>
-                <p className="text-xs text-[var(--color-text-muted)]">بعد 14 يوم تجربة مجانية كاملة</p>
-                <ul className="mt-6 space-y-3 text-start text-sm">
-                  {[
-                    'قائمة QR غير محدودة',
-                    'شاشة مطبخ (KDS)',
-                    'نقطة بيع (POS)',
-                    'لوحة تحكم كاملة',
-                    'دعم فني عبر تيليقرام',
-                    'طلبات غير محدودة',
-                    'بدون عمولة على الطلبات',
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2 text-[var(--color-text-secondary)]">
-                      <span className="text-[var(--color-primary)]">✓</span>
+
+        <section id="pricing" className="border-y border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
+            <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+              <div>
+                <h2 className="text-h2 font-bold">باقة واحدة</h2>
+                <p className="mt-3 max-w-[34em] text-body text-[var(--color-text-secondary)]">
+                  لا رسوم خفية ولا عقود. جرّب 14 يومًا كاملة، وادفع لما تكون جاهز.
+                </p>
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+                  {PLAN_ITEMS.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-small">
+                      <Check
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]"
+                        aria-hidden="true"
+                      />
                       {item}
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-8">
+                <p className="text-small font-semibold text-[var(--color-text-secondary)]">
+                  اشتراك شهري
+                </p>
+                <p className="mt-2 flex items-baseline gap-2">
+                  <span className="text-display font-bold leading-none">
+                    <Num>7</Num>
+                  </span>
+                  <span className="text-body font-semibold text-[var(--color-text-secondary)]">
+                    د.ب / شهريًا
+                  </span>
+                </p>
+                <p className="mt-2 text-small text-[var(--color-text-secondary)]">
+                  بعد 14 يوم تجربة مجانية كاملة
+                </p>
                 <a
-                  href={signupHref}
-                  {...signupLinkProps}
+                  href={SIGNUP_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn btn-primary btn-lg mt-7 w-full"
                 >
-                  {!signupOpen && <MessageCircle className="h-4 w-4" />}
-                  اطلب تجربتك المجانية
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  ابدأ تجربتك المجانية
                 </a>
-                <p className="mt-3 text-caption text-[var(--color-text-tertiary)]">
-                  نفتح لك الحساب ونجهّزه معك — بلا بطاقة ائتمان.
+                <p className="mt-3 text-caption text-[var(--color-text-secondary)]">
+                  نفتح لك الحساب ونجهّزه معك، بلا بطاقة ائتمان.
                 </p>
               </div>
             </div>
           </div>
         </section>
+
+        <section className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
+          <h2 className="text-h2 font-bold">أسئلة شائعة</h2>
+          <div className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-body font-semibold">
+                  {item.q}
+                  <span
+                    aria-hidden="true"
+                    className="text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 max-w-[60ch] text-small text-[var(--color-text-secondary)]">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
-      <footer className="border-t border-[var(--color-border)] py-6 text-center text-xs text-[var(--color-text-muted)]">
-        © {COPYRIGHT_YEAR} دكان — منصة طلبات للمؤسسات الصغيرة
-        <div className="mt-2 flex items-center justify-center gap-4">
-          <Link
-            href="/terms"
-            prefetch={false}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
-          >
-            الشروط والأحكام
-          </Link>
-          <Link
-            href="/privacy"
-            prefetch={false}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
-          >
-            سياسة الخصوصية
-          </Link>
-          <a
-            href={SUPPORT_WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
-          >
-            واتساب
-          </a>
+
+      <footer className="border-t border-[var(--color-border)]">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-10 text-small text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {COPYRIGHT_YEAR} دكان — منصة إدارة المطاعم والمقاهي</p>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link
+              href="/terms"
+              prefetch={false}
+              className="inline-flex min-h-11 items-center hover:text-[var(--color-accent)]"
+            >
+              الشروط
+            </Link>
+            <Link
+              href="/privacy"
+              prefetch={false}
+              className="inline-flex min-h-11 items-center hover:text-[var(--color-accent)]"
+            >
+              الخصوصية
+            </Link>
+            <a
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center hover:text-[var(--color-accent)]"
+            >
+              واتساب
+            </a>
+            <a
+              href="tel:+97336897959"
+              dir="ltr"
+              className="inline-flex min-h-11 items-center tabular-nums"
+            >
+              +973 3689 7959
+            </a>
+          </nav>
         </div>
       </footer>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(platformJsonLd) }}
+      />
     </div>
   );
 }

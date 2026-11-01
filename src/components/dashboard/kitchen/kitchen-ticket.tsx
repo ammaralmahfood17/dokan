@@ -5,6 +5,8 @@
 // 2px danger border + red timer + "متأخر" badge when overdue (the 3-layer
 // overdue rule), timing badge (warn ≥5min), qty boxes, stage actions.
 import { ORDER_TYPE_LABELS, type OrderStatus, type OrderType } from '@/lib/types';
+import { Clock } from 'lucide-react';
+import { Num } from '@/components/ui/money';
 
 // FIX-C-002: أنواع محلية مستقلة (بنية التذكرة كما تصل من الـ parent)
 export type KitchenTicketLine = {
@@ -91,12 +93,12 @@ export function KitchenTicket({
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <p
-            className="font-mono text-sm font-extrabold tabular-nums text-[var(--color-text)]"
+            className="text-xl font-extrabold tabular-nums text-[var(--color-text)]"
             dir="ltr"
           >
-            #{String(order.order_number).padStart(3, '0')}
+            #<Num>{String(order.order_number).padStart(3, '0')}</Num>
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-[var(--color-text-secondary)]">
+          <p className="mt-0.5 text-h3 font-semibold text-[var(--color-text-secondary)]">
             {typeLabel}{' '}
             <span className="font-mono tabular-nums" dir="ltr">
               {labelNumber}
@@ -117,7 +119,8 @@ export function KitchenTicket({
         >
           {/* The clock glyph keeps the width stable while the value is unknown, so
               the row does not jump when the real minutes land after mount. */}
-          {timeKnown ? `⏱ ${mins} د` : '⏱ —'}
+          <Clock className="me-1 inline h-3.5 w-3.5" aria-hidden="true" />
+          {timeKnown ? `${mins} د` : '—'}
         </p>
       </div>
 
@@ -125,21 +128,19 @@ export function KitchenTicket({
           word «متأخر» only once the ticket is actually overdue, so the card does not carry
           the same number twice before that. */}
       {overdue ? (
-        <span className="mb-2.5 inline-block rounded-full bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-caption font-bold text-[var(--color-danger)]">
-          ⏱ متأخر — {mins} د
+        <span className="mb-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-caption font-bold text-[var(--color-danger)]">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          متأخر — <Num>{mins}</Num> د
         </span>
       ) : null}
 
       {/* Items — mockup: qty box + name, addons/notes indented under */}
       <ul className="mb-3 list-none space-y-1.5 p-0">
         {lines.map((l) => (
-          <li key={l.key} className="text-body leading-6">
+          <li key={l.key} className="text-h3 leading-7">
             <div className="flex items-center gap-2">
-              <span
-                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] font-mono text-caption font-extrabold tabular-nums text-[var(--color-primary)]"
-                dir="ltr"
-              >
-                {l.quantity}×
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] text-caption font-extrabold text-[var(--color-text)]">
+                <Num>{l.quantity}×</Num>
               </span>
               <span className="font-semibold">{l.productName}</span>
             </div>
@@ -170,7 +171,7 @@ export function KitchenTicket({
             onClick={onStart}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-body font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             بدء التحضير
           </button>
@@ -181,7 +182,7 @@ export function KitchenTicket({
             onClick={onReady}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-4 text-sm font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-4 text-body font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             جاهز للتسليم
           </button>
@@ -192,9 +193,9 @@ export function KitchenTicket({
             onClick={onDeliver}
             disabled={disabled}
             title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-11 flex-1 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-4 text-label font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
+            className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-4 text-body font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            تم التسليم ✓
+            تم التسليم
           </button>
         )}
       </div>

@@ -77,9 +77,10 @@ describe('DESIGN_SYSTEM.md — the documented palette is the shipped palette', (
   });
 
   it('does not keep the retired palette in prose', () => {
-    // The doc used to be written around indigo + cool slate; a stray sentence re-introducing it
-    // is how the drift started.
-    for (const retired of ['#4F46E5', '#4338CA', '#3730A3', '#EEF2FF', '#E0E7FF', '#F8FAFC', '#0F172A', '#475569']) {
+    // v2.0 retired VIOLET (the old brand fill) in favour of ink + indigo accent; a stray sentence
+    // re-introducing the old ladder or cool slate is how the drift started. #4F46E5 is now SHIPPED
+    // (the accent), so it is deliberately absent from this list.
+    for (const retired of ['#7047EB', '#6034DC', '#4E27BC', '#F1ECFE', '#E6DBFE', '#4338CA', '#3730A3', '#F8FAFC', '#0F172A', '#475569']) {
       expect(doc.toUpperCase()).not.toContain(retired);
     }
   });

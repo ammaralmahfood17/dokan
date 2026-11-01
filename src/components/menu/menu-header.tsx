@@ -1,74 +1,106 @@
 'use client';
 
+import { useState } from 'react';
+import { Languages, ReceiptText, UserRound } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
+import { Sheet } from './sheet';
+import { Num } from '@/components/ui/money';
 
 /**
- * The public menu's header: brand mark, store name, the table chip, and the two
- * service buttons («موظف» / «فاتورة»).
- *
- * Extracted verbatim from `menu-client.tsx` (architecture review 2026-10-13,
- * wave 4 phase b). Presentational: the client owns the service-call state.
+ * The public menu header (v2.0 §5): store name (wraps to two lines, never a
+ * truncated slug), «طاولة 1», and a labelled language toggle. The waiter and
+ * bill actions live in a «خدمة الطاولة» bottom sheet, not as tabs beside the
+ * identity (N3).
  */
 export function MenuHeader({
   projectName,
   tableNumber,
   lang,
+  showLangToggle,
+  onToggleLang,
   busyAction,
   onCallService,
 }: {
   projectName: string;
   tableNumber: number;
   lang: 'ar' | 'en';
+  showLangToggle: boolean;
+  onToggleLang: () => void;
   busyAction: 'waiter' | 'bill' | null;
   onCallService: (kind: 'waiter' | 'bill') => void;
 }) {
+  const [serviceOpen, setServiceOpen] = useState(false);
+
   return (
-    <header
-      className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] px-4 py-3.5 backdrop-blur-md"
-      style={{ background: 'color-mix(in srgb, var(--color-bg) 92%, transparent)' }}
-    >
-      <div className="menu-shell flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-text)] font-display text-[18px] font-bold text-[var(--color-bg)]">
-            {projectName.slice(0, 1)}
-          </div>
-          <div className="min-w-0">
-            <h1 lang={langOfText(projectName)} className="truncate font-display text-h2 font-bold">
+    <>
+      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
+        <div className="menu-shell flex items-center gap-3 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <h1
+              lang={langOfText(projectName)}
+              className="line-clamp-2 text-h3 font-bold leading-[1.35] text-[var(--color-text)]"
+            >
               {projectName}
             </h1>
-            {/* truncate, not decoration: this line shipped without it and wrapped to two lines
-                under the system fallback font, then collapsed to one when the brand face loaded — the
-                header lost 18px and <main> moved with it (CLS 0.0924 in CI, audit follow-up).
-                A wrapped subtitle must never be able to resize the header. */}
-            <p className="truncate text-caption text-[var(--color-text-secondary)]">
-              امسح واطلب من طاولتك
+            <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
+              طاولة <Num>{tableNumber}</Num>
             </p>
           </div>
-        </div>
-        {/* Table chip */}
-        <div className="flex items-center gap-1.5">
-          <div className="rounded-full border border-[var(--color-border-strong)] px-3 py-1 font-mono text-caption font-semibold tabular-nums text-[var(--color-text-secondary)]">
-            {lang === 'en' ? 'Table' : 'طاولة'}{' '}
-            <span dir="ltr">{String(tableNumber).padStart(2, '0')}</span>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {showLangToggle && (
+              <button
+                type="button"
+                onClick={onToggleLang}
+                aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}
+                aria-pressed={lang === 'en'}
+                className="inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+              >
+                <Languages className="h-4 w-4" aria-hidden="true" />
+                {lang === 'ar' ? 'EN' : 'عربي'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setServiceOpen(true)}
+              className="inline-flex h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+            >
+              خدمة الطاولة
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={busyAction !== null}
-            onClick={() => onCallService('waiter')}
-            className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold transition-colors hover:bg-[var(--color-bg)] disabled:opacity-50"
-          >
-            موظف
-          </button>
-          <button
-            type="button"
-            disabled={busyAction !== null}
-            onClick={() => onCallService('bill')}
-            className="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold transition-colors hover:bg-[var(--color-bg)] disabled:opacity-50"
-          >
-            فاتورة
-          </button>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {serviceOpen && (
+        <Sheet title="خدمة الطاولة" onClose={() => setServiceOpen(false)}>
+          <div className="space-y-2 pb-2">
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={() => {
+                onCallService('waiter');
+                setServiceOpen(false);
+              }}
+              className="btn btn-secondary btn-lg w-full justify-start disabled:opacity-50"
+            >
+              <UserRound className="h-5 w-5" aria-hidden="true" />
+              استدعاء موظف
+            </button>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={() => {
+                onCallService('bill');
+                setServiceOpen(false);
+              }}
+              className="btn btn-secondary btn-lg w-full justify-start disabled:opacity-50"
+            >
+              <ReceiptText className="h-5 w-5" aria-hidden="true" />
+              طلب الفاتورة
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </>
   );
 }
