@@ -642,7 +642,7 @@ export function MenuClient({
 
   // ======== MAIN MENU ========
   return (
-    <div className="min-h-dvh bg-[var(--color-bg)] pb-24">
+    <div className="min-h-dvh bg-[var(--color-bg)] pb-32">
       {/* D7: offline notice — replaces the full-screen blocker (design: the
           customer should still be able to browse the cached menu) */}
       <OfflineBanner />
@@ -650,6 +650,8 @@ export function MenuClient({
         projectName={project.name}
         tableNumber={table.number}
         lang={lang}
+        showLangToggle={products.some((p) => p.name_en)}
+        onToggleLang={toggleLang}
         busyAction={busyAction}
         onCallService={callService}
       />
@@ -668,9 +670,6 @@ export function MenuClient({
         showSearch={showMenuSearch}
         query={menuQuery}
         onQueryChange={setMenuQuery}
-        lang={lang}
-        showLangToggle={products.some((p) => p.name_en)}
-        onToggleLang={toggleLang}
         filtered={filtered}
         activeCategory={activeCategory}
         visibleCategories={visibleCategories}
@@ -683,7 +682,7 @@ export function MenuClient({
       {/* Platform credit — outside <main> so it never joins the product grid.
           pb-24 keeps it clear of the fixed cart bar on a phone. A <footer> (not a <div>) because
           content outside every landmark is an axe `region` violation on the customer route. */}
-      <footer className="menu-shell px-3 pb-24 pt-2 text-center">
+      <footer className="menu-shell px-4 pb-8 pt-2 text-center">
         <DokanCredit />
       </footer>
 

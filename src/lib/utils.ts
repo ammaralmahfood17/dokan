@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
+import { moneyParts } from './money';
 
 /**
  * Merge Tailwind classes safely.
@@ -14,7 +15,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      'font-size': [{ text: ['caption', 'label', 'body', 'h1', 'h2', 'display'] }],
+      'font-size': [{ text: ['caption', 'label', 'body', 'small', 'h1', 'h2', 'h3', 'display'] }],
     },
   },
 });
@@ -101,51 +102,24 @@ export function money(value: number, decimals = 3): number {
   return rounded || 0;
 }
 
-// AR-1: locale عربي لكل عملة خليجية — الأرقام تُثبَّت لاتينية (0-9) عبر
-// لاحقة -u-nu-latn إجباريًا (لا ٠١٢ هندية). النص المحيط يبقى عربيًا.
-const CURRENCY_LOCALES: Record<string, string> = {
-  BHD: 'ar-BH-u-nu-latn',
-  KWD: 'ar-KW-u-nu-latn',
-  OMR: 'ar-OM-u-nu-latn',
-  SAR: 'ar-SA-u-nu-latn',
-  AED: 'ar-AE-u-nu-latn',
-  QAR: 'ar-QA-u-nu-latn',
-};
-
-// AR-1: cache المنسّق لكل (عملة × خانات) — formatMoney يُستدعى بكثرة في POS
-// والقائمة العامة ولوحة التحكم (لا نعيد إنشاء Intl.NumberFormat كل مرة).
-const moneyFormatterCache = new Map<string, Intl.NumberFormat>();
-
-function getMoneyFormatter(currency: string, decimals: number): Intl.NumberFormat {
-  const key = `${currency}:${decimals}`;
-  let fmt = moneyFormatterCache.get(key);
-  if (!fmt) {
-    const locale = CURRENCY_LOCALES[currency.toUpperCase()] ?? 'ar-BH-u-nu-latn';
-    fmt = new Intl.NumberFormat(locale, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    });
-    moneyFormatterCache.set(key, fmt);
-  }
-  return fmt;
-}
-
-/** Format money for display with currency code (currency-aware decimals).
- * AR-1: Intl.NumberFormat بلوكيل عربي (ar-BH/ar-KW/...) مع numberingSystem
- * لاتيني إجباري — الأرقام تظهر 0-9 دائمًا، الصياغة والوحدة تبقى عربية.
+/**
+ * Format money for display with the currency code, ONCE.
  *
- * BIDI (2026-10-19): "0.900 BHD" starts with weak digits, so inside an RTL paragraph the
- * bidi algorithm moved the Latin currency to the front and the same price rendered as
- * "BHD 0.900" on POS/products but "0.900 BHD" wherever the caller set dir="ltr" (orders).
- * The value is wrapped in LRI…PDI (U+2066/U+2069) so it always reads number-then-currency,
- * without every call site having to remember dir="ltr". The characters are zero-width and
- * ignored by screen readers.
+ * v2.0: the value/currency split lives in `moneyParts` (src/lib/money.ts) — the
+ * old code formatted a DECIMAL and appended `${currency}` by hand, so any second
+ * manual append anywhere produced «1.500 BHD BHD».
+ *
+ * BIDI: "0.900 BHD" starts with weak digits, so inside an RTL paragraph the bidi
+ * algorithm can move the Latin code to the front. The value is wrapped in LRI…PDI
+ * (U+2066/U+2069), zero-width characters ignored by screen readers, so it always
+ * reads number-then-currency regardless of the caller's direction.
  */
 export function formatMoney(value: number, currency = 'BHD'): string {
-  const decimals = currencyDecimals(currency);
-  const n = Number.isFinite(value) ? money(value, decimals) : 0;
-  const formatted = getMoneyFormatter(currency, decimals).format(n);
-  return `\u2066${formatted} ${currency}\u2069`;
+  // Round first: Intl renders -0.0001 as «-0.000», but a value that rounds to
+  // zero is zero and must never read as a refund.
+  const n = Number.isFinite(value) ? money(value, currencyDecimals(currency)) : 0;
+  const parts = moneyParts(n || 0, currency);
+  return `\u2066${parts.value} ${parts.currency}\u2069`;
 }
 
 /** Bahrain wall-clock date for a UTC instant.

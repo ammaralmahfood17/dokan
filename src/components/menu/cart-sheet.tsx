@@ -3,7 +3,7 @@
 // FIX-C-003: Cart sheet — extracted from menu-client.tsx. Renders the
 // customer's cart with qty steppers, order notes, total and submit + retry.
 import { Minus, Pencil, Plus } from 'lucide-react';
-import { formatMoney } from '@/lib/utils';
+import { Money, Num } from '@/components/ui/money';
 import type { CartLine } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/menu/sheet';
@@ -63,7 +63,9 @@ export function CartSheet({
               {l.notes && (
                 <p className="text-xs text-[var(--color-text-secondary)]">{l.notes}</p>
               )}
-              <p className="mt-0.5 text-xs font-semibold tabular-nums">{formatMoney(l.unitPrice, currency)}</p>
+              <p className="mt-0.5 text-small font-semibold">
+                <Money amount={l.unitPrice} currency={currency} />
+              </p>
               <button
                 type="button"
                 onClick={() => onEdit(l)}
@@ -82,8 +84,8 @@ export function CartSheet({
               >
                 <Minus className="mx-auto h-4 w-4" />
               </button>
-              <span className="flex w-8 items-center justify-center text-sm font-bold">
-                {l.quantity}
+              <span className="flex w-8 items-center justify-center text-small font-bold">
+                <Num>{l.quantity}</Num>
               </span>
               <button
                 type="button"
@@ -110,12 +112,14 @@ export function CartSheet({
           placeholder="مثال: تحساسية من المكسرات"
           maxLength={500}
         />
-        <p className="hint">{orderNotes.length}/500</p>
+        <p className="hint">
+          <Num>{orderNotes.length}</Num> / <Num>500</Num>
+        </p>
       </div>
 
       <div className="mb-4 flex items-center justify-between">
         <span className="font-semibold">الإجمالي</span>
-        <span className="text-base font-bold tabular-nums" dir="ltr">{formatMoney(total, currency)}</span>
+        <Money amount={total} currency={currency} className="text-h3 font-bold" />
       </div>
 
       {orderingEnabled ? (
@@ -123,8 +127,7 @@ export function CartSheet({
           block
           disabled={submitting || !lines.length}
           onClick={onPlaceOrder}
-          style={{ background: 'var(--color-primary)' }}
-          className="min-h-[48px]"
+          className="min-h-[52px]"
         >
           {submitting ? (
             <span className="flex items-center gap-2">
