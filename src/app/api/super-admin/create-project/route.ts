@@ -52,7 +52,11 @@ export const POST = withSuperAdmin('create-project', async (request, { userId, a
   let finalSlug = slug;
   let attempt = 0;
   for (;;) {
-    const { data: taken } = await admin.from('projects').select('id').eq('slug', finalSlug).maybeSingle();
+    const { data: taken, error: takenErr } = await admin.from('projects').select('id').eq('slug', finalSlug).maybeSingle();
+    if (takenErr) {
+      Sentry.captureException(takenErr);
+      return NextResponse.json({ error: 'تعذّر التحقق من المعرّف. حاول مرة أخرى.' }, { status: 500 });
+    }
     if (!taken) break;
     attempt += 1;
     if (attempt > 10) return NextResponse.json({ error: 'تعذر توليد معرّف فريد' }, { status: 409 });

@@ -93,17 +93,27 @@ function LoginForm() {
     //   no store yet → /onboarding
     // Super admin takes priority over nextParam (a logged-in super admin
     // never needs the guest redirect chain).
-    const { data: isSuperAdmin } = await supabase.rpc('is_super_admin');
+    const { data: isSuperAdmin, error: roleErr } = await supabase.rpc('is_super_admin');
+    if (roleErr) {
+      setLoading(false);
+      setError('تعذّر التحقق من نوع الحساب. تحقّق من الاتصال وحاول مرة أخرى.');
+      return;
+    }
     let dest = isSuperAdmin
       ? '/super-admin/subscriptions'
       : nextParam || '/dashboard';
     if (!isSuperAdmin && !nextParam) {
-      const { data: membership } = await supabase
+      const { data: membership, error: membershipErr } = await supabase
         .from('staff_members')
         .select('id')
         .eq('user_id', data.user.id)
         .limit(1)
         .maybeSingle();
+      if (membershipErr) {
+        setLoading(false);
+        setError('تعذّر تحميل لوحة التحكم. تحقّق من الاتصال وحاول مرة أخرى.');
+        return;
+      }
       dest = membership ? '/dashboard' : '/onboarding';
     }
 
