@@ -106,7 +106,8 @@ describe('resolveLegibleFill', () => {
   it('falls back to the platform brand for junk or missing input', () => {
     for (const bad of [null, undefined, '', 'hotpink', '#12']) {
       const r = resolveLegibleFill(bad as string | null | undefined);
-      expect(r.fill).toBe('#7047EB');
+      // N12 (v2.0): the platform brand fallback is now ink, not the retired violet.
+      expect(r.fill).toBe('#1F2320');
       expect(r.ratio).toBeGreaterThanOrEqual(4.5);
     }
   });
