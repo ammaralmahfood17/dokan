@@ -130,12 +130,12 @@ export default function LandingPage() {
                   <picture>
                     <source
                       type="image/avif"
-                      srcSet="/demo/menu-480.avif 480w, /demo/menu-960.avif 960w"
+                      srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
                       sizes="250px"
                     />
                     <source
                       type="image/webp"
-                      srcSet="/demo/menu-480.webp 480w, /demo/menu-960.webp 960w"
+                      srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
                       sizes="250px"
                     />
                     <img
@@ -218,12 +218,12 @@ export default function LandingPage() {
                 <picture>
                   <source
                     type="image/avif"
-                    srcSet="/demo/menu-480.avif 480w, /demo/menu-960.avif 960w"
+                    srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
                     sizes="300px"
                   />
                   <source
                     type="image/webp"
-                    srcSet="/demo/menu-480.webp 480w, /demo/menu-960.webp 960w"
+                    srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
                     sizes="300px"
                   />
                   <img
