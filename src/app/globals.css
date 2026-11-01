@@ -795,7 +795,10 @@
 .landing-nav { background: color-mix(in srgb, var(--color-surface) 88%, transparent); backdrop-filter: blur(14px); }
 .landing-hero { position: relative; overflow: hidden; }
 .landing-eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--color-primary-tint-strong); border-radius: 999px; background: var(--color-primary-tint); color: var(--color-primary); padding: 0.35rem 0.7rem; font-size: 0.75rem; font-weight: 700; }
-.landing-title { font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1.15; }
+/* `text-wrap: balance` (2026-11-01): at 1440 the h1 broke as «من التسجيل إلى أول» / «طلب», leaving
+   a one-word orphan line above the accent. Balancing distributes the same two lines evenly; at 390
+   it keeps the current break. Free — no width clamp, no <br>. */
+.landing-title { font-size: clamp(2.3rem, 6vw, 4.5rem); line-height: 1.15; text-wrap: balance; }
 .landing-title-accent { color: var(--color-primary); }
 .landing-feature { position: relative; overflow: hidden; padding: 1.4rem; }
 /* Cards are border-first in this system; the lift and the bespoke shadow left with the palette.

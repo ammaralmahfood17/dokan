@@ -161,6 +161,10 @@ export default function LandingPage() {
             tight to the content), and the hero is allowed exactly one step more. Measured before
             the change: hero 112 · strip 56 · pricing 80 at >=640px. */}
         <section className="border-y border-white/80 bg-white/65">
+          {/* Heading order: the seven feature titles are h3, and the section had no h2 of its own,
+              so the outline read h1 → h3 → h3 … before the first real h2. An sr-only section
+              heading closes the gap without adding visible chrome. */}
+          <h2 className="sr-only">مزايا دكان</h2>
           <div className="mx-auto grid max-w-6xl gap-4 px-4 py-16 sm:grid-cols-2 sm:py-20 lg:grid-cols-3">
             {FEATURES.map((f) => {
               const Icon = f.icon;
@@ -303,14 +307,14 @@ export default function LandingPage() {
           <Link
             href="/terms"
             prefetch={false}
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
           >
             الشروط والأحكام
           </Link>
           <Link
             href="/privacy"
             prefetch={false}
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
           >
             سياسة الخصوصية
           </Link>
@@ -318,7 +322,7 @@ export default function LandingPage() {
             href={SUPPORT_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
           >
             واتساب
           </a>
