@@ -40,7 +40,7 @@ export function onRouterTransitionStart(
   href: string,
   navigationType: 'push' | 'replace' | 'traverse',
 ) {
-  void import('@sentry/nextjs')
+  void import('@/lib/sentry-boot')
     .then((S) => S.captureRouterTransitionStart(href, navigationType))
     // Fire-and-forget: a failed chunk must not become an unhandled rejection.
     .catch(() => {});
@@ -60,7 +60,7 @@ if (
 ) {
   const bootSentry = async () => {
   // Dynamic import: webpack keeps the SDK in its own chunk, off the critical path.
-  const Sentry = await import('@sentry/nextjs');
+  const Sentry = await import('@/lib/sentry-boot');
   Sentry.init({
     dsn: clientDsn,
     tracesSampleRate: 0.1,
