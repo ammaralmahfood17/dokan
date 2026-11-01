@@ -97,7 +97,18 @@ if (
   }
   };
 
-  // After `load`: the SDK must never compete with the LCP element's own resources.
-  if (document.readyState === 'complete') setTimeout(bootSentry, 0);
-  else window.addEventListener('load', () => setTimeout(bootSentry, 0), { once: true });
+  // IDLE, not `load`. `load` was still inside the interaction window: the SDK chunk (~175 KB
+  // brotli, 556 KB parsed) landed as a 355 ms long task at t≈3.8 s — TBT 300 ms and the largest
+  // single reason INP risked the 200 ms budget on mid-range Android. requestIdleCallback waits
+  // for a genuinely free frame; the timeout keeps the boot guaranteed. Anything thrown before
+  // then is already captured by `installEarlyErrorQueue` and replayed on boot.
+  const scheduleBoot = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => bootSentry(), { timeout: 5000 });
+    } else {
+      setTimeout(bootSentry, 2500);
+    }
+  };
+  if (document.readyState === 'complete') scheduleBoot();
+  else window.addEventListener('load', scheduleBoot, { once: true });
 }
