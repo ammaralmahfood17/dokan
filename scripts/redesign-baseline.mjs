@@ -5,7 +5,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 const OUT = process.argv[2] || 'docs/redesign/baseline';
-const BASE = process.env.BASE_URL || 'http://localhost:3000';
+// E2E_BASE_URL is the documented env (same name the e2e suite reads).
+const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000';
 const ROUTES = [
   ['landing', '/'],
   ['menu', '/estikana/menu/table-1'],
