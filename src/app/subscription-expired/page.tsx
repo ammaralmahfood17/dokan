@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CalendarX } from 'lucide-react';
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
@@ -7,8 +8,8 @@ export default function SubscriptionExpiredPage() {
   return (
     <div className="storefront flex min-h-dvh items-center justify-center bg-[var(--color-bg)] p-4">
       <div className="w-full max-w-sm rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-danger)]/10 text-2xl">
-          ⏰
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-danger-tint)] text-[var(--color-danger)]">
+          <CalendarX className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="text-lg font-bold text-[var(--color-text)]">انتهى الاشتراك</h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">

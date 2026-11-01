@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
-import { Plus, Trash2, Check } from 'lucide-react';
+import { Plus, Trash2, Check, ListChecks } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { formatMoney, money, currencyDecimals } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -171,29 +171,35 @@ export function ProductsClient({
           <h1>المنتجات</h1>
           <p>إدارة التصنيفات والمنتجات والخيارات</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {bulk.bulkMode ? (
             <>
-              <Button variant="secondary" size="sm" onClick={bulk.exitBulk}>
+              <Button variant="secondary" onClick={bulk.exitBulk}>
                 إلغاء التحديد
               </Button>
-              <Button size="sm" onClick={openCreate}>
+              <Button onClick={openCreate}>
                 <Plus className="h-4 w-4" />
                 منتج جديد
               </Button>
             </>
           ) : (
             <>
-              <Button variant="secondary" size="sm" onClick={() => bulk.setBulkMode(true)}>
-                تحديد
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => setShowImport(true)}>
+              <button
+                type="button"
+                onClick={() => bulk.setBulkMode(true)}
+                aria-label="تحديد عدّة منتجات"
+                title="تحديد عدّة منتجات"
+                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+              >
+                <ListChecks className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <Button variant="secondary" onClick={() => setShowImport(true)}>
                 استيراد منيو
               </Button>
-              <Button variant="secondary" size="sm" onClick={categoryCrud.openCategoryForm}>
+              <Button variant="secondary" onClick={categoryCrud.openCategoryForm}>
                 تصنيف جديد
               </Button>
-              <Button size="sm" onClick={openCreate}>
+              <Button onClick={openCreate}>
                 <Plus className="h-4 w-4" />
                 منتج جديد
               </Button>
@@ -217,8 +223,12 @@ export function ProductsClient({
 
       {!filteredProducts.length ? (
         <EmptyState
-          title={searchQuery || activeCat ? 'لا توجد نتائج' : 'ما فيه منتجات حالياً'}
-          description={searchQuery || activeCat ? 'جرب تغيير كلمات البحث أو إلغاء الفلتر.' : 'أضف أول منتج وبيّن للعملاء قائمتك.'}
+          title={searchQuery || activeCat ? 'لا توجد نتائج' : 'ما فيه منتجات حاليًا'}
+          description={
+            searchQuery || activeCat
+              ? 'جرّب تغيير كلمات البحث أو إلغاء الفلتر.'
+              : 'أضف أول منتج ويظهر للعملاء في قائمتك.'
+          }
           action={
             <Button onClick={openCreate}>
               <Plus className="h-4 w-4" />

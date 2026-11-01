@@ -46,10 +46,14 @@ export function PosMobileCart({
         <button
           type="button"
           onClick={onOpen}
-          disabled={submitting}
+          disabled={submitting || itemCount === 0}
           aria-haspopup="dialog"
-          aria-label="عرض السلة"
-          className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-white transition-colors active:scale-[0.98] hover:bg-[var(--color-primary-hover)]"
+          aria-label={itemCount > 0 ? 'عرض السلة' : 'السلة فارغة'}
+          className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-md)] px-4 transition-colors ${
+            itemCount > 0
+              ? 'bg-[var(--color-primary)] text-white active:scale-[0.98] hover:bg-[var(--color-primary-hover)]'
+              : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]'
+          }`}
         >
           <span className="flex items-center gap-2 text-sm font-semibold">
             <ShoppingBag className="h-4 w-4" />

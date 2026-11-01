@@ -95,7 +95,7 @@ export function PushNotificationManager({
 
       setSub(subscription);
       setState('subscribed');
-      toast.success('🔔 الإشعارات مفعّلة — سنخبرك عند وصول طلب جديد');
+      toast.success('الإشعارات مفعّلة — سنخبرك عند وصول طلب جديد');
     } catch (err) {
       console.error('[Push] Subscribe failed', err);
       toast.error('فشل تفعيل الإشعارات');
@@ -156,9 +156,9 @@ export function PushNotificationManager({
         <div className="flex-1">
           <p className="text-sm font-bold">
             {isActive
-              ? '🔔 الإشعارات مفعّلة'
+              ? 'الإشعارات مفعّلة'
               : state === 'denied'
-                ? '⚠️ الإشعارات محظورة'
+                ? 'الإشعارات محظورة'
                 : 'إشعارات المتصفح'}
           </p>
           <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">

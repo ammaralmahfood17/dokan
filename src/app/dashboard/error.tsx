@@ -91,7 +91,7 @@ export default function DashboardError({
             {details.userMessage}
           </p>
           <p className="text-caption leading-relaxed text-[var(--color-text-secondary)]">
-            💡 <span className="font-semibold">توجيه:</span> {details.recommendation}
+            <span className="font-semibold">توجيه:</span> {details.recommendation}
           </p>
         </div>
 

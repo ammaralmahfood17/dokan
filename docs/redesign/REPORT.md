@@ -64,10 +64,55 @@ Spec: `docs/redesign/IMPLEMENTATION-RULES.md` + the owner's execution prompt.
   ink cart bar and `pb-32` clearance.
 - Meta title/description now keyword-bearing (مطاعم، مقاهي، QR، البحرين).
 
-## W4–W7 — Auth/onboarding, owner shell/dashboard, operations, management
+## W4 — Auth & onboarding
 
-Filled in after the parallel implementation pass; see the wave sections below.
+- Login/Register/Reset/Update-password on `AuthShell` (ink mark, centred 400px card);
+  email `dir=ltr`, password Eye/EyeOff, `btn-lg block` primary, footer swap-link.
+- Onboarding re-skinned with `Stepper` (step/total), the existing live link + menu
+  preview kept; step 2 gains three shorter slug suggestions and 8 brand-colour
+  presets (neutral `#1F2320` default incl. indigo) beside the free hex input (N12/N13).
+- `DEFAULT_PRIMARY_COLOR` → `#1F2320` (single source in `lib/types.ts`); the
+  super-admin create-project route, manifest theme and `global-error` accent follow.
+
+## W5 — Owner shell & dashboard
+
+- `AppSidebar` (right 240px @ ≥1024, ink active item, store switcher) + `AppBar`
+  64px + bottom nav (max 5) + drawer below; role filtering and sign-out preserved.
+- Dashboard: greeting without emoji, «اليوم · HH:MM» Bahrain pill, 2×2 `StatCard`
+  grid (`Money`/`Num`, «0 من 0», «أضف أول طاولة»), setup checklist with
+  `ChecklistProgress`; charts/tables keep the neutral palette.
+
+## W6 — Operations (POS / KDS / Orders)
+
+- Orders: `PageHeader` + compact «مبيعات اليوم» `StatCard`, `DateField`, اليوم/أمس
+  chips, `SearchInput`, scrollable status chip row with counts in `Num`, `StatusBadge`
+  rows, detail sheet (realtime + paging preserved).
+- POS: `Segmented` order type, two panes @ ≥768 (products | sticky cart), the phone
+  cart bar is **neutral/disabled when empty** and ink when items exist (N9), confirm
+  actions ≥52px; all POST `/api/pos/order` logic untouched.
+- KDS: three stage columns, order no. + table at ≥20px, items ≥18px with `Num`
+  quantities, timer with Clock icon and warning/danger thresholds + text, one ≥56px
+  advance action, connection dot + «متصل مباشر», Volume2/VolumeX + test, per-column
+  empty state with `Radio`, single chime + title flash (no loop); emoji removed.
+
+## W7 — Management screens
+
+- Products: `PageHeader` with primary «منتج جديد», secondary «تصنيف جديد»,
+  icon-button «تحديد عدّة منتجات» (N11); `SearchInput`; rows with optional thumbnail,
+  `Money` price, availability `Switch`; empty state «أضف أول منتج ويظهر للعملاء».
+- Settings: grouped bordered sections (الاشتراك، الإشعارات، المتجر), `Switch` for
+  push/Telegram, subscription end date in Latin numerals, renewal contact.
+- Tables/QR: list rows + floor plan kept, «طاولة جديدة» primary, print sheet now
+  carries «امسح واطلب» and the table label (A6/A5 `@media print`).
+- System pages (404/error/offline) in the same shell language; store-unavailable and
+  subscription-expired use Lucide icons.
 
 ## W8 — Quality & handover
 
-Filled in after the final gates.
+- `tsc --noEmit`, `eslint --max-warnings 0`, 555 vitest tests, `npm run build`,
+  `check:design` (0 violations) and `check:rtl` all green.
+- axe (local): 0 serious/critical on `/`, `/login`, `/register` and the menu at
+  phone/tablet/desktop.
+- Guard tests (`design-tokens`, `design-system-doc`, `scale-tokens`) updated to the
+  v2.0 contract; the retired-violet default became ink.
+- Landing proof screenshot regenerated from the live redesigned menu.

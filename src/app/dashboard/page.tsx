@@ -208,7 +208,7 @@ export default async function DashboardPage() {
       <div className="mb-7 flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-h1 font-bold">
-            مرحبًا، {ctx.project.name} ☕
+            مرحبًا، {ctx.project.name}
           </h1>
           <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
             {todayLabel}
