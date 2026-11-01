@@ -158,7 +158,7 @@ function MenuProductRowBase({
               type="button"
               onClick={() => onDecrement(product)}
               aria-label={`إنقاص كمية ${displayName}`}
-              className="flex h-11 w-9 items-center justify-center hover:bg-[var(--color-hover)]"
+              className="flex h-11 w-11 items-center justify-center hover:bg-[var(--color-hover)]"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -169,7 +169,7 @@ function MenuProductRowBase({
               disabled={atMax}
               aria-disabled={atMax}
               aria-label={`زيادة كمية ${displayName}`}
-              className="flex h-11 w-9 items-center justify-center hover:bg-[var(--color-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center hover:bg-[var(--color-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -312,7 +312,7 @@ export default function OnboardingPage() {
                       onClick={() => setPrimaryColor(c)}
                       aria-pressed={primaryColor.toLowerCase() === c.toLowerCase()}
                       aria-label={`اللون ${c}`}
-                      className={`h-9 w-9 rounded-full border-2 transition-transform ${
+                      className={`h-11 w-11 rounded-full border-2 transition-transform ${
                         primaryColor.toLowerCase() === c.toLowerCase()
                           ? 'border-[var(--color-ink)]'
                           : 'border-transparent'
