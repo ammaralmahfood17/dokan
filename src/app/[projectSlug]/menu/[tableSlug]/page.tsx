@@ -130,16 +130,26 @@ export async function generateMetadata({
   }
 
   const url = `${getSiteUrl()}/${projectSlug}/menu/${tableSlug}`;
+  const description = `قائمة ${project.name} — امسح رمز الطاولة واطلب مباشرة.`;
   return {
     title,
+    description,
     alternates: { canonical: url },
     // F-14: this page inherited the homepage's og:url/og:title, so sharing a menu link showed
     // the platform's card instead of the store's.
     openGraph: {
       title,
-      description: `قائمة ${project.name} — امسح رمز الطاولة للطلب`,
+      description,
       url,
       ...(project.logo_url ? { images: [{ url: project.logo_url, alt: project.name }] } : {}),
+    },
+    // Same inheritance, one tag family over: without this a shared menu link showed the generic
+    // platform card on X/Twitter even though og:* was correct (measured 2026-11-01).
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(project.logo_url ? { images: [project.logo_url] } : {}),
     },
   };
 }

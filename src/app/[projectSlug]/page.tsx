@@ -71,16 +71,26 @@ export async function generateMetadata({
   }
 
   const url = `${getSiteUrl()}/${projectSlug}`;
+  const description = `تصفح قائمة ${project.name} واطلب من طاولتك على دكان.`;
   return {
     title: project.name,
+    description,
     alternates: { canonical: url },
     // F-14: the storefront is the page a merchant SHARES, and it had no og:image at all —
     // the share card fell back to the platform's. Absolute URL via metadataBase.
     openGraph: {
       title: project.name,
-      description: `تصفح قائمة ${project.name}`,
+      description,
       url,
       ...(project.logo_url ? { images: [{ url: project.logo_url, alt: project.name }] } : {}),
+    },
+    // 2026-11-01: `twitter` is its OWN tag family, so the layout's generic card used to win over a
+    // store-specific og:* — a shared store link previewed as the platform. Mirror og: here.
+    twitter: {
+      card: 'summary_large_image',
+      title: project.name,
+      description,
+      ...(project.logo_url ? { images: [project.logo_url] } : {}),
     },
   };
 }
