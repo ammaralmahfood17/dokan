@@ -681,10 +681,11 @@ export function MenuClient({
       />
 
       {/* Platform credit — outside <main> so it never joins the product grid.
-          pb-24 keeps it clear of the fixed cart bar on a phone. */}
-      <div className="menu-shell px-3 pb-24 pt-2 text-center">
+          pb-24 keeps it clear of the fixed cart bar on a phone. A <footer> (not a <div>) because
+          content outside every landmark is an axe `region` violation on the customer route. */}
+      <footer className="menu-shell px-3 pb-24 pt-2 text-center">
         <DokanCredit />
-      </div>
+      </footer>
 
       {/* CART FLOATING BAR — extracted component (wave 4 phase b) */}
       {cartBadge && (
