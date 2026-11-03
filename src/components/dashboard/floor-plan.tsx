@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Download, LayoutGrid } from 'lucide-react';
+import { Armchair, Check, Download, LayoutGrid, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
 import type { Table, TableBoardRow } from '@/lib/types';
@@ -101,6 +101,13 @@ export function FloorPlan({
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   /**
+   * The plan is LOCKED by default: a tap opens a table and can never move it.
+   * Dragging — pointer and arrow keys alike — exists only while the merchant
+   * turns on «تحرير المخطط», so a finger that rolls a few pixels on the way to
+   * a tap cannot silently rewrite the layout.
+   */
+  const [editing, setEditing] = useState(false);
+  /**
    * The duration is computed AFTER mount, never during render: the server's
    * clock and the browser's differ, so rendering «12 د» on both sides is a
    * React #418 hydration mismatch (the same defect the kitchen board fixed).
@@ -158,9 +165,11 @@ export function FloorPlan({
   );
 
   // ---- drag -------------------------------------------------------------
-  // Pointer events cover mouse + touch through one path; the chip sets
-  // touch-action: none or the browser scrolls instead of delivering moves.
+  // Pointer events cover mouse + touch through one path; only in edit mode the
+  // chip sets touch-action: none (or the browser scrolls instead of delivering
+  // moves) and only then do the handlers get attached.
   function onPointerDown(e: React.PointerEvent, table: Table) {
+    if (!editing) return;
     e.preventDefault();
     movedRef.current = false;
     downRef.current = { x: e.clientX, y: e.clientY };
@@ -211,7 +220,7 @@ export function FloorPlan({
       ArrowRight: { dx: STEP, dy: 0 },
     };
     const d = delta[e.key];
-    if (!d) return;
+    if (!d || !editing) return;
     e.preventDefault();
     const current = dragPositions.get(table.id) ?? posOf(table);
     if (!current) return;
@@ -351,10 +360,20 @@ export function FloorPlan({
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-[var(--color-text-secondary)]">
-          اسحب الطاولة على مكانها — الحفظ تلقائي. ومن الكيبورد: ركّز الطاولة وحرّكها بالأسهم، وEnter
-          يفتح جلستها.
+          {editing
+            ? 'اسحب الطاولة على مكانها — الحفظ تلقائي. ومن الكيبورد: ركّز الطاولة وحرّكها بالأسهم، وEnter يفتح جلستها.'
+            : 'اضغط على الطاولة لفتح جلستها. لترتيب المخطط اضغط «تحرير المخطط».'}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={editing ? 'primary' : 'ghost'}
+            size="sm"
+            onClick={() => setEditing((v) => !v)}
+            aria-pressed={editing}
+          >
+            {editing ? <Check className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
+            {editing ? 'تم' : 'تحرير المخطط'}
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => void exportPng()} disabled={exporting}>
             <Download className="h-3.5 w-3.5" />
             تنزيل المخطط
@@ -368,7 +387,11 @@ export function FloorPlan({
 
       <div
         ref={canvasRef}
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] sm:aspect-[4/3]"
+        className={`relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-lg)] border bg-[var(--color-surface)] sm:aspect-[4/3] ${
+          editing
+            ? 'border-dashed border-[var(--color-primary)]'
+            : 'border-[var(--color-border)]'
+        }`}
       >
         {tables.map((t) => {
           const pos = posOf(t);
@@ -381,14 +404,14 @@ export function FloorPlan({
             <button
               key={t.id}
               type="button"
-              onPointerDown={(e) => onPointerDown(e, t)}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
+              onPointerDown={editing ? (e) => onPointerDown(e, t) : undefined}
+              onPointerMove={editing ? onPointerMove : undefined}
+              onPointerUp={editing ? onPointerUp : undefined}
+              onPointerCancel={editing ? onPointerUp : undefined}
               onKeyDown={(e) => onTileKeyDown(e, t)}
               onKeyUp={(e) => onTileKeyUp(e, t)}
               onClick={() => {
-                if (movedRef.current || !row) return;
+                if (editing || movedRef.current || !row) return;
                 onOpen(row);
               }}
               aria-label={`طاولة ${t.number} — ${OCCUPANCY_LABEL[state]}${
@@ -403,8 +426,12 @@ export function FloorPlan({
                 width: `${CHIP_W}%`,
                 height: `${CHIP_H}%`,
                 transform: 'translate(-50%, -50%)',
-                touchAction: 'none',
-                cursor: draggingId === t.id ? 'grabbing' : 'grab',
+                touchAction: editing ? 'none' : 'auto',
+                cursor: editing
+                  ? draggingId === t.id
+                    ? 'grabbing'
+                    : 'grab'
+                  : 'pointer',
                 borderColor: style.border,
                 background: style.background,
               }}
