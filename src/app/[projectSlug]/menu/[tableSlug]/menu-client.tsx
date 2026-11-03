@@ -34,7 +34,6 @@ import {
   qtyByProduct,
   removeLine,
   toggleOptionSelection,
-  toggleQuickNoteText,
   uncategorizedProducts,
 } from '@/lib/menu-cart';
 import type { CartLine, Category, OrderItemOption, Product, ProductOptionChoice, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
@@ -77,10 +76,6 @@ import {
 /** Generic blur placeholder for product images — tiny 16×16 grey base64 */
 const BLUR_PLACEHOLDER =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMklEQVQ4T2NkYPj/n4EBBJgYKAQMFFiAKcBAUwsDUx0DxS5gYKA8DCh2AQNlYUBZCgDxpwgRg9RXOAAAAABJRU5ErkJggg==';
-
-
-/** UX-6: one-tap common item notes (drinks + food, Gulf phrasing). */
-const QUICK_NOTE_CHIPS = ['بدون سكر', 'بدون ثلج', 'ثلج على جنب', 'حار زيادة'];
 
 export function MenuClient({
   project,
@@ -326,11 +321,6 @@ export function MenuClient({
     },
     [products]
   );
-
-  /** UX-6: append/remove a quick-note phrase, keeping the 200-char cap. */
-  function toggleQuickNote(note: string) {
-    setItemNotes((prev) => toggleQuickNoteText(prev, note));
-  }
 
   /** Single-choice groups replace; multi groups append up to their max. */
   function toggleOption(group: ProductOptionGroup, choiceId: string) {
@@ -707,7 +697,6 @@ export function MenuClient({
           currency={currency}
           notes={itemNotes}
           onNotesChange={setItemNotes}
-          onToggleQuickNote={toggleQuickNote}
           onToggleOption={toggleOption}
           violation={pickerViolation}
           quantity={pickerQty}

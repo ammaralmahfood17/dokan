@@ -14,7 +14,6 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Menu,
   X,
   ChevronsUpDown,
 } from 'lucide-react';
@@ -60,15 +59,15 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 /**
- * Bottom nav (below 1024): the four destinations an owner flips between all
- * shift, plus «المزيد» which opens the drawer with the rest. Deliberately not
- * derived from NAV_GROUPS — the owner's first desktop entries include tables
- * and POS, while a phone needs products in one tap.
+ * Bottom nav (below 1024): the four operational screens an owner flips between
+ * all shift — home, POS, kitchen, tables. Deliberately not derived from
+ * NAV_GROUPS; the rest of the nav lives in the app bar's drawer (header menu).
  */
 const NAV_BAR: NavItem[] = [
   { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard },
-  { href: '/dashboard/orders', label: 'الطلبات', icon: ClipboardList },
-  { href: '/dashboard/products', label: 'المنتجات', icon: Package, roles: ['owner', 'manager'] },
+  { href: '/dashboard/pos', label: 'نقطة البيع', icon: Monitor },
+  { href: '/dashboard/kitchen', label: 'شاشة المطبخ', icon: ChefHat },
+  { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode, roles: ['owner', 'manager'] },
 ];
 
 const ROLE_LABEL: Record<StaffRole, string> = {
@@ -353,8 +352,8 @@ export function AppSidebar({
         </div>
       )}
 
-      {/* Bottom nav — below 1024. Never more than five slots: three
-          destinations plus «المزيد», which opens the drawer above. */}
+      {/* Bottom nav — below 1024. Four destinations; the rest open from the
+          app bar's drawer. */}
       <nav
         aria-label="التنقل السريع"
         className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md lg:hidden print:hidden"
@@ -382,17 +381,6 @@ export function AppSidebar({
               </li>
             );
           })}
-          <li className="flex-1">
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              aria-expanded={isOpen}
-              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:text-[var(--color-text)]"
-            >
-              <Menu className="h-[22px] w-[22px]" aria-hidden="true" />
-              <span>المزيد</span>
-            </button>
-          </li>
         </ul>
       </nav>
     </>

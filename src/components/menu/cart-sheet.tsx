@@ -101,7 +101,7 @@ export function CartSheet({
       </ul>
 
       <div className="mb-4">
-        <label htmlFor="order-notes" className="label">ملاحظة للطلب</label>
+        <label htmlFor="order-notes" className="label">ملاحظة</label>
         <input
           id="order-notes"
           className="input"

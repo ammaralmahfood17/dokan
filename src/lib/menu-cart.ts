@@ -169,25 +169,6 @@ export function uncategorizedProducts(products: ProductWithOptions[]): ProductWi
 }
 
 /**
- * Append/remove a quick-note phrase, keeping the 200-char cap.
- *
- * The removal path has to tidy the separators it leaves behind (`بدون سكر،` →
- * ``), which is exactly the sort of thing a test should pin rather than a
- * customer should discover.
- */
-export function toggleQuickNoteText(prev: string, note: string): string {
-  if (prev.includes(note)) {
-    return prev
-      .replace(note, '')
-      .replace(/،،+/g, '،')
-      .replace(/^[،\s]+/, '')
-      .replace(/[،\s]+$/, '');
-  }
-  const next = prev.trim() ? `${prev}، ${note}` : note;
-  return next.length <= 200 ? next : prev;
-}
-
-/**
  * Toggle a variety: a single-choice group replaces, a multi group appends up to
  * its bound (and a tap at the bound is ignored rather than dropping the choice).
  */

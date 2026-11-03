@@ -612,14 +612,6 @@ export function TablesClient({
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setConfirmDelete(t)}
-                      aria-label="حذف الطاولة"
-                    >
-                      <Trash2 className="h-3.5 w-3.5 text-[var(--color-danger)]" />
-                    </Button>
                     </>
                     )}
                   </div>
@@ -765,6 +757,20 @@ export function TablesClient({
               </Button>
               <Button type="button" variant="secondary" onClick={() => setEditTable(null)}>
                 إلغاء
+              </Button>
+            </div>
+            <div className="mt-3 border-t border-[var(--color-border)] pt-3">
+              <Button
+                type="button"
+                variant="danger"
+                block
+                onClick={() => {
+                  setConfirmDelete(editTable);
+                  setEditTable(null);
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+                حذف الطاولة
               </Button>
             </div>
           </form>

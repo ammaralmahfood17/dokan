@@ -17,7 +17,6 @@ import {
   qtyByProduct,
   removeLine,
   toggleOptionSelection,
-  toggleQuickNoteText,
   uncategorizedProducts,
 } from './menu-cart';
 import { availableChoices } from './product-options';
@@ -210,23 +209,6 @@ describe('option selection', () => {
     const two = toggleOptionSelection(toggleOptionSelection([], multi, 'c1'), multi, 'c2');
     expect(two).toEqual(['c1', 'c2']);
     expect(toggleOptionSelection(two, multi, 'c1')).toEqual(['c2']);
-  });
-});
-
-describe('quick notes', () => {
-  it('appends with the Arabic comma', () => {
-    expect(toggleQuickNoteText('', 'بدون سكر')).toBe('بدون سكر');
-    expect(toggleQuickNoteText('بدون سكر', 'بدون ثلج')).toBe('بدون سكر، بدون ثلج');
-  });
-
-  it('removes a phrase and tidies the separator it leaves behind', () => {
-    expect(toggleQuickNoteText('بدون سكر، بدون ثلج', 'بدون سكر')).toBe('بدون ثلج');
-    expect(toggleQuickNoteText('بدون ثلج، بدون سكر', 'بدون سكر')).toBe('بدون ثلج');
-  });
-
-  it('refuses to grow past 200 characters', () => {
-    const long = 'ا'.repeat(200);
-    expect(toggleQuickNoteText(long, 'حار زيادة')).toBe(long);
   });
 });
 

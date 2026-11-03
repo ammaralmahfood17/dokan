@@ -4,9 +4,6 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createSecureOrder } from '@/lib/order-pricing';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
-import { sendPushToProject } from '@/lib/push';
-import { sendTelegramAlert } from '@/lib/telegram';
-import { formatMoney } from '@/lib/utils';
 import type { OrderType, PublicOrderItemInput } from '@/lib/types';
 
 /**
@@ -181,6 +178,9 @@ export async function POST(request: NextRequest) {
       items: body.items,
       notes: body.notes,
       callerUserId: user.id,
+      // POS sales are completed on the spot — they must not reach the kitchen
+      // board, so the order is created already 'delivered'.
+      initialStatus: 'delivered',
       // Per-attempt id from the client: prevents a queued retry from creating a
       // second order. A deliberate double tap generates a new id, so it stays
       // two orders — the idempotency key protects RETRIES, not intent.
@@ -216,45 +216,23 @@ export async function POST(request: NextRequest) {
     // for one order — the cashier would think two tickets reached the kitchen.
     const replayed = result.order.replayed === true;
 
-    // Post-create side effects (audit, push, telegram) run AFTER the response
-    // is sent via after() — the POS staff sees the success toast immediately
-    // instead of waiting for external push/telegram HTTP calls. after() is
-    // guaranteed on Vercel (unlike fire-and-forget, which gets frozen).
-    // Security unchanged: the order was already created + validated above;
-    // these are notifications/logging only.
+    // Post-create audit runs AFTER the response is sent via after() — the POS
+    // staff sees the success toast immediately. The order is already delivered,
+    // so there is no kitchen push/telegram: a completed sale must not ring the
+    // board as «طلب جديد».
     if (!replayed) after(async () => {
-      await Promise.all([
-        // Phase 3: Audit log
-        (async () => {
-          try {
-            await supabase.from('order_audit_logs').insert({
-              order_id: orderId,
-              project_id: membership.project_id,
-              event: 'created',
-              new_status: orderStatus,
-              actor_user_id: user.id,
-              metadata: { type, item_count: body.items?.length || 0 },
-            });
-          } catch (auditErr) {
-            console.warn('[Audit] Failed to write order audit log', auditErr);
-          }
-        })(),
-
-        // Push notification to all staff
-        sendPushToProject(membership.project_id, {
-          title: '🔔 طلب جديد',
-          body: `طلب #${orderNumber} — ${formatMoney(totalAmount, currency)}`,
-          url: '/dashboard/kitchen',
-          tag: `order-${orderId}`,
-        }).catch(() => {}),
-
-        // Telegram alert — free, reliable (works app-closed).
-        sendTelegramAlert(membership.project_id, {
-          orderNumber,
-          totalText: formatMoney(totalAmount, currency),
-          context: type === 'drivethru' ? '🚗 سفري' : '🛒 كاشير',
-        }).catch(() => {}),
-      ]);
+      try {
+        await supabase.from('order_audit_logs').insert({
+          order_id: orderId,
+          project_id: membership.project_id,
+          event: 'created',
+          new_status: orderStatus,
+          actor_user_id: user.id,
+          metadata: { type, item_count: body.items?.length || 0 },
+        });
+      } catch (auditErr) {
+        console.warn('[Audit] Failed to write order audit log', auditErr);
+      }
     });
 
     return NextResponse.json({

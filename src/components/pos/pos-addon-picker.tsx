@@ -108,7 +108,7 @@ export function PosAddonPicker({
                           <span className="shrink-0 text-xs text-[var(--color-text-secondary)]">
                             {Number(choice.price) > 0
                               ? `+${formatMoney(Number(choice.price), currency)}`
-                              : 'بدون زيادة'}
+                              : null}
                           </span>
                         </button>
                       </li>

@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
-import type { OrderItemOption, OrderType, ProductOptionGroup, PublicOrderItemInput } from '@/lib/types';
+import type { OrderItemOption, OrderStatus, OrderType, ProductOptionGroup, PublicOrderItemInput } from '@/lib/types';
 import { validateOptionSelection, selectedChoices } from '@/lib/product-options';
 import { money, currencyDecimals } from '@/lib/utils';
 import { remainingStock } from '@/lib/product-stock';
@@ -67,9 +67,15 @@ export async function createSecureOrder(
      * index, so those are never constrained.
      */
     clientRequestId?: string | null;
+    /**
+     * Initial order status. POS sales are completed on the spot and pass
+     * 'delivered' (they must not reach the kitchen board); the public menu
+     * leaves it 'pending' so the kitchen picks it up.
+     */
+    initialStatus?: OrderStatus;
   }
 ): Promise<CreateOrderResult> {
-  const { projectId, currency, tableId, type, items, notes, callerUserId, clientRequestId } =
+  const { projectId, currency, tableId, type, items, notes, callerUserId, clientRequestId, initialStatus } =
     params;
   // Server-side rounding per the project's currency (BHD=3, SAR/AED/QAR=2…)
   const decimals = currencyDecimals(currency ?? 'BHD');
@@ -225,7 +231,7 @@ export async function createSecureOrder(
     p_project_id: projectId,
     p_table_id: tableId ?? undefined,
     p_type: type,
-    p_status: 'pending',
+    p_status: initialStatus ?? 'pending',
     p_total_amount: totalAmount,
     p_notes: orderNotes.trim() || undefined,
     p_order_number: 0,

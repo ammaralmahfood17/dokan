@@ -7,9 +7,6 @@ import { Sheet } from '@/components/menu/sheet';
 import { Button } from '@/components/ui/button';
 import type { ProductOptionGroup, ProductWithOptions } from '@/lib/types';
 
-/** UX-6: one-tap common item notes (drinks + food, Gulf phrasing). */
-const QUICK_NOTE_CHIPS = ['بدون سكر', 'بدون ثلج', 'ثلج على جنب', 'حار زيادة'];
-
 /**
  * The product picker: the varieties of each group, the one-tap note chips, the
  * free-text note, and the confirm button with its reason when it is disabled.
@@ -30,7 +27,6 @@ export function ProductPickerSheet({
   currency,
   notes,
   onNotesChange,
-  onToggleQuickNote,
   onToggleOption,
   violation,
   quantity,
@@ -46,7 +42,6 @@ export function ProductPickerSheet({
   currency: string;
   notes: string;
   onNotesChange: (value: string) => void;
-  onToggleQuickNote: (note: string) => void;
   onToggleOption: (group: ProductOptionGroup, choiceId: string) => void;
   violation: { message: string } | null;
   /** Units on this line. Ordering 3 teas used to mean tapping ＋ three times
@@ -125,9 +120,7 @@ export function ProductPickerSheet({
                               /* The `+` must live INSIDE the isolate: outside it,
                                  RTL renders the surcharge as «0.200 BHD+». */
                               <span dir="ltr">+{formatMoney(Number(choice.price), currency)}</span>
-                            ) : (
-                              'بدون زيادة'
-                            )}
+                            ) : null}
                           </span>
                         </button>
                       </li>
@@ -141,30 +134,8 @@ export function ProductPickerSheet({
       )}
       <div className="field">
         <label htmlFor="item-notes" className="label">
-          ملاحظة على الصنف
+          ملاحظة
         </label>
-        {/* UX-6: quick-note chips — most common Gulf requests, one tap each.
-            Toggle adds/removes the phrase from the notes text. */}
-        <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="ملاحظات سريعة">
-          {QUICK_NOTE_CHIPS.map((note) => {
-            const on = notes.includes(note);
-            return (
-              <button
-                key={note}
-                type="button"
-                onClick={() => onToggleQuickNote(note)}
-                aria-pressed={on}
-                className={`min-h-11 rounded-full border px-3.5 text-caption font-semibold transition-colors ${
-                  on
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
-                    : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
-                }`}
-              >
-                {note}
-              </button>
-            );
-          })}
-        </div>
         <input
           id="item-notes"
           className="input"
