@@ -439,7 +439,7 @@ export function TablesClient({
           type="button"
           onClick={() => setView('floor')}
           aria-pressed={view === 'floor'}
-          className={`flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
+          className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
             view === 'floor'
               ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
               : 'text-[var(--color-text-secondary)]'
@@ -452,7 +452,7 @@ export function TablesClient({
           type="button"
           onClick={() => setView('list')}
           aria-pressed={view === 'list'}
-          className={`flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
+          className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
             view === 'list'
               ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
               : 'text-[var(--color-text-secondary)]'

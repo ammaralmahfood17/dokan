@@ -192,7 +192,12 @@
    beats ALL layers in Tailwind v4 and killed margin utilities like mx-auto)
    ========================================================================== */
 @layer base {
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+    /* iOS: the default grey tap-highlight flash over a tapped element reads as
+       "fragmentation"/glitch on an iPhone, especially over a transition. */
+    -webkit-tap-highlight-color: transparent;
+  }
 
   /* Hide the browser's native search clear button (WebKit/Blink/Firefox show
      an unstyled "x" that sits on top of our custom clear button and crowds
@@ -227,6 +232,14 @@
     font-variant-numeric: tabular-nums;
     background: var(--color-bg);
     color: var(--color-text);
+  }
+
+  /* iOS: `touch-action: manipulation` drops the double-tap-to-zoom delay, so a
+     tap on a button/switch registers immediately instead of waiting to see
+     whether a second tap follows — this is the "touch error" on two adjacent
+     buttons (e.g. the table-layout / QR toggle). */
+  a, button, [role='button'], [role='switch'], [role='tab'], summary {
+    touch-action: manipulation;
   }
 
   /* Typography. Headings ask for the display role (--font-display), body and UI use

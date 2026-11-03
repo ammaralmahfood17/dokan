@@ -126,7 +126,7 @@ export function ProductCard({
   return (
     <div
       key={p.id}
-      className={`dashboard-card card overflow-hidden text-start transition-all active:scale-[0.98] ${
+      className={`dashboard-card card overflow-hidden text-start transition active:scale-[0.98] ${
         bulkMode && selected ? 'ring-2 ring-[var(--color-primary)]' : ''
       } ${sold ? 'opacity-60' : ''}`}
     >

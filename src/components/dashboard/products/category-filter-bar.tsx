@@ -58,7 +58,7 @@ export function CategoryFilterBar({
             type="button"
             onClick={() => onPickCat(null)}
             aria-pressed={!activeCat}
-            className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-all ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-colors ${
               !activeCat
                 ? 'bg-[var(--color-primary)] text-white'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]'
@@ -76,7 +76,7 @@ export function CategoryFilterBar({
           {categories.map((c) => (
             <div
               key={c.id}
-              className={`flex min-h-11 items-center gap-0.5 rounded-full py-1 pe-1 ps-3 text-xs font-bold transition-all ${
+              className={`flex min-h-11 items-center gap-0.5 rounded-full py-1 pe-1 ps-3 text-xs font-bold transition-colors ${
                 activeCat === c.id
                   ? 'bg-[var(--color-primary)] text-white'
                   : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'

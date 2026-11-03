@@ -217,7 +217,7 @@ export function AnalyticsClient({
                       chart rendered empty for every merchant (audit 2026-10-22). */}
                   <div className="flex w-full flex-1 items-end">
                     <div
-                      className="w-full rounded-t-[4px] bg-[var(--color-primary)] transition-all group-hover:opacity-80"
+                      className="w-full rounded-t-[4px] bg-[var(--color-primary)] transition-opacity group-hover:opacity-80"
                       style={{ height: `${Math.max((d.revenue / maxDayRevenue) * 100, d.revenue > 0 ? 4 : 2)}%` }}
                     />
                   </div>
@@ -247,7 +247,7 @@ export function AnalyticsClient({
                 {byHour.map((h) => (
                   <div key={h.label} className="group relative flex h-full flex-1 flex-col justify-end">
                     <div
-                      className={`w-full rounded-t-[4px] transition-all ${
+                      className={`w-full rounded-t-[4px] transition-colors ${
                         h.count === maxHourCount
                           ? 'bg-[var(--color-primary)]'
                           : 'bg-[var(--color-primary-tint)] group-hover:bg-[var(--color-primary)]'

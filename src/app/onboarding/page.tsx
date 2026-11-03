@@ -184,7 +184,7 @@ export default function OnboardingPage() {
 
               {/* Live store preview */}
               {name.trim().length >= 2 && (
-                <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] transition-all">
+                <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] transition-colors">
                   <StorePreviewHeader name={name} color={primaryColor} />
                   <div className="flex gap-1 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
                     <span className="rounded-full bg-[var(--color-primary-tint)] px-3 py-1 text-caption font-bold text-[var(--color-primary)]">الكل</span>
@@ -327,7 +327,7 @@ export default function OnboardingPage() {
                   ))}
                 </div>
                 <div
-                  className="mt-3 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-sm font-bold transition-all"
+                  className="mt-3 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-sm font-bold transition-colors"
                   style={{ background: previewBrand.fill, color: previewBrand.ink }}
                 >
                   معاينة: رأس القائمة
