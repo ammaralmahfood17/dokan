@@ -418,6 +418,17 @@
   .btn, .btn-sm, [class*="btn-sm"] { min-height: 44px; min-width: 44px; }
 }
 
+/* KDS fullscreen (UX-22): a wall-mounted kitchen screen must own the glass.
+   requestFullscreen() hides only the BROWSER chrome — the dashboard sidebar
+   (aside) and the 1200px content cap stay, so the board loses 240px and never
+   fills the glass. Both are lifted once the document is fullscreen. */
+:fullscreen aside {
+  display: none;
+}
+:fullscreen main {
+  max-width: none;
+}
+
 /* ==========================================================================
    Storefront CTA — colours are resolved from the TENANT's brand fill at render time
    (audit F-3: white-on-tenant-pink measured 1.92:1, axe SERIOUS). The component sets

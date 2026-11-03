@@ -328,7 +328,7 @@ export function KitchenClient({
 
         {/* FIX-A-006: إعلام قارئ الشاشة بوصول طلبات جديدة */}
         <div aria-live="polite" aria-atomic="true" className="sr-only">
-          {arabicNewOrders(pendingCount)}
+          {arabicNewOrders(newOrderCount)}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -336,7 +336,8 @@ export function KitchenClient({
             <button
               type="button"
               onClick={startAll}
-              className="flex min-h-11 items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+              disabled={!isOnline}
+              className="flex min-h-11 items-center gap-1.5 rounded-[7px] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
               بدء الكل ({pendingCount})
@@ -403,7 +404,7 @@ export function KitchenClient({
               ensureAudioReady();
               playChime();
             }}
-            className="min-h-[36px] rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
+            className="min-h-11 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
           >
             تفعيل الصوت
           </button>
