@@ -1,16 +1,15 @@
 'use client';
 
-import { Banknote, CreditCard, Wallet, X } from 'lucide-react';
+import { Banknote, Smartphone, X } from 'lucide-react';
 import { Money } from '@/components/ui/money';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from './types';
 
 const METHOD_ICONS: Record<PaymentMethod, typeof Banknote> = {
   cash: Banknote,
-  card: CreditCard,
-  wallet: Wallet,
+  benefitpay: Smartphone,
 };
 
-const METHODS: PaymentMethod[] = ['cash', 'card', 'wallet'];
+const METHODS: PaymentMethod[] = ['cash', 'benefitpay'];
 
 /**
  * The payment step: after «تأكيد الطلب» the cashier picks how the customer

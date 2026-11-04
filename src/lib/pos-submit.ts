@@ -15,8 +15,8 @@ export type PosSubmitPayload = {
   /** Dine-in only: the table this order belongs to (joins its live session). */
   tableId?: string | null;
   notes?: string;
-  /** How the cashier collected the money (recorded on the order's audit row). */
-  paymentMethod?: 'cash' | 'card' | 'wallet';
+  /** How the cashier collected the money (recorded on the order's payment_method). */
+  paymentMethod?: 'cash' | 'benefitpay';
   items: Array<{ productId: string; quantity: number; optionIds: string[] }>;
 };
 

@@ -12,11 +12,10 @@ export type PosLine = {
   addonLabels: string[];
 };
 
-/** How the cashier collected the money. Recorded on the order's audit row. */
-export type PaymentMethod = 'cash' | 'card' | 'wallet';
+/** How the cashier collected the money. Recorded on the order (payment_method). */
+export type PaymentMethod = 'cash' | 'benefitpay';
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cash: 'نقدي',
-  card: 'شبكة',
-  wallet: 'محفظة',
+  benefitpay: 'BenefitPay',
 };

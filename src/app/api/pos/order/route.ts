@@ -81,8 +81,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Payment method (optional — a cached PWA from before this shipped omits it).
-    let paymentMethod: 'cash' | 'card' | 'wallet' | null = null;
-    if (body.paymentMethod === 'cash' || body.paymentMethod === 'card' || body.paymentMethod === 'wallet') {
+    let paymentMethod: 'cash' | 'benefitpay' | null = null;
+    if (body.paymentMethod === 'cash' || body.paymentMethod === 'benefitpay') {
       paymentMethod = body.paymentMethod;
     }
 
@@ -240,6 +240,18 @@ export async function POST(request: NextRequest) {
         });
       } catch (auditErr) {
         console.warn('[Audit] Failed to write order audit log', auditErr);
+      }
+      if (paymentMethod) {
+        try {
+          // `payment_method` is a new column (orders_payment_method migration);
+          // cast until database.types.ts is regenerated.
+          await (supabase as any)
+            .from('orders')
+            .update({ payment_method: paymentMethod })
+            .eq('id', orderId);
+        } catch (err) {
+          console.warn('[POS] Failed to record payment method', err);
+        }
       }
     });
 
