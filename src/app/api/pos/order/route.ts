@@ -243,9 +243,7 @@ export async function POST(request: NextRequest) {
       }
       if (paymentMethod) {
         try {
-          // `payment_method` is a new column (orders_payment_method migration);
-          // cast until database.types.ts is regenerated.
-          await (supabase as any)
+          await supabase
             .from('orders')
             .update({ payment_method: paymentMethod })
             .eq('id', orderId);

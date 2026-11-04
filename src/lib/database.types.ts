@@ -381,6 +381,7 @@ export type Database = {
           type: Database["public"]["Enums"]["order_type"]
           session_id: string | null
           paid_at: string | null
+          payment_method: string | null
         }
         Insert: {
           client_request_id?: string | null
@@ -396,6 +397,7 @@ export type Database = {
           type?: Database["public"]["Enums"]["order_type"]
           session_id?: string | null
           paid_at?: string | null
+          payment_method?: string | null
         }
         Update: {
           client_request_id?: string | null
@@ -411,6 +413,7 @@ export type Database = {
           type?: Database["public"]["Enums"]["order_type"]
           session_id?: string | null
           paid_at?: string | null
+          payment_method?: string | null
         }
         Relationships: [
           {
