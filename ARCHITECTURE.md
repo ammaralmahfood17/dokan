@@ -66,7 +66,7 @@ src/
 
 **القاعدة بعد الموجة 4:** كل **قاعدة** تعيش في `lib/` كدالة نقية مختبَرة، وكل **عرض** في `components/`. لا قاعدة داخل مكوّن عميل. أكبر ملف عميل اليوم ~666 سطرًا (كان 1048).
 
-## الـAPI Routes <!-- routes: 29 -->
+## الـAPI Routes <!-- routes: 30 -->
 
 <!-- الجدول محروس آليًا: scripts/check-architecture-doc.mjs -->
 
@@ -81,6 +81,7 @@ src/
 | `/api/public/order-status` | حالة طلب برقمه (uuid + انتماء) | ✅ |
 | `/api/public/waiter` | «طلب موظف» (المنطق في lib/service-request) | ✅ |
 | `/api/public/bill` | «طلب فاتورة» (المنطق في lib/service-request) | ✅ |
+| `/api/public/service-request-status` | حالة طلب الخدمة (استعلام الزبون بالـ uuid حتى يُحل) | |
 | `/api/pos/order` | طلب من الـPOS | ✅ |
 | `/api/pos/cancel` | إلغاء طلب (الطريق الوحيد للإلغاء) | |
 | `/api/staff/notification-prefs` | تفضيلات إشعارات الموظف | |

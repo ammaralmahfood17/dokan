@@ -130,6 +130,16 @@ export function MenuClient({
   const queuedCartRef = useRef<CartLine[] | null>(null);
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const lastAddedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Service-request status polling: after «طلب موظف / طلب فاتورة» the menu asks
+  // the server every few seconds whether the staff resolved it, so the customer
+  // sees «الموظف قادم» instead of waiting blind.
+  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
+  }, []);
   // بحث في المنتجات (فقط للمنيو الكبير — 12+ منتج)
   const [menuQuery, setMenuQuery] = useState('');
   // تبديل لغة العرض: عربي / English (يستخدم name_en عندما متاح)
@@ -529,6 +539,30 @@ export function MenuClient({
     }
   }
 
+  /** Poll the request status until the staff resolves it or ~2 minutes pass. */
+  function pollServiceRequest(id: string, kind: 'waiter' | 'bill') {
+    const deadline = Date.now() + 2 * 60 * 1000;
+    const tick = async () => {
+      if (Date.now() > deadline) return;
+      try {
+        const res = await fetch(
+          `/api/public/service-request-status?projectSlug=${encodeURIComponent(project.slug)}&id=${encodeURIComponent(id)}`
+        );
+        if (res.ok) {
+          const data = (await res.json().catch(() => null)) as { resolved?: boolean } | null;
+          if (data?.resolved) {
+            toast.success(kind === 'waiter' ? 'الموظف قادم' : 'الفاتورة قادمة');
+            return;
+          }
+        }
+      } catch {
+        // network error — try again next tick
+      }
+      pollTimerRef.current = setTimeout(tick, 5000);
+    };
+    pollTimerRef.current = setTimeout(tick, 5000);
+  }
+
   async function callService(kind: 'waiter' | 'bill') {
     setBusyAction(kind);
     try {
@@ -541,15 +575,20 @@ export function MenuClient({
           tableToken,
         }),
       });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        id?: string;
+        error?: string;
+      } | null;
       if (!res.ok) {
         // Surface the server's reason (rate limited / stale QR / unknown table)
         // instead of a generic failure — the customer needs to know whether to
         // wait or to rescan, and a bare «تعذّر إرسال الطلب» tells them neither.
-        const data = (await res.json().catch(() => null)) as { error?: string } | null;
         toast.error(data?.error || 'تعذّر إرسال الطلب');
         return;
       }
       toast.success(kind === 'waiter' ? 'تم استدعاء الموظف' : 'تم طلب الفاتورة');
+      if (data?.id) pollServiceRequest(data.id, kind);
     } catch {
       toast.error('تعذّر الاتصال');
     } finally {
