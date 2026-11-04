@@ -60,3 +60,4 @@
 20261029120000_close_session_unpaid_guard.sql 2026-10-29
 20261029121000_clear_bill_on_new_order.sql 2026-10-29
 20261104000735_pos_delivered_items_ready.sql 2026-11-04
+20261104204001_orders_payment_method.sql 2026-11-04
