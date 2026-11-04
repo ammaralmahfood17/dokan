@@ -32,9 +32,10 @@ import { CartPanel } from '@/components/pos/cart-panel';
 import { PosProductGrid } from '@/components/pos/pos-product-grid';
 import { PosMobileCart } from '@/components/pos/pos-mobile-cart';
 import { PosOrderConfirmed } from '@/components/pos/pos-order-confirmed';
+import { PosPaymentSheet } from '@/components/pos/pos-payment-sheet';
 
 import { ProductCard } from '@/components/pos/product-card';
-import type { PosLine } from '@/components/pos/types';
+import type { PaymentMethod, PosLine } from '@/components/pos/types';
 import { toast } from 'sonner';
 import { isSoldOut } from '@/lib/product-stock';
 import { postPosOrder } from '@/lib/pos-submit';
@@ -58,12 +59,6 @@ import {
 } from '@/lib/pos-cart';
 
 
-const ORDER_TYPES: [OrderType, string][] = [
-  ['walkin', 'سفري'],
-  ['drivethru', 'سيارة'],
-  ['dinein', 'طاولة'],
-];
-
 export function PosClient({
   projectId,
   currency,
@@ -85,7 +80,7 @@ export function PosClient({
   /** table_board(): which tables are busy and for how much. */
   initialBoard?: TableBoardRow[];
 }) {
-  const [type, setType] = useState<OrderType>('walkin');
+  const [type, setType] = useState<OrderType>('drivethru');
   const [tableId, setTableId] = useState<string | null>(null);
   const [board, setBoard] = useState<TableBoardRow[]>(initialBoard);
 
@@ -104,6 +99,9 @@ export function PosClient({
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
+  // Payment step: «تأكيد الطلب» opens the method sheet; the method is chosen
+  // there and only then is the order sent.
+  const [paymentOpen, setPaymentOpen] = useState(false);
   // Last successful order — drives the "وصل المطبخ" confirmation banner.
   const [lastConfirmed, setLastConfirmed] = useState<{
     orderNumber: number;
@@ -386,11 +384,7 @@ export function PosClient({
     return () => window.clearInterval(timer);
   }, [pending, flushQueue]);
 
-  async function submit() {
-    if (!lines.length) {
-      toast.error('السلة فارغة');
-      return;
-    }
+  async function submit(method: PaymentMethod) {
     setSubmitting(true);
     // One id per sale ATTEMPT: a retry reuses it (idempotent), a new sale gets
     // a new one. Generated before the request so a lost response is still
@@ -404,6 +398,7 @@ export function PosClient({
       type,
       tableId: type === 'dinein' ? tableId : null,
       notes: notes.trim() || undefined,
+      paymentMethod: method,
       items: lines.map((l) => ({
         productId: l.productId,
         quantity: l.quantity,
@@ -419,6 +414,7 @@ export function PosClient({
         setLines([]);
         setNotes('');
         setCartOpen(false);
+        setPaymentOpen(false);
         return;
       }
 
@@ -433,6 +429,7 @@ export function PosClient({
           setLines([]);
           setNotes('');
           setCartOpen(false);
+          setPaymentOpen(false);
           return;
         }
         console.error('[POS] Order creation failed', { error: result.error, type, itemCount: lines.length });
@@ -446,6 +443,7 @@ export function PosClient({
       setLines([]);
       setNotes('');
       setCartOpen(false);
+      setPaymentOpen(false);
       // Confirmation state — shows "الطلب وصل المطبخ" banner + allows
       // repeat-last-order to restore the exact same cart in one tap.
       setLastConfirmed({ orderNumber: result.order.orderNumber, totalAmount: result.order.totalAmount });
@@ -478,7 +476,13 @@ export function PosClient({
     onSetQuantity: setQty,
     onAddQuantity: (key, n) => updateQty(key, n),
     onRemove: (key) => setLines((prev) => prev.filter((x) => x.key !== key)),
-    onSubmit: submit,
+    onSubmit: () => {
+      if (!lines.length) {
+        toast.error('السلة فارغة');
+        return;
+      }
+      setPaymentOpen(true);
+    },
     submitting,
   };
 
@@ -632,6 +636,16 @@ export function PosClient({
           onToggleOption={toggleOption}
           onConfirm={confirmOptions}
           onClose={() => setPicker(null)}
+        />
+      )}
+
+      {/* ── Payment-method step (before the order is sent) ────────────── */}
+      {paymentOpen && (
+        <PosPaymentSheet
+          total={total}
+          currency={currency}
+          onSelect={(method) => void submit(method)}
+          onClose={() => setPaymentOpen(false)}
         />
       )}
     </div>

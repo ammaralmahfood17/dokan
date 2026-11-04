@@ -28,6 +28,8 @@ export type PosQueuePayload = {
   /** Dine-in only. Stored as an id, never a price — the server prices the sale. */
   tableId?: string | null;
   notes?: string;
+  /** How the cashier collected the money (recorded on the order's audit row). */
+  paymentMethod?: 'cash' | 'card' | 'wallet';
   items: Array<{ productId: string; quantity: number; optionIds: string[] }>;
 };
 

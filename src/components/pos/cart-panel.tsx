@@ -14,7 +14,6 @@ import { Segmented } from '@/components/ui/segmented';
 import type { PosLine } from './types';
 
 const ORDER_TYPE_OPTIONS: { value: OrderType; label: string }[] = [
-  { value: 'walkin', label: 'سفري' },
   { value: 'drivethru', label: 'سيارة' },
   { value: 'dinein', label: 'طاولة' },
 ];

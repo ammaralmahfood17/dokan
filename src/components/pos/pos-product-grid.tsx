@@ -7,9 +7,8 @@ import { FilterPill } from '@/components/ui/filter-pill';
 import type { OrderType, Product, ProductWithOptions } from '@/lib/types';
 
 const ORDER_TYPES: [OrderType, string][] = [
-  ['dinein', 'طاولة'],
-  ['walkin', 'سفري'],
   ['drivethru', 'سيارة'],
+  ['dinein', 'طاولة'],
 ];
 
 /**

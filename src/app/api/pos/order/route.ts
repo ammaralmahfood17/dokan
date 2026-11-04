@@ -49,6 +49,8 @@ export async function POST(request: NextRequest) {
       clientRequestId?: string;
       /** Optional table: a dine-in order joins that table's live session. */
       tableId?: string;
+      /** Optional: how the cashier collected the money. */
+      paymentMethod?: string;
     };
 
     // Wave 3: the offline queue retries with the SAME id, and the RPC is
@@ -65,7 +67,7 @@ export async function POST(request: NextRequest) {
     let type: OrderType =
       body.type === 'drivethru' || body.type === 'walkin' || body.type === 'dinein'
         ? body.type
-        : 'walkin';
+        : 'drivethru';
 
     // A table makes this a dine-in order by definition; accepting «walkin + table»
     // would put an order on a table that the floor plan never opens a session for.
@@ -76,6 +78,12 @@ export async function POST(request: NextRequest) {
       }
       tableId = body.tableId;
       type = 'dinein';
+    }
+
+    // Payment method (optional — a cached PWA from before this shipped omits it).
+    let paymentMethod: 'cash' | 'card' | 'wallet' | null = null;
+    if (body.paymentMethod === 'cash' || body.paymentMethod === 'card' || body.paymentMethod === 'wallet') {
+      paymentMethod = body.paymentMethod;
     }
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -228,7 +236,7 @@ export async function POST(request: NextRequest) {
           event: 'created',
           new_status: orderStatus,
           actor_user_id: user.id,
-          metadata: { type, item_count: body.items?.length || 0 },
+          metadata: { type, item_count: body.items?.length || 0, payment_method: paymentMethod },
         });
       } catch (auditErr) {
         console.warn('[Audit] Failed to write order audit log', auditErr);
