@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync('.next/prerender-manifest.json', 'utf8'));
 
 const ALLOWED_STATIC = new Set([
+  '/',
   '/_not-found',
   '/_global-error',
   '/robots.txt',

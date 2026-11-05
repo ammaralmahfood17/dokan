@@ -13,7 +13,6 @@ const STORE_PATH = /^\/[^/]+\/?$/;
 
 /** Pages that must render per request for the nonce (they carry `dynamic = 'force-dynamic'`). */
 const DYNAMIC_EXACT = new Set([
-  '/',
   '/login',
   '/register',
   '/reset-password',
