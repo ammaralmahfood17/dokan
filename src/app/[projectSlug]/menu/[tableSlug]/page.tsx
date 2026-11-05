@@ -160,23 +160,15 @@ export default async function PublicMenuPage({
   params: Promise<{ projectSlug: string; tableSlug: string }>;
 }) {
   const { projectSlug, tableSlug } = await params;
-  // anon client (no user cookies) → RLS anon role → public menu data,
-  // so signed-in users see other restaurants' menus too
-  const supabase = createAnonClient();
 
   const project = await getCachedProject(projectSlug);
   // Rendered, not `notFound()`: the designed "unavailable" state is more useful than the generic
   // 404. See src/components/menu/unavailable.tsx.
   if (!project) return <Unavailable kind="store" />;
 
-  // Resolve active table inside project
-  const { data: table } = await supabase
-    .from('tables')
-    .select('id, number, slug, is_active, project_id')
-    .eq('project_id', project.id)
-    .eq('slug', tableSlug)
-    .eq('is_active', true)
-    .maybeSingle();
+  // Resolve active table inside project — cached (same helper generateMetadata uses),
+  // so a cold render does not add an extra PostgREST round trip per scan.
+  const table = await getMenuTable(project.id, tableSlug);
 
   if (!table) return <Unavailable kind="table" />;
 

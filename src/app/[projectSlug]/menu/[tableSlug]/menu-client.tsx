@@ -49,7 +49,12 @@ import dynamic from 'next/dynamic';
 const CartSheet = dynamic(() => import('@/components/menu/cart-sheet').then((m) => m.CartSheet), {
   ssr: false,
 });
-import { OrderSuccessState } from '@/components/menu/order-success-state';
+// FIX-P-001 (continued): the order-done screen only exists after a successful order,
+// so it is lazy-loaded too — it has no place in the customer's first byte budget.
+const OrderSuccessState = dynamic(
+  () => import('@/components/menu/order-success-state').then((m) => m.OrderSuccessState),
+  { ssr: false }
+);
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { MenuHeader } from '@/components/menu/menu-header';
 import { MenuCategoryPills } from '@/components/menu/menu-category-pills';
