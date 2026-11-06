@@ -42,6 +42,13 @@ export const STAGE_COLUMNS: [OrderStatus, string][] = [
   ['ready', 'جاهز للتسليم'],
 ];
 
+/** Short forms for the mobile stage tabs: the full label wraps a 390px bar. */
+export const STAGE_TAB_LABELS: Record<string, string> = {
+  pending: 'جديد',
+  preparing: 'تحضير',
+  ready: 'جاهز',
+};
+
 // Sort: new → preparing → ready; oldest first within each stage.
 export const STAGE_RANK: Record<OrderStatus, number> = {
   pending: 0,

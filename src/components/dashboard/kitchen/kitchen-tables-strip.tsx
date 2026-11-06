@@ -84,7 +84,7 @@ export function KitchenTablesStrip({
       <span className="text-caption text-[var(--color-text-secondary)]">
         {busy.length} مشغولة · {formatMoney(total, currency)}
       </span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
         {busy.map((r) => {
           const active = selected === r.table_id;
           return (
@@ -93,7 +93,7 @@ export function KitchenTablesStrip({
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(active ? null : r.table_id)}
-              className={`flex min-h-11 items-center gap-2 rounded-full border px-2.5 text-caption font-bold ${
+              className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-2.5 text-caption font-bold ${
                 active
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                   : r.bill_requested_at

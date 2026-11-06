@@ -124,13 +124,13 @@ export function KitchenTicket({
         </p>
       </div>
 
-      {/* Timing badge — the timer pill above already turns amber/red; the badge adds the
-          word «متأخر» only once the ticket is actually overdue, so the card does not carry
-          the same number twice before that. */}
+      {/* Timing badge — the timer pill above already turns amber/red and carries the
+          minutes, so this adds only the word «متأخر»; repeating the number here made
+          every late ticket read «18 د» twice on one card. */}
       {overdue ? (
         <span className="mb-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-caption font-bold text-[var(--color-danger)]">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-          متأخر — <Num>{mins}</Num> د
+          متأخر
         </span>
       ) : null}
 
