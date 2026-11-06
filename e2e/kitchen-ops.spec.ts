@@ -385,6 +385,64 @@ test('kitchen board: ticket listed in the جديد column with both product line
 });
 
 /* ====================================================================== *
+ * 2b) BOARD TRACK — the three stages are one horizontal, swipeable row.
+ *     Regression net for the 2026-11 change: the phone used to mount ONE
+ *     column behind tabs (no gesture), and at 1024 the clipped third column
+ *     carried no affordance. Asserts the layout contract, not a gesture
+ *     (Playwright has no touch drag), so it runs on every engine.
+ * ====================================================================== */
+test('kitchen board: one horizontal stage track, and scrolling it syncs the tab', async ({
+  page,
+}) => {
+  await openKitchen(page);
+
+  const board = page.getByRole('region', { name: 'تذاكر المطبخ' });
+  await expect(board).toBeVisible();
+
+  const geom = await board.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const cols = [...el.querySelectorAll('section[data-stage]')];
+    return {
+      overflowX: cs.overflowX,
+      snap: cs.scrollSnapType,
+      dir: cs.direction,
+      clientW: el.clientWidth,
+      scrollW: el.scrollWidth,
+      colWidths: cols.map((c) => Math.round(c.getBoundingClientRect().width)),
+      rows: new Set(cols.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+    };
+  });
+
+  expect(geom.dir, 'the board must stay a RTL track').toBe('rtl');
+  expect(geom.overflowX, 'the board is the horizontal scroller').toBe('auto');
+  expect(geom.snap, 'a swipe must settle on a stage').toContain('x');
+  expect(
+    geom.scrollW,
+    'three phone-width stages must overflow the viewport'
+  ).toBeGreaterThan(geom.clientW + 100);
+  expect(geom.rows, 'the stages sit on ONE row — not stacked').toBe(1);
+  expect(geom.colWidths.length, 'all three stages are rendered').toBe(3);
+  for (const w of geom.colWidths) {
+    // min-w-full minus the board's 20px gutters.
+    expect(w).toBeGreaterThanOrEqual(geom.clientW - 48);
+  }
+
+  const stages = page.getByRole('navigation', { name: 'مراحل الطلبات' });
+  await expect(stages.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
+
+  // Jump to the far end of the track: the tab must follow the scroll position.
+  const moved = await board.evaluate((el) => {
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    el.scrollLeft = (rtl ? -1 : 1) * el.scrollWidth;
+    return el.scrollLeft;
+  });
+  expect(Math.abs(moved), 'the track must actually scroll').toBeGreaterThan(100);
+  await expect(stages.getByRole('button').last()).toHaveAttribute('aria-pressed', 'true', {
+    timeout: 5_000,
+  });
+});
+
+/* ====================================================================== *
  * 3) START — "بدء التحضير" moves order AND both items to preparing
  * ====================================================================== */
 test('بدء التحضير: click the real button → orders + BOTH order_items are preparing', async ({

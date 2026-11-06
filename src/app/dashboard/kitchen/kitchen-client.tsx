@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import {
   Bell,
+  BellRing,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -357,48 +358,50 @@ export function KitchenClient({
       }}
     >
       {/* Header — Scan Grid: title + tabs + actions */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 lg:px-6 lg:py-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-display text-body font-bold text-[var(--color-text)]">
-            {/* On a phone the store name is the first thing that can go: the board is
-                already that store's kitchen. Keeps the heading one line. */}
-            <span className="hidden sm:inline">{projectName} — </span>شاشة المطبخ
+      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 lg:px-5 lg:py-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 lg:flex-col lg:items-start lg:gap-0.5">
+          <h1 className="min-w-0 truncate font-display text-body font-bold text-[var(--color-text)]">
+            {projectName} — شاشة المطبخ
           </h1>
-          <span
-            role="status"
-            aria-live="polite"
-            className={`flex items-center gap-1.5 text-caption font-semibold ${
-              isOnline ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-danger)]'
-            }`}
-          >
+          {/* Meta stacked UNDER the title: side by side the three blocks made the
+              1200px toolbar wrap onto a second row (measured 133px tall). */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span
-              className={`h-[7px] w-[7px] rounded-full ${
-                isOnline ? 'bg-[var(--color-success)]' : 'bg-[var(--color-danger)]'
+              role="status"
+              aria-live="polite"
+              className={`flex items-center gap-1.5 text-caption font-semibold ${
+                isOnline ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-danger)]'
               }`}
-              aria-hidden="true"
-            />
-            {isOnline ? 'متصل مباشر' : 'غير متصل — الطلبات ما توصل'}
-          </span>
-          {lastSync !== null && (
-            <span className="hidden text-caption text-[var(--color-text-muted)] sm:inline">
-              آخر تحديث{' '}
-              <span dir="ltr" className="font-mono tabular-nums">
-                {new Date(lastSync).toLocaleTimeString('en-GB', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: false,
-                  // Deterministic across hydration: the server renders in UTC, the
-                  // merchant's browser in +03, and without a pinned zone the two HH:MM
-                  // strings never match (React #418). Pin to the same zone the analytics
-                  // and dashboard clocks already use.
-                  timeZone: 'Asia/Bahrain',
-                })}
-              </span>
+            >
+              <span
+                className={`h-[7px] w-[7px] rounded-full ${
+                  isOnline ? 'bg-[var(--color-success)]' : 'bg-[var(--color-danger)]'
+                }`}
+                aria-hidden="true"
+              />
+              {isOnline ? 'متصل مباشر' : 'غير متصل — الطلبات ما توصل'}
             </span>
-          )}
+            {lastSync !== null && (
+              <span className="hidden text-caption text-[var(--color-text-muted)] sm:inline">
+                آخر تحديث{' '}
+                <span dir="ltr" className="font-mono tabular-nums">
+                  {new Date(lastSync).toLocaleTimeString('en-GB', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                    // Deterministic across hydration: the server renders in UTC, the
+                    // merchant's browser in +03, and without a pinned zone the two HH:MM
+                    // strings never match (React #418). Pin to the same zone the analytics
+                    // and dashboard clocks already use.
+                    timeZone: 'Asia/Bahrain',
+                  })}
+                </span>
+              </span>
+            )}
+          </div>
         </div>
 
-        <nav className="flex items-center gap-5 text-label" aria-label="تصنيف الطلبات">
+        <nav className="flex items-center gap-4 text-label" aria-label="تصنيف الطلبات">
           {(['all', 'dinein', 'drivethru', 'walkin'] as const).map((t) => (
             <button
               key={t}
@@ -427,7 +430,7 @@ export function KitchenClient({
           {arabicNewOrders(newOrderCount)}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {pendingCount > 0 && (
             <button
               type="button"
@@ -441,7 +444,7 @@ export function KitchenClient({
           )}
           {/* UX-U15: مؤشر الذروة الحي — مخفي على الهاتف لأن شريط المراحل يعرض العدد نفسه */}
           <span className="hidden items-center gap-1.5 rounded-[7px] bg-[var(--color-primary-tint)] px-3 py-1.5 text-caption font-bold tabular-nums text-[var(--color-primary)] sm:flex" aria-live="polite">
-            قيد التحضير: {preparingCount}
+            تحضير: {preparingCount}
           </span>
           <span className="whitespace-nowrap font-mono text-body tabular-nums text-[var(--color-text-muted)]" dir="ltr">
             {time ?? '--:--'}
@@ -483,8 +486,7 @@ export function KitchenClient({
             aria-label="اختبار الصوت"
             className="flex min-h-11 min-w-11 items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
           >
-            <Volume2 className="h-4 w-4" aria-hidden="true" />
-            <span className="ms-1 hidden sm:inline">اختبار</span>
+            <BellRing className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </header>
