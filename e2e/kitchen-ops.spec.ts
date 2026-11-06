@@ -60,7 +60,7 @@ test.describe.configure({ mode: 'serial' });
  * ------------------------------------------------------------------ */
 const BTN_START = 'بدء التحضير'; // kitchen-ticket.tsx — pending stage
 const BTN_READY = 'جاهز للتسليم'; // kitchen-ticket.tsx — preparing stage
-const BTN_DELIVER = 'تم التسليم ✓'; // kitchen-ticket.tsx — ready stage
+const BTN_DELIVER = 'تم التسليم'; // kitchen-ticket.tsx — ready stage
 const COL_NEW = 'جديد'; // kitchen-tickets.ts STAGE_COLUMNS[pending]
 const COL_PREPARING = 'قيد التحضير'; // kitchen-tickets.ts STAGE_COLUMNS[preparing]
 const COL_READY = 'جاهز للتسليم'; // kitchen-tickets.ts STAGE_COLUMNS[ready]
