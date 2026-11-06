@@ -80,6 +80,17 @@ export function KitchenTicket({
     2,
     '0'
   );
+  // When the order was placed — the elapsed pill says «how late», this says
+  // «since when», which is what a shift handover needs. Pinned to the shop's zone
+  // so the server HTML and the browser render the same string (React #418).
+  const placedAt = Number.isFinite(createdMs)
+    ? new Date(createdMs).toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Bahrain',
+      })
+    : null;
 
   return (
     /* AR-4: اسم وصفي للتذكرة لقارئ الشاشة (رقم الطلب + التأخر) */
@@ -98,11 +109,21 @@ export function KitchenTicket({
           >
             #<Num>{String(order.order_number).padStart(3, '0')}</Num>
           </p>
-          <p className="mt-0.5 text-h3 font-semibold text-[var(--color-text-secondary)]">
-            {typeLabel}{' '}
-            <span className="font-mono tabular-nums" dir="ltr">
-              {labelNumber}
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-h3 font-semibold text-[var(--color-text-secondary)]">
+            <span>
+              {typeLabel}{' '}
+              <span className="font-mono tabular-nums" dir="ltr">
+                {labelNumber}
+              </span>
             </span>
+            {placedAt && (
+              <span
+                className="text-caption font-normal tabular-nums text-[var(--color-text-tertiary)]"
+                title="وقت الطلب"
+              >
+                · {placedAt}
+              </span>
+            )}
           </p>
         </div>
         <p
