@@ -22,6 +22,7 @@ const ALLOW = {
   // ── public (no session) ─────────────────────────────────────────────────────
   'api/public/order': 'table scan token required; per-(project,IP) + per-IP limits, tighter tokenless budget in the rollout window',
   'api/public/order-status': 'order uuid + tenant join; per-IP limit; returns status only',
+  'api/public/service-request-status': 'unforgeable request uuid (handed only to the caller) + project slug join + is_active; read-only boolean, no writes and no PII',
   'api/auth/signup': 'unauthenticated by design; Turnstile (fail-closed in prod) + 3/min per email + 10/h per IP',
   'api/vitals': 'unauthenticated by design; 60/min per IP, clamped value',
   'api/telegram/webhook': 'x-telegram-bot-api-secret-token header + per-chat limit',
