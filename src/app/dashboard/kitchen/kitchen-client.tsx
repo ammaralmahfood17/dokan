@@ -408,14 +408,14 @@ export function KitchenClient({
               type="button"
               onClick={() => setTab(t)}
               aria-pressed={tab === t}
-              className={`relative min-h-11 whitespace-nowrap font-semibold transition-colors ${
+              className={`relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold transition-colors ${
                 tab === t
                   ? 'text-[var(--color-text)]'
                   : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
               }`}
             >
               {TAB_LABELS[t]}
-              <span dir="ltr" className="ms-1.5 inline-block whitespace-nowrap font-mono text-caption tabular-nums opacity-70">
+              <span className="inline-block whitespace-nowrap font-mono text-caption tabular-nums opacity-70">
                 · {countByTab[t]}
               </span>
               {tab === t && (
@@ -577,12 +577,12 @@ export function KitchenClient({
             type="button"
             onClick={() => goToStage(s)}
             aria-pressed={stage === s}
-            className={`relative min-h-[48px] flex-1 whitespace-nowrap text-label font-bold transition-colors ${
+            className={`relative flex min-h-[48px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap text-label font-bold transition-colors ${
               stage === s ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'
             }`}
           >
             {STAGE_TAB_LABELS[s] ?? s}
-            <span dir="ltr" className="ms-1 inline-block font-mono text-caption tabular-nums opacity-70">
+            <span className="inline-block font-mono text-caption tabular-nums opacity-70">
               · {String((stageBuckets.get(s) ?? []).length).padStart(2, '0')}
             </span>
             {stage === s && (
