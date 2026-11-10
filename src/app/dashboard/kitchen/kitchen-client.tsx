@@ -252,7 +252,15 @@ export function KitchenClient({
   // differ from the server HTML — by which point hydration is already done.
   useEffect(() => {
     const tick = () => {
-      setTime(new Date().toLocaleTimeString('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit' }));
+      setTime(
+        new Date().toLocaleTimeString('ar-SA-u-nu-latn', {
+          hour: '2-digit',
+          minute: '2-digit',
+          // Pin to the same zone the «آخر تحديث» label and ticket times use, so the
+          // header clock can't disagree with them on a device set to another zone.
+          timeZone: 'Asia/Bahrain',
+        })
+      );
       setNow(Date.now());
     };
     tick();

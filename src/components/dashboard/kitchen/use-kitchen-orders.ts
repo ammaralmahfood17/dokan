@@ -78,10 +78,15 @@ export function useKitchenOrders({
       // Merge instead of wholesale replace: a ticket inserted via realtime
       // between this snapshot and its commit must not vanish from the board
       // just because the poll response arrived without it.
+      // Snapshot the refs BEFORE the updater runs (it reads them at render time),
+      // then clear — a poll snapshot taken before a realtime INSERT committed must
+      // not drop that ticket.
+      const added = new Set(realtimeAddedRef.current);
+      const touched = new Set(realtimeTouchedRef.current);
       setOrders((prev) => {
         const byId = new Map(rows.map((o) => [o.id, o]));
         for (const o of prev) {
-          if (realtimeAddedRef.current.has(o.id) && !byId.has(o.id)) {
+          if (added.has(o.id) && !byId.has(o.id)) {
             byId.set(o.id, o);
           }
           // A realtime UPDATE may have landed after this snapshot was taken —
@@ -89,7 +94,7 @@ export function useKitchenOrders({
           const snap = byId.get(o.id);
           if (
             snap &&
-            realtimeTouchedRef.current.has(o.id) &&
+            touched.has(o.id) &&
             (o.updated_at ?? '') >= (snap.updated_at ?? '')
           ) {
             byId.set(o.id, o);

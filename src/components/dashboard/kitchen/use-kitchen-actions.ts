@@ -5,7 +5,7 @@
 // All status changes go through the transactional advance_order_status RPC
 // with the screen's expected state (KDS state-transition rule).
 
-import { Dispatch, SetStateAction, useCallback } from 'react';
+import { Dispatch, SetStateAction, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { OrderItemStatus, OrderStatus } from '@/lib/types';
 import type { OrderRow } from '@/lib/kitchen-tickets';
@@ -20,6 +20,11 @@ export function useKitchenActions({
   setOrders: Dispatch<SetStateAction<OrderRow[]>>;
   fullRefresh: () => Promise<void>;
 }) {
+  // A double tap during the RPC round-trip sends the same p_expected_status
+  // twice; the second call is rejected as STALE_STATUS and fires a false
+  // «تم تحديث حالة هذا الطلب من جهاز آخر». Gate per action while in flight.
+  const busyRef = useRef(false);
+
   // Advance a WHOLE order: every line → toItem, order → toOrder status.
   // Uses the transactional advance_order_status RPC — status-checked
   // (a stale screen can't revive a cancelled order) and atomic
@@ -31,34 +36,40 @@ export function useKitchenActions({
       // moved on (cancelled/advanced elsewhere), the RPC rejects it.
       const current = orders.find((o) => o.id === orderId)?.status;
       if (!current) return; // not on the board anymore
-      const { data, error } = await supabase.rpc('advance_order_status', {
-        p_order_id: orderId,
-        p_expected_status: current,
-        p_new_status: toOrder,
-      });
-      if (error) {
-        if (error.message.includes('STALE_STATUS')) {
-          toast.error('تم تحديث حالة هذا الطلب من جهاز آخر', {
-            description: 'جارٍ تحديث الشاشة…',
-          });
-          await fullRefresh();
-        } else {
-          toast.error('فشل تحديث حالة الطلب');
+      if (busyRef.current) return;
+      busyRef.current = true;
+      try {
+        const { data, error } = await supabase.rpc('advance_order_status', {
+          p_order_id: orderId,
+          p_expected_status: current,
+          p_new_status: toOrder,
+        });
+        if (error) {
+          if (error.message.includes('STALE_STATUS')) {
+            toast.error('تم تحديث حالة هذا الطلب من جهاز آخر', {
+              description: 'جارٍ تحديث الشاشة…',
+            });
+            await fullRefresh();
+          } else {
+            toast.error('فشل تحديث حالة الطلب');
+          }
+          return;
         }
-        return;
+        if (!data) return;
+        setOrders((prev) =>
+          prev.map((o) =>
+            o.id === orderId
+              ? {
+                  ...o,
+                  status: toOrder,
+                  order_items: (o.order_items ?? []).map((it) => ({ ...it, status: toItem })),
+                }
+              : o
+          )
+        );
+      } finally {
+        busyRef.current = false;
       }
-      if (!data) return;
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.id === orderId
-            ? {
-                ...o,
-                status: toOrder,
-                order_items: (o.order_items ?? []).map((it) => ({ ...it, status: toItem })),
-              }
-            : o
-        )
-      );
     },
     // setOrders: React guarantees the useState setter's identity is stable —
     // listing it satisfies exhaustive-deps with zero behavioral change.
@@ -72,23 +83,29 @@ export function useKitchenActions({
       const supabase = createClient();
       const current = orders.find((o) => o.id === orderId)?.status;
       if (!current) return;
-      const { error } = await supabase.rpc('advance_order_status', {
-        p_order_id: orderId,
-        p_expected_status: current,
-        p_new_status: 'delivered',
-      });
-      if (error) {
-        if (error.message.includes('STALE_STATUS')) {
-          toast.error('تم تحديث حالة هذا الطلب من جهاز آخر', {
-            description: 'جارٍ تحديث الشاشة…',
-          });
-          await fullRefresh();
-        } else {
-          toast.error('فشل التحديث');
+      if (busyRef.current) return;
+      busyRef.current = true;
+      try {
+        const { error } = await supabase.rpc('advance_order_status', {
+          p_order_id: orderId,
+          p_expected_status: current,
+          p_new_status: 'delivered',
+        });
+        if (error) {
+          if (error.message.includes('STALE_STATUS')) {
+            toast.error('تم تحديث حالة هذا الطلب من جهاز آخر', {
+              description: 'جارٍ تحديث الشاشة…',
+            });
+            await fullRefresh();
+          } else {
+            toast.error('فشل التحديث');
+          }
+          return;
         }
-        return;
+        setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      } finally {
+        busyRef.current = false;
       }
-      setOrders((prev) => prev.filter((o) => o.id !== orderId));
     },
     [orders, setOrders, fullRefresh]
   );
