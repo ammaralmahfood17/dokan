@@ -44,9 +44,16 @@ export async function POST(request: NextRequest) {
     if ('error' in auth) return auth.error;
     const { supabase } = auth;
 
-    // Clear expired codes for this project, then generate a fresh one
+    // Purge expired one-time codes for THIS project. The session client cannot do
+    // this — telegram_link_codes has only INSERT/SELECT policies, so a member's
+    // DELETE matches zero rows. The service role is gated by requireMembership()
+    // above (getUser + staff_members membership) and scoped to project_id below.
     const admin = createAdminClient();
-    await admin.from('telegram_link_codes').delete().lt('expires_at', new Date().toISOString());
+    await admin
+      .from('telegram_link_codes')
+      .delete()
+      .eq('project_id', body.projectId)
+      .lt('expires_at', new Date().toISOString());
 
     // 128 bits, not 32 (audit T2 #7): a 32-bit code in a 15-minute window is brute-forceable,
     // and guessing one binds a chat to a store's order alerts.

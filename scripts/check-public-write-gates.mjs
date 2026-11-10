@@ -31,6 +31,7 @@ const ALLOW = {
   'api/pos/order': 'getUser() + project membership; per-user limit',
   'api/pos/cancel': 'getUser() + project membership; single status-transition RPC',
   'api/onboarding/project': 'getUser() + 3/hour per user; transactional RPC',
+  'api/telegram/link': 'requireMembership() getUser + staff_members membership; service role scoped to project_id only to purge expired codes',
   'api/super-admin/archive-project': 'is_super_admin() + rate limit + super_admin_audit_log',
   'api/super-admin/confirm-user': 'is_super_admin() + rate limit + super_admin_audit_log (user.confirm)',
   'api/super-admin/create-project': 'is_super_admin() + rate limit + super_admin_audit_log',
