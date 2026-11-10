@@ -54,8 +54,12 @@ export default async function SuperAdminAuditPage({
 
   if (actorUserId) q = q.eq('actor_user_id', actorUserId);
   if (sp.action) q = q.eq('action', sp.action);
-  if (sp.from) q = q.gte('created_at', new Date(sp.from).toISOString());
-  if (sp.to) q = q.lte('created_at', new Date(`${sp.to}T23:59:59`).toISOString());
+  const parseDay = (v: string, suffix: string): Date | null => {
+    const d = new Date(`${v}${suffix}`);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  if (sp.from) { const d = parseDay(sp.from, 'T00:00:00+03:00'); if (d) q = q.gte('created_at', d.toISOString()); }
+  if (sp.to) { const d = parseDay(sp.to, 'T23:59:59+03:00'); if (d) q = q.lte('created_at', d.toISOString()); }
 
   const { data: logs } = await q;
 
