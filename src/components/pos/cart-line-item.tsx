@@ -83,11 +83,11 @@ export function CartLineItem({
                 type="number"
                 inputMode="numeric"
                 min={1}
-                max={999}
+                max={99}
                 value={line.quantity}
                 onChange={(e) => {
                   const n = Number(e.target.value);
-                  if (Number.isFinite(n) && n >= 1 && n <= 999) onSetQuantity(Math.floor(n));
+                  if (Number.isFinite(n) && n >= 1 && n <= 99) onSetQuantity(Math.floor(n));
                 }}
                 aria-label={`كمية ${line.productName}`}
                 className="w-12 border-0 bg-transparent text-center text-small font-bold text-[var(--color-text)] tabular-nums"

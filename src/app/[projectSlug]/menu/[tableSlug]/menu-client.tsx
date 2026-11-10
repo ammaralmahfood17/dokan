@@ -262,6 +262,27 @@ export function MenuClient({
     cartRef.current = cart;
   }, [cart]);
 
+  // Persist the in-progress cart (keyed per project+table) so a reload or a
+  // backgrounded-tab eviction does not lose the order the customer built. The
+  // server re-validates stock/prices at checkout, so a stale cart fails closed.
+  const cartStorageKey = `dokan-cart:${project.slug}:${table.slug}`;
+  useEffect(() => {
+    // Defer the read to a callback (not the effect body) so the restore never
+    // causes a synchronous cascading render — same pattern as the kitchen board.
+    const raf = requestAnimationFrame(() => {
+      try {
+        const raw = localStorage.getItem(cartStorageKey);
+        if (raw) setCart(JSON.parse(raw) as CartLine[]);
+      } catch {}
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [cartStorageKey]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+    } catch {}
+  }, [cart, cartStorageKey]);
+
   // Perf: defer the search filter so typing never blocks on a large menu.
   const deferredQuery = useDeferredValue(menuQuery);
 
@@ -423,9 +444,24 @@ export function MenuClient({
     toast.success(alreadyInCart ? 'زادت الكمية' : 'أُضيف إلى السلة', { duration: 1200 });
   }, [currency, openProduct]);
 
-  const updateQty = useCallback((key: string, delta: number) => {
-    setCart((prev) => changeQuantity(prev, key, delta));
-  }, []);
+  const updateQty = useCallback(
+    (key: string, delta: number) => {
+      // Cap increments at remaining stock, same rule as quickAdd — otherwise the
+      // server rejects the WHOLE order at checkout with a per-line stock error.
+      if (delta > 0) {
+        const line = cartRef.current.find((l) => l.key === key);
+        if (line) {
+          const p = products.find((x) => x.id === line.productId);
+          if (p && line.quantity >= maxOrderableQty(p)) {
+            toast.error('وصلت للكمية المتوفرة من هذا الصنف', { duration: 1600 });
+            return;
+          }
+        }
+      }
+      setCart((prev) => changeQuantity(prev, key, delta));
+    },
+    [products]
+  );
 
   /** Decrement the most recently added cart line for this product. Declared here
    *  (a hook, so it must precede every early return) with a stable identity and
