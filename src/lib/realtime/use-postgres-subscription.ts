@@ -59,7 +59,12 @@ export function usePostgresSubscription(
         ch.on(
           'postgres_changes',
           { event: b.event ?? '*', schema: 'public', table: b.table },
-          (payload) => bindingsRef.current.find((x) => x.table === b.table)?.handler(payload as never)
+          (payload) => {
+            const b2 = bindingsRef.current.find(
+              (x) => x.table === b.table && (x.event ?? '*') === (b.event ?? '*')
+            );
+            b2?.handler(payload as never);
+          }
         );
       }
       channel = ch;
