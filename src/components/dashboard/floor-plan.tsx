@@ -123,6 +123,12 @@ export function FloorPlan({
   }, []);
   const canvasRef = useRef<HTMLDivElement>(null);
   const movedRef = useRef(false);
+  // The drag flag is otherwise only cleared in onPointerDown, which early-returns
+  // while not editing — so after a drag + «تم», every table click would be
+  // swallowed until reload. Reset it when edit mode ends.
+  useEffect(() => {
+    if (!editing) movedRef.current = false;
+  }, [editing]);
   /**
    * A tap is not a 0px gesture: a finger lands and rolls a pixel or two, and a
    * mouse click between down and up can emit a stray move. Treating ANY move as
@@ -294,7 +300,7 @@ export function FloorPlan({
       drawFloorPlan(
         ctx,
         chips,
-        { title: 'مخطط الصالة', subtitle: new Date().toLocaleDateString('ar-BH') },
+        { title: 'مخطط الصالة', subtitle: new Date().toLocaleDateString('ar-BH', { timeZone: 'Asia/Bahrain' }) },
         { width: W, height: H, padding: PAD, topInset: TOP, bottomInset: BOTTOM }
       );
 
@@ -303,7 +309,7 @@ export function FloorPlan({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `floor-plan-${new Date().toISOString().slice(0, 10)}.png`;
+      a.download = `floor-plan-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bahrain' })}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
