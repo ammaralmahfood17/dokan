@@ -153,6 +153,16 @@ export async function handleServiceRequest(
       return NextResponse.json({ error: 'المتجر غير موجود' }, { status: 404 });
     }
 
+    // Fail closed on an expired subscription even when the caller is tokenless
+    // (REQUIRE_TABLE_TOKEN=false): the token path already fails closed via
+    // resolve_table_by_token, but the slug fallback only checked is_active.
+    const { data: available } = await supabase.rpc('is_project_publicly_available', {
+      p_slug: projectSlug,
+    });
+    if (!available) {
+      return NextResponse.json({ error: 'المتجر غير متاح' }, { status: 404 });
+    }
+
     // The caller must prove the scanned table. `tableToken === ''` is the
     // REQUIRE_TABLE_TOKEN rollout window: accepted and flagged, never treated
     // as a match (amendment A6 in public-write-guard).
