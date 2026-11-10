@@ -1,5 +1,6 @@
 import { requireCurrentProjectRole } from '@/lib/project';
 import { createClient } from '@/lib/supabase/server';
+import { bahrainDayStart } from '@/lib/order-filters';
 import { AnalyticsClient } from './analytics-client';
 
 export type Range = 'today' | '7d' | '30d';
@@ -65,8 +66,7 @@ function tzHour(d: Date): number {
  */
 function getRangeBounds(count: number, range: Range) {
   // "Today" at Asia/Bahrain midnight → UTC instant, then walk back N days.
-  const [y, m, d] = tzDayKey(new Date()).split('-').map(Number);
-  const todayUTCms = Date.UTC(y, m - 1, d);
+  const todayUTCms = bahrainDayStart().getTime();
   const startUTC = new Date(todayUTCms - (count - 1) * 86400000);
 
   // Previous period (for comparison): same length, immediately before `startUTC`
