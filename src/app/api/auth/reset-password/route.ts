@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     if (body === null || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json({ error: 'البريد الإلكتروني مطلوب' }, { status: 400 });
     }
-    const email = body.email?.trim().toLowerCase();
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
 
     if (!email) {
       return NextResponse.json({ error: 'البريد الإلكتروني مطلوب' }, { status: 400 });

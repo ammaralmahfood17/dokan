@@ -49,6 +49,9 @@ export async function POST(request: NextRequest) {
     if (!projectSlug || !tableSlug || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
+    if (!items.every((i) => i !== null && typeof i === 'object' && typeof i.productId === 'string')) {
+      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+    }
 
     // Cap slug length — a 1MB slug would blow up the rate-limit key/query.
     if (projectSlug.length > 100 || tableSlug.length > 100) {
@@ -243,15 +246,14 @@ export async function POST(request: NextRequest) {
       await Promise.all([
         // Phase 3: Audit log
         (async () => {
-          try {
-            await supabase.from('order_audit_logs').insert({
-              order_id: result.order.id,
-              project_id: project.id,
-              event: 'created',
-              new_status: result.order.status,
-              metadata: { type: 'dinein', item_count: items?.length || 0, token_present: tableToken !== '' },
-            });
-          } catch (auditErr) {
+          const { error: auditErr } = await supabase.from('order_audit_logs').insert({
+            order_id: result.order.id,
+            project_id: project.id,
+            event: 'created',
+            new_status: result.order.status,
+            metadata: { type: 'dinein', item_count: items?.length || 0, token_present: tableToken !== '' },
+          });
+          if (auditErr) {
             console.warn('[Audit] Failed to write order audit log', auditErr);
             // 1.9: an audit write failure is a compliance-relevant silent
             // failure — alert (Sentry no-ops without a DSN, never throws).

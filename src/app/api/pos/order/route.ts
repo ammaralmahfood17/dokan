@@ -58,7 +58,10 @@ export async function POST(request: NextRequest) {
     // deliberately still gets two orders (two different generated ids).
     let clientRequestId: string | null = null;
     if (body.clientRequestId !== undefined) {
-      if (typeof body.clientRequestId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.clientRequestId)) {
+      if (
+        typeof body.clientRequestId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.clientRequestId)
+      ) {
         return NextResponse.json({ error: 'معرّف طلب غير صالح' }, { status: 400 });
       }
       clientRequestId = body.clientRequestId;
@@ -88,6 +91,9 @@ export async function POST(request: NextRequest) {
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: 'السلة فارغة' }, { status: 400 });
+    }
+    if (!body.items.every((i) => i !== null && typeof i === 'object' && typeof i.productId === 'string')) {
+      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
 
     const { data: memberships } = await userClient
@@ -229,26 +235,26 @@ export async function POST(request: NextRequest) {
     // so there is no kitchen push/telegram: a completed sale must not ring the
     // board as «طلب جديد».
     if (!replayed) after(async () => {
-      try {
-        await supabase.from('order_audit_logs').insert({
-          order_id: orderId,
-          project_id: membership.project_id,
-          event: 'created',
-          new_status: orderStatus,
-          actor_user_id: user.id,
-          metadata: { type, item_count: body.items?.length || 0, payment_method: paymentMethod },
-        });
-      } catch (auditErr) {
+      const { error: auditErr } = await supabase.from('order_audit_logs').insert({
+        order_id: orderId,
+        project_id: membership.project_id,
+        event: 'created',
+        new_status: orderStatus,
+        actor_user_id: user.id,
+        metadata: { type, item_count: body.items?.length || 0, payment_method: paymentMethod },
+      });
+      if (auditErr) {
         console.warn('[Audit] Failed to write order audit log', auditErr);
+        Sentry.captureException(auditErr, { tags: { area: 'pos-audit-log' } });
       }
       if (paymentMethod) {
-        try {
-          await supabase
-            .from('orders')
-            .update({ payment_method: paymentMethod })
-            .eq('id', orderId);
-        } catch (err) {
-          console.warn('[POS] Failed to record payment method', err);
+        const { error: payErr } = await supabase
+          .from('orders')
+          .update({ payment_method: paymentMethod })
+          .eq('id', orderId);
+        if (payErr) {
+          console.warn('[POS] Failed to record payment method', payErr);
+          Sentry.captureException(payErr, { tags: { area: 'pos-payment-method' } });
         }
       }
     });
