@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { TELEGRAM_BOT_USERNAME } from '@/lib/telegram';
 import { generateLinkCode } from '@/lib/utils';
 
@@ -44,7 +45,8 @@ export async function POST(request: NextRequest) {
     const { supabase } = auth;
 
     // Clear expired codes for this project, then generate a fresh one
-    await supabase.from('telegram_link_codes').delete().lt('expires_at', new Date().toISOString());
+    const admin = createAdminClient();
+    await admin.from('telegram_link_codes').delete().lt('expires_at', new Date().toISOString());
 
     // 128 bits, not 32 (audit T2 #7): a 32-bit code in a 15-minute window is brute-forceable,
     // and guessing one binds a chat to a store's order alerts.
