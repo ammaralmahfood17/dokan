@@ -130,7 +130,8 @@ export function MenuClient({
         setGuestId(id);
         setGuestLabel(localStorage.getItem('dokan-guest-label') ?? '');
       } catch {
-        // privacy mode — the id is then minted per checkout attempt below
+        // storage blocked — no persistent id, so orders still go through but are
+        // not grouped to a guest (no name, no running bill). Graceful, not fatal.
       }
     });
     return () => cancelAnimationFrame(raf);
