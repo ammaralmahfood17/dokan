@@ -32,6 +32,8 @@ export function OrderSuccessState({
   projectSlug,
   totalAmount,
   currency,
+  guestLabel,
+  guestTotal,
   busyAction,
   onCallService,
   onOrderMore,
@@ -43,6 +45,10 @@ export function OrderSuccessState({
   projectSlug?: string;
   totalAmount: number;
   currency: string;
+  /** Optional guest name entered at checkout — shown back for confirmation. */
+  guestLabel?: string | null;
+  /** Running total of THIS guest's orders at the shared table (null when unattributed). */
+  guestTotal?: number | null;
   busyAction: 'waiter' | 'bill' | null;
   onCallService: (kind: 'waiter' | 'bill') => void;
   onOrderMore: () => void;
@@ -178,6 +184,24 @@ export function OrderSuccessState({
         </button>
       </p>
       <p className="mt-2 text-lg font-bold">{formatMoney(totalAmount, currency)}</p>
+
+      {/* Guest identity — the running bill for THIS customer on the shared table,
+          so five people at one table each see their own total, not the table's. */}
+      {guestLabel || (guestTotal != null && guestTotal > 0) ? (
+        <div className="mt-3 w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
+          {guestLabel ? (
+            <p className="text-small font-bold text-[var(--color-text)]">باسم {guestLabel}</p>
+          ) : null}
+          {guestTotal != null && guestTotal > 0 ? (
+            <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
+              إجمالي حسابك على هذه الطاولة:{' '}
+              <span className="font-bold text-[var(--color-text)]">
+                {formatMoney(guestTotal, currency)}
+              </span>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* UX-U1: شريط حالة الطلب الحي */}
       {orderId && projectSlug && !cancelled && (

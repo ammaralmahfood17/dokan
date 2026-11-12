@@ -72,6 +72,12 @@ export function OrderCard({
             ) : (
               ORDER_TYPE_LABELS[order.type]
             )}
+            {order.guest_label ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span className="font-semibold text-[var(--color-text)]">{order.guest_label}</span>
+              </>
+            ) : null}
           </span>
           <span aria-hidden="true">·</span>
           <span>

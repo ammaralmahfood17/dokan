@@ -33,6 +33,10 @@ export async function POST(request: NextRequest) {
        * response means a second real order.
        */
       clientRequestId?: string;
+      /** Device-scoped guest identity — groups one customer's orders at a shared table. */
+      guestId?: string;
+      /** Optional name the customer enters, shown to staff on the ticket. */
+      guestLabel?: string;
     };
 
     // `await request.json()` returns null for the literal body `null` — valid
@@ -70,6 +74,23 @@ export async function POST(request: NextRequest) {
       }
     }
     const idempotencyKey = typeof clientRequestId === 'string' ? clientRequestId : null;
+
+    // Guest identity (optional). Same strict-uuid shape as the idempotency key —
+    // the value lands in a uuid column, and a label is capped at 40 chars.
+    let guestId: string | null = null;
+    if (body.guestId !== undefined && body.guestId !== null) {
+      if (typeof body.guestId !== 'string' || !UUID_RE.test(body.guestId)) {
+        return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+      }
+      guestId = body.guestId;
+    }
+    let guestLabel: string | null = null;
+    if (body.guestLabel !== undefined && body.guestLabel !== null) {
+      if (typeof body.guestLabel !== 'string') {
+        return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+      }
+      guestLabel = body.guestLabel.trim().slice(0, 40) || null;
+    }
 
     // Rate limit per (project, IP) + per IP. A slug-only budget let one
     // client 429 an entire store's ordering (2026-09-20 hardening: key
@@ -211,6 +232,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
 
+    // Guest identity (optional). A device-scoped id groups one customer's orders at
+    // a shared table so their bill stays separate; the label is the name staff see on
+    // the ticket. Attached AFTER the RPC (best-effort, the same pattern as POS
+    // payment_method) so a failure here never fails an order. The guest total is then
+    // summed from the live session the trigger just attached the order to.
+    let guestTotal: number | null = null;
+    if (guestId) {
+      const { data: attached, error: attachErr } = await supabase
+        .from('orders')
+        .update({ guest_id: guestId, guest_label: guestLabel })
+        .eq('id', result.order.id)
+        .select('session_id')
+        .maybeSingle();
+      if (attachErr) {
+        console.warn('[order] failed to attach guest identity', attachErr);
+        Sentry.captureException(attachErr, { tags: { area: 'public-order-guest' } });
+      }
+      if (attached?.session_id) {
+        const { data: guestRows } = await supabase
+          .from('orders')
+          .select('total_amount')
+          .eq('session_id', attached.session_id)
+          .eq('guest_id', guestId)
+          .is('service_type', null)
+          .neq('status', 'cancelled');
+        guestTotal = (guestRows ?? []).reduce((s, o) => s + Number(o.total_amount ?? 0), 0);
+      }
+    }
+
     // A replay returns the order the customer already has. Tell them so (the
     // success screen shows the SAME order number instead of a confusing new
     // one) and skip every side effect below — re-firing push/Telegram would
@@ -219,6 +269,7 @@ export async function POST(request: NextRequest) {
     if (result.order.replayed) {
       return NextResponse.json({
         replayed: true,
+        guestTotal,
         order: {
           id: result.order.id,
           status: result.order.status,
@@ -282,6 +333,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({
+      guestTotal,
       order: {
         id: result.order.id,
         status: result.order.status,

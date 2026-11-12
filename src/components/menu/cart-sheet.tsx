@@ -15,6 +15,8 @@ export function CartSheet({
   currency,
   orderNotes,
   onOrderNotesChange,
+  guestLabel,
+  onGuestLabelChange,
   onQty,
   onEdit,
   submitting,
@@ -34,6 +36,9 @@ export function CartSheet({
   currency: string;
   orderNotes: string;
   onOrderNotesChange: (v: string) => void;
+  /** Optional guest name — shown to staff so orders on a shared table stay apart. */
+  guestLabel: string;
+  onGuestLabelChange: (v: string) => void;
   onQty: (key: string, delta: number) => void;
   /** Re-open the picker on this line (size, varieties, note, quantity). */
   onEdit: (line: CartLine) => void;
@@ -99,6 +104,21 @@ export function CartSheet({
           </li>
         ))}
       </ul>
+
+      <div className="mb-4">
+        <label htmlFor="guest-name" className="label">اسمك (اختياري)</label>
+        <input
+          id="guest-name"
+          className="input"
+          value={guestLabel}
+          onChange={(e) => {
+            if (e.target.value.length <= 40) onGuestLabelChange(e.target.value);
+          }}
+          placeholder="مثال: أحمد"
+          maxLength={40}
+        />
+        <p className="hint">يظهر لطاقم المطعم لتمييز طلبك على الطاولة المشتركة</p>
+      </div>
 
       <div className="mb-4">
         <label htmlFor="order-notes" className="label">ملاحظة</label>

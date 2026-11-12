@@ -9,6 +9,9 @@ export type PendingOrderPayload = {
   tableToken: string;
   clientRequestId: string;
   notes?: string;
+  /** Device-scoped guest identity — replayed verbatim so an offline order keeps its owner. */
+  guestId?: string;
+  guestLabel?: string;
   items: Array<{
     productId: string;
     quantity: number;

@@ -190,6 +190,10 @@ export interface Order {
   session_id?: string | null;
   /** Set when staff collected the money; NULL = unpaid. */
   paid_at?: string | null;
+  /** Device-scoped identity that groups one customer's orders at a shared table. */
+  guest_id?: string | null;
+  /** Optional human name the customer enters, shown to staff on the ticket. */
+  guest_label?: string | null;
 }
 
 /** One occupancy of a table — the source of truth for «مشغولة». */

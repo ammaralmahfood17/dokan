@@ -113,6 +113,36 @@ export function MenuClient({
   /** Non-null while the sheet is editing an existing line instead of adding one. */
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [orderNotes, setOrderNotes] = useState('');
+  // Guest identity — a device-scoped id that groups one customer's orders at a
+  // shared table so their bill stays separate. Minted once per device and read
+  // from localStorage deferred a frame (not the effect body), so SSR and the
+  // first client render agree — the same pattern as the cart restore.
+  const [guestId, setGuestId] = useState('');
+  const [guestLabel, setGuestLabel] = useState('');
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      try {
+        let id = localStorage.getItem('dokan-guest-id');
+        if (!id) {
+          id = crypto.randomUUID();
+          localStorage.setItem('dokan-guest-id', id);
+        }
+        setGuestId(id);
+        setGuestLabel(localStorage.getItem('dokan-guest-label') ?? '');
+      } catch {
+        // privacy mode — the id is then minted per checkout attempt below
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const updateGuestLabel = useCallback((v: string) => {
+    setGuestLabel(v);
+    try {
+      localStorage.setItem('dokan-guest-label', v);
+    } catch {
+      // privacy mode — the name is still sent with this order
+    }
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   // D10: persistent order error with a retry button (toast alone vanishes
   // and the customer is left guessing what happened).
@@ -121,6 +151,7 @@ export function MenuClient({
     id: string;
     totalAmount: number;
     orderNumber: number;
+    guestTotal: number | null;
   } | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | 'all'>('all');
   const [busyAction, setBusyAction] = useState<'waiter' | 'bill' | null>(null);
@@ -227,6 +258,9 @@ export function MenuClient({
         id: message.order.id,
         totalAmount: message.order.totalAmount,
         orderNumber: message.order.orderNumber,
+        // Offline replay does not recompute the guest total — the next online
+        // order will show it.
+        guestTotal: null,
       });
       setCart([]);
       setCartOpen(false);
@@ -497,6 +531,8 @@ export function MenuClient({
           tableToken,
           clientRequestId: idempotencyKey,
           notes: orderNotes.trim() || undefined,
+          guestId: guestId || undefined,
+          guestLabel: guestLabel.trim() || undefined,
           items: cart.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
@@ -508,6 +544,7 @@ export function MenuClient({
       const data = (await res.json()) as {
         error?: string;
         replayed?: boolean;
+        guestTotal?: number | null;
         order?: { id: string; status: string; totalAmount: number; orderNumber: number };
       };
       if (!res.ok || !data.order) {
@@ -534,6 +571,7 @@ export function MenuClient({
         id: data.order.id,
         totalAmount: data.order.totalAmount,
         orderNumber: data.order.orderNumber,
+        guestTotal: data.guestTotal ?? null,
       });
       setCart([]);
       setCartOpen(false);
@@ -556,6 +594,8 @@ export function MenuClient({
           // earlier attempt actually landed.
           clientRequestId: idempotencyKey,
           notes: orderNotes.trim() || undefined,
+          guestId: guestId || undefined,
+          guestLabel: guestLabel.trim() || undefined,
           items: cart.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
@@ -646,6 +686,8 @@ export function MenuClient({
         projectSlug={project.slug}
         totalAmount={orderDone.totalAmount}
         currency={currency}
+        guestLabel={guestLabel || null}
+        guestTotal={orderDone.guestTotal}
         busyAction={busyAction}
         onCallService={callService}
         onOrderMore={() => setOrderDone(null)}
@@ -796,6 +838,8 @@ export function MenuClient({
           currency={currency}
           orderNotes={orderNotes}
           onOrderNotesChange={(v) => setOrderNotes(v)}
+          guestLabel={guestLabel}
+          onGuestLabelChange={updateGuestLabel}
           onQty={updateQty}
           onEdit={openEdit}
           submitting={submitting}

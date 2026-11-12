@@ -90,6 +90,12 @@ export function OrderDetailSheet({
               ) : (
                 ORDER_TYPE_LABELS[order.type]
               )}
+              {order.guest_label ? (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span className="font-bold text-[var(--color-text)]">{order.guest_label}</span>
+                </>
+              ) : null}
               <span aria-hidden="true"> · </span>
               <Num>{formatOrderDateTime(order.created_at)}</Num>
             </p>

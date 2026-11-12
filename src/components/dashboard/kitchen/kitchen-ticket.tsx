@@ -25,6 +25,7 @@ export type KitchenTicketData = {
     order_number: number;
     type: string;
     notes: string | null;
+    guest_label?: string | null;
     tables?: { number: number } | null;
   };
   lines: KitchenTicketLine[];
@@ -116,6 +117,9 @@ export function KitchenTicket({
                 {labelNumber}
               </span>
             </span>
+            {order.guest_label ? (
+              <span className="font-bold text-[var(--color-text)]">{order.guest_label}</span>
+            ) : null}
             {placedAt && (
               <span
                 className="text-caption font-normal tabular-nums text-[var(--color-text-tertiary)]"

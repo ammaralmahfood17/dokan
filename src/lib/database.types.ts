@@ -382,6 +382,8 @@ export type Database = {
           session_id: string | null
           paid_at: string | null
           payment_method: string | null
+          guest_id: string | null
+          guest_label: string | null
         }
         Insert: {
           client_request_id?: string | null
@@ -398,6 +400,8 @@ export type Database = {
           session_id?: string | null
           paid_at?: string | null
           payment_method?: string | null
+          guest_id?: string | null
+          guest_label?: string | null
         }
         Update: {
           client_request_id?: string | null
@@ -414,6 +418,8 @@ export type Database = {
           session_id?: string | null
           paid_at?: string | null
           payment_method?: string | null
+          guest_id?: string | null
+          guest_label?: string | null
         }
         Relationships: [
           {
