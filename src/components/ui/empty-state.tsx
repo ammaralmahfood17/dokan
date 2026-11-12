@@ -26,7 +26,10 @@ export function EmptyState({
       )}
     >
       {icon && <div className="mb-4 text-[var(--color-primary)]">{icon}</div>}
-      <h3 className="mb-2 text-base font-bold text-[var(--color-text)]">{title}</h3>
+      {/* h2, not h3: an empty state is usually the primary content heading under the
+          page's single h1 (e.g. «ما فيه طاولات بعد»), so h3 would skip a level. The
+          `text-base` class pins the visual size, so the change is semantic only. */}
+      <h2 className="mb-2 text-base font-bold text-[var(--color-text)]">{title}</h2>
       {description && (
         <p className="mb-5 max-w-[260px] text-sm text-[var(--color-text-secondary)]">
           {description}
