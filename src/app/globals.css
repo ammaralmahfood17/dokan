@@ -901,10 +901,11 @@
 /* Noto Sans Arabic (SIL OFL 1.1, public/fonts/OFL.txt) — VARIABLE, weights 100-900.
    Two files split by unicode-range so an Arabic-only page never downloads the Latin face.
 
-   Why variable and not two instanced weights: the codebase sets font-semibold 143 times and
-   font-medium 8 times. Shipping only 400/700 makes every one of those render bold — a design
-   change that no byte saving pays for (three instances cost ~87KB, i.e. no saving at all against
-   this 91.9KB file). The weight axis is the honest representation of the design system.
+   Why variable and not two instanced weights: the codebase sets font-semibold 173 times,
+   font-medium 2 times and font-extrabold 4 times (the KDS numerals + legal h1). Shipping only
+   400/700 makes every one of those render 400 or 700 — a design change that no byte saving pays
+   for (three instances cost ~87KB, i.e. no saving at all against this 91.9KB file). The weight
+   axis is the honest representation of the design system.
 
    font-display: optional — the LCP lever that actually worked. A first visit that misses the
    ~100ms block window paints in the system Arabic face and does not swap; the brand face is
