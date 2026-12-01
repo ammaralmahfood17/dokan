@@ -28,6 +28,11 @@ const SESSION_ROUTE_PREFIXES = [
   '/register',
   '/reset-password',
   '/api/pos',
+  // H1 (audit 2026-11-30): the super-admin pages are Server Components that call
+  // supabase.auth.getUser(); without this prefix the rotated refresh token was dropped
+  // (cookies.setAll is a no-op there), so the admin was signed out or the next navigation
+  // reused a stale refresh token and the session was revoked.
+  '/super-admin',
 ] as const;
 
 function needsSession(pathname: string): boolean {
