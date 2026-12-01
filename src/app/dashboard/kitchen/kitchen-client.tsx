@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   buildTicket,
-  STAGE_COLUMNS,
   STAGE_RANK,
   STAGE_TAB_LABELS,
   TAB_LABELS,
@@ -14,8 +13,6 @@ import {
   Bell,
   BellRing,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Inbox,
   Maximize2,
   Minimize2,
@@ -80,94 +77,13 @@ export function KitchenClient({
   const [tab, setTab] = useState<'all' | 'dinein' | 'drivethru' | 'walkin'>('all');
   /** «الصالة» strip: filter the board to one table (null = every table). */
   const [tableFilter, setTableFilter] = useState<string | null>(null);
-  // The board is three columns (~840px). At 375px it used to clip the second and third
-  // stage behind a horizontal scroll with no affordance — the first ticket was cut off.
-  // Below `lg` the stages become tabs (one column at a time); on tablet+ all stay visible.
-  const [stage, setStage] = useState<OrderStatus>('pending');
+  // F8 (audit 2026-11-30): the board is a responsive grid of ALL tickets (oldest first), and
+  // the stages are now a FILTER (الكل / جديد / تحضير / جاهز), not three fixed columns that left
+  // two thirds of a wide screen empty when only one stage had orders.
+  const [stageFilter, setStageFilter] = useState<'all' | OrderStatus>('all');
   // A kitchen tablet runs this screen all shift; the dashboard chrome (sidebar, header) is
   // pure overhead at the counter. Fullscreen keeps one surface on the glass (UX-22).
   const [isFull, setIsFull] = useState(false);
-
-  // The board is one horizontal track at EVERY width: swipe/snap between stages on
-  // touch (it used to be tab-only below lg, so the gesture a cook expects did
-  // nothing), and a normal x-scroll with edge buttons when a narrow desktop cannot
-  // fit three columns (~1024: the ready column used to sit clipped with no cue).
-  const boardRef = useRef<HTMLDivElement | null>(null);
-  const scrollRaf = useRef(0);
-  /** Content sits beyond the start (right in RTL) / end of the board. */
-  const [edge, setEdge] = useState({ start: false, end: false });
-
-  const syncEdge = useCallback(() => {
-    const el = boardRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    const rtl = getComputedStyle(el).direction === 'rtl';
-    const pos = el.scrollLeft;
-    // RTL reports 0 at the start and negative values toward the end.
-    const atStart = rtl ? pos >= -2 : pos <= 2;
-    const atEnd = rtl ? pos <= -max + 2 : pos >= max - 2;
-    const next = { start: max > 2 && !atStart, end: max > 2 && !atEnd };
-    setEdge((prev) =>
-      prev.start === next.start && prev.end === next.end ? prev : next
-    );
-  }, []);
-
-  // Keep the stage tabs in sync with the finger: the widest-visible column wins,
-  // so the underline follows the swipe instead of lying about it.
-  const handleBoardScroll = useCallback(() => {
-    if (scrollRaf.current) return;
-    scrollRaf.current = requestAnimationFrame(() => {
-      scrollRaf.current = 0;
-      const el = boardRef.current;
-      if (!el) return;
-      const frame = el.getBoundingClientRect();
-      let bestStage: OrderStatus | null = null;
-      let bestVisible = 0;
-      el.querySelectorAll<HTMLElement>('section[data-stage]').forEach((col) => {
-        const r = col.getBoundingClientRect();
-        const visible = Math.min(r.right, frame.right) - Math.max(r.left, frame.left);
-        if (visible > bestVisible) {
-          bestVisible = visible;
-          bestStage = col.dataset.stage as OrderStatus;
-        }
-      });
-      const target = bestStage;
-      if (target) setStage((current) => (current === target ? current : target));
-      syncEdge();
-    });
-  }, [syncEdge]);
-
-  const goToStage = useCallback((next: OrderStatus) => {
-    setStage(next);
-    boardRef.current
-      ?.querySelector<HTMLElement>(`section[data-stage="${next}"]`)
-      ?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
-  }, []);
-
-  /** Move exactly one column toward the start (previous) or the end (next). */
-  const nudgeBoard = useCallback((towardEnd: boolean) => {
-    const el = boardRef.current;
-    if (!el) return;
-    const column = el.querySelector<HTMLElement>('section[data-stage]');
-    const step = (column?.offsetWidth ?? 320) + 16;
-    const rtl = getComputedStyle(el).direction === 'rtl';
-    // RTL scrollLeft grows NEGATIVE toward the end; LTR grows positive.
-    el.scrollBy({ left: (towardEnd ? 1 : -1) * (rtl ? -1 : 1) * step, behavior: 'smooth' });
-  }, []);
-
-  useEffect(() => {
-    // Measure after paint, not inside the effect body (a synchronous setState there
-    // is a cascading render under this repo's lint rule).
-    const first = requestAnimationFrame(() => syncEdge());
-    const el = boardRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return () => cancelAnimationFrame(first);
-    const observer = new ResizeObserver(() => syncEdge());
-    observer.observe(el);
-    return () => {
-      cancelAnimationFrame(first);
-      observer.disconnect();
-    };
-  }, [syncEdge]);
 
   // A kitchen tablet must not dim mid-shift; no-op where the Wake Lock API is absent.
   useWakeLock();
@@ -584,27 +500,32 @@ export function KitchenClient({
         />
       )}
 
-      {/* Stage switcher — a jump control for the swipeable board (it no longer
-          toggles which column is mounted; the finger and the underline agree). */}
+      {/* F8 (audit 2026-11-30): stage FILTER at every width, not a jump control for three
+          columns. The counts are from the live buckets, so a cook sees «جديد 07» at a glance. */}
       <nav
-        className="sticky top-16 z-[var(--z-sticky)] flex gap-1 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 lg:hidden"
-        aria-label="مراحل الطلبات"
+        className="sticky top-16 z-[var(--z-sticky)] flex gap-1 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4"
+        aria-label="تصفية الطلبات حسب الحالة"
       >
-        {STAGE_COLUMNS.map(([s]) => (
+        {([
+          ['all', 'الكل', sorted.length],
+          ['pending', STAGE_TAB_LABELS.pending, stageBuckets.get('pending')?.length ?? 0],
+          ['preparing', STAGE_TAB_LABELS.preparing, stageBuckets.get('preparing')?.length ?? 0],
+          ['ready', STAGE_TAB_LABELS.ready, stageBuckets.get('ready')?.length ?? 0],
+        ] as const).map(([key, label, count]) => (
           <button
-            key={s}
+            key={key}
             type="button"
-            onClick={() => goToStage(s)}
-            aria-pressed={stage === s}
+            onClick={() => setStageFilter(key as 'all' | OrderStatus)}
+            aria-pressed={stageFilter === key}
             className={`relative flex min-h-[48px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap text-label font-bold transition-colors ${
-              stage === s ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'
+              stageFilter === key ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'
             }`}
           >
-            {STAGE_TAB_LABELS[s] ?? s}
+            {label}
             <span className="inline-block font-mono text-caption tabular-nums opacity-70">
-              · {String((stageBuckets.get(s) ?? []).length).padStart(2, '0')}
+              · {String(count).padStart(2, '0')}
             </span>
-            {stage === s && (
+            {stageFilter === key && (
               <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--color-primary)]" />
             )}
           </button>
@@ -618,93 +539,40 @@ export function KitchenClient({
         onSelect={setTableFilter}
       />
 
-      {/* Board — Calm Surface mockup: three stage columns on ONE horizontal track.
-          Touch swipes between stages with a mandatory snap; a narrow desktop scrolls
-          with the edge buttons. `role=region` kept, but the tag is a div: the
-          dashboard shell already renders <main>, and <main> cannot nest. */}
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <div
-          ref={boardRef}
-          role="region"
-          aria-label="تذاكر المطبخ"
-          tabIndex={0}
-          onScroll={handleBoardScroll}
-          className="flex min-h-0 flex-1 snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain p-5 lg:snap-none"
-        >
-          {sorted.length === 0 ? (
-            <div className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-tertiary)]">
-              <Inbox className="h-7 w-7" aria-hidden="true" />
-              <span className="mt-2 text-label">بانتظار الطلبات…</span>
-              <span className="mt-1 text-caption opacity-70">الطلب الجديد يظهر هنا تلقائيًا</span>
+      {/* F8: a responsive grid of the visible tickets — 1 per row on a phone, 2 on a tablet,
+          3 on a laptop, 4 on a wide kitchen display. Oldest first (sorted already orders by
+          stage rank then created_at). */}
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-5">
+        {sorted.length === 0 ? (
+          <div className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-tertiary)]">
+            <Inbox className="h-7 w-7" aria-hidden="true" />
+            <span className="mt-2 text-label">بانتظار الطلبات…</span>
+            <span className="mt-1 text-caption opacity-70">الطلب الجديد يظهر هنا تلقائيًا</span>
+          </div>
+        ) : (() => {
+          const visible =
+            stageFilter === 'all' ? sorted : (stageBuckets.get(stageFilter) ?? []);
+          return visible.length === 0 ? (
+            <div className="flex min-h-[30vh] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-secondary)]">
+              <Radio className="h-5 w-5" aria-hidden="true" />
+              <span className="mt-2 text-caption">ما فيه طلبات بهذه الحالة</span>
             </div>
           ) : (
-            STAGE_COLUMNS.map(([columnStage, label]) => {
-              const stageTickets = stageBuckets.get(columnStage) ?? [];
-              return (
-                <section
-                  key={columnStage}
-                  data-stage={columnStage}
-                  className="flex min-h-0 min-w-full flex-none snap-start flex-col gap-3 lg:min-w-[300px] lg:flex-1"
-                  aria-label={label}
-                >
-                <div className="flex items-center justify-between px-0.5">
-                  <h2 className="text-body font-bold text-[var(--color-text-secondary)]">
-                    {label}
-                  </h2>
-                  <span className="rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 py-0.5 text-caption font-bold tabular-nums text-[var(--color-text-tertiary)]">
-                    {stageTickets.length}
-                  </span>
-                </div>
-                <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pb-2">
-                  {stageTickets.length === 0 && (
-                    <div className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--color-border)] py-8 text-[var(--color-text-secondary)]">
-                      <Radio className="h-5 w-5" aria-hidden="true" />
-                      <span className="text-caption">ما فيه طلبات هنا</span>
-                    </div>
-                  )}
-                  {stageTickets.map((t) => (
-                    <KitchenTicket
-                      key={t.order.id}
-                      ticket={t}
-                      now={now}
-                      onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
-                      onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
-                      onDeliver={() => deliverOrder(t.order.id)}
-                      disabled={!isOnline}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })
-        )}
-        </div>
-
-        {/* Mouse affordance for a board that overflows (narrow desktop): the native
-            scrollbar is invisible until scrolled, and the clipped column otherwise
-            reads as a layout bug. Hidden at the ends, absent when all three fit. */}
-        {(edge.start || edge.end) && (
-          <div className="pointer-events-none absolute inset-y-0 inset-x-1 hidden items-center justify-between lg:flex">
-            <button
-              type="button"
-              onClick={() => nudgeBoard(false)}
-              disabled={!edge.start}
-              aria-label="المرحلة السابقة"
-              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] shadow-float transition-opacity hover:border-[var(--color-primary)] disabled:pointer-events-none disabled:opacity-0"
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => nudgeBoard(true)}
-              disabled={!edge.end}
-              aria-label="المرحلة التالية"
-              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] shadow-float transition-opacity hover:border-[var(--color-primary)] disabled:pointer-events-none disabled:opacity-0"
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-        )}
+            <div className="grid auto-rows-min grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              {visible.map((t) => (
+                <KitchenTicket
+                  key={t.order.id}
+                  ticket={t}
+                  now={now}
+                  onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
+                  onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
+                  onDeliver={() => deliverOrder(t.order.id)}
+                  disabled={!isOnline}
+                />
+              ))}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

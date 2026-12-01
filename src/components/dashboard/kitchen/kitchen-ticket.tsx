@@ -97,10 +97,24 @@ export function KitchenTicket({
     /* AR-4: اسم وصفي للتذكرة لقارئ الشاشة (رقم الطلب + التأخر) */
     <article
       aria-label={`طلب رقم ${order.order_number}${overdue ? ' - متأخر' : ''}`}
-      className={`rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-3.5 ${
+      className={`overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-3.5 ${
         overdue ? 'border-2 border-[var(--color-danger)]' : 'border border-[var(--color-border)]'
       }`}
     >
+      {/* F8 (audit 2026-11-30): a status colour bar so a cook reads the board by colour — new is
+          amber, in-progress blue, ready green — before reading any text. */}
+      <span
+        aria-hidden="true"
+        className={`-mx-3.5 -mt-3.5 mb-3 block h-1 ${
+          status === 'pending'
+            ? 'bg-[var(--color-warn)]'
+            : status === 'preparing'
+              ? 'bg-[var(--color-primary)]'
+              : status === 'ready'
+                ? 'bg-[var(--color-success)]'
+                : 'bg-[var(--color-border-strong)]'
+        }`}
+      />
       {/* Head — mockup: big order number + table label, ⏱ timer */}
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
