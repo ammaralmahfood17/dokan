@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
+import { checkPushEndpoint } from '@/lib/push-endpoint';
 
 async function db() {
   return await createClient();
@@ -38,9 +39,13 @@ export async function POST(request: NextRequest) {
     // violation -> 500) and nothing bounded how many subscriptions one staff member could
     // create. Both are cheap to close here.
     const sub = body.subscription;
+    // C2: the endpoint is a URL the server posts to on every order — it must be a real push
+    // service over https, not an internal/metadata address an authenticated staff account picked.
+    const endpointCheck = checkPushEndpoint(sub.endpoint);
+    if (!endpointCheck.ok) {
+      return NextResponse.json({ error: 'بيانات الاشتراك غير صالحة' }, { status: 400 });
+    }
     const malformed =
-      typeof sub.endpoint !== 'string' ||
-      sub.endpoint.length > 512 ||
       typeof sub.keys?.p256dh !== 'string' ||
       sub.keys.p256dh.length > 200 ||
       typeof sub.keys?.auth !== 'string' ||
@@ -77,7 +82,8 @@ export async function POST(request: NextRequest) {
       .insert({
         project_id: body.projectId,
         user_id: user.id,
-        endpoint: body.subscription.endpoint,
+        // Normalised form (URL#toString) — the same string the check validated.
+        endpoint: endpointCheck.endpoint,
         p256dh: body.subscription.keys.p256dh,
         auth: body.subscription.keys.auth,
         user_agent: request.headers.get('user-agent')?.slice(0, 200) || null,
