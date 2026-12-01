@@ -194,6 +194,8 @@ export interface Order {
   guest_id?: string | null;
   /** Optional human name the customer enters, shown to staff on the ticket. */
   guest_label?: string | null;
+  /** M10 (audit 2026-11-30): how a POS sale was collected — cash | benefitpay. */
+  payment_method?: string | null;
 }
 
 /** One occupancy of a table — the source of truth for «مشغولة». */

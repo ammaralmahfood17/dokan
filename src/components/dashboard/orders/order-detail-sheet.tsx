@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/badge';
 import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
 import { STATUS_STEPS } from '@/lib/order-filters';
 import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, type OrderItemOption } from '@/lib/types';
+import { PAYMENT_METHOD_LABELS } from '@/components/pos/types';
 import {
   formatOrderDateTime,
   orderItemCount,
@@ -161,6 +162,17 @@ export function OrderDetailSheet({
               {ORDER_STATUS_LABELS.cancelled}
             </p>
           )}
+
+          {/* M10 (audit 2026-11-30): payment_method was stored on every POS sale but never
+              rendered anywhere, so the merchant could not reconcile cash against BenefitPay. */}
+          {order.payment_method ? (
+            <p className="mt-3 flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption font-semibold">
+              <span className="text-[var(--color-text-secondary)]">طريقة الدفع</span>
+              <span className="text-[var(--color-text)]">
+                {(PAYMENT_METHOD_LABELS as Record<string, string>)[order.payment_method] ?? order.payment_method}
+              </span>
+            </p>
+          ) : null}
 
           {order.order_items && order.order_items.length > 0 ? (
             <ul className="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
