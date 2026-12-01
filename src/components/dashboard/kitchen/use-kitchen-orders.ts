@@ -160,9 +160,17 @@ export function useKitchenOrders({
           const newId = (payload.new as Partial<OrderRow>)?.id as string;
           if (!newId || knownIds.current.has(newId)) return;
           if ((payload.new as Partial<OrderRow>).service_type) return;
+          // C5 (audit 2026-11-30): a POS/counter sale is created already `delivered` — it never
+          // belongs on the kitchen board. Without this the bell rang and the ticket flashed for
+          // every counter sale, and only a later UPDATE (the payment_method write) removed it.
+          const createdAtStatus = (payload.new as Partial<OrderRow>).status;
+          if (createdAtStatus === 'delivered' || createdAtStatus === 'cancelled') return;
           try {
             const fullOrder = await fetchSingleOrder(newId);
             if (!fullOrder) return;
+            // Same guard against the row's CURRENT status: a sale that completes between the
+            // INSERT event and this fetch must not be announced either.
+            if (fullOrder.status === 'delivered' || fullOrder.status === 'cancelled') return;
             knownIds.current.add(newId);
             realtimeAddedRef.current.add(newId);
             notifyNewOrder(fullOrder.order_number);
