@@ -15,12 +15,25 @@ async function requireMembership(projectId: string) {
 
   const { data: membership } = await supabase
     .from('staff_members')
-    .select('project_id')
+    .select('project_id, role')
     .eq('user_id', user.id)
     .eq('project_id', projectId)
     .maybeSingle();
 
   if (!membership) return { error: NextResponse.json({ error: 'غير مصرح' }, { status: 403 }) };
+
+  // H3 (audit 2026-11-30): the settings screen is owner-only, but this endpoint only asked for
+  // membership — a kitchen account could unlink the store's Telegram alerts (the only alert
+  // channel estikana has) or bind its own chat. Same rule the UI enforces.
+  if (membership.role !== 'owner' && membership.role !== 'manager') {
+    return {
+      error: NextResponse.json(
+        { error: 'غير مصرح — يتطلب صلاحية مالك أو مدير' },
+        { status: 403 }
+      ),
+    };
+  }
+
   return { supabase, user };
 }
 

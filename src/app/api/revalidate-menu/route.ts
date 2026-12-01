@@ -3,6 +3,7 @@ import { revalidateTag } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 import { createClient } from '@/lib/supabase/server';
 import { isUuid } from '@/lib/api/handler';
+import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 
 /**
  * POST /api/revalidate-menu
@@ -35,6 +36,18 @@ export async function POST(request: NextRequest) {
     // as a PostgREST 400, and this route turned that into a 500 + a Sentry event.
     if (!isUuid(body.projectId)) {
       return NextResponse.json({ error: 'projectId مطلوب' }, { status: 400 });
+    }
+
+    // H3 (audit 2026-11-30): the endpoint had no limiter at all, so one member could purge a
+    // store's menu cache in a loop and force a rebuild (a DB round trip) on every scan.
+    const limit = await rateLimit(`revalidate-menu:${user.id}`, {
+      limit: 60,
+      windowMs: 60 * 1000,
+      keyPrefix: 'revalidate-menu',
+    });
+    if (!limit.allowed) {
+      const res = createRateLimitResponse(limit.resetIn);
+      return NextResponse.json({ error: res.error }, { status: res.status });
     }
 
     // Must be a member of this project — never let any logged-in user purge
