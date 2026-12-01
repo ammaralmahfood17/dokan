@@ -62,5 +62,5 @@ as $$
   );
 $$;
 
-revoke execute on function public.super_admin_analytics_rollup(int) from anon, authenticated;
+revoke execute on function public.super_admin_analytics_rollup(int) from public, anon, authenticated;
 grant execute on function public.super_admin_analytics_rollup(int) to service_role;

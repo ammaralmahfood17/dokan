@@ -64,3 +64,4 @@
 20261112120000_guest_identity.sql 2026-11-12
 20261202000000_h3_role_tightening.sql 2026-12-02
 20261202010000_super_admin_analytics_rollup.sql 2026-12-02
+20261202010100_revoke_analytics_rollup_public.sql 2026-12-02
