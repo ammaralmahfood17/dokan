@@ -84,7 +84,9 @@ export function AnalyticsClient({
   const totalByType = byType.reduce((s, t) => s + t.count, 0) || 1;
 
   function setRange(r: Range) {
-    router.push(r === '7d' ? '/dashboard/analytics' : `/dashboard/analytics?range=${r}`);
+    // A range toggle is not a new place: replace keeps repeated taps from
+    // stacking a history entry per chip (the hesitation rule).
+    router.replace(r === '7d' ? '/dashboard/analytics' : `/dashboard/analytics?range=${r}`);
   }
 
   return (

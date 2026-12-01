@@ -59,7 +59,8 @@ export function ImpersonationBanner({
       }
       // Auth cookies were already swapped server-side; leave the target's
       // dashboard for the super-admin area and refresh.
-      router.push('/super-admin/subscriptions');
+      // One-way: ending impersonation must not let Back re-enter the target tenant.
+      router.replace('/super-admin/subscriptions');
       router.refresh();
     } catch {
       toast.error('ما قدرت ننهي الجلسة — حاول مرة ثانية');

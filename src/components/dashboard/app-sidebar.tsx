@@ -148,7 +148,8 @@ export function AppSidebar({
       // user-scoped storage isolation).
       const { purgeServiceWorkerState } = await import('@/lib/sw-purge');
       await purgeServiceWorkerState();
-      router.push('/login');
+      // One-way: logout must not leave the protected page on the back stack.
+      router.replace('/login');
       router.refresh();
     } catch {
       toast.error('تعذّر تسجيل الخروج — حاول مرة أخرى');

@@ -25,7 +25,8 @@ export function SuperAdminHeader() {
     // Same logout hygiene as the tenant sidebar: drop SW caches + unregister.
     const { purgeServiceWorkerState } = await import('@/lib/sw-purge');
     await purgeServiceWorkerState();
-    router.push('/login');
+    // One-way: logout must not leave the super-admin page on the back stack.
+    router.replace('/login');
     router.refresh();
   }
 
