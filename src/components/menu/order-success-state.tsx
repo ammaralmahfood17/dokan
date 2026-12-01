@@ -57,6 +57,7 @@ export function OrderSuccessState({
   onReorder?: () => void;
 }) {
   const [status, setStatus] = useState<OrderStatus | null>(null);
+  const [cancelReason, setCancelReason] = useState<string | null>(null);
   const [lost, setLost] = useState(false);
   const [copied, setCopied] = useState(false);
   const notifiedRef = useRef(false);
@@ -114,9 +115,10 @@ export function OrderSuccessState({
           schedule();
           return;
         }
-        const data = (await res.json()) as { status: OrderStatus };
+        const data = (await res.json()) as { status: OrderStatus; cancelReason?: string | null };
         if (stopped) return;
         setStatus(data.status);
+        setCancelReason(data.cancelReason ?? null);
         setLost(false);
 
         const idx = stepIndex(data.status);
@@ -169,6 +171,11 @@ export function OrderSuccessState({
         {cancelled ? <Bell className="h-8 w-8" /> : <Check className="h-8 w-8" />}
       </div>
       <h1 className="text-xl font-bold">{cancelled ? 'تم إلغاء الطلب' : 'تم استلام طلبك'}</h1>
+      {cancelled && cancelReason ? (
+        <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-danger-tint)] px-4 py-2.5 text-sm font-semibold text-[var(--color-danger)]">
+          السبب: {cancelReason}
+        </p>
+      ) : null}
       <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
         رقم الطلب{' '}
         <span dir="ltr" className="font-bold">

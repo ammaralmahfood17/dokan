@@ -41,6 +41,7 @@ export function KitchenTicket({
   onStart,
   onReady,
   onDeliver,
+  onCancel,
   disabled = false,
 }: {
   ticket: KitchenTicketData;
@@ -55,6 +56,7 @@ export function KitchenTicket({
   onStart: () => void;
   onReady: () => void;
   onDeliver: () => void;
+  onCancel: () => void;
   /** Offline: a stage change cannot reach the server, so the action is refused
    *  instead of failing silently and leaving the board and the DB disagreeing. */
   disabled?: boolean;
@@ -202,7 +204,7 @@ export function KitchenTicket({
         )}
       </ul>
 
-      {/* Actions — one primary per stage; ghost "تأخير" only while cooking */}
+      {/* Actions — one primary per stage, plus a cancel that requires a reason. */}
       <div className="flex gap-2">
         {status === 'pending' && (
           <button
@@ -235,6 +237,16 @@ export function KitchenTicket({
             className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-4 text-body font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             تم التسليم
+          </button>
+        )}
+        {status !== 'delivered' && status !== 'cancelled' && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={disabled}
+            className="flex min-h-[56px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 px-3 text-caption font-bold text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            إلغاء
           </button>
         )}
       </div>

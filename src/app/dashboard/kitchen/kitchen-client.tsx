@@ -33,6 +33,7 @@ import { useOnline } from '@/components/ui/use-online';
 // FIX-C-002: بطاقة الطلب مستخرجة
 import { KitchenTicket } from '@/components/dashboard/kitchen/kitchen-ticket';
 import { KitchenTablesStrip } from '@/components/dashboard/kitchen/kitchen-tables-strip';
+import { CancelOrderDialog } from '@/components/dashboard/orders/cancel-order-dialog';
 // FIX-C-003 (audit 2.4): العنوان الوامض + لوحة الطلبات/Realtime + الأوامر
 // مستخرجة — نقل حرفي بدون تغيير سلوك
 import { useTitleFlash } from '@/components/dashboard/kitchen/use-title-flash';
@@ -77,6 +78,8 @@ export function KitchenClient({
   const [tab, setTab] = useState<'all' | 'dinein' | 'drivethru' | 'walkin'>('all');
   /** «الصالة» strip: filter the board to one table (null = every table). */
   const [tableFilter, setTableFilter] = useState<string | null>(null);
+  /** F2: the order a cook tapped «إلغاء» on — drives the reason dialog. */
+  const [cancelTarget, setCancelTarget] = useState<{ id: string; number: number } | null>(null);
   // F8 (audit 2026-11-30): the board is a responsive grid of ALL tickets (oldest first), and
   // the stages are now a FILTER (الكل / جديد / تحضير / جاهز), not three fixed columns that left
   // two thirds of a wide screen empty when only one stage had orders.
@@ -567,6 +570,7 @@ export function KitchenClient({
                   onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
                   onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
                   onDeliver={() => deliverOrder(t.order.id)}
+                  onCancel={() => setCancelTarget({ id: t.order.id, number: t.order.order_number })}
                   disabled={!isOnline}
                 />
               ))}
@@ -574,6 +578,15 @@ export function KitchenClient({
           );
         })()}
       </div>
+
+      {cancelTarget && (
+        <CancelOrderDialog
+          orderId={cancelTarget.id}
+          orderNumber={cancelTarget.number}
+          onClose={() => setCancelTarget(null)}
+          onCancelled={() => setCancelTarget(null)}
+        />
+      )}
     </div>
   );
 }

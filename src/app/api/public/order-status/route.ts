@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
 
     const { data: order, error } = await admin
       .from('orders')
-      .select('status, created_at')
+      .select('status, created_at, cancel_reason')
       .eq('id', orderId)
       .eq('project_id', project.id)
       .maybeSingle();
@@ -81,7 +81,13 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'غير موجود' }, { status: 404 });
     }
 
-    return NextResponse.json({ status: order.status, createdAt: order.created_at });
+    // F2 (audit 2026-11-30): a cancelled order now carries the reason the staff entered, so the
+    // customer's screen can say WHY (نفد الصنف / خطأ في الإدخال …) instead of a bare «أُلغي».
+    return NextResponse.json({
+      status: order.status,
+      createdAt: order.created_at,
+      cancelReason: order.status === 'cancelled' ? order.cancel_reason ?? null : null,
+    });
   } catch {
     return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });
   }

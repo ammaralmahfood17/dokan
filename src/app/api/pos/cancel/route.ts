@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     if (rawBody === null || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
-    const body = rawBody as { orderId?: string };
+    const body = rawBody as { orderId?: string; reason?: string };
     const { orderId } = body;
 
     // H2 (audit 2026-11-30): validate the id shape before it reaches PostgREST — a non-UUID
@@ -114,6 +114,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // F2 (audit 2026-11-30): the reason is REQUIRED — a forced close of stock must leave a
+    // trail the merchant and the customer can both read, not a silent cancellation.
+    const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+    if (reason.length < 1 || reason.length > 300) {
+      return NextResponse.json({ error: 'سبب الإلغاء مطلوب (حتى 300 حرف)' }, { status: 400 });
+    }
+
     // Validate: can only cancel orders not yet delivered/cancelled
     if (order.status === 'delivered' || order.status === 'cancelled') {
       return NextResponse.json(
@@ -122,12 +129,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // The single transition RPC locks the order, validates the state machine,
-    // updates it, and inserts the audit event in the same transaction.
-    const { data: updated, error: updateErr } = await supabase.rpc('advance_order_status', {
+    // The wrapper runs the state-machine RPC and stamps the reason in the same transaction.
+    const { data: updated, error: updateErr } = await supabase.rpc('cancel_order_with_reason', {
       p_order_id: orderId,
       p_expected_status: order.status,
-      p_new_status: 'cancelled',
+      p_reason: reason,
       p_caller_user_id: user.id,
     });
 
@@ -139,6 +145,9 @@ export async function POST(request: NextRequest) {
     }
     if (updateErr?.message.includes('INVALID_TRANSITION')) {
       return NextResponse.json({ error: 'لا يمكن إلغاء الطلب في حالته الحالية' }, { status: 400 });
+    }
+    if (updateErr?.message.includes('REASON_REQUIRED')) {
+      return NextResponse.json({ error: 'سبب الإلغاء مطلوب' }, { status: 400 });
     }
     if (updateErr || !updated) {
       console.error('[Cancel] transition error:', updateErr);

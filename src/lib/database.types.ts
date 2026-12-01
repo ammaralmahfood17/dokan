@@ -384,6 +384,9 @@ export type Database = {
           payment_method: string | null
           guest_id: string | null
           guest_label: string | null
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
         }
         Insert: {
           client_request_id?: string | null
@@ -402,6 +405,9 @@ export type Database = {
           payment_method?: string | null
           guest_id?: string | null
           guest_label?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
         }
         Update: {
           client_request_id?: string | null
@@ -420,6 +426,9 @@ export type Database = {
           payment_method?: string | null
           guest_id?: string | null
           guest_label?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
         }
         Relationships: [
           {
@@ -1103,6 +1112,10 @@ export type Database = {
           by_project: { project_id: string; revenue: number; orders: number; last_active: string | null }[]
           by_day: { day: string; revenue: number; orders: number }[]
         }
+      }
+      cancel_order_with_reason: {
+        Args: { p_order_id: string; p_expected_status: string; p_reason: string; p_caller_user_id?: string }
+        Returns: { id: string; status: string; cancel_reason: string }
       }
       close_table_session: {
         Args: { p_session_id: string; p_reason?: string | null; p_force?: boolean }
