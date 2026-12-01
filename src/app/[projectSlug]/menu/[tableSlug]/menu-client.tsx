@@ -113,8 +113,12 @@ export function MenuClient({
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       try {
+        // H5 (audit 2026-11-30): a corrupted/legacy value here is accepted by the client and
+        // rejected by the API as a non-uuid, which turned every order into a permanent 400.
+        // Regenerate instead of trusting whatever is stored.
+        const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
         let id = localStorage.getItem('dokan-guest-id');
-        if (!id) {
+        if (!id || !UUID_RE.test(id)) {
           id = crypto.randomUUID();
           localStorage.setItem('dokan-guest-id', id);
         }

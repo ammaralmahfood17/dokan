@@ -7,7 +7,7 @@ import { getClientIp } from '@/lib/ip';
 import { isTableTokenRequired, requireTableToken } from '@/lib/public-write-guard';
 import { sendPushToProject } from '@/lib/push';
 import { sendTelegramAlert } from '@/lib/telegram';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, money, currencyDecimals } from '@/lib/utils';
 import type { PublicOrderItemInput } from '@/lib/types';
 
 export async function POST(request: NextRequest) {
@@ -238,10 +238,24 @@ export async function POST(request: NextRequest) {
     // payment_method) so a failure here never fails an order. The guest total is then
     // summed from the live session the trigger just attached the order to.
     let guestTotal: number | null = null;
-    if (guestId) {
+    const replayedOrder = result.order.replayed === true;
+
+    // H5 (audit 2026-11-30): three fixes in one block.
+    //  (a) A label without an id (private mode blocks localStorage, so the client has no
+    //      guestId) used to be dropped entirely — the ticket lost the name. Attach whichever
+    //      of the two fields is present.
+    //  (b) The write ran BEFORE the replay check, so an idempotent retry with a different
+    //      label overwrote the identity of the order the customer already had. Only a fresh
+    //      order is stamped now.
+    //  (c) The total is summed in float and returned raw — 0.1+0.2 came back as
+    //      0.30000000000000004 in the JSON. Round it with the same helper the pricing uses.
+    if (!replayedOrder && (guestId || guestLabel)) {
+      const guestFields: { guest_id?: string; guest_label?: string } = {};
+      if (guestId) guestFields.guest_id = guestId;
+      if (guestLabel) guestFields.guest_label = guestLabel;
       const { data: attached, error: attachErr } = await supabase
         .from('orders')
-        .update({ guest_id: guestId, guest_label: guestLabel })
+        .update(guestFields)
         .eq('id', result.order.id)
         .select('session_id')
         .maybeSingle();
@@ -249,7 +263,7 @@ export async function POST(request: NextRequest) {
         console.warn('[order] failed to attach guest identity', attachErr);
         Sentry.captureException(attachErr, { tags: { area: 'public-order-guest' } });
       }
-      if (attached?.session_id) {
+      if (attached?.session_id && guestId) {
         const { data: guestRows } = await supabase
           .from('orders')
           .select('total_amount')
@@ -257,7 +271,8 @@ export async function POST(request: NextRequest) {
           .eq('guest_id', guestId)
           .is('service_type', null)
           .neq('status', 'cancelled');
-        guestTotal = (guestRows ?? []).reduce((s, o) => s + Number(o.total_amount ?? 0), 0);
+        const sum = (guestRows ?? []).reduce((s, o) => s + Number(o.total_amount ?? 0), 0);
+        guestTotal = money(sum, currencyDecimals(project.currency));
       }
     }
 

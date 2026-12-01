@@ -17,6 +17,8 @@ type SessionOrder = {
   total_amount: number;
   paid_at: string | null;
   created_at: string;
+  /** H5 (audit 2026-11-30): the guest name the customer chose at a shared table. */
+  guest_label: string | null;
 };
 
 /**
@@ -62,7 +64,7 @@ export function TableSessionDrawer({
     const supabase = createClient();
     const { data, error } = await supabase
       .from('orders')
-      .select('id, order_number, status, total_amount, paid_at, created_at')
+      .select('id, order_number, status, total_amount, paid_at, created_at, guest_label')
       .eq('session_id', row.session_id)
       .is('service_type', null)
       .neq('status', 'cancelled')
@@ -235,6 +237,14 @@ export function TableSessionDrawer({
                           #{o.order_number}
                         </span>
                         <StatusChip status={o.status} />
+                        {o.guest_label?.trim() ? (
+                          <span
+                            className="max-w-[9rem] truncate rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-semibold text-[var(--color-text-secondary)]"
+                            title={o.guest_label}
+                          >
+                            {o.guest_label}
+                          </span>
+                        ) : null}
                       </div>
                       <div className="flex items-center gap-2">
                         {o.paid_at ? (
