@@ -153,7 +153,9 @@
   --container-app: 80rem;
   --container-wide: 90rem;
 
-  /* Radius — small by intent; full-round reads "consumer" */
+  /* Radius — one stated scale: xs 4 (badges) · sm 6 (controls) · md 10 (cards) ·
+     lg 14 (panels) · xl 20 (sheets) · full (pills). Nothing off-scale. */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px; /* v1.1 Calm Surface */
   --radius-lg: 14px; /* v1.1 Calm Surface */

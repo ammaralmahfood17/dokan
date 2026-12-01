@@ -93,7 +93,7 @@ export function PosAddonPicker({
                             <span
                               aria-hidden="true"
                               className={`flex items-center justify-center border ${
-                                single ? 'rounded-full' : 'rounded-[4px]'
+                                single ? 'rounded-full' : 'rounded-[var(--radius-xs)]'
                               } ${
                                 on
                                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
@@ -121,7 +121,7 @@ export function PosAddonPicker({
         </div>
         <div className="flex gap-2">
           <Button block disabled={violation !== null} onClick={onConfirm}>
-            إضافة للسلة
+            أضف إلى السلة
           </Button>
           <Button variant="secondary" onClick={onClose}>
             إلغاء

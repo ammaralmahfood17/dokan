@@ -618,7 +618,7 @@ export function PosClient({
           <button
             type="button"
             onClick={() => void flushQueue()}
-            className="ms-auto min-h-11 rounded-[8px] border border-current px-3 text-label font-bold"
+            className="ms-auto min-h-11 rounded-[var(--radius-sm)] border border-current px-3 text-label font-bold"
           >
             إرسال الآن
           </button>

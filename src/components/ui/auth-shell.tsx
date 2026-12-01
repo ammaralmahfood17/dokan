@@ -19,7 +19,7 @@ export function AuthShell({
       <div className="w-full max-w-[400px]">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2 rounded-[var(--radius-md)]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--color-ink)] text-lg font-bold text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-ink)] text-lg font-bold text-white">
               د
             </span>
             <span className="text-h3 font-bold">دكان</span>

@@ -135,10 +135,10 @@ export default async function StorefrontPage({
             alt={project.name}
             width={72}
             height={72}
-            className="h-[72px] w-[72px] rounded-[20px] border border-[var(--color-border)] object-cover"
+            className="h-[72px] w-[72px] rounded-[var(--radius-xl)] border border-[var(--color-border)] object-cover"
           />
         ) : (
-          <span className="flex h-[72px] w-[72px] items-center justify-center rounded-[20px] bg-[var(--color-ink)] text-2xl font-bold text-white">
+          <span className="flex h-[72px] w-[72px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-ink)] text-2xl font-bold text-white">
             {project.name.charAt(0)}
           </span>
         )}

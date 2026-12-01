@@ -75,15 +75,15 @@ export function ProductCard({
           <Check className="h-5 w-5" aria-hidden="true" />
         </button>
       ) : !p.is_available ? (
-        <span className="absolute end-2 top-2 rounded-[4px] bg-[var(--color-danger)] px-2 py-0.5 text-caption font-bold text-[var(--color-surface)]">
+        <span className="absolute end-2 top-2 rounded-[var(--radius-xs)] bg-[var(--color-danger)] px-2 py-0.5 text-caption font-bold text-[var(--color-surface)]">
           متوقف
         </span>
       ) : left === 0 ? (
-        <span className="absolute end-2 top-2 rounded-[4px] bg-[var(--color-danger)] px-2 py-0.5 text-caption font-bold text-[var(--color-surface)]">
+        <span className="absolute end-2 top-2 rounded-[var(--radius-xs)] bg-[var(--color-danger)] px-2 py-0.5 text-caption font-bold text-[var(--color-surface)]">
           خلص
         </span>
       ) : left !== null ? (
-        <span className="absolute end-2 top-2 rounded-[4px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]">
+        <span className="absolute end-2 top-2 rounded-[var(--radius-xs)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]">
           باقي <span dir="ltr">{left}</span>
         </span>
       ) : null}

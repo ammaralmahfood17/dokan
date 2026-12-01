@@ -103,7 +103,7 @@ export function ProductPickerSheet({
                             <span
                               aria-hidden="true"
                               className={`flex h-4.5 w-4.5 items-center justify-center border ${
-                                single ? 'rounded-full' : 'rounded-[4px]'
+                                single ? 'rounded-full' : 'rounded-[var(--radius-xs)]'
                               } ${
                                 on
                                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
