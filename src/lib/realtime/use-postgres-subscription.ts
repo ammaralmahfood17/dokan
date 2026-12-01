@@ -69,7 +69,12 @@ export function usePostgresSubscription(
       }
       channel = ch;
       ch.subscribe((s) => {
-        if (cancelled) return;
+        // C4 (audit 2026-11-30): `ch !== channel` is the whole guard. The old check looked at
+        // `cancelled` only, so a channel THIS hook deliberately replaced (token refresh, retry)
+        // still fired its own 'CLOSED' into this callback, marked the fresh channel as errored
+        // and scheduled a retry that tore it down — an endless reconnect loop every hour (JWT
+        // refresh) or after any blip.
+        if (cancelled || ch !== channel) return;
         if (s === 'SUBSCRIBED') {
           attempt = 0;
           setStatus('live');
@@ -79,6 +84,9 @@ export function usePostgresSubscription(
           setStatus('error');
           attempt += 1;
           const delay = Math.min(1000 * 2 ** attempt, 30_000);
+          // One timer, always: a second error before the first fired used to leave the older
+          // timer running alongside the new one.
+          if (retryTimer) clearTimeout(retryTimer);
           retryTimer = setTimeout(() => {
             if (cancelled) return;
             const stale = channel;
