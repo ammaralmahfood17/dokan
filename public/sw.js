@@ -1,15 +1,22 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
 const CACHE_PAGES = `dokan-pages-${CACHE_VERSION}`;
+// H6 (audit 2026-11-30): the catch-all bucket used to be CACHE_SHELL, so a menu with ~115
+// product images (every one of them a /_next/image URL that the extension test below misses)
+// filled the shell cache and trimCache evicted '/', '/offline.html' and the app icons.
+const CACHE_RUNTIME = `dokan-runtime-${CACHE_VERSION}`;
 
 // M6: cap on the runtime caches (images/pages grow unbounded on iOS's stricter
 // storage quota). LRU-ish: evict oldest entries past the cap.
 const MAX_CACHE_ENTRIES = 120;
+// A 503 beats `respondWith(undefined)` — which threw TypeError offline once the
+// offline page had been evicted from the shell cache.
+const OFFLINE_FALLBACK = () => new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
 const SHELL_ASSETS = [
   '/',
@@ -81,7 +88,14 @@ self.addEventListener('activate', (event) => {
 
 /* ========== PUSH NOTIFICATIONS ========== */
 self.addEventListener('push', (event) => {
-  const data = event.data?.json();
+  // H6: a malformed or empty payload used to throw inside the handler (invalid JSON is a
+  // SyntaxError), which surfaced as an unhandled error on every such push.
+  let data = null;
+  try {
+    data = event.data ? event.data.json() : null;
+  } catch (e) {
+    return;
+  }
   if (!data) return;
 
   const { title, body, url, tag } = data;
@@ -173,7 +187,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 2. Image caching (icons, storage images, etc.)
-  if (url.pathname.match(/\.(png|jpg|jpeg|gif|svg|webp|avif|ico)(\?.*)?$/i)) {
+  //    H6: Next's optimizer URL is /_next/image?url=… — no file extension to match, so these
+  //    fell through to the catch-all and were stored in the shell cache.
+  if (url.pathname === '/_next/image' || url.pathname.match(/\.(png|jpg|jpeg|gif|svg|webp|avif|ico)(\?.*)?$/i)) {
     event.respondWith(cacheFirst(event.request, CACHE_IMAGES));
     return;
   }
@@ -202,7 +218,7 @@ self.addEventListener('fetch', (event) => {
       const fetchPromise = fetch(event.request).then((response) => {
         if (response.ok && response.type === 'basic') {
           const clone = response.clone();
-          caches.open(CACHE_SHELL).then((cache) => {
+          caches.open(CACHE_RUNTIME).then((cache) => {
             cache.put(event.request, clone);
             trimCache(cache, MAX_CACHE_ENTRIES);
           });
@@ -256,7 +272,7 @@ function cacheFirst(request, cacheName) {
       if (cacheName === CACHE_IMAGES) {
         return new Response('', { status: 200, headers: { 'Content-Type': 'image/png' } });
       }
-      return caches.match('/offline.html');
+      return caches.match('/offline.html').then((cached) => cached || OFFLINE_FALLBACK());
     });
   });
 }
@@ -264,7 +280,10 @@ function cacheFirst(request, cacheName) {
 /** Network-first: try network, fall back to cache, then offline page */
 function networkFirst(request, cacheName) {
   return fetch(request).then((response) => {
-    if (response.ok && response.type === 'basic') {
+    // H6: a printed QR link carries the table token in the query (`?k=`). Caching that URL
+    // stored the store's scan token in the shell cache, where any later script could read it.
+    const carriesScanToken = new URL(request.url).searchParams.has('k');
+    if (!carriesScanToken && response.ok && response.type === 'basic') {
       const clone = response.clone();
       caches.open(cacheName).then((cache) => {
         cache.put(request, clone);
@@ -275,7 +294,7 @@ function networkFirst(request, cacheName) {
   }).catch(() => {
     return caches.match(request).then((cached) => {
       if (cached) return cached;
-      return caches.match('/offline.html');
+      return caches.match('/offline.html').then((offline) => offline || OFFLINE_FALLBACK());
     });
   });
 }
