@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/ip';
 
 /**
  * GET /api/public/service-request-status?id=<uuid>&projectSlug=<slug>
@@ -27,6 +29,19 @@ export async function GET(request: NextRequest) {
     }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
       return NextResponse.json({ error: 'معرّف الطلب غير صالح' }, { status: 400 });
+    }
+
+    // M4 (audit 2026-11-30): this endpoint runs a service-role read per call and the customer's
+    // menu polls it — the sibling /api/public/order-status has three limits, this one had none.
+    // 60/min per IP is well above a real poll (every 5-12s) and caps a scrape.
+    const limit = await rateLimit(`srs:${getClientIp(request)}`, {
+      limit: 60,
+      windowMs: 60 * 1000,
+      keyPrefix: 'service-request-status',
+    });
+    if (!limit.allowed) {
+      const res = createRateLimitResponse(limit.resetIn);
+      return NextResponse.json({ error: res.error }, { status: res.status });
     }
 
     const supabase = createAdminClient();
