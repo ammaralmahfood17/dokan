@@ -308,7 +308,7 @@ export function PosClient({
       toast.success(
         added > 0
           ? `تمت إعادة الطلب — ${added} صنف`
-          : 'المنتجات غير متاحة حالياً'
+          : 'المنتجات غير متاحة حاليًا'
       );
     } catch {
       toast.error('تعذّر جلب آخر طلب');

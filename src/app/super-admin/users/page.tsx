@@ -54,7 +54,7 @@ export default async function SuperAdminUsersPage() {
 
       {pending.length === 0 ? (
         <div className="card card-body text-sm text-[var(--color-text-secondary)]">
-          ما فيه حسابات بانتظار التأكيد حالياً.
+          ما فيه حسابات بانتظار التأكيد حاليًا.
         </div>
       ) : (
         <div className="space-y-2">

@@ -133,7 +133,7 @@ export function PosProductGrid({
 
       {!products.length ? (
         <div className="card empty">
-          <h3>{queryIsActive ? 'لا توجد نتائج مطابقة' : 'ما فيه منتجات متاحة حالياً'}</h3>
+          <h3>{queryIsActive ? 'لا توجد نتائج مطابقة' : 'ما فيه منتجات متاحة حاليًا'}</h3>
           <p className="text-sm">
             {queryIsActive ? `لا يوجد منتج باسم «${query.trim()}».` : 'أضف منتجاتك من صفحة المنتجات.'}
           </p>

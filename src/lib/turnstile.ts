@@ -115,6 +115,6 @@ export function turnstileErrorMessage(reason: TurnstileFailureReason): string {
     case 'rejected':
       return 'فشل التحقق الأمني. حدّث الصفحة وحاول مرة ثانية.';
     case 'unreachable':
-      return 'تعذر التحقق الأمني حالياً. حاول بعد قليل.';
+      return 'تعذر التحقق الأمني حاليًا. حاول بعد قليل.';
   }
 }
