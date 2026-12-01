@@ -18,7 +18,7 @@ import type { ProductWithOptions } from '@/lib/types';
  */
 
 /** Temporary option variety in the product form — `id` is set for persisted rows. */
-export type FormChoice = { key: string; id?: string; name: string; price: string };
+export type FormChoice = { key: string; id?: string; name: string; price: string; isAvailable: boolean };
 
 /**
  * Temporary option group.
@@ -57,6 +57,7 @@ export function initialFormGroups(editing: ProductWithOptions | null): FormGroup
           id: c.id,
           name: c.name,
           price: String(c.price),
+          isAvailable: c.is_available !== false,
         })),
     }));
 }
@@ -81,7 +82,7 @@ export function useOptionGroupEditor(editing: ProductWithOptions | null) {
         required: true,
         single: true,
         // Start with one empty variety so the merchant sees the shape immediately.
-        choices: [{ key: nextKey('choice'), name: '', price: '0' }],
+        choices: [{ key: nextKey('choice'), name: '', price: '0', isAvailable: true }],
       },
     ]);
   }, [nextKey]);
@@ -102,7 +103,7 @@ export function useOptionGroupEditor(editing: ProductWithOptions | null) {
       setGroups((prev) =>
         prev.map((g) =>
           g.key === groupKey
-            ? { ...g, choices: [...g.choices, { key: nextKey('choice'), name: '', price: '0' }] }
+            ? { ...g, choices: [...g.choices, { key: nextKey('choice'), name: '', price: '0', isAvailable: true }] }
             : g
         )
       );
@@ -123,6 +124,16 @@ export function useOptionGroupEditor(editing: ProductWithOptions | null) {
     []
   );
 
+  const toggleChoice = useCallback((groupKey: string, choiceKey: string) => {
+    setGroups((prev) =>
+      prev.map((g) =>
+        g.key === groupKey
+          ? { ...g, choices: g.choices.map((c) => (c.key === choiceKey ? { ...c, isAvailable: !c.isAvailable } : c)) }
+          : g
+      )
+    );
+  }, []);
+
   const removeChoice = useCallback((groupKey: string, choiceKey: string) => {
     setGroups((prev) =>
       prev.map((g) =>
@@ -131,5 +142,5 @@ export function useOptionGroupEditor(editing: ProductWithOptions | null) {
     );
   }, []);
 
-  return { groups, addGroup, updateGroup, removeGroup, addChoice, updateChoice, removeChoice };
+  return { groups, addGroup, updateGroup, removeGroup, addChoice, updateChoice, toggleChoice, removeChoice };
 }

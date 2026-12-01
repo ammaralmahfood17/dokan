@@ -22,6 +22,7 @@ export function OptionGroupEditor({
   onRemoveGroup,
   onAddChoice,
   onUpdateChoice,
+  onToggleChoice,
   onRemoveChoice,
 }: {
   groups: FormGroup[];
@@ -31,6 +32,7 @@ export function OptionGroupEditor({
   onRemoveGroup: (key: string) => void;
   onAddChoice: (groupKey: string) => void;
   onUpdateChoice: (groupKey: string, choiceKey: string, field: 'name' | 'price', value: string) => void;
+  onToggleChoice: (groupKey: string, choiceKey: string) => void;
   onRemoveChoice: (groupKey: string, choiceKey: string) => void;
 }) {
   return (
@@ -124,6 +126,22 @@ export function OptionGroupEditor({
                   aria-label="سعر النوع"
                 />
               </div>
+              {/* F5 (audit 2026-11-30): a per-variety availability switch — «حليب شوفان» can go
+                  dark during a rush while the product stays orderable. The RPC already accepts
+                  and enforces is_available; only this UI ignored it. */}
+              <button
+                type="button"
+                onClick={() => onToggleChoice(group.key, choice.key)}
+                aria-pressed={!choice.isAvailable}
+                title={choice.isAvailable ? 'متوفر — اضغط للإيقاف' : 'موقوف — اضغط للتفعيل'}
+                className={`min-h-9 shrink-0 rounded-full border px-2.5 text-caption font-bold transition-colors ${
+                  choice.isAvailable
+                    ? 'border-[var(--color-success)] text-[var(--color-success)]'
+                    : 'border-[var(--color-border-strong)] text-[var(--color-text-muted)] line-through'
+                }`}
+              >
+                {choice.isAvailable ? 'متوفر' : 'موقوف'}
+              </button>
               <button
                 type="button"
                 onClick={() => onRemoveChoice(group.key, choice.key)}

@@ -30,7 +30,7 @@ export type FormGroupInput = {
   name: string;
   required: boolean;
   single: boolean;
-  choices: { name: string; price: string }[];
+  choices: { name: string; price: string; isAvailable?: boolean }[];
 };
 
 /** One option group as the RPC takes it (resolved selection rules). */
@@ -38,7 +38,7 @@ export type OptionGroupPayload = {
   name: string;
   min_select: number;
   max_select: number;
-  choices: { name: string; price: number }[];
+  choices: { name: string; price: number; is_available: boolean }[];
 };
 
 export type ProductFormValues = {
@@ -125,6 +125,7 @@ export function validateOptionGroups(
       choices: choices.map((c) => ({
         name: c.name.trim(),
         price: money(Number(c.price), currencyDecimals(currency)),
+        is_available: c.isAvailable !== false,
       })),
     });
   }

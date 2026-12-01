@@ -300,6 +300,7 @@ export function ProductFormModal({
           onRemoveGroup={optionGroups.removeGroup}
           onAddChoice={optionGroups.addChoice}
           onUpdateChoice={optionGroups.updateChoice}
+          onToggleChoice={optionGroups.toggleChoice}
           onRemoveChoice={optionGroups.removeChoice}
         />
 
