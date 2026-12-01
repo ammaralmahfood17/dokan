@@ -80,7 +80,7 @@ jobs:
           # at createClient() time and throws "Node.js detected but native
           # WebSocket not found" on Node 20. This is why the first two CI runs
           # failed in the e2e job while passing locally (local Node is 26).
-          node-version: 22
+          node-version: 24
           # npm ci (not npm install) so the lockfile is authoritative — this is
           # the same fix applied to vercel.json.
           cache: 'npm'
@@ -273,7 +273,7 @@ jobs:
           # Node 22 for the same reason as the verify job — supabase-js needs
           # native WebSocket support, and helpers.ts creates the client at
           # module scope.
-          node-version: 22
+          node-version: 24
           cache: 'npm'
       - run: npm ci
 
