@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { checkPushEndpoint } from '@/lib/push-endpoint';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 async function db() {
   return await createClient();
@@ -91,7 +92,26 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       if (error.message?.includes('unique') || error.code === '23505') {
-        return NextResponse.json({ success: true, message: 'مشترك بالفعل' });
+        // H4 (audit 2026-11-30): push_subscriptions is UNIQUE(endpoint) and a shared tablet
+        // reuses the same endpoint across sign-ins. Answering «already subscribed» left the row
+        // bound to the PREVIOUS user/project, so this staff member silently got nothing while
+        // the previous tenant kept receiving this store's alerts. Re-bind it (membership above
+        // is already verified) instead of pretending success.
+        const { error: relinkErr } = await createAdminClient()
+          .from('push_subscriptions')
+          .update({
+            project_id: body.projectId,
+            user_id: user.id,
+            p256dh: sub.keys.p256dh,
+            auth: sub.keys.auth,
+            user_agent: request.headers.get('user-agent')?.slice(0, 200) || null,
+          })
+          .eq('endpoint', endpointCheck.endpoint);
+        if (relinkErr) {
+          console.error('[Push Subscribe] re-link failed', relinkErr);
+          return NextResponse.json({ error: 'فشل الحفظ' }, { status: 500 });
+        }
+        return NextResponse.json({ success: true, message: 'تم ربط الإشعارات بهذا الجهاز' });
       }
       console.error('[Push Subscribe]', error);
       return NextResponse.json({ error: 'فشل الحفظ' }, { status: 500 });
