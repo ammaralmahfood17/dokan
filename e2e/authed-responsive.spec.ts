@@ -239,30 +239,33 @@ for (const vp of VIEWPORTS) {
           }
 
           if (route.nav) {
-            // Wave 1's navigation contract, asserted rather than assumed:
-            // bottom nav below 768, the 88px rail at 768, the 240px sidebar at
-            // 1024. This is what stops a future `md:` edit from silently
-            // deleting the tablet layout again.
+            // The SHELL contract (design-system v2.0), asserted rather than assumed:
+            // sidebar at >=1024, app bar + bottom nav + drawer below it. The Wave-1
+            // 88px tablet rail this used to pin was replaced by the v2 shell — the
+            // bottom nav is what a 768 tablet actually gets — and this assertion is
+            // what stops a future breakpoint edit from silently moving the split.
             const bottomNav = page.locator('nav[aria-label="التنقل السريع"]');
-            if (vp.width < 768) {
-              await expect(bottomNav, 'phone must have the bottom nav').toBeVisible();
+            if (vp.width < 1024) {
+              await expect(bottomNav, 'phones and tablets must have the bottom nav').toBeVisible();
             } else {
-              await expect(bottomNav, 'tablet/desktop must not show the bottom nav').toBeHidden();
+              await expect(bottomNav, 'the desktop shell must not show the bottom nav').toBeHidden();
             }
 
-            if (vp.width >= 768) {
+            if (vp.width >= 1024) {
               const box = await page.locator('aside').first().boundingBox();
               const width = Math.round(box?.width ?? 0);
-              if (vp.width >= 1024) {
-                // Measured 224 at 1024 (not the 240 the class suggests), so the
-                // contract is the SHAPE — a wide sidebar, not the 88px rail —
-                // rather than a pixel the layout engine rounds differently.
-                expect(width, `sidebar width at ${vp.width}px`).toBeGreaterThanOrEqual(200);
-                expect(width, `sidebar width at ${vp.width}px`).toBeLessThanOrEqual(260);
-              } else {
-                expect(width, `tablet rail width at ${vp.width}px`).toBeGreaterThanOrEqual(84);
-                expect(width, `tablet rail width at ${vp.width}px`).toBeLessThanOrEqual(92);
-              }
+              // Measured 224 at 1024 (not the 240 the class suggests), so the
+              // contract is the SHAPE — a wide sidebar — rather than a pixel the
+              // layout engine rounds differently.
+              expect(width, `sidebar width at ${vp.width}px`).toBeGreaterThanOrEqual(200);
+              expect(width, `sidebar width at ${vp.width}px`).toBeLessThanOrEqual(260);
+            } else {
+              // Below 1024 the sidebar collapses into the drawer: it must not be
+              // painted, or the content column would be squeezed to nothing.
+              await expect(
+                page.locator('aside').first(),
+                'no sidebar rail below 1024 — the drawer replaces it'
+              ).toBeHidden();
             }
           }
         } finally {

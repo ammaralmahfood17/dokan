@@ -409,7 +409,7 @@ export function KitchenClient({
           </div>
         </div>
 
-        <nav className="flex items-center gap-4 text-label" aria-label="تصنيف الطلبات">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-label" aria-label="تصنيف الطلبات">
           {(['all', 'dinein', 'drivethru', 'walkin'] as const).map((t) => (
             <button
               key={t}
