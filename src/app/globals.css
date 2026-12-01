@@ -1,4 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+/* Tailwind v4's auto-detection scans EVERY non-gitignored file — docs/*.md and scripts/*.mjs
+   included. A class-shaped literal written in prose or a comment (e.g. a radius wildcard or an
+   arbitrary value with `*`) then becomes a real utility that compiles to invalid CSS and 500s
+   `next dev`. Restrict the content source to the app itself: only src/** is UI. */
+@source "../../src";
 
 /* ==========================================================================
    دكان Design System — Enterprise SaaS v1.0 + Calm Surface Layer v1.1

@@ -38,9 +38,10 @@ const isTest = (f) => f.endsWith('.test.tsx') || f.endsWith('.test.ts');
 const files = walk(APP_WIDE).filter((f) => !isTest(f));
 
 // Tailwind v4 scans every non-gitignored file (INCLUDING docs/*.md), so a class-shaped
-// literal written in PROSE becomes a real utility. A bracketed value containing `*`
-// (e.g. `rounded-[var(--radius-*)]`) compiles to `var(--radius-*)`, which is invalid CSS
-// and 500s `next dev`. This gate catches that class of bug at its source: the text.
+// literal written in PROSE becomes a real utility. A bracketed value containing a `*`
+// compiles to an invalid CSS value and 500s `next dev`. This gate catches that class of
+// bug at its source: the text. (globals.css also pins Tailwind's source to src/** so a
+// stray literal in docs/scripts can never reach the compiler again.)
 // NOTE: the main `walk` only collects .ts/.tsx/.css, so docs need their own walker —
 // filtering `walk('docs')` by .md silently yields an empty list (a no-op gate).
 function walkMd(path, out = []) {
