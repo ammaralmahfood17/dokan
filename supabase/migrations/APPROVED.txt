@@ -66,3 +66,4 @@
 20261202010000_super_admin_analytics_rollup.sql 2026-12-02
 20261202010100_revoke_analytics_rollup_public.sql 2026-12-02
 20261202020000_order_cancellation_reason.sql 2026-12-02
+20261202030000_day_closures.sql 2026-12-02

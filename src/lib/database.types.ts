@@ -1117,6 +1117,17 @@ export type Database = {
         Args: { p_order_id: string; p_expected_status: string; p_reason: string; p_caller_user_id?: string }
         Returns: { id: string; status: string; cancel_reason: string }
       }
+      close_business_day: {
+        Args: { p_project_id: string; p_caller_user_id?: string }
+        Returns: {
+          cash_total: number
+          benefitpay_total: number
+          cancelled_count: number
+          unpaid_total: number
+          net_total: number
+          tables_closed: number
+        }
+      }
       close_table_session: {
         Args: { p_session_id: string; p_reason?: string | null; p_force?: boolean }
         Returns: Json

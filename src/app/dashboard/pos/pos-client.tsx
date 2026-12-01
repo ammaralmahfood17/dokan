@@ -29,6 +29,7 @@ import {
   validateOptionSelection,
 } from '@/lib/product-options';
 import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/ui/modal';
 import { CartPanel } from '@/components/pos/cart-panel';
 import { PosProductGrid } from '@/components/pos/pos-product-grid';
 import { PosMobileCart } from '@/components/pos/pos-mobile-cart';
@@ -103,6 +104,13 @@ export function PosClient({
   // Payment step: «تأكيد الطلب» opens the method sheet; the method is chosen
   // there and only then is the order sent.
   const [paymentOpen, setPaymentOpen] = useState(false);
+  // F6 (audit 2026-11-30): end-of-day close dialog + its result.
+  const [closeDayOpen, setCloseDayOpen] = useState(false);
+  const [closeDayBusy, setCloseDayBusy] = useState(false);
+  const [closeDayResult, setCloseDayResult] = useState<{
+    cash_total: number; benefitpay_total: number; cancelled_count: number;
+    unpaid_total: number; net_total: number; tables_closed: number;
+  } | null>(null);
   // Last successful order — drives the "وصل المطبخ" confirmation banner.
   const [lastConfirmed, setLastConfirmed] = useState<{
     orderNumber: number;
@@ -387,6 +395,29 @@ export function PosClient({
     return () => window.clearInterval(timer);
   }, [pending, flushQueue]);
 
+  async function closeDay() {
+    setCloseDayBusy(true);
+    try {
+      const res = await fetch('/api/pos/close-day', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean; error?: string; summary?: typeof closeDayResult;
+      } | null;
+      if (!res.ok || !data?.ok) {
+        toast.error(data?.error || 'فشل إغلاق اليوم');
+        return;
+      }
+      setCloseDayResult(data.summary ?? null);
+    } catch {
+      toast.error('تعذّر الاتصال');
+    } finally {
+      setCloseDayBusy(false);
+    }
+  }
+
   async function submit(method: PaymentMethod, cashTendered?: number) {
     setSubmitting(true);
     // One id per sale ATTEMPT: a retry reuses it (idempotent), a new sale gets
@@ -511,6 +542,13 @@ export function PosClient({
         <ChefHat className="h-4 w-4" />
         شاشة المطبخ
       </Link>
+      <button
+        type="button"
+        onClick={() => { setCloseDayResult(null); setCloseDayOpen(true); }}
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
+      >
+        إغلاق اليوم
+      </button>
       </div>
 
       {/* Dine-in needs a TABLE, and the cashier has to see whether that table
@@ -666,6 +704,38 @@ export function PosClient({
           onSelect={(method, tendered) => void submit(method, tendered)}
           onClose={() => setPaymentOpen(false)}
         />
+      )}
+
+      {/* F6 (audit 2026-11-30): end-of-day close — a Z-report summary, no data is deleted. */}
+      {closeDayOpen && (
+        <Modal title="إغلاق الكاشير (نهاية اليوم)" onClose={() => setCloseDayOpen(false)}>
+          {closeDayResult ? (
+            <div className="space-y-2 text-small">
+              <div className="flex justify-between"><span>نقدي</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.cash_total, currency)}</span></div>
+              <div className="flex justify-between"><span>بنفت باي</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.benefitpay_total, currency)}</span></div>
+              <div className="flex justify-between"><span>ملغى</span><span dir="ltr" className="font-bold tabular-nums">{closeDayResult.cancelled_count}</span></div>
+              <div className="flex justify-between"><span>غير مدفوع</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.unpaid_total, currency)}</span></div>
+              <div className="flex justify-between border-t border-[var(--color-border)] pt-2"><span className="font-bold">صافي اليوم</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.net_total, currency)}</span></div>
+              <p className="text-caption text-[var(--color-text-secondary)]">أُغلقت {closeDayResult.tables_closed} طاولة. السجلات المالية محفوظة كاملة.</p>
+              <div className="flex justify-end">
+                <Button variant="secondary" size="sm" onClick={() => setCloseDayOpen(false)}>تم</Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="mb-3 text-small text-[var(--color-text-secondary)]">
+                سيُنشئ تقريرًا ختاميًا لمبيعات اليوم (نقدي/بنفت باي/ملغى/غير مدفوع) ويُغلق كل الطاولات
+                المفتوحة لبدء وردية جديدة. لا يُحذف أي طلب.
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button variant="secondary" size="sm" onClick={() => setCloseDayOpen(false)} disabled={closeDayBusy}>تراجع</Button>
+                <Button variant="danger" size="sm" onClick={() => void closeDay()} disabled={closeDayBusy}>
+                  {closeDayBusy ? 'جارٍ الإغلاق…' : 'تأكيد الإغلاق'}
+                </Button>
+              </div>
+            </>
+          )}
+        </Modal>
       )}
     </div>
   );

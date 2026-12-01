@@ -33,6 +33,7 @@ const ALLOW = {
   // getUser + membership + 10/hour limit that guards the session path, and the endpoint must
   // pass the push-provider allow-list (C2) before it is written.
   'api/push/subscribe': 'getUser() + project membership + 10/hour per user + push-provider allow-list',
+  'api/pos/close-day': 'getUser() + 5/hour per user; the close_business_day RPC re-checks owner/manager',
   'api/pos/cancel': 'getUser() + project membership; single status-transition RPC',
   'api/onboarding/project': 'getUser() + 3/hour per user; transactional RPC',
   'api/telegram/link': 'requireMembership() getUser + staff_members membership; service role scoped to project_id only to purge expired codes',
