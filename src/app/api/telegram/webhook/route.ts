@@ -13,6 +13,18 @@ import { getClientIp } from '@/lib/ip';
  * Reads telegram_link_codes via the admin client (bypasses RLS — this is a
  * public endpoint; the one-time code IS the authorization).
  */
+
+/**
+ * M5: compare in constant time. `a !== b` short-circuits on the first differing byte, which
+ * leaks how much of the secret a caller guessed. Only the length is observable here — the same
+ * property node's timingSafeEqual has.
+ */
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 export async function POST(request: NextRequest) {
   // Shared secret guards against spoofed requests — REQUIRED in production.
   // Fail CLOSED: without the secret this public endpoint would process
@@ -22,7 +34,10 @@ export async function POST(request: NextRequest) {
     console.error('[Telegram Webhook] TELEGRAM_WEBHOOK_SECRET not set — refusing updates');
     return NextResponse.json({ error: 'not configured' }, { status: 503 });
   }
-  if (request.headers.get('x-telegram-bot-api-secret-token') !== secret) {
+  // M5 (audit 2026-11-30): a plain !== leaks the prefix length through timing. /api/health
+  // already compares with timingSafeEqual; the webhook — the only unauthenticated endpoint that
+  // can bind a chat to a store — should too.
+  if (!constantTimeEqual(request.headers.get('x-telegram-bot-api-secret-token') ?? '', secret)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
