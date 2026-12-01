@@ -1128,6 +1128,10 @@ export type Database = {
           tables_closed: number
         }
       }
+      modify_order_items: {
+        Args: { p_order_id: string; p_items: Json; p_caller_user_id?: string }
+        Returns: { id: string; total_amount: number; old_total: number; payment_owed: number }
+      }
       close_table_session: {
         Args: { p_session_id: string; p_reason?: string | null; p_force?: boolean }
         Returns: Json

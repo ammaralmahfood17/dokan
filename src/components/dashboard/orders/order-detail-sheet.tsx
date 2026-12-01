@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Minus, Plus, X } from 'lucide-react';
 import { Num, Money } from '@/components/ui/money';
 import { StatusBadge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
 import { STATUS_STEPS } from '@/lib/order-filters';
 import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, type OrderItemOption } from '@/lib/types';
@@ -30,13 +32,53 @@ export function OrderDetailSheet({
   order,
   currency,
   onClose,
+  onEdited,
 }: {
   order: OrderRow;
   currency: string;
   onClose: () => void;
+  /** F3: called after a successful edit so the list re-reads the order. */
+  onEdited?: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
+  // F3 (audit 2026-11-30): quantity editing, only while the order is still movable.
+  const editable = order.status === 'pending' || order.status === 'preparing' || order.status === 'ready';
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [drafts, setDrafts] = useState<Record<string, number>>({});
+
+  function enterEdit() {
+    const init: Record<string, number> = {};
+    for (const item of order.order_items ?? []) init[item.id] = item.quantity;
+    setDrafts(init);
+    setEditing(true);
+  }
+
+  async function save() {
+    const items = (order.order_items ?? [])
+      .map((item) => ({ orderItemId: item.id, quantity: drafts[item.id] ?? item.quantity }))
+      .filter((i) => i.quantity !== (order.order_items ?? []).find((x) => x.id === i.orderItemId)?.quantity);
+    if (!items.length) { setEditing(false); return; }
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/pos/order/${order.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      });
+      const data = (await res.json().catch(() => null)) as { error?: string; result?: { payment_owed?: number } } | null;
+      if (!res.ok) { toast.error(data?.error || 'فشل التعديل'); return; }
+      const owed = data?.result?.payment_owed ?? 0;
+      toast.success(owed > 0 ? 'حُفظ التعديل — يوجد فرق مستحق للدفع' : 'حُفظ التعديل');
+      setEditing(false);
+      onEdited?.();
+    } catch {
+      toast.error('تعذّر الاتصال');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -180,7 +222,32 @@ export function OrderDetailSheet({
                 <li key={item.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div className="min-w-0">
                     <p className="text-small font-semibold text-[var(--color-text)]">
-                      <Num>{item.quantity}</Num>× {item.product_name}
+                      {editing ? (
+                        <span className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label="إنقاص الكمية"
+                            onClick={() => setDrafts((d) => ({ ...d, [item.id]: Math.max(0, (d[item.id] ?? item.quantity) - 1) }))}
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <Num className="min-w-[2ch] text-center">{drafts[item.id] ?? item.quantity}</Num>
+                          <button
+                            type="button"
+                            aria-label="زيادة الكمية"
+                            onClick={() => setDrafts((d) => ({ ...d, [item.id]: Math.min(99, (d[item.id] ?? item.quantity) + 1) }))}
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="text-[var(--color-text)]">{item.product_name}</span>
+                        </span>
+                      ) : (
+                        <>
+                          <Num>{item.quantity}</Num>× {item.product_name}
+                        </>
+                      )}
                     </p>
                     {Array.isArray(item.addons) && item.addons.length > 0 && (
                       <p className="text-caption text-[var(--color-text-secondary)]">
@@ -190,15 +257,37 @@ export function OrderDetailSheet({
                     {item.notes && (
                       <p className="text-caption text-[var(--color-text-secondary)]">{item.notes}</p>
                     )}
+                    {editing && (drafts[item.id] ?? item.quantity) === 0 && (
+                      <p className="text-caption font-bold text-[var(--color-danger)]">سيُحذف هذا الصنف</p>
+                    )}
                   </div>
                   <Money
-                    amount={Number(item.unit_price) * item.quantity}
+                    amount={Number(item.unit_price) * (drafts[item.id] ?? item.quantity)}
                     currency={currency}
                     className="shrink-0 text-small text-[var(--color-text-secondary)]"
                   />
                 </li>
               ))}
             </ul>
+          ) : null}
+
+          {editable ? (
+            <div className="mt-3 flex justify-end gap-2">
+              {editing ? (
+                <>
+                  <Button variant="secondary" size="sm" onClick={() => setEditing(false)} disabled={saving}>
+                    تراجع
+                  </Button>
+                  <Button variant="primary" size="sm" onClick={() => void save()} disabled={saving}>
+                    {saving ? 'جارٍ الحفظ…' : 'حفظ التعديلات'}
+                  </Button>
+                </>
+              ) : (
+                <Button variant="secondary" size="sm" onClick={enterEdit}>
+                  تعديل الطلب
+                </Button>
+              )}
+            </div>
           ) : null}
 
           {order.notes && (

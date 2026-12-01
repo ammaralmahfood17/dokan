@@ -32,6 +32,8 @@ const SRC_DIR = resolve(ROOT, 'src');
 const DYNAMIC_CALL_SITES: Record<string, string[]> = {
   // menu-client.tsx callService(kind: 'waiter' | 'bill')
   '/api/public/${kind}': ['/api/public/waiter', '/api/public/bill'],
+  // order-detail-sheet.tsx save() — F3 PATCH on a single order id
+  '/api/pos/order/${order.id}': ['/api/pos/order/[orderId]'],
 };
 
 function walk(dir: string, out: string[] = []): string[] {
