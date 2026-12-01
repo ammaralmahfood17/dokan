@@ -57,13 +57,9 @@ export default function manifest(): MetadataRoute.Manifest {
       // audit T1 #17: dark.png was a valid 750x1334 screenshot with no reference anywhere.
       // (The product has no dark MODE - the tokens are light-only - so this is the dark-styled
       // screenshot the store already shipped; registering it stops it being an orphan asset.)
-      {
-        src: '/screenshots/dark.png',
-        sizes: '750x1334',
-        type: 'image/png',
-        form_factor: 'narrow',
-        label: 'دكان — الوضع الليلي',
-      },
+      // M11 (audit 2026-11-30): the second entry was labelled «دكان — الوضع الليلي» (dark mode)
+      // for a product that is light-only. Dropped rather than relabelled: a screenshot that
+      // misstates the UI is worse than one screenshot.
     ],
     shortcuts: [
       {
