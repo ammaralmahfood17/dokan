@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { StatusChip } from '@/components/ui/status-chip';
 import { createClient } from '@/lib/supabase/client';
 import { formatMoney } from '@/lib/utils';
+import { Num } from '@/components/ui/money';
 import { minutesSince, occupiedLabel, tableState, OCCUPANCY_LABEL } from '@/lib/floor-plan';
 import type { OrderStatus, TableBoardRow } from '@/lib/types';
 import { toast } from 'sonner';
@@ -19,6 +20,17 @@ type SessionOrder = {
   created_at: string;
   /** H5 (audit 2026-11-30): the guest name the customer chose at a shared table. */
   guest_label: string | null;
+  /** F1 (audit 2026-11-30): the lines behind that order — what the customer actually ordered. */
+  order_items?: SessionOrderItem[] | null;
+};
+
+type SessionOrderItem = {
+  id: string;
+  quantity: number;
+  product_name: string;
+  unit_price: number;
+  notes: string | null;
+  addons: { name: string; price?: number }[] | null;
 };
 
 /**
@@ -64,7 +76,7 @@ export function TableSessionDrawer({
     const supabase = createClient();
     const { data, error } = await supabase
       .from('orders')
-      .select('id, order_number, status, total_amount, paid_at, created_at, guest_label')
+      .select('id, order_number, status, total_amount, paid_at, created_at, guest_label, order_items(id, quantity, product_name, unit_price, notes, addons)')
       .eq('session_id', row.session_id)
       .is('service_type', null)
       .neq('status', 'cancelled')
@@ -94,6 +106,37 @@ export function TableSessionDrawer({
       clearTimeout(first);
     };
   }, []);
+
+  /**
+   * F1 (audit 2026-11-30): the bill as plain text, so the cashier can paste it into WhatsApp
+   * or print it. Built from the rows on screen — no extra query, no second source of truth.
+   */
+  async function copyBill() {
+    const lines: string[] = [`فاتورة طاولة ${row.number}`, '—'.repeat(18)];
+    for (const o of orders) {
+      const guest = o.guest_label?.trim() ? ` · ${o.guest_label.trim()}` : '';
+      lines.push(`#${o.order_number}${guest} — ${formatMoney(o.total_amount, currency)}`);
+      for (const item of o.order_items ?? []) {
+        const addons = item.addons?.length ? ` (${item.addons.map((a) => a.name).join(' · ')})` : '';
+        lines.push(
+          `   ${item.quantity}× ${item.product_name}${addons} — ${formatMoney(
+            Number(item.unit_price) * item.quantity,
+            currency
+          )}`
+        );
+      }
+    }
+    lines.push('—'.repeat(18));
+    lines.push(`الإجمالي: ${formatMoney(row.total_amount, currency)}`);
+    lines.push(`مدفوع: ${formatMoney(row.paid_amount, currency)}`);
+    lines.push(`غير مدفوع: ${formatMoney(unpaid, currency)}`);
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      toast.success('نسخنا الفاتورة');
+    } catch {
+      toast.error('ما قدرنا ننسخ — انسخها يدويًا من الشاشة');
+    }
+  }
 
   async function collect() {
     if (!row.session_id) return;
@@ -230,7 +273,7 @@ export function TableSessionDrawer({
                   {orders.map((o) => (
                     <li
                       key={o.id}
-                      className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="text-label font-bold" dir="ltr">
@@ -263,6 +306,29 @@ export function TableSessionDrawer({
                           {formatMoney(o.total_amount, currency)}
                         </span>
                       </div>
+                      {/* F1 (audit 2026-11-30): the drawer used to show order numbers and totals
+                          only, so splitting a shared bill was guesswork. Each line now names the
+                          item, its add-ons, its own note and its line total. */}
+                      {o.order_items && o.order_items.length > 0 ? (
+                        <ul className="mt-1.5 w-full basis-full space-y-0.5 border-t border-dashed border-[var(--color-border)] pt-1.5">
+                          {o.order_items.map((item) => (
+                            <li key={item.id} className="flex items-start justify-between gap-2 text-caption">
+                              <span className="min-w-0 text-[var(--color-text-secondary)]">
+                                <Num>{item.quantity}</Num>× {item.product_name}
+                                {item.addons && item.addons.length > 0 ? (
+                                  <span className="opacity-80"> · {item.addons.map((a) => a.name).join(' · ')}</span>
+                                ) : null}
+                                {item.notes?.trim() ? (
+                                  <span className="block opacity-70">«{item.notes}»</span>
+                                ) : null}
+                              </span>
+                              <span className="shrink-0 tabular-nums text-[var(--color-text)]" dir="ltr">
+                                {formatMoney(Number(item.unit_price) * item.quantity, currency)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -273,6 +339,14 @@ export function TableSessionDrawer({
               <Button variant="secondary" size="sm" onClick={() => void collect()} disabled={busy || unpaid <= 0}>
                 <Receipt className="h-4 w-4" />
                 تحصيل {unpaid > 0 ? formatMoney(unpaid, currency) : ''}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void copyBill()}
+                disabled={busy || orders.length === 0}
+              >
+                نسخ الفاتورة
               </Button>
               <Button variant="danger" size="sm" onClick={() => setClosing(true)} disabled={busy}>
                 إغلاق الطاولة

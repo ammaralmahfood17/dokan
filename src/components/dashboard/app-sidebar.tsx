@@ -43,7 +43,10 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard },
       { href: '/dashboard/orders', label: 'الطلبات', icon: ClipboardList },
       { href: '/dashboard/products', label: 'المنتجات', icon: Package, roles: ['owner', 'manager'] },
-      { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode, roles: ['owner', 'manager'] },
+      // F1 (audit 2026-11-30): the page itself already allows staff (tables/page.tsx:10) — only the
+  // QR/table management controls behind it are owner/manager. Hiding the whole tab cut waiters
+  // off from the session bill on their own phone, which is the screen they need most.
+  { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode },
       { href: '/dashboard/pos', label: 'نقطة البيع', icon: Monitor },
       { href: '/dashboard/kitchen', label: 'شاشة المطبخ', icon: ChefHat },
     ],
@@ -67,7 +70,10 @@ const NAV_BAR: NavItem[] = [
   { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard },
   { href: '/dashboard/pos', label: 'نقطة البيع', icon: Monitor },
   { href: '/dashboard/kitchen', label: 'شاشة المطبخ', icon: ChefHat },
-  { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode, roles: ['owner', 'manager'] },
+  // F1 (audit 2026-11-30): the page itself already allows staff (tables/page.tsx:10) — only the
+  // QR/table management controls behind it are owner/manager. Hiding the whole tab cut waiters
+  // off from the session bill on their own phone, which is the screen they need most.
+  { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode },
 ];
 
 const ROLE_LABEL: Record<StaffRole, string> = {
