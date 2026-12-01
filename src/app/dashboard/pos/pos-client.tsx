@@ -106,6 +106,8 @@ export function PosClient({
   const [lastConfirmed, setLastConfirmed] = useState<{
     orderNumber: number;
     totalAmount: number;
+    /** F4: the change owed back, when the sale was cash with a tendered amount. */
+    cashChange?: number;
   } | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -384,7 +386,7 @@ export function PosClient({
     return () => window.clearInterval(timer);
   }, [pending, flushQueue]);
 
-  async function submit(method: PaymentMethod) {
+  async function submit(method: PaymentMethod, cashTendered?: number) {
     setSubmitting(true);
     // One id per sale ATTEMPT: a retry reuses it (idempotent), a new sale gets
     // a new one. Generated before the request so a lost response is still
@@ -446,7 +448,14 @@ export function PosClient({
       setPaymentOpen(false);
       // Confirmation state — shows "الطلب وصل المطبخ" banner + allows
       // repeat-last-order to restore the exact same cart in one tap.
-      setLastConfirmed({ orderNumber: result.order.orderNumber, totalAmount: result.order.totalAmount });
+      setLastConfirmed({
+        orderNumber: result.order.orderNumber,
+        totalAmount: result.order.totalAmount,
+        cashChange:
+          method === 'cash' && typeof cashTendered === 'number'
+            ? cashTendered - result.order.totalAmount
+            : undefined,
+      });
       // The table just became busy (or its total grew): refresh the picker so
       // the next sale sees the truth instead of the page-load snapshot.
       void loadBoard();
@@ -644,7 +653,7 @@ export function PosClient({
         <PosPaymentSheet
           total={total}
           currency={currency}
-          onSelect={(method) => void submit(method)}
+          onSelect={(method, tendered) => void submit(method, tendered)}
           onClose={() => setPaymentOpen(false)}
         />
       )}

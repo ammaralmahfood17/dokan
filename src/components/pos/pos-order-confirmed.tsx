@@ -16,7 +16,7 @@ export function PosOrderConfirmed({
   currency,
   onDismiss,
 }: {
-  order: { orderNumber: number; totalAmount: number };
+  order: { orderNumber: number; totalAmount: number; cashChange?: number };
   currency: string;
   onDismiss: () => void;
 }) {
@@ -31,6 +31,7 @@ export function PosOrderConfirmed({
             <p className="text-sm font-bold leading-tight">وصل الطلب للمطبخ</p>
             <p className="truncate text-caption leading-tight opacity-90" dir="ltr">
               order-{order.orderNumber} · {formatMoney(order.totalAmount, currency)}
+              {typeof order.cashChange === 'number' ? ` · الباقي ${formatMoney(order.cashChange, currency)}` : ''}
             </p>
           </div>
         </div>
