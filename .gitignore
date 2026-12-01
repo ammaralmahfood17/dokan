@@ -61,3 +61,6 @@ coverage/
 .hermes-scratch/
 # Hermes agent scratch (plan files, session artifacts) — never part of the product
 .hermes/
+
+# Review screenshots are captured per run and not versioned (repo stays lean)
+docs/design-review/**/*.png

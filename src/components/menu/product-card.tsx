@@ -70,7 +70,11 @@ function MenuProductRowBase({
         </div>
       )}
 
-      <div className={`flex min-w-0 flex-1 flex-col ${soldOut ? 'opacity-60' : ''}`}>
+      {/* A sold-out card dims the IMAGE, never the text: opacity on the text block
+          dropped the price to #1F2320@60% over the warm surface = 4.17:1, below the
+          4.5 AA floor (axe caught 50 nodes). The «غير متوفر» badge + grayscale image +
+          the absent add button carry the state without touching text contrast. */}
+      <div className="flex min-w-0 flex-1 flex-col">
         <button
           type="button"
           onClick={() => (soldOut ? undefined : onQuickAdd(product))}

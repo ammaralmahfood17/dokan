@@ -31,7 +31,19 @@ import {
 
 // v2.0: the landing is the product's public face and the owner's highest-leverage
 // surface, so it is part of the blocking set — not just the auth screens.
-const PUBLIC_ROUTES = ['/', '/login', '/register'];
+// Phase 2 (docs/appllama-design-bar-plan.md): the full public surface, not just the
+// three entry points — every page a visitor can hit before signing in.
+const PUBLIC_ROUTES = [
+  '/',
+  '/login',
+  '/register',
+  '/reset-password',
+  '/update-password',
+  '/privacy',
+  '/terms',
+  '/store-unavailable',
+  '/subscription-expired',
+];
 // Owner decision 6 also names a public menu URL. Its path contains a store and table slug,
 // which only the operator knows for a live deployment, so it is passed in:
 //   E2E_MENU_PATH=/estikana/menu/table-1 npm run a11y

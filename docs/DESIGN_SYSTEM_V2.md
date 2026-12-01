@@ -142,3 +142,21 @@ looks "close enough" is a dot or a diacritic that disappears.
 The change this system shipped is small and surgical: **warm the two cool neutrals**
 (`#64748B`→`#6E6B5F`, `#F1F5F9`→`#F5F3EA`). It fixes a real AA failure (4.34 → 4.81) and makes the
 whole product feel like one hand built it — without touching a component.
+
+## 9. Shape & Label Contract (locked in CI)
+
+Two contracts are now mechanical — a violation fails `npm run check:design`, not review taste.
+
+**Radius — one stated scale, nothing off it:** `xs 4 · sm 6 · md 10 · lg 14 · xl 20 · full (999)`.
+- Buttons/controls `md` (10) · cards `md` (10) · panels `lg` (14) · bottom sheets `lg` top · pills `full` · badges `xs` (4).
+- **Banned:** any `rounded-[Npx]` outside {4,6,10,14,20}, and any raw Tailwind keyword
+  (`rounded-sm|md|lg|xl|2xl|3xl`) — those use Tailwind's defaults (2/6/8/12/16px) and silently
+  bypass the tokens. Always `rounded-[var(--radius-*)]`. (Only the decorative phone bezel on the
+  landing hero, `2.25rem`, stays bespoke.)
+
+**Labels — one phrasing per intent.** The canonical set (synonyms fail CI):
+- Add to cart → **«أضف إلى السلة»** (not «إضافة للسلة» / «إضافة إلى السلة»)
+- Save → **«حفظ»** · Confirm → **«تأكيد»**
+
+Source of truth for the gate: `scripts/check-design-gates.mjs`. Contrast, focus-visible, the
+12px type floor and radius ascending are enforced in `src/lib/design-tokens.test.ts`.
