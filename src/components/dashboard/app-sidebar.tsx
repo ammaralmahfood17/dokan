@@ -123,15 +123,12 @@ export function AppSidebar({
         const response = await fetch('/api/super-admin/impersonate/end', { method: 'POST' });
         if (response.status === 401) {
           // Marker already dead — the API cleared the support cookies. Leave support mode.
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- leaving
-          // support mode must rebuild the browser Supabase client; SPA navigation keeps the old one.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- support mode needs a full reload: SPA navigation keeps the old Supabase browser client
           window.location.assign('/login');
           return;
         }
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error('support session end failed');
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- same
-        // rebuild-the-client reason as above: the restored session is a different auth identity.
         window.location.assign(
           result.restored ? '/super-admin/subscriptions' : '/login'
         );
