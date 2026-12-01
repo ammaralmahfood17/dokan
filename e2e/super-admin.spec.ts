@@ -351,6 +351,13 @@ test('Phase D: create → archive (soft) → staff blocked → hard delete (name
     await ctx2.close();
 
     // 4. Hard delete — wrong confirm name rejected.
+    //    The endpoint enforces a 30-day retention window after archiving, so the
+    //    fixture is backdated past it. Without this the call is correctly 409'd
+    //    («قبل مرور 30 يومًا») and the test would assert the wrong contract.
+    await admin
+      .from('projects')
+      .update({ deleted_at: new Date(Date.now() - 31 * 86400e3).toISOString() })
+      .eq('id', dProjectId);
     const wrongName = await fetch(`${E2E_BASE_URL}/api/super-admin/hard-delete-project`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
@@ -379,5 +386,39 @@ test('Phase D: create → archive (soft) → staff blocked → hard delete (name
     expect((delLogs?.[0].metadata as { reason?: string })?.reason).toBe('تنظيف نهائي');
   } finally {
     await cleanupTestUser(ownerEmail);
+  }
+});
+
+/**
+ * Responsive gate (phase 5): the five super-admin screens had NO viewport
+ * assertion, and /super-admin/analytics overflowed 126px at 390 because a
+ * 14-column bar chart used «1 ديسمبر» labels. Keep the fix covered.
+ */
+test('super-admin screens fit a phone and a desktop', async ({ page, context }) => {
+  const adminCookies = await getAuthCookies(adminEmail, TEST_PASSWORD);
+  await context.addCookies(adminCookies);
+
+  const routes = [
+    '/super-admin/subscriptions',
+    '/super-admin/audit',
+    '/super-admin/users',
+    '/super-admin/analytics',
+  ];
+
+  for (const vp of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(vp);
+    for (const path of routes) {
+      await page.goto(path, { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `${path} overflows ${overflow}px at ${vp.width}`).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
+    }
   }
 });

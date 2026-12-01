@@ -119,6 +119,7 @@ export default async function SuperAdminAnalyticsPage({
 
   // Trend: last 14 Bahrain days, oldest → today
   const trendDays = bahrainDaysBack(14).map((k) => ({
+    day: Number(k.slice(8, 10)),
     label: trendLabelFmt.format(new Date(`${k}T00:00:00+03:00`)),
     revenue: dayBuckets.get(k)?.revenue ?? 0,
     orders: dayBuckets.get(k)?.orders ?? 0,
@@ -183,13 +184,18 @@ export default async function SuperAdminAnalyticsPage({
         <h2 className="mb-3 text-sm font-bold">آخر 14 يوم — الإيرادات اليومية</h2>
         <div className="flex h-32 items-end gap-1">
           {trendDays.map((t) => (
-            <div key={t.label} className="group flex flex-1 flex-col items-center gap-1">
+            <div key={t.label} className="group flex min-w-0 flex-1 flex-col items-center gap-1">
               <div
                 className="w-full rounded-t bg-[var(--color-primary)]/70 transition-colors group-hover:bg-[var(--color-primary)]"
                 style={{ height: `${Math.max(4, (t.revenue / maxTrend) * 100)}%` }}
                 title={`${t.label}: ${formatMoney(t.revenue)} (${t.orders} طلب)`}
               />
-              <span className="text-caption text-[var(--color-text-muted)]">{t.label}</span>
+              {/* Day number only: «1 ديسمبر» × 14 columns is ~40px each and pushed the
+                  whole page 126px wide at 390. The full date stays in the bar's title and
+                  in the accessible summary below. */}
+              <span className="text-caption leading-none text-[var(--color-text-muted)]" title={t.label}>
+                {t.day}
+              </span>
             </div>
           ))}
         </div>
