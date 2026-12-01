@@ -29,6 +29,10 @@ const ALLOW = {
   'api/health': 'reads only; the detailed briefing requires the HEALTH_TOKEN bearer',
   // ── authenticated (getUser + membership re-checked at mutation time) ────────
   'api/pos/order': 'getUser() + project membership; per-user limit',
+  // H4: the service role re-binds an existing endpoint row (UNIQUE(endpoint)) after the same
+  // getUser + membership + 10/hour limit that guards the session path, and the endpoint must
+  // pass the push-provider allow-list (C2) before it is written.
+  'api/push/subscribe': 'getUser() + project membership + 10/hour per user + push-provider allow-list',
   'api/pos/cancel': 'getUser() + project membership; single status-transition RPC',
   'api/onboarding/project': 'getUser() + 3/hour per user; transactional RPC',
   'api/telegram/link': 'requireMembership() getUser + staff_members membership; service role scoped to project_id only to purge expired codes',
