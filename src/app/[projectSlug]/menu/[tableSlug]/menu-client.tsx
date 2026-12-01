@@ -7,16 +7,13 @@ const ProductPickerSheet = dynamic(
   () => import('@/components/menu/product-picker-sheet').then((m) => m.ProductPickerSheet),
   { ssr: false }
 );
-import { ShoppingBag, X, Check, Bell, FileText, Search, Languages } from 'lucide-react';
-import { formatMoney, money, currencyDecimals } from '@/lib/utils';
+import { money, currencyDecimals } from '@/lib/utils';
 import { isSoldOut, maxOrderableQty } from '@/lib/product-stock';
 import {
   availableChoices,
-  effectiveBounds,
   selectedChoices,
   validateOptionSelection,
 } from '@/lib/product-options';
-import { langOfText } from '@/lib/i18n';
 import {
   addLine,
   buildPickedLine,
@@ -36,12 +33,10 @@ import {
   toggleOptionSelection,
   uncategorizedProducts,
 } from '@/lib/menu-cart';
-import type { CartLine, Category, OrderItemOption, Product, ProductOptionChoice, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
-import { Button } from '@/components/ui/button';
+import type { CartLine, Category, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
 import { toast } from 'sonner';
 // D2: extracted sections — bottom sheet + product row now live in
 // src/components/menu/ (menu-client stays the orchestrator).
-import { Sheet } from '@/components/menu/sheet';
 // FIX-C-003: الأسطح المستخرجة — cart + success state
 // FIX-P-001: تحميل كسول للـ CartSheet (خارج الـ bundle الرئيسي — menu-client
 // يبقى خفيفًا للعميل على اتصال ضعيف)
@@ -77,10 +72,6 @@ import {
   PENDING_ORDER_EVENT,
   type PendingOrderSyncMessage,
 } from '@/lib/pwa-events';
-
-/** Generic blur placeholder for product images — tiny 16×16 grey base64 */
-const BLUR_PLACEHOLDER =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMklEQVQ4T2NkYPj/n4EBBJgYKAQMFFiAKcBAUwsDUx0DxS5gYKA8DCh2AQNlYUBZCgDxpwgRg9RXOAAAAABJRU5ErkJggg==';
 
 export function MenuClient({
   project,
