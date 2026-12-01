@@ -41,7 +41,7 @@ export function PosMobileCart({
       {/* ── Mobile: floating total bar ───────────────────────────────── */}
       <div
         data-pos-floating-bar
-        className="fixed bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] start-0 end-0 z-[var(--z-drawer)] border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 p-3 pb-safe-bottom backdrop-blur-md md:bottom-0 md:start-[88px] lg:start-56 xl:hidden"
+        className="fixed bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] start-0 end-0 z-[var(--z-drawer)] border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 p-3 pb-safe-bottom backdrop-blur-md lg:bottom-0 lg:start-56 xl:hidden"
       >
         <button
           type="button"

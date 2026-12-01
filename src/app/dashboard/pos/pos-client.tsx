@@ -17,7 +17,8 @@ const PosAddonPicker = dynamic(
   { ssr: false }
 );
 import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
-import { Check, Search, ShoppingBag, WifiOff, X } from 'lucide-react';
+import { Check, ChefHat, Search, ShoppingBag, WifiOff, X } from 'lucide-react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { formatMoney, money, currencyDecimals } from '@/lib/utils';
 import type { OrderType, Product, ProductOptionGroup, ProductWithOptions, TableBoardRow } from '@/lib/types';
@@ -498,9 +499,18 @@ export function PosClient({
   return (
     <div className="page page-wide page-pos">
       <div className="page-header">
-        <div>
-          <h1>نقطة البيع</h1>
-        </div>
+      <div>
+        <h1>نقطة البيع</h1>
+      </div>
+      {/* F7 (audit 2026-11-30): one tap to the kitchen and back — the two screens a shift
+          alternates between all night had no direct link. */}
+      <Link
+        href="/dashboard/kitchen"
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+      >
+        <ChefHat className="h-4 w-4" />
+        شاشة المطبخ
+      </Link>
       </div>
 
       {/* Dine-in needs a TABLE, and the cashier has to see whether that table

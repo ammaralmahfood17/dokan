@@ -19,11 +19,13 @@ import {
   Inbox,
   Maximize2,
   Minimize2,
+  Monitor,
   Radio,
   Volume2,
   VolumeX,
   Zap,
 } from 'lucide-react';
+import Link from 'next/link';
 import type { OrderStatus } from '@/lib/types';
 import { arabicNewOrders } from '@/lib/arabic';
 
@@ -457,6 +459,15 @@ export function KitchenClient({
           <span className="whitespace-nowrap font-mono text-body tabular-nums text-[var(--color-text-muted)]" dir="ltr">
             {time ?? '--:--'}
           </span>
+          {/* F7 (audit 2026-11-30): the return trip to the register, next to the shift controls. */}
+          <Link
+            href="/dashboard/pos"
+            aria-label="نقطة البيع"
+            title="نقطة البيع"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            <Monitor className="h-5 w-5" />
+          </Link>
           <button
             type="button"
             onClick={toggleFullscreen}
