@@ -25,6 +25,9 @@ import { createClient } from '@/lib/supabase/client';
 export type PgBinding = {
   table: string;
   event?: '*' | 'INSERT' | 'UPDATE' | 'DELETE';
+  /** M9: a postgres_changes filter, e.g. `project_id=eq.<id>`. Only for tables that HAVE the
+   *  column — order_items does not, and a filter on a missing column silently kills the events. */
+  filter?: string;
   handler: (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => void;
 };
 
@@ -58,7 +61,12 @@ export function usePostgresSubscription(
       for (const b of bindingsRef.current) {
         ch.on(
           'postgres_changes',
-          { event: b.event ?? '*', schema: 'public', table: b.table },
+          {
+            event: b.event ?? '*',
+            schema: 'public',
+            table: b.table,
+            ...(b.filter ? { filter: b.filter } : {}),
+          },
           (payload) => {
             const b2 = bindingsRef.current.find(
               (x) => x.table === b.table && (x.event ?? '*') === (b.event ?? '*')

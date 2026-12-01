@@ -63,8 +63,8 @@ export function KitchenTablesStrip({
   }, [load]);
 
   usePostgresSubscription('kitchen-tables', [
-    { table: 'table_sessions', event: '*', handler: schedule },
-    { table: 'orders', event: '*', handler: schedule },
+    { table: 'table_sessions', event: '*', filter: `project_id=eq.${projectId}`, handler: schedule },
+    { table: 'orders', event: '*', filter: `project_id=eq.${projectId}`, handler: schedule },
   ]);
 
   const busy = rows.filter((r) => r.session_id);

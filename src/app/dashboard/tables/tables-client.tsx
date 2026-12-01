@@ -117,8 +117,8 @@ export function TablesClient({
   }, [loadBoard]);
 
   usePostgresSubscription('table-board', [
-    { table: 'table_sessions', event: '*', handler: scheduleBoard },
-    { table: 'orders', event: '*', handler: scheduleBoard },
+    { table: 'table_sessions', event: '*', filter: `project_id=eq.${projectId}`, handler: scheduleBoard },
+    { table: 'orders', event: '*', filter: `project_id=eq.${projectId}`, handler: scheduleBoard },
   ]);
   // Owner decision 1: the reprint banner persists per project. Set on print (the real act)
   // and on dismiss (the escape hatch), so it never comes back on another device.

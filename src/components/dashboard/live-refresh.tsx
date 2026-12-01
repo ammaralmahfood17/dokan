@@ -46,7 +46,8 @@ export function LiveRefresh({ projectId }: { projectId: string }) {
   const status = usePostgresSubscription(
     `dashboard-${projectId}`,
     [
-      { table: 'orders', handler: ping },
+      { table: 'orders', filter: `project_id=eq.${projectId}`, handler: ping },
+      // order_items has no project_id column — a filter here would silently drop every event.
       { table: 'order_items', handler: ping },
     ],
     true
