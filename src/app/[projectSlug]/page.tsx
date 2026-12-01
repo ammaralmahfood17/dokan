@@ -28,6 +28,10 @@ export const dynamic = 'force-dynamic';
 const getCachedPublicProject = (slug: string) =>
   unstable_cache(() => getPublicProject(slug), ['storefront-project', slug], {
     revalidate: 60,
+    // H8 (audit 2026-11-30): without a tag, archiving/deactivating a store could not purge this
+    // entry at all — `revalidateTag('menu-<id>')` only reaches caches that carry the tag. The
+    // super-admin routes now purge both tags by slug.
+    tags: [`store-${slug}`],
   })();
 
 function getStorefrontTables(projectId: string) {

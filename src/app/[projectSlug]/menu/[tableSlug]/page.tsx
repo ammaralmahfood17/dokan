@@ -32,6 +32,9 @@ import { isTableTokenRequired } from '@/lib/public-write-guard';
 function getCachedProject(slug: string) {
   return unstable_cache(() => getPublicProject(slug), ['menu-project', slug], {
     revalidate: 60,
+    // H8: same tag as the storefront read — this is the entry that decides whether the menu
+    // answers 200 or the «store unavailable» page, so an archive must be able to purge it.
+    tags: [`store-${slug}`],
   })();
 }
 
@@ -52,7 +55,10 @@ async function getMenuTable(projectId: string, tableSlug: string) {
   )();
 }
 
-async function getMenuData(projectId: string, tableId: string) {
+// H8: the cache key used to include `tableId`, so every table of one store kept its own copy
+// of the SAME catalogue — N copies invalidated N times, and a menu edit purged one key. The
+// data does not depend on the table, so the id is gone from the key.
+async function getMenuData(projectId: string) {
   return unstable_cache(
     async () => {
       const supabase = createAnonClient();
@@ -78,7 +84,7 @@ async function getMenuData(projectId: string, tableId: string) {
         products: (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[],
       };
     },
-    ['menu-data', projectId, tableId],
+    ['menu-data', projectId],
     { revalidate: 60, tags: [`menu-${projectId}`] }
   )();
 }
@@ -110,7 +116,7 @@ export async function generateMetadata({
   params: Promise<{ projectSlug: string; tableSlug: string }>;
 }): Promise<Metadata> {
   const { projectSlug, tableSlug } = await params;
-  const project = await getPublicProject(projectSlug);
+  const project = await getCachedProject(projectSlug);
   if (!project) {
     return { title: 'القائمة', robots: { index: false, follow: false } };
   }
@@ -178,7 +184,7 @@ export default async function PublicMenuPage({
   const requireToken = isTableTokenRequired();
 
   // M5: cached + project-tagged — see getMenuData above.
-  const { categories, products } = await getMenuData(project.id, table.id);
+  const { categories, products } = await getMenuData(project.id);
 
   return (
     <>

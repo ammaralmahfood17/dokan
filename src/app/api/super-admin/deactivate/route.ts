@@ -44,6 +44,8 @@ export const POST = withSuperAdmin('deactivate', async (request, { userId, admin
   // F4: a deactivated store must stop serving its menu right away, not up to
   // 60s later (unstable_cache TTL) — same `expire: 0` reasoning as archive.
   revalidateTag(`menu-${projectId}`, { expire: 0 });
+  // H8: the project row cached by slug carries this tag (storefront + the menu's availability gate).
+  revalidateTag(`store-${project.slug}`, { expire: 0 });
 
   return NextResponse.json({ ok: true });
 });

@@ -10,6 +10,7 @@ import { TelegramManager } from '@/components/telegram-manager';
 import { NotificationsTest } from '@/components/notifications-test';
 import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
+import { revalidateMenuCache } from '@/lib/products-utils';
 import { useRouter } from 'next/navigation';
 
 type FieldErrors = {
@@ -119,6 +120,10 @@ export function SettingsClient({
         toast.error('ما قدرت نحفظ الإعدادات — حاول مرة ثانية');
         return;
       }
+      // H8 (audit 2026-11-30): the public menu is served from a tagged cache — name, currency,
+      // colours and the open/closed switch all render there. Without this purge the storefront
+      // could keep the OLD identity (and status) for up to 60s after the merchant saved.
+      revalidateMenuCache(project.id);
       toast.success('تم الحفظ');
       router.refresh();
     } catch {

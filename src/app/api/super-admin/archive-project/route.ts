@@ -55,6 +55,8 @@ export const POST = withSuperAdmin('archive-project', async (request, { userId, 
   // an edit still got the OLD menu. For a merchant editing a price or hiding an
   // item that delay is a sale sold at the wrong price.
   revalidateTag(`menu-${body.projectId}`, { expire: 0 });
+  // H8: the project row itself is cached by slug (storefront + menu gate) and carries this tag.
+  revalidateTag(`store-${project.slug}`, { expire: 0 });
 
   return NextResponse.json({ ok: true });
 });

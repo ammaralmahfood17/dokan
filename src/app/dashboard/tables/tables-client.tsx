@@ -8,6 +8,7 @@ import {
   menuPath,
   tableSlugFromNumber,
 } from '@/lib/utils';
+import { revalidateMenuCache } from '@/lib/products-utils';
 import { Button } from '@/components/ui/button';
 import { FilterPill } from '@/components/ui/filter-pill';
 import { Modal } from '@/components/ui/modal';
@@ -203,6 +204,9 @@ export function TablesClient({
     }
     setTables((prev) => [...prev, data as TableRow]);
     setShowTable(false);
+    // H8 (audit 2026-11-30): a new table is a new QR route — the storefront caches the table
+    // list, so it has to be purged or the link 404s for up to 60s.
+    revalidateMenuCache(projectId);
     toast.success('تم إنشاء الطاولة مع QR');
     await showQr(data as Table);
     router.refresh();
@@ -340,6 +344,8 @@ export function TablesClient({
     setConfirmDelete(null);
     if (error) { toast.error('فشل حذف الطاولة'); return; }
     setTables((prev) => prev.filter((t) => t.id !== table.id));
+    // H8: same cache as above — a deleted table must disappear from the public list at once.
+    revalidateMenuCache(projectId);
     toast.success('تم حذف الطاولة');
   }
 
@@ -405,6 +411,8 @@ export function TablesClient({
     }
     setTables((prev) => prev.map((t) => (t.id === data.id ? (data as TableRow) : t)));
     setEditTable(null);
+    // H8: renaming/deactivating a table changes the public menu's table list and header.
+    revalidateMenuCache(projectId);
     toast.success('تم حفظ التعديلات');
     void loadBoard();
     router.refresh();
