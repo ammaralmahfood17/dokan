@@ -63,3 +63,4 @@
 20261104204001_orders_payment_method.sql 2026-11-04
 20261112120000_guest_identity.sql 2026-11-12
 20261202000000_h3_role_tightening.sql 2026-12-02
+20261202010000_super_admin_analytics_rollup.sql 2026-12-02

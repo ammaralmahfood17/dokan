@@ -16,14 +16,6 @@ import { requireSuperAdmin } from '@/lib/super-admin';
  */
 export const dynamic = 'force-dynamic';
 
-type OrderRow = {
-  id: string;
-  project_id: string;
-  status: string;
-  total_amount: number;
-  created_at: string;
-};
-
 type ProjectRow = {
   id: string;
   name: string;
@@ -90,66 +82,33 @@ export default async function SuperAdminAnalyticsPage({
     .order('created_at', { ascending: false })
     .limit(1000);
 
-  // H7 (audit 2026-11-30): `.limit(5000)` without an ORDER BY never returned 5000 rows — PostgREST
-  // caps a response at 1000 (max_rows) and picks them arbitrarily, so the platform totals were
-  // silently computed from a random thousand orders and `ordersCapped` never became true.
-  // Page explicitly, ordered, up to a documented hard cap; the flag now means what it says.
-  const PAGE = 1000;
-  const HARD_CAP = 20_000;
-  const orderRows: OrderRow[] = [];
-  let ordersCapped = false;
-  for (let from = 0; ; from += PAGE) {
-    const { data } = await admin
-      .from('orders')
-      .select('id, project_id, status, total_amount, created_at')
-      .is('service_type', null) // real orders only — waiter/bill are zero-amount signals
-      .order('created_at', { ascending: false })
-      .range(from, from + PAGE - 1);
-    if (!data?.length) break;
-    orderRows.push(...(data as unknown as OrderRow[]));
-    if (orderRows.length >= HARD_CAP) {
-      ordersCapped = true;
-      break;
-    }
-    if (data.length < PAGE) break;
-  }
+  // M8 (audit 2026-11-30): the rollup moved into Postgres
+  // (`super_admin_analytics_rollup`). No raw order rows cross the wire any more — the page gets one
+  // jsonb with per-project and per-day aggregates and maps them straight onto what it renders.
+  const { data: rollup } = await admin.rpc('super_admin_analytics_rollup');
+  const r = (rollup ?? {}) as {
+    capped?: boolean;
+    total_revenue?: number;
+    total_orders?: number;
+    by_project?: { project_id: string; revenue: number; orders: number; last_active: string | null }[];
+    by_day?: { day: string; revenue: number; orders: number }[];
+  };
 
   const projRows = (projects ?? []) as unknown as ProjectRow[];
-  // Capped at HARD_CAP above (surfaced in the UI — see the rollup note at the page foot).
-
-  // ---------- Aggregate (single pass) ----------
-  // Perf: one loop builds the per-day buckets, the per-project rollup AND the
-  // all-time totals. The previous version re-filtered the whole order set once
-  // per trend day (14×N comparisons) and constructed an Intl formatter inside
-  // that loop.
+  const ordersCapped = r.capped === true;
   const activeCount = projRows.filter((p) => p.is_active).length;
 
-  const dayBuckets = new Map<string, { revenue: number; orders: number }>();
-  const byProject = new Map<
-    string,
-    { revenue: number; orders: number; lastActive: string | null }
-  >();
-  let totalRevenue = 0;
-  let totalOrders = 0;
-
-  for (const o of orderRows) {
-    if (o.status === 'cancelled') continue;
-    const amount = Number(o.total_amount);
-    totalRevenue += amount;
-    totalOrders += 1;
-
-    const key = bahrainDayKey(new Date(o.created_at));
-    const day = dayBuckets.get(key) ?? { revenue: 0, orders: 0 };
-    day.revenue += amount;
-    day.orders += 1;
-    dayBuckets.set(key, day);
-
-    const agg = byProject.get(o.project_id) ?? { revenue: 0, orders: 0, lastActive: null as string | null };
-    agg.revenue += amount;
-    agg.orders += 1;
-    if (!agg.lastActive || o.created_at > agg.lastActive) agg.lastActive = o.created_at;
-    byProject.set(o.project_id, agg);
-  }
+  const dayBuckets = new Map<string, { revenue: number; orders: number }>(
+    (r.by_day ?? []).map((d) => [d.day, { revenue: Number(d.revenue), orders: Number(d.orders) }])
+  );
+  const byProject = new Map<string, { revenue: number; orders: number; lastActive: string | null }>(
+    (r.by_project ?? []).map((p) => [
+      p.project_id,
+      { revenue: Number(p.revenue), orders: Number(p.orders), lastActive: p.last_active },
+    ])
+  );
+  const totalRevenue = Number(r.total_revenue ?? 0);
+  const totalOrders = Number(r.total_orders ?? 0);
 
   const sumDays = (keys: string[]) =>
     keys.reduce((s, k) => s + (dayBuckets.get(k)?.revenue ?? 0), 0);

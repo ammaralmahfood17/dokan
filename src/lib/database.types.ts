@@ -1094,6 +1094,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      super_admin_analytics_rollup: {
+        Args: { p_hard_cap?: number }
+        Returns: {
+          capped: boolean
+          total_revenue: number
+          total_orders: number
+          by_project: { project_id: string; revenue: number; orders: number; last_active: string | null }[]
+          by_day: { day: string; revenue: number; orders: number }[]
+        }
+      }
       close_table_session: {
         Args: { p_session_id: string; p_reason?: string | null; p_force?: boolean }
         Returns: Json
