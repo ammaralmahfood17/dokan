@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
+import { isUuid } from '@/lib/api/handler';
 import * as Sentry from '@sentry/nextjs';
 
 /**
@@ -43,8 +44,12 @@ export async function POST(request: NextRequest) {
     const body = rawBody as { orderId?: string };
     const { orderId } = body;
 
-    if (!orderId) {
-      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+    // H2 (audit 2026-11-30): validate the id shape before it reaches PostgREST — a non-UUID
+    // used to come back as a 400 from the database layer, indistinguishable from a real fault.
+    if (!isUuid(orderId)) {
+      // Deliberately NOT the body-guard's generic «بيانات غير صالحة»: this is a shape error about
+      // one field, and src/app/api/body-guard.test.ts identifies the guard by that exact string.
+      return NextResponse.json({ error: 'معرّف طلب غير صالح' }, { status: 400 });
     }
 
     // B-2: order and payment both had a limiter; this money route — the one that cancels orders
@@ -76,7 +81,7 @@ export async function POST(request: NextRequest) {
     // Get current order state — verify it belongs to one of the user's projects
     const { data: order } = await supabase
       .from('orders')
-      .select('id, status')
+      .select('id, status, project_id')
       .eq('id', orderId)
       .in('project_id', projectIds)
       .single();
@@ -85,6 +90,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'الطلب غير موجود أو لا ينتمي لمشروعك' },
         { status: 404 }
+      );
+    }
+
+    // H2 (audit 2026-11-30): cancelling restores stock and writes the ledger, so it needs the
+    // same gate as creating the order (POS and public both check it). An archived or expired
+    // store could otherwise keep moving inventory after its register was cut off.
+    const { data: project } = await supabase
+      .from('projects')
+      .select('slug, deleted_at')
+      .eq('id', order.project_id)
+      .single();
+    if (project?.deleted_at) {
+      return NextResponse.json({ error: 'المشروع مؤرشف — يرجى التواصل مع الإدارة' }, { status: 403 });
+    }
+    const { data: isActive } = await supabase.rpc('is_project_publicly_available', {
+      p_slug: project?.slug ?? '',
+    });
+    if (!isActive) {
+      return NextResponse.json(
+        { error: 'المشروع غير نشط — يرجى التواصل مع الإدارة' },
+        { status: 403 }
       );
     }
 
