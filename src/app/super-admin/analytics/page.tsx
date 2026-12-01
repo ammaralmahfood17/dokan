@@ -84,21 +84,38 @@ export default async function SuperAdminAnalyticsPage({
 
   const admin = createAdminClient();
 
-  const [{ data: projects }, { data: orders }] = await Promise.all([
-    admin.from('projects').select('id, name, slug, is_active').order('created_at', { ascending: false }).limit(1000),
-    admin
+  const { data: projects } = await admin
+    .from('projects')
+    .select('id, name, slug, is_active')
+    .order('created_at', { ascending: false })
+    .limit(1000);
+
+  // H7 (audit 2026-11-30): `.limit(5000)` without an ORDER BY never returned 5000 rows — PostgREST
+  // caps a response at 1000 (max_rows) and picks them arbitrarily, so the platform totals were
+  // silently computed from a random thousand orders and `ordersCapped` never became true.
+  // Page explicitly, ordered, up to a documented hard cap; the flag now means what it says.
+  const PAGE = 1000;
+  const HARD_CAP = 20_000;
+  const orderRows: OrderRow[] = [];
+  let ordersCapped = false;
+  for (let from = 0; ; from += PAGE) {
+    const { data } = await admin
       .from('orders')
       .select('id, project_id, status, total_amount, created_at')
       .is('service_type', null) // real orders only — waiter/bill are zero-amount signals
-      .limit(5000),
-  ]);
+      .order('created_at', { ascending: false })
+      .range(from, from + PAGE - 1);
+    if (!data?.length) break;
+    orderRows.push(...(data as unknown as OrderRow[]));
+    if (orderRows.length >= HARD_CAP) {
+      ordersCapped = true;
+      break;
+    }
+    if (data.length < PAGE) break;
+  }
 
   const projRows = (projects ?? []) as unknown as ProjectRow[];
-  const orderRows = (orders ?? []) as unknown as OrderRow[];
-  // The live query is capped at 5000 rows. It used to truncate SILENTLY — the
-  // headline totals would quietly under-report once the platform passed that
-  // volume. Surface it instead (and see the rollup note at the page foot).
-  const ordersCapped = orderRows.length >= 5000;
+  // Capped at HARD_CAP above (surfaced in the UI — see the rollup note at the page foot).
 
   // ---------- Aggregate (single pass) ----------
   // Perf: one loop builds the per-day buckets, the per-project rollup AND the

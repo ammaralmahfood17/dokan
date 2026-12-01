@@ -42,8 +42,18 @@ export default async function SuperAdminAuditPage({
   // Resolve actor email → user id (filters come in as emails).
   let actorUserId: string | null = null;
   if (sp.actor) {
-    const { data: users } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    actorUserId = users.users.find((u) => u.email === sp.actor)?.id ?? null;
+    // H7: the lookup used the first 1000 users only, so an actor past that page never matched
+    // and the filter silently returned everything. Page until found, with a hard stop.
+    const wanted = sp.actor.toLowerCase();
+    for (let page = 1; page <= 10; page += 1) {
+      const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      const hit = data?.users.find((u) => u.email?.toLowerCase() === wanted);
+      if (hit) {
+        actorUserId = hit.id;
+        break;
+      }
+      if (!data?.users.length || data.users.length < 1000) break;
+    }
   }
 
   let q = admin
@@ -52,7 +62,14 @@ export default async function SuperAdminAuditPage({
     .order('created_at', { ascending: false })
     .limit(300);
 
-  if (actorUserId) q = q.eq('actor_user_id', actorUserId);
+  // H7 (audit 2026-11-30): an actor email that no longer resolves fell through to "no filter",
+  // so the page showed EVERY entry instead of an empty result — the operator saw rows that do
+  // not belong to the filter they typed.
+  if (sp.actor && !actorUserId) {
+    q = q.eq('actor_user_id', '00000000-0000-0000-0000-000000000000');
+  } else if (actorUserId) {
+    q = q.eq('actor_user_id', actorUserId);
+  }
   if (sp.action) q = q.eq('action', sp.action);
   const parseDay = (v: string, suffix: string): Date | null => {
     const d = new Date(`${v}${suffix}`);

@@ -22,8 +22,21 @@ export default async function SuperAdminUsersPage() {
   await requireSuperAdmin();
 
   const admin = createAdminClient();
-  const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-  const users = data?.users ?? [];
+  // H7 (audit 2026-11-30): a single page of 200 hid every merchant who signed up after that
+  // page — exactly the pending accounts this screen exists to approve. Page until the list ends.
+  type AdminUser = Awaited<ReturnType<typeof admin.auth.admin.listUsers>>['data']['users'][number];
+  const users: AdminUser[] = [];
+  let error: { message: string } | null = null;
+  for (let page = 1; page <= 50; page += 1) {
+    const { data, error: pageError } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (pageError) {
+      error = pageError;
+      break;
+    }
+    const batch = data?.users ?? [];
+    users.push(...batch);
+    if (batch.length < 200) break;
+  }
   const pending = users.filter((u) => !u.email_confirmed_at);
 
   return (
