@@ -152,13 +152,17 @@ test('POS: add product + option → confirm → order lands with correct price',
   // 8. Verify in DB: order exists, total = 1.75, item + addon persisted.
   const { data: orders } = await admin
     .from('orders')
-    .select('id, total_amount, status, order_items(id, product_name, quantity, unit_price, addons)')
+    .select('id, total_amount, status, paid_at, payment_method, order_items(id, product_name, quantity, unit_price, addons)')
     .eq('project_id', projectId)
     .order('created_at', { ascending: false })
     .limit(1);
   const order = orders?.[0];
   expect(order, 'order must exist').toBeTruthy();
   expect(Number(order?.total_amount)).toBeCloseTo(1.75, 3);
+  // C3 (audit 2026-11-30): a counter sale is money collected — `paid_at` must be set together
+  // with the method, or the table board counts the sale as unpaid and refuses to close the table.
+  expect(order?.payment_method, 'POS sale must record its payment method').toMatch(/cash|benefitpay/);
+  expect(order?.paid_at, 'POS sale must be marked paid').not.toBeNull();
 
   const items = order?.order_items as { product_name: string; unit_price: number; addons: unknown }[];
   expect(items?.length).toBe(1);
@@ -170,9 +174,12 @@ test('POS: add product + option → confirm → order lands with correct price',
   expect(addons?.[0]?.name).toBe('نعناع إضافي');
   expect(Number(addons?.[0]?.price)).toBeCloseTo(0.25, 3);
 
-  // 9. Kitchen sees it too (the real money path continues).
+  // 9. C5 (audit 2026-11-30): a POS sale is created `delivered` and must NOT reach the kitchen
+  // board. This step used to assert the OPPOSITE, and only passed because the realtime INSERT
+  // handler ignored `status` — a counter sale rang the kitchen bell and flashed on the KDS.
   await page.goto('/dashboard/kitchen');
-  await expect(page.getByText('موهيتو').first()).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(4000); // let the realtime channel (wrongly) try to add it
+  await expect(page.getByText('موهيتو')).toHaveCount(0);
 
   console.log('✅ POS PATH OK — order', order?.id, 'total', order?.total_amount);
 });

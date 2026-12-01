@@ -230,6 +230,28 @@ export async function POST(request: NextRequest) {
     // for one order — the cashier would think two tickets reached the kitchen.
     const replayed = result.order.replayed === true;
 
+    // C3 (audit 2026-11-30): POS money is collected at the counter, so `payment_method` AND
+    // `paid_at` are written BEFORE the response. The write used to live inside after(), and
+    // paid_at was never written at all — every counter sale then counted as unpaid on the table
+    // board (table_session_board) and blocked closing its table (TABLE_HAS_OPEN_ITEMS), and a
+    // cashier had to collect the same money twice. It runs on a replay too: a retry of a sale
+    // whose first attempt lost this write must repair it.
+    if (paymentMethod) {
+      const { error: payErr } = await supabase
+        .from('orders')
+        .update({ payment_method: paymentMethod, paid_at: new Date().toISOString() })
+        .eq('id', orderId)
+        .is('paid_at', null);
+      if (payErr) {
+        console.warn('[POS] Failed to record payment', payErr);
+        Sentry.captureException(payErr, { tags: { area: 'pos-payment' } });
+        return NextResponse.json(
+          { error: 'تم إنشاء الطلب لكن تعذّر تسجيل الدفع — أعد المحاولة' },
+          { status: 500 }
+        );
+      }
+    }
+
     // Post-create audit runs AFTER the response is sent via after() — the POS
     // staff sees the success toast immediately. The order is already delivered,
     // so there is no kitchen push/telegram: a completed sale must not ring the
@@ -246,16 +268,6 @@ export async function POST(request: NextRequest) {
       if (auditErr) {
         console.warn('[Audit] Failed to write order audit log', auditErr);
         Sentry.captureException(auditErr, { tags: { area: 'pos-audit-log' } });
-      }
-      if (paymentMethod) {
-        const { error: payErr } = await supabase
-          .from('orders')
-          .update({ payment_method: paymentMethod })
-          .eq('id', orderId);
-        if (payErr) {
-          console.warn('[POS] Failed to record payment method', payErr);
-          Sentry.captureException(payErr, { tags: { area: 'pos-payment-method' } });
-        }
       }
     });
 
