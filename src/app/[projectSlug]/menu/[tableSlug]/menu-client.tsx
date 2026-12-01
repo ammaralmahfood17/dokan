@@ -637,6 +637,9 @@ export function MenuClient({
       }
       pollTimerRef.current = setTimeout(tick, 5000);
     };
+    // M7 (audit 2026-11-30): a second «نداء النادل» / «طلب الفاتورة» replaced pollTimerRef
+    // without clearing the running loop, leaving the first poll cycling in the background.
+    if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
     pollTimerRef.current = setTimeout(tick, 5000);
   }
 
