@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server';
+import { isUuid } from '@/lib/api/handler';
 import * as Sentry from '@sentry/nextjs';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -76,7 +77,8 @@ export async function POST(request: NextRequest) {
     // would put an order on a table that the floor plan never opens a session for.
     let tableId: string | null = null;
     if (body.tableId !== undefined && body.tableId !== null) {
-      if (typeof body.tableId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.tableId)) {
+      // M6: /^[0-9a-f-]{36}$/ accepted 36 hyphens — not a uuid. isUuid checks the real shape.
+      if (!isUuid(body.tableId)) {
         return NextResponse.json({ error: 'معرّف طاولة غير صالح' }, { status: 400 });
       }
       tableId = body.tableId;
@@ -111,7 +113,7 @@ export async function POST(request: NextRequest) {
     const bodyPid = (body as { projectId?: unknown }).projectId;
     let membership: (typeof list)[number];
     if (typeof bodyPid === 'string' && bodyPid) {
-      if (!/^[0-9a-f-]{36}$/i.test(bodyPid)) {
+      if (!isUuid(bodyPid)) {
         return NextResponse.json({ error: 'معرّف متجر غير صالح' }, { status: 400 });
       }
       const hit = list.find((m) => m.project_id === bodyPid);
