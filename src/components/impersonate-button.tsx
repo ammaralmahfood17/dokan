@@ -45,6 +45,8 @@ export function ImpersonateButton({
       toast.success(`دخلت باسم ${ownerEmail}`);
       // Full navigation rebuilds the browser client with auto-refresh disabled
       // for support mode. SPA navigation would retain the pre-existing client.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate:
+      // SPA navigation would keep the browser client created before support mode.
       window.location.assign('/dashboard');
     } catch {
       toast.error('فشل بدء الجلسة');

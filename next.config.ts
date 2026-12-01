@@ -55,12 +55,28 @@ const nextConfig: NextConfig = {
     deviceSizes: [360, 420, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [96, 128, 160, 200, 240, 320, 384],
     minimumCacheTTL: 2592000, // 30 days — product photos change rarely
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co',
-      },
-    ],
+    // C1 (audit 2026-11-30): the pattern used to be `*.supabase.co`, so /_next/image would
+    // fetch and cache ANY external Supabase project a customer pointed it at — a free image
+    // proxy and a much wider attack surface on the optimizer. The allow-list is now the exact
+    // host of THIS project, taken from the same env var the app already requires.
+    remotePatterns: (() => {
+      const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      let host: string | null = null;
+      try {
+        host = raw ? new URL(raw).hostname : null;
+      } catch {
+        host = null;
+      }
+      // No env (a bare `next dev` with an empty .env) must not silently widen the list:
+      // fall back to localhost, which is the only host a local build can serve images from.
+      return [
+        {
+          protocol: 'https' as const,
+          hostname: host ?? 'localhost',
+          pathname: '/storage/v1/object/public/**',
+        },
+      ];
+    })(),
   },
   async redirects() {
     // A2/UX-report: www + apex were duplicate content. Env-driven (never

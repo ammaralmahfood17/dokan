@@ -45,6 +45,8 @@ export function ImpersonationBanner({
       if (res.status === 401) {
         // The marker was already invalid/consumed; the API cleared the support cookies, so a
         // reload is the way out. Without this the banner stayed and every click re-toasted.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the
+        // support cookies changed server-side; only a full navigation reloads the session.
         window.location.assign('/login');
         return;
       }
