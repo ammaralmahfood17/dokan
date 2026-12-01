@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 // bundled chromium (whose 184MB download is impractical on this link).
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /a11y\.spec\.ts/,
+  testMatch: ['**/a11y.spec.ts', '**/authed-responsive.spec.ts'],
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

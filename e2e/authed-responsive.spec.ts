@@ -45,6 +45,7 @@ const ROUTES = [
   { path: '/dashboard/kitchen', name: 'kitchen', nav: true },
   { path: '/dashboard/orders', name: 'orders', nav: true },
   { path: '/dashboard/products', name: 'products', nav: true },
+  { path: '/dashboard/inventory', name: 'inventory', nav: true },
   { path: '/dashboard/tables', name: 'tables', nav: true },
   { path: '/dashboard/settings', name: 'settings', nav: true },
   { path: '/dashboard/analytics', name: 'analytics', nav: true },

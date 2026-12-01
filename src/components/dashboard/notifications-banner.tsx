@@ -66,31 +66,37 @@ export function NotificationsBanner({
   return (
     <div
       role="status"
-      className="mx-5 mt-4 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-warn)] bg-[var(--color-warn-tint)] px-4 py-3"
+      className="mx-5 mt-4 rounded-[var(--radius-md)] border border-[var(--color-warn)] bg-[var(--color-warn-tint)] px-4 py-3"
     >
-      <span
-        aria-hidden="true"
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-warn)] text-caption font-bold text-white"
-      >
-        !
-      </span>
-      <p className="min-w-0 flex-1 text-label font-semibold leading-6 text-[var(--color-warn)]">
-        {text}
-      </p>
+      {/* The alert stacked instead of competing for one row: at 390px the inline
+          layout squeezed the sentence into a 6-line column while the CTA held its
+          width. Text gets the full line; the action drops below it and goes
+          full-width on phones (sm: keeps it inline). */}
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-warn)] text-caption font-bold text-white"
+        >
+          !
+        </span>
+        <p className="min-w-0 flex-1 text-label font-semibold leading-6 text-[var(--color-warn)]">
+          {text}
+        </p>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="إغلاق التنبيه"
+          className="-me-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10"
+        >
+          ×
+        </button>
+      </div>
       <Link
         href="/dashboard/settings"
-        className="inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90"
+        className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90 sm:mt-0 sm:w-auto"
       >
         تفعيل الإشعارات
       </Link>
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label="إغلاق التنبيه"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10"
-      >
-        ×
-      </button>
     </div>
   );
 }
