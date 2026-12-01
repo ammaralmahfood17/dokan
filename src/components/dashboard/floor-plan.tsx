@@ -467,15 +467,15 @@ export function FloorPlan({
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--color-text-secondary)]">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-sm border-2 border-[var(--color-success)] bg-[var(--color-success-tint)]" />
+          <span className="inline-block h-3 w-3 rounded-[var(--radius-xs)] border-2 border-[var(--color-success)] bg-[var(--color-success-tint)]" />
           متاحة
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-sm border-2 border-[var(--color-primary)] bg-[var(--color-primary-tint)]" />
+          <span className="inline-block h-3 w-3 rounded-[var(--radius-xs)] border-2 border-[var(--color-primary)] bg-[var(--color-primary-tint)]" />
           مشغولة
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-sm border-2 border-[var(--color-warn)] bg-[var(--color-warn-tint)]" />
+          <span className="inline-block h-3 w-3 rounded-[var(--radius-xs)] border-2 border-[var(--color-warn)] bg-[var(--color-warn-tint)]" />
           بانتظار الفاتورة
         </span>
       </div>

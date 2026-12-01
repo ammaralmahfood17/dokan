@@ -63,7 +63,7 @@ export default function DashboardError({
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg)] p-4 font-sans" dir="rtl">
       {/* FIX-A-002: إعلان الخطأ لقارئ الشاشة فور ظهوره */}
-      <div className="w-full max-w-lg rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+      <div className="w-full max-w-lg rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
         {/* audit T1 #14: role="alert" used to wrap the retry button and the details accordion,
             so their labels were re-announced on every update and the announcement was unusable.
             The assertion now sits in its own live region, outside the interactive content. */}
@@ -72,7 +72,7 @@ export default function DashboardError({
         </p>
         {/* Header Badge & Title */}
         <div className="mb-4 flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-danger-tint)] text-[var(--color-danger)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-danger-tint)] text-[var(--color-danger)]">
             <ErrorIcon details={details} />
           </div>
           <div className="min-w-0">
@@ -86,7 +86,7 @@ export default function DashboardError({
         </div>
 
         {/* User-friendly message */}
-        <div className="mb-4 space-y-2 rounded-xl bg-[var(--color-bg)] p-4">
+        <div className="mb-4 space-y-2 rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-4">
           <p className="text-xs font-semibold leading-relaxed text-[var(--color-text)]">
             {details.userMessage}
           </p>
@@ -102,7 +102,7 @@ export default function DashboardError({
             onClick={() => setShowDetails((s) => !s)}
             aria-expanded={showDetails}
             aria-controls="error-details"
-            className="flex w-full items-center justify-between rounded-lg bg-[var(--color-surface-sunken)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]/60 hover:text-[var(--color-text)]"
+            className="flex w-full items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]/60 hover:text-[var(--color-text)]"
           >
             <span className="flex items-center gap-1.5">
               <Bug className="h-3.5 w-3.5" />
@@ -118,7 +118,7 @@ export default function DashboardError({
           {showDetails && (
             <div
               id="error-details"
-              className="mt-2 space-y-2 overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-3 text-caption font-mono text-[var(--color-text-secondary)]"
+              className="mt-2 space-y-2 overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-3 text-caption font-mono text-[var(--color-text-secondary)]"
             >
               <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-1.5 text-caption text-[var(--color-text-muted)]">
                 <span>الوقت: {new Date().toISOString()}</span>
@@ -152,7 +152,7 @@ export default function DashboardError({
           <button
             type="button"
             onClick={() => reset()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:opacity-90"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:opacity-90"
           >
             <RefreshCw className="h-4 w-4" />
             <span>إعادة تحميل التطبيق والمحاولة</span>

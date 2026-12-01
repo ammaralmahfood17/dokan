@@ -50,7 +50,7 @@ function KpiCard({
 }) {
   return (
     <div className="dashboard-stat card card-body">
-      <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ${iconCls}`}>
+      <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] ${iconCls}`}>
         {icon}
       </div>
       <p className="truncate text-xl font-bold sm:text-2xl" dir="ltr">{value}</p>

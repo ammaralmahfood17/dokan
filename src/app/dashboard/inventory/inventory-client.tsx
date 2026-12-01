@@ -148,7 +148,7 @@ export function InventoryClient({
               key={value}
               type="button"
               onClick={() => setTab(value)}
-              className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${
+              className={`min-h-11 rounded-[var(--radius-md)] px-3 text-sm font-semibold ${
                 tab === value
                   ? 'bg-[var(--color-primary-tint-strong)] text-[var(--color-primary)]'
                   : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)]'

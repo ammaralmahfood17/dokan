@@ -79,7 +79,7 @@ export function PosMobileCart({
             if (e.key === 'Escape') onClose();
           }}
         >
-          <div className="flex h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-[var(--color-surface)] animate-slide-up">
+          <div className="flex h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-[var(--color-surface)] animate-slide-up">
             <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-2">
               <span className="mx-auto h-1 w-10 rounded-full bg-[var(--color-border)]" aria-hidden="true" />
               <button

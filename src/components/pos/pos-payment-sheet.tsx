@@ -57,7 +57,7 @@ export function PosPaymentSheet({
         if (e.key === 'Escape') onClose();
       }}
     >
-      <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-[12px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:rounded-[var(--radius-md)] animate-slide-up">
+      <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-t-[var(--radius-lg)] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:rounded-[var(--radius-md)] animate-slide-up">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-bold">{showCash ? 'الدفع النقدي' : 'طريقة الدفع'}</h3>
           <button type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="إغلاق">

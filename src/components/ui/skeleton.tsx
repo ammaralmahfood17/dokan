@@ -5,13 +5,13 @@ import { cn } from '@/lib/utils';
  * Usage:
  *   <Skeleton className="h-4 w-40" />   // text line
  *   <Skeleton className="h-10 w-10 rounded-full" />  // avatar
- *   <Skeleton className="h-40 w-full rounded-xl" />   // card
+ *   <Skeleton className="h-40 w-full rounded-[var(--radius-lg)]" />   // card
  */
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'skeleton-shimmer rounded-md bg-[var(--color-border)]',
+        'skeleton-shimmer rounded-[var(--radius-sm)] bg-[var(--color-border)]',
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ export function DashboardSkeleton() {
         </div>
         <div className="mt-4 flex flex-col gap-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-10 w-full rounded-lg" />
+            <Skeleton key={i} className="h-10 w-full rounded-[var(--radius-md)]" />
           ))}
         </div>
       </div>
@@ -59,7 +59,7 @@ export function DashboardSkeleton() {
           {/* Stats cards */}
           <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+              <Skeleton key={i} className="h-24 w-full rounded-[var(--radius-lg)]" />
             ))}
           </div>
 
@@ -67,7 +67,7 @@ export function DashboardSkeleton() {
           <Skeleton className="mb-3 h-5 w-28" />
           <div className="flex flex-col gap-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-14 w-full rounded-lg" />
+              <Skeleton key={i} className="h-14 w-full rounded-[var(--radius-md)]" />
             ))}
           </div>
         </div>
@@ -76,7 +76,7 @@ export function DashboardSkeleton() {
         <div className="fixed inset-x-0 bottom-0 z-[var(--z-drawer)] border-t border-[var(--color-border)] bg-[var(--color-surface)] lg:hidden">
           <div className="mx-auto flex max-w-lg items-stretch justify-between px-4 py-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-10 rounded-lg" />
+              <Skeleton key={i} className="h-10 w-10 rounded-[var(--radius-md)]" />
             ))}
           </div>
         </div>

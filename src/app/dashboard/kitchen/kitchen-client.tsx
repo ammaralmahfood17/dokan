@@ -547,7 +547,7 @@ export function KitchenClient({
           stage rank then created_at). */}
       <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-5">
         {sorted.length === 0 ? (
-          <div className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-tertiary)]">
+          <div className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-tertiary)]">
             <Inbox className="h-7 w-7" aria-hidden="true" />
             <span className="mt-2 text-label">بانتظار الطلبات…</span>
             <span className="mt-1 text-caption opacity-70">الطلب الجديد يظهر هنا تلقائيًا</span>
@@ -556,7 +556,7 @@ export function KitchenClient({
           const visible =
             stageFilter === 'all' ? sorted : (stageBuckets.get(stageFilter) ?? []);
           return visible.length === 0 ? (
-            <div className="flex min-h-[30vh] w-full flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-secondary)]">
+            <div className="flex min-h-[30vh] w-full flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-secondary)]">
               <Radio className="h-5 w-5" aria-hidden="true" />
               <span className="mt-2 text-caption">ما فيه طلبات بهذه الحالة</span>
             </div>
