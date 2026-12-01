@@ -37,6 +37,23 @@ function walk(path, out = []) {
 const isTest = (f) => f.endsWith('.test.tsx') || f.endsWith('.test.ts');
 const files = walk(APP_WIDE).filter((f) => !isTest(f));
 
+// Tailwind v4 scans every non-gitignored file (INCLUDING docs/*.md), so a class-shaped
+// literal written in PROSE becomes a real utility. A bracketed value containing `*`
+// (e.g. `rounded-[var(--radius-*)]`) compiles to `var(--radius-*)`, which is invalid CSS
+// and 500s `next dev`. This gate catches that class of bug at its source: the text.
+// NOTE: the main `walk` only collects .ts/.tsx/.css, so docs need their own walker —
+// filtering `walk('docs')` by .md silently yields an empty list (a no-op gate).
+function walkMd(path, out = []) {
+  if (!statSync(path).isDirectory()) {
+    if (path.endsWith('.md')) out.push(path);
+    return out;
+  }
+  for (const entry of readdirSync(path)) walkMd(join(path, entry), out);
+  return out;
+}
+const docFiles = walkMd('docs');
+const WILDCARD_UTILITY = /\b[a-z][a-z0-9-]*-\[[^\]]*\*[^\]]*\]/;
+
 /** Remove comments while preserving line numbers (so reported lines match disk). */
 function stripComments(src) {
   let out = '';
@@ -188,6 +205,17 @@ for (const file of files) {
       // CONTENT (push titles, Telegram replies) is chat-native, which the skill
       // explicitly allows — those live in .ts and stay exempt.
       if (file.endsWith('.tsx') && EMOJI.test(line)) fail(file, i, 'emoji', 'emoji in UI', original[i]);
+    });
+}
+
+// Tailwind content-source guard: docs and source alike (the prose that poisoned the build).
+for (const file of [...files, ...docFiles]) {
+  readFileSync(file, 'utf8')
+    .split('\n')
+    .forEach((line, i) => {
+      if (WILDCARD_UTILITY.test(line)) {
+        fail(file, i, 'wildcard-class', 'class literal with * in brackets — Tailwind emits invalid CSS', line);
+      }
     });
 }
 

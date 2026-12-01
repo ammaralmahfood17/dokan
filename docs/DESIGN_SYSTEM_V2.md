@@ -151,7 +151,7 @@ Two contracts are now mechanical — a violation fails `npm run check:design`, n
 - Buttons/controls `md` (10) · cards `md` (10) · panels `lg` (14) · bottom sheets `lg` top · pills `full` · badges `xs` (4).
 - **Banned:** any `rounded-[Npx]` outside {4,6,10,14,20}, and any raw Tailwind keyword
   (`rounded-sm|md|lg|xl|2xl|3xl`) — those use Tailwind's defaults (2/6/8/12/16px) and silently
-  bypass the tokens. Always `rounded-[var(--radius-*)]`. (Only the decorative phone bezel on the
+  bypass the tokens. Always use the token utility, e.g. `rounded-[var(--radius-md)]`. (Only the decorative phone bezel on the
   landing hero, `2.25rem`, stays bespoke.)
 
 **Labels — one phrasing per intent.** The canonical set (synonyms fail CI):
