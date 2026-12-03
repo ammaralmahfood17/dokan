@@ -374,17 +374,18 @@ export function FloorPlan({
           <Button
             variant={editing ? 'primary' : 'ghost'}
             size="sm"
+            className="min-h-11"
             onClick={() => setEditing((v) => !v)}
             aria-pressed={editing}
           >
             {editing ? <Check className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
             {editing ? 'تم' : 'تحرير المخطط'}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => void exportPng()} disabled={exporting}>
+          <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void exportPng()} disabled={exporting}>
             <Download className="h-3.5 w-3.5" />
             تنزيل المخطط
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => void clearLayout()} disabled={busy}>
+          <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void clearLayout()} disabled={busy}>
             <LayoutGrid className="h-3.5 w-3.5" />
             ترتيب تلقائي
           </Button>

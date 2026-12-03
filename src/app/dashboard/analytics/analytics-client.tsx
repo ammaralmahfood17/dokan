@@ -100,7 +100,7 @@ export function AnalyticsClient({
           <button
             type="button"
             onClick={() => window.print()}
-            className="btn btn-secondary btn-sm print-hidden"
+            className="btn btn-secondary btn-sm print-hidden min-h-11"
           >
             <Printer className="h-4 w-4" />
             طباعة
