@@ -119,12 +119,8 @@ export default function LandingPage() {
 
   return (
     <div className="storefront min-h-dvh bg-[var(--color-bg)]">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[var(--z-skip-link)] focus:rounded-[var(--radius-md)] focus:bg-[var(--color-surface)] focus:px-4 focus:py-2"
-      >
-        تخطَّ إلى المحتوى
-      </a>
+      {/* The root layout already renders the skip link («تخطي إلى المحتوى» → #main-content).
+          A second one here was a duplicate tab stop and a duplicate axe target. */}
 
       <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
         <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-4">
@@ -136,7 +132,7 @@ export default function LandingPage() {
             <DokanMark className="h-8 w-8" />
             <span className="text-h3 font-bold">دكان</span>
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav aria-label="روابط الترويسة" className="flex items-center gap-1">
             <Link href="/login" className="btn btn-ghost">
               دخول
             </Link>
@@ -316,8 +312,10 @@ export default function LandingPage() {
           <h2 className="text-h2 font-bold">أسئلة شائعة</h2>
           <div className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
             {FAQ.map((item) => (
-              <details key={item.q} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-body font-semibold">
+              <details key={item.q} className="group">
+                {/* The row is the target: py-5 on <details> put the 44px floor on the
+                    block, not on the clickable <summary> (27px → a thumb miss on a phone). */}
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
                   {item.q}
                   <span
                     aria-hidden="true"
@@ -338,7 +336,7 @@ export default function LandingPage() {
       <footer className="border-t border-[var(--color-border)]">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-10 text-small text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
           <p>© {COPYRIGHT_YEAR} دكان — منصة إدارة المطاعم والمقاهي</p>
-          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <nav aria-label="روابط التذييل" className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               href="/terms"
               prefetch={false}

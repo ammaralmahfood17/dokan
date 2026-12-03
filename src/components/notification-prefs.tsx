@@ -96,28 +96,12 @@ export function NotificationPrefs({ projectId }: { projectId: string }) {
         </div>
       </div>
 
+      {/* Browser push used to have TWO controls on this page: this toggle and the
+          «تفعيل/إيقاف» button in the push card above. One concept, one control — the
+          card owns it (it also holds the permission state), so only the channel
+          preference that has no other home stays here. `notify_push` keeps its loaded
+          value and is still sent on save, so nothing behind it changes. */}
       <div className="mt-3 divide-y divide-[var(--color-border)]">
-        <div className="flex items-center justify-between gap-3 py-3">
-          <div className="flex items-center gap-3">
-            <BellRing className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" />
-            <div>
-              <p className="text-sm font-semibold">إشعارات المتصفح</p>
-              <p className="text-xs text-[var(--color-text-secondary)]">
-                تصل لأجهزتك المفعّلة (Web Push)
-              </p>
-            </div>
-          </div>
-          <Toggle
-            checked={ready ? notifyPush : false}
-            disabled={!ready || saving}
-            aria-label="إشعارات المتصفح"
-            onChange={(v) => {
-              setNotifyPush(v);
-              save(v, notifyTelegram ?? true);
-            }}
-          />
-        </div>
-
         <div className="flex items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
             <Send className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" />

@@ -44,25 +44,25 @@ export function SuperAdminHeader() {
         <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
           <Link
             href="/super-admin/subscriptions"
-            className="rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             الاشتراكات
           </Link>
           <Link
             href="/super-admin/users"
-            className="rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             الحسابات
           </Link>
           <Link
             href="/super-admin/analytics"
-            className="rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             التحليلات
           </Link>
           <Link
             href="/super-admin/audit"
-            className="rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             سجل العمليات
           </Link>

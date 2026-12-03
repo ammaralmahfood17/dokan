@@ -486,6 +486,14 @@
 .input:focus, .select:focus, .textarea:focus {
   border-color: var(--color-accent);
 }
+/* A read-only value (the store slug) used to look exactly like an editable field —
+   merchants typed into it and nothing happened. Disabled fields now read as such. */
+.input:disabled, .select:disabled, .textarea:disabled {
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+  cursor: not-allowed;
+}
   /* F-12: no box-shadow here on purpose. This rule (0,2,0) used to override *:focus-visible's
      band (0,1,0) with a 3px version, so the documented geometry was false on exactly the controls
      a form is made of. One rule now owns the indicator; this one only recolours the border. */

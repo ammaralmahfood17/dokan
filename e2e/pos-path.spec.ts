@@ -100,8 +100,10 @@ test('POS: add product + option → confirm → order lands with correct price',
   await variety.click();
   await expect(variety).toHaveAttribute('aria-checked', 'true');
 
-  // 4. Confirm adding to cart.
-  await picker.getByRole('button', { name: 'إضافة للسلة', exact: true }).click();
+  // 4. Confirm adding to cart. (The picker's label is «أضف إلى السلة» since 1be7713;
+  //    this assertion still said «إضافة للسلة», so the POS money-path test had been
+  //    red — and red on a stale expectation reads exactly like a product regression.)
+  await picker.getByRole('button', { name: 'أضف إلى السلة', exact: true }).click();
 
   // 5. Open the cart (mobile bottom sheet / desktop panel).
   await page.getByRole('button', { name: 'عرض السلة' }).click().catch(async () => {
@@ -146,6 +148,12 @@ test('POS: add product + option → confirm → order lands with correct price',
     .toBe(true);
   const t0 = Date.now();
   await confirm.click();
+  // 7b. Payment step (added 2026-11-04, commit 094b665): «تأكيد الطلب» no longer posts
+  //     the order — it opens the method sheet (نقدي / BenefitPay). This spec was never
+  //     updated, so the money-path test has been red since that day.
+  const methodSheet = page.getByRole('button', { name: 'BenefitPay', exact: true });
+  await expect(methodSheet).toBeVisible({ timeout: 15_000 });
+  await methodSheet.click();
   await expect(page.getByText(/تم الطلب order-/).first()).toBeVisible({ timeout: 20_000 });
   console.log(`⏱ POS order latency (confirm→toast): ${Date.now() - t0}ms`);
 

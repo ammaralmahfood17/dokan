@@ -185,7 +185,7 @@ export function AnalyticsClient({
       ) : kpi.orders === 0 ? (
         <div className="card card-body py-10 text-center">
           <TrendingUp className="mx-auto mb-3 h-8 w-8 text-[var(--color-text-muted)]" />
-          <h3 className="text-sm font-bold">ما فيه بيانات في هذه الفترة</h3>
+          <h2 className="text-sm font-bold">ما فيه بيانات في هذه الفترة</h2>
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
             أول طلب سيظهر هنا — جرّب فترات أطول أو افتح POS.
           </p>

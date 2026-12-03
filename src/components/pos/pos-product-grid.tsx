@@ -59,9 +59,11 @@ export function PosProductGrid({
 }) {
   return (
     <div className="min-w-0">
-      {/* Mobile order type — desktop keeps it in the cart header */}
+      {/* Order type. Visible up to xl — the docked cart column only exists at ≥1280,
+          so below that this is the cashier's only control (md:hidden used to hide it
+          on every tablet, leaving the POS stuck on «سيارة»). */}
       <div
-        className="mb-3 flex gap-1 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] p-1 md:hidden"
+        className="mb-3 flex gap-1 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] p-1 xl:hidden"
         role="group"
         aria-label="نوع الطلب"
       >
@@ -133,7 +135,7 @@ export function PosProductGrid({
 
       {!products.length ? (
         <div className="card empty">
-          <h3>{queryIsActive ? 'لا توجد نتائج مطابقة' : 'ما فيه منتجات متاحة حاليًا'}</h3>
+          <h2 className="mb-2 text-base font-bold text-[var(--color-text)]">{queryIsActive ? 'لا توجد نتائج مطابقة' : 'ما فيه منتجات متاحة حاليًا'}</h2>
           <p className="text-sm">
             {queryIsActive ? `لا يوجد منتج باسم «${query.trim()}».` : 'أضف منتجاتك من صفحة المنتجات.'}
           </p>

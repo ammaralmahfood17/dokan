@@ -301,6 +301,8 @@ export default function OnboardingPage() {
                     className="h-11 w-12 cursor-pointer rounded border border-[var(--color-border)]"
                   />
                   <input
+                    id="brand-color-hex"
+                    aria-label="رمز اللون (HEX)"
                     className="input flex-1"
                     dir="ltr"
                     value={primaryColor}

@@ -346,7 +346,7 @@ export function FloorPlan({
   if (!tables.length) {
     return (
       <div className="card empty">
-        <h3>ما فيه طاولات بعد</h3>
+        <h2 className="mb-2 text-base font-bold text-[var(--color-text)]">ما فيه طاولات بعد</h2>
         <p className="text-sm">أضف طاولات أول، وبعدين رتّبها على المخطط.</p>
       </div>
     );

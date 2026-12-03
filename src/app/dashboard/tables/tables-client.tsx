@@ -428,12 +428,12 @@ export function TablesClient({
         </div>
         <div className={`flex gap-2 ${canManage ? '' : 'hidden'}`}>
           {tables.length > 0 && (
-            <Button variant="secondary" size="sm" onClick={printAllQrs}>
+            <Button variant="secondary" size="sm" className="min-h-11" onClick={printAllQrs}>
               <Printer className="h-4 w-4" />
               طباعة QR
             </Button>
           )}
-          <Button size="sm" onClick={openCreateModal}>
+          <Button size="sm" className="min-h-11" onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
             طاولة جديدة
           </Button>
@@ -524,7 +524,7 @@ export function TablesClient({
         <p className="section-title">الطاولات</p>
         {!tables.length ? (
           <div className="card empty">
-            <h3>ما فيه طاولات بعد</h3>
+            <h2 className="mb-2 text-base font-bold text-[var(--color-text)]">ما فيه طاولات بعد</h2>
             <p className="mb-4 text-sm">أضف أول طاولة عشان تولّد QR ويقدر العملاء يطلبون.</p>
             {canManage && (
               <Button onClick={openCreateModal}>
@@ -557,12 +557,16 @@ export function TablesClient({
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
-                      <span dir="ltr">{t.slug}</span>
-                      {(boardByTable.get(t.id)?.total_amount ?? 0) > 0 ? (
-                        <span className="ms-2 font-semibold text-[var(--color-text)]" dir="ltr">
-                          {formatMoney(boardByTable.get(t.id)!.total_amount, currency)}
-                        </span>
-                      ) : null}
+                      {/* One LTR run: as two separate spans the RTL paragraph reordered them
+                          («2.700 BHD :1»), so the slug read as if it belonged to the price. */}
+                      <bdi dir="ltr" className="inline-flex items-center gap-2">
+                        <span>{t.slug}</span>
+                        {(boardByTable.get(t.id)?.total_amount ?? 0) > 0 ? (
+                          <span className="font-semibold text-[var(--color-text)]">
+                            {formatMoney(boardByTable.get(t.id)!.total_amount, currency)}
+                          </span>
+                        ) : null}
+                      </bdi>
                     </p>
                     {mountedAt !== null &&
                     !boardByTable.get(t.id)?.session_id &&

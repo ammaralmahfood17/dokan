@@ -18,6 +18,7 @@
 // boundary, hasMore, the header coming from a full-day read, the three refresh
 // cadences) moved with the code they explain.
 import { useState } from 'react';
+import Link from 'next/link';
 import { WifiOff } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatCard } from '@/components/ui/card';
@@ -96,6 +97,15 @@ export function OrdersClient({
           <EmptyState
             title="ما فيه طلبات في هذا اليوم"
             description={feed.isToday ? 'أول طلب بيظهر هنا مباشرة.' : 'جرب اختيار يوم آخر.'}
+            /* An empty day is the moment a merchant asks «وش أسوي الحين؟» — the
+               answer (open the POS) is one tap away instead of a sidebar hunt. */
+            action={
+              feed.isToday ? (
+                <Link href="/dashboard/pos" className="btn btn-primary min-h-11">
+                  افتح نقطة البيع
+                </Link>
+              ) : undefined
+            }
           />
         ) : (
           <ul className="space-y-2">

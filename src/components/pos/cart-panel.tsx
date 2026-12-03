@@ -129,6 +129,16 @@ export function CartPanel({
           value={type}
           onChange={onTypeChange}
         />
+        {/* Tablet/desktop (≥768): the products pane hides its control there, and the
+            docked cart column is the only place left to pick طاولة/سيارة. Without this
+            instance a cashier on a POS tablet could never reach a dine-in order. */}
+        <Segmented
+          className="mt-3 hidden md:flex"
+          label="نوع الطلب"
+          options={ORDER_TYPE_OPTIONS}
+          value={type}
+          onChange={onTypeChange}
+        />
       </header>
 
       {lines.length === 0 ? (

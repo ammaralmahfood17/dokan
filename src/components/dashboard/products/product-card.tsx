@@ -92,7 +92,9 @@ export function ProductCard({
 
   const body = (
     <div className="p-3">
-      <h3 className="line-clamp-1 text-sm font-bold">{p.name}</h3>
+      {/* h2: the grid sits under the page h1, so a card title at h3 skipped a level
+          (axe heading-order). The class pins the visual size, so this is semantic only. */}
+      <h2 className="line-clamp-1 text-sm font-bold">{p.name}</h2>
       {p.description && (
         <p className="mt-0.5 line-clamp-1 text-caption text-[var(--color-text-secondary)]">
           {p.description}

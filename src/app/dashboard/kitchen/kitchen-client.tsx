@@ -344,7 +344,7 @@ export function KitchenClient({
               }`}
             >
               {TAB_LABELS[t]}
-              <span className="inline-block whitespace-nowrap font-mono text-caption tabular-nums opacity-70">
+              <span className="inline-block whitespace-nowrap font-mono text-caption tabular-nums">
                 · {countByTab[t]}
               </span>
               {tab === t && (
@@ -525,7 +525,7 @@ export function KitchenClient({
             }`}
           >
             {label}
-            <span className="inline-block font-mono text-caption tabular-nums opacity-70">
+            <span className="inline-block font-mono text-caption tabular-nums">
               · {String(count).padStart(2, '0')}
             </span>
             {stageFilter === key && (
@@ -550,7 +550,7 @@ export function KitchenClient({
           <div className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-tertiary)]">
             <Inbox className="h-7 w-7" aria-hidden="true" />
             <span className="mt-2 text-label">بانتظار الطلبات…</span>
-            <span className="mt-1 text-caption opacity-70">الطلب الجديد يظهر هنا تلقائيًا</span>
+            <span className="mt-1 text-caption">الطلب الجديد يظهر هنا تلقائيًا</span>
           </div>
         ) : (() => {
           const visible =

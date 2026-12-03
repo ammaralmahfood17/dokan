@@ -297,7 +297,7 @@ export function TableSessionDrawer({
                             type="button"
                             onClick={() => void payOrder(o.id)}
                             disabled={busy}
-                            className="min-h-9 rounded-full border border-[var(--color-border-strong)] px-2.5 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
+                            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
                           >
                             تحصيل
                           </button>
@@ -451,7 +451,9 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: '
   return (
     <div>
       <p className="text-caption text-[var(--color-text-secondary)]">{label}</p>
-      <p className={`text-sm font-bold tabular-nums ${colour}`} dir="ltr">
+      {/* dir=ltr keeps «2.700 BHD» in order, but its `start` is then the LEFT edge —
+          under an RTL label that sits right. text-end re-aligns the pair. */}
+      <p className={`text-end text-sm font-bold tabular-nums ${colour}`} dir="ltr">
         {value}
       </p>
     </div>

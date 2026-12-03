@@ -653,7 +653,7 @@ export function PosClient({
             Below 1280 the cart is the summary bar + bottom sheet: at 1024 a
             360px docked column leaves ~390px for the grid — two tiles, when the
             cashier needs four. The tile grid wins until there is real room. */}
-        <aside data-pos-cart className="hidden xl:block">
+        <aside data-pos-cart aria-label="ملخص السلة" className="hidden xl:block">
           <div className="xl:sticky xl:top-0 xl:h-dvh">
             <CartPanel {...cartPanelProps} />
           </div>

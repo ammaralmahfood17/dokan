@@ -173,8 +173,10 @@ export function PushNotificationManager({
         </div>
         <div className="shrink-0">
           {state === 'loading' ? (
-            <Button variant="secondary" size="sm" disabled>
-              <Loader2 className="h-4 w-4 animate-spin" />
+            /* axe button-name (critical): an icon-only button renders «زر» to a screen
+               reader, exactly while the permission prompt is deciding. */
+            <Button variant="secondary" size="sm" disabled aria-label="جارٍ تفعيل الإشعارات" aria-busy="true">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             </Button>
           ) : isActive ? (
             <Button variant="secondary" size="sm" className="min-h-11" onClick={unsubscribe}>
