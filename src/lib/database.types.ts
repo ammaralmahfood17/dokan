@@ -168,6 +168,59 @@ export type Database = {
           },
         ]
       }
+      guest_push_subscriptions: {
+        // PROVISIONAL (2026-12-04): hand-written to match
+        // supabase/pending/20261204120000_guest_push_subscriptions.sql so the pager
+        // can be typed before the migration is approved. Regenerate with
+        // `npm run db:types` in the same commit that applies the migration — the
+        // generator output is the source of truth.
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          expires_at: string
+          id: string
+          order_id: string
+          p256dh: string
+          project_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          expires_at?: string
+          id?: string
+          order_id: string
+          p256dh: string
+          project_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          expires_at?: string
+          id?: string
+          order_id?: string
+          p256dh?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_push_subscriptions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guest_push_subscriptions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_movements: {
         Row: {
           actor_user_id: string | null
