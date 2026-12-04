@@ -4,6 +4,7 @@
 // UX-U1: شريط حالة الطلب الحي — polling خفيف (12s) على /api/public/order-status
 // يعرض تقدم الطلب (قيد الانتظار → قيد التحضير → جاهز) مع اهتزاز عند الجاهزية.
 import { Bell, Check, Copy, FileText, Clock } from 'lucide-react';
+import Link from 'next/link';
 import { formatMoney } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState } from 'react';
@@ -253,6 +254,19 @@ export function OrderSuccessState({
       <p className="mt-4 text-xs text-[var(--color-text-muted)]">
         يمكنك طلب الموظف أو الفاتورة من الأزرار أدناه
       </p>
+
+      {/* The pager — the page this state cannot be: close the tab and the order
+          still has somewhere to live, and the push notification has a target. */}
+      {orderId && projectSlug && !cancelled ? (
+        <div className="mt-6 w-full max-w-xs">
+          <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
+            افتح صفحة الطلب
+          </Link>
+          <p className="mt-2 text-center text-xs text-[var(--color-text-muted)]">
+            بتقدر تسكّر المنيو — صفحة الطلب بتحفظ لك مكانك، وبترن لما يجهز.
+          </p>
+        </div>
+      ) : null}
 
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
         <button
