@@ -10,6 +10,28 @@ export interface PushPayload {
 }
 
 /**
+ * The one VAPID bootstrap. Extracted so a second sender (the customer pager)
+ * cannot drift from the staff path: a missing key must behave identically in
+ * both, and the previous copy of this block sat inside one function.
+ */
+async function webpushClient() {
+  const webpush = await import('web-push');
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
+  const privateKey = process.env.VAPID_PRIVATE_KEY!;
+  const contact =
+    process.env.VAPID_CONTACT ||
+    `mailto:admin@${new URL(getSiteUrl()).hostname}`;
+
+  if (!publicKey || !privateKey) {
+    console.warn('[Push] VAPID keys not configured — skipping');
+    return null;
+  }
+
+  webpush.setVapidDetails(contact, publicKey, privateKey);
+  return webpush;
+}
+
+/**
  * Send a push notification to all staff of a project
  * Returns { sent, failed } counts
  */
@@ -25,19 +47,8 @@ export async function sendPushToProject(
     return { sent: 0, failed: 0 };
   }
 
-  const webpush = await import('web-push');
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
-  const privateKey = process.env.VAPID_PRIVATE_KEY!;
-  const contact =
-    process.env.VAPID_CONTACT ||
-    `mailto:admin@${new URL(getSiteUrl()).hostname}`;
-
-  if (!publicKey || !privateKey) {
-    console.warn('[Push] VAPID keys not configured — skipping');
-    return { sent: 0, failed: 0, cleaned: 0 };
-  }
-
-  webpush.setVapidDetails(contact, publicKey, privateKey);
+  const webpush = await webpushClient();
+  if (!webpush) return { sent: 0, failed: 0, cleaned: 0 };
 
   const admin = createAdminClient();
 
@@ -148,4 +159,124 @@ export async function sendPushToProject(
   }
 
   return { sent, failed, cleaned: expiredEndpoints.length };
+}
+
+/* ==========================================================================
+   Customer pager — «خلّنا نناديك»
+   ========================================================================== */
+
+/**
+ * One alert per project per hour. Zero subscriptions on a READY order is either
+ * a feature nobody opted into yet (fine) or a dead push configuration (not
+ * fine) — and only the first message helps; repeating it per order would bury
+ * the signal under a lunch rush.
+ */
+const zeroSubscriberReports = new Map<string, number>();
+
+function reportZeroSubscribers(projectId: string) {
+  const now = Date.now();
+  const last = zeroSubscriberReports.get(projectId) ?? 0;
+  if (now - last < 60 * 60 * 1000) return;
+  zeroSubscriberReports.set(projectId, now);
+  Sentry.captureMessage(
+    `[Push] order marked ready with ZERO customer subscriptions (project ${projectId})`,
+    'warning'
+  );
+}
+
+/**
+ * Notify the CUSTOMER whose order just became ready.
+ *
+ * Deliberately separate from sendPushToProject: different table, no staff
+ * opt-in, and the payload carries NO items, NO total and NO name — a stranger's
+ * lock screen must not become a receipt. The order id is the only thing it adds
+ * to the message, because it is the number the counter calls out.
+ *
+ * Runs only for an order that is ALREADY 'ready': this is a fan-out of a
+ * committed transition, never the authority for it.
+ */
+export async function sendPushToGuestOrder(
+  orderId: string
+): Promise<{ sent: number; failed: number }> {
+  // The kill switch: one env var, one minute, no deploy of code that differs.
+  if (process.env.PAGER_DISABLED === '1') return { sent: 0, failed: 0 };
+
+  const admin = createAdminClient();
+  const { data: order } = await admin
+    .from('orders')
+    .select('id, project_id, order_number, status')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  if (!order || order.status !== 'ready') return { sent: 0, failed: 0 };
+
+  const { data: project } = await admin
+    .from('projects')
+    .select('slug, name')
+    .eq('id', order.project_id)
+    .maybeSingle();
+
+  if (!project) return { sent: 0, failed: 0 };
+
+  const { data: subs } = await admin
+    .from('guest_push_subscriptions')
+    .select('endpoint, p256dh, auth')
+    .eq('order_id', order.id)
+    .gt('expires_at', new Date().toISOString());
+
+  if (!subs?.length) {
+    reportZeroSubscribers(order.project_id);
+    return { sent: 0, failed: 0 };
+  }
+
+  const webpush = await webpushClient();
+  if (!webpush) return { sent: 0, failed: 0 };
+
+  const payload = JSON.stringify({
+    title: project.name,
+    body: `طلب رقم ${order.order_number} جاهز — تفضّل استلمه`,
+    url: `/${project.slug}/order/${order.id}`,
+    tag: `ready-${order.id}`,
+  });
+
+  const results = await Promise.allSettled(
+    subs.map((sub) =>
+      webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        payload,
+        // TTL: a «جاهز» that arrives an hour late is a lie about the order's
+        // state — 15 minutes is longer than any wait it can legitimately describe.
+        { urgency: 'high', TTL: 900 }
+      )
+    )
+  );
+
+  let sent = 0;
+  let failed = 0;
+  const expiredEndpoints: string[] = [];
+
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      sent += 1;
+      return;
+    }
+    failed += 1;
+    const reason = result.reason as unknown as { statusCode?: number; body?: string; message?: string };
+    if (reason?.statusCode === 410 || reason?.statusCode === 404) {
+      expiredEndpoints.push(subs[index].endpoint);
+    } else {
+      Sentry.captureMessage(
+        `[Push] guest delivery failed: ${reason?.statusCode ?? 'no status'} ${
+          reason?.body || reason?.message || 'unknown'
+        }`,
+        'warning'
+      );
+    }
+  });
+
+  if (expiredEndpoints.length > 0) {
+    await admin.from('guest_push_subscriptions').delete().in('endpoint', expiredEndpoints);
+  }
+
+  return { sent, failed };
 }

@@ -56,6 +56,20 @@ export function useKitchenActions({
           return;
         }
         if (!data) return;
+
+        if (toOrder === 'ready') {
+          // Fire-and-forget: the transition already committed, and the customer's
+          // phone is the only thing left to inform. A failed ping must never put
+          // an error on the kitchen board — the open status page still polls and
+          // rings on its own; only the closed-phone case loses the alert.
+          void fetch('/api/staff/order-ready', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ orderId }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+
         setOrders((prev) =>
           prev.map((o) =>
             o.id === orderId
