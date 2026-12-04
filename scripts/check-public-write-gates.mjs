@@ -21,7 +21,8 @@ import { readFileSync } from 'node:fs';
 const ALLOW = {
   // ── public (no session) ─────────────────────────────────────────────────────
   'api/public/order': 'table scan token required; per-(project,IP) + per-IP limits, tighter tokenless budget in the rollout window',
-  'api/public/order-status': 'order uuid + tenant join; per-IP limit; returns status only',
+  'api/public/order-status': 'order uuid + tenant join; per-IP/per-order limits; returns status + the daily order number only, never amounts or identity',
+  'api/public/push/subscribe': 'order uuid as the only credential + 12h freshness + active store; 20/h per IP + 6/h per order; push-provider allow-list; writes a delivery address, reads nothing back',
   'api/public/service-request-status': 'unforgeable request uuid (handed only to the caller) + project slug join + is_active; read-only boolean, no writes and no PII',
   'api/auth/signup': 'unauthenticated by design; Turnstile (fail-closed in prod) + 3/min per email + 10/h per IP',
   'api/vitals': 'unauthenticated by design; 60/min per IP, clamped value',
@@ -36,6 +37,7 @@ const ALLOW = {
   'api/pos/close-day': 'getUser() + 5/hour per user; the close_business_day RPC re-checks owner/manager',
   'api/pos/order/[orderId]': 'getUser() + membership + subscription/archive + 60/min; modify_order_items RPC locks the order',
   'api/pos/cancel': 'getUser() + project membership; single status-transition RPC',
+  'api/staff/order-ready': 'getUser() + staff_members membership of the order project + the order must already be ready; 60/min per user; fans out to that order\'s guest subscriptions only',
   'api/onboarding/project': 'getUser() + 3/hour per user; transactional RPC',
   'api/telegram/link': 'requireMembership() getUser + staff_members membership; service role scoped to project_id only to purge expired codes',
   'api/super-admin/archive-project': 'is_super_admin() + rate limit + super_admin_audit_log',

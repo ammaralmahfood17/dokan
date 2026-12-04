@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
 
     const { data: order, error } = await admin
       .from('orders')
-      .select('status, created_at, cancel_reason')
+      .select('status, created_at, cancel_reason, order_number')
       .eq('id', orderId)
       .eq('project_id', project.id)
       .maybeSingle();
@@ -83,8 +83,12 @@ export async function GET(request: NextRequest) {
 
     // F2 (audit 2026-11-30): a cancelled order now carries the reason the staff entered, so the
     // customer's screen can say WHY (نفد الصنف / خطأ في الإدخال …) instead of a bare «أُلغي».
+    // orderNumber is the daily sequence the counter calls out («طلب 42») — it is what the
+    // customer needs to be paged and to collect, and it is not personal data. Amounts, items
+    // and any customer identity still never leave this route.
     return NextResponse.json({
       status: order.status,
+      orderNumber: order.order_number,
       createdAt: order.created_at,
       cancelReason: order.status === 'cancelled' ? order.cancel_reason ?? null : null,
     });

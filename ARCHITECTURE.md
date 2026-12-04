@@ -66,7 +66,7 @@ src/
 
 **القاعدة بعد الموجة 4:** كل **قاعدة** تعيش في `lib/` كدالة نقية مختبَرة، وكل **عرض** في `components/`. لا قاعدة داخل مكوّن عميل. أكبر ملف عميل اليوم ~666 سطرًا (كان 1048).
 
-## الـAPI Routes <!-- routes: 32 -->
+## الـAPI Routes <!-- routes: 34 -->
 
 <!-- الجدول محروس آليًا: scripts/check-architecture-doc.mjs -->
 
@@ -79,11 +79,13 @@ src/
 | `/api/onboarding/project` | إعداد المشروع والعلامة (RPC معاملاتي) | ✅ |
 | `/api/public/order` | طلب من QR (عام) | ✅ |
 | `/api/public/order-status` | حالة طلب برقمه (uuid + انتماء) | ✅ |
+| `/api/public/push/subscribe` | تسجيل إشعار «جاهز» لجهاز الزبون (مفتاحه الطلب) | ✅ |
 | `/api/public/waiter` | «طلب موظف» (المنطق في lib/service-request) | ✅ |
 | `/api/public/bill` | «طلب فاتورة» (المنطق في lib/service-request) | ✅ |
 | `/api/public/service-request-status` | حالة طلب الخدمة (استعلام الزبون بالـ uuid حتى يُحل) | |
 | `/api/pos/order` | طلب من الـPOS | ✅ |
 | `/api/pos/cancel` | إلغاء طلب (الطريق الوحيد للإلغاء) | |
+| `/api/staff/order-ready` | إشعار الزبون أن طلبه جاهز (من المطبخ) | ✅ |
 | `/api/pos/close-day` | إغلاق الكاشير نهاية اليوم (Z-Report) | |
 | `/api/pos/order/[orderId]` | تعديل كميات طلب (PATCH) | |
 | `/api/staff/notification-prefs` | تفضيلات إشعارات الموظف | |
