@@ -84,6 +84,10 @@ export function useOrdersFeed({
   // on every page. React's ref lint rejects reading a ref DURING render, which
   // is exactly the split we need — state for render, ref for the callback.
   const [loaded, setLoaded] = useState(initialOrders.length);
+  // Proven end-of-day. Without it the button survived on `dayTotal === 0` (stats
+  // not loaded yet) and kept offering a page that comes back empty — the exact
+  // «nothing happens when I tap» report.
+  const [exhausted, setExhausted] = useState(false);
   const loadedRef = useRef(initialOrders.length);
 
   /** Write both holders. Never touch one without the other. */
@@ -107,7 +111,8 @@ export function useOrdersFeed({
   // then stayed forever (tapping it fetched nothing). The day total comes from the
   // full-day count; before it arrives, fall back to the old rule.
   const dayTotal = Object.values(dayStats.counts).reduce((a, b) => a + b, 0);
-  const hasMore = loaded >= PAGE_SIZE && (dayTotal === 0 || loaded < dayTotal);
+  const hasMore =
+    loaded >= PAGE_SIZE && !exhausted && (dayTotal === 0 || loaded < dayTotal);
 
   // Every read is stamped: a slower answer for the PREVIOUS day must never paint
   // the day the merchant just picked.
@@ -182,6 +187,7 @@ export function useOrdersFeed({
           return [...byId.values()];
         });
         setLoadedCount(data.length);
+        setExhausted(data.length < PAGE_SIZE);
         void refreshDayStats(target, seq);
       }
     },
@@ -232,6 +238,7 @@ export function useOrdersFeed({
         return [...byId.values()];
       });
       setLoadedCount(from + rows.length);
+      if (rows.length === 0) setExhausted(true);
     }
     void refreshDayStats(target, seq);
     setLoadingMore(false);
