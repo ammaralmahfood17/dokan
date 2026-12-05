@@ -27,9 +27,23 @@ export async function POST(request: NextRequest) {
     if (rawBody === null || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
-    const { projectId } = rawBody as { projectId?: string };
+    const { projectId, businessDay } = rawBody as { projectId?: string; businessDay?: string };
     if (!isUuid(projectId)) {
       return NextResponse.json({ error: 'projectId مطلوب' }, { status: 400 });
+    }
+    // An explicit business day (Asia/Bahrain date). A café that trades past
+    // midnight closes the shift it actually means instead of booking 00:00-00:40.
+    // Rejected shapes are 400; a future day is refused because no order exists in it.
+    let day: string | null = null;
+    if (businessDay !== undefined && businessDay !== null) {
+      if (typeof businessDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(businessDay)) {
+        return NextResponse.json({ error: 'تاريخ غير صالح' }, { status: 400 });
+      }
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(new Date());
+      if (businessDay > today) {
+        return NextResponse.json({ error: 'لا يمكن إغلاق يوم لم يأتِ بعد' }, { status: 400 });
+      }
+      day = businessDay;
     }
 
     const limit = await rateLimit(`close-day:${user.id}`, {
@@ -50,6 +64,7 @@ export async function POST(request: NextRequest) {
     const { data: summary, error } = await userClient.rpc('close_business_day', {
       p_project_id: projectId,
       p_caller_user_id: user.id,
+      ...(day ? { p_business_day: day } : {}),
     });
 
     if (error) {

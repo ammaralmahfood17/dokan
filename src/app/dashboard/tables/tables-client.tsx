@@ -116,6 +116,14 @@ export function TablesClient({
     }, 400);
   }, [loadBoard]);
 
+  // The timer outlives the page otherwise: navigating away within 400ms of a
+  // realtime event still ran loadBoard() and set state on an unmounted tree.
+  useEffect(() => {
+    return () => {
+      if (reloadTimer.current) clearTimeout(reloadTimer.current);
+    };
+  }, []);
+
   usePostgresSubscription('table-board', [
     { table: 'table_sessions', event: '*', filter: `project_id=eq.${projectId}`, handler: scheduleBoard },
     { table: 'orders', event: '*', filter: `project_id=eq.${projectId}`, handler: scheduleBoard },
@@ -314,19 +322,30 @@ export function TablesClient({
             </div>
           `).join('')}
         </div>
-        <script>window.print(); window.close();</script>
       </body>
       </html>
     `);
     printWindow.document.close();
+
+    // Print from the OPENER, not from an inline <script> in the written document:
+    // that window inherits this page's CSP (`script-src 'nonce-…' 'strict-dynamic'`,
+    // no unsafe-inline), so the injected script was refused and the dialog never
+    // opened. Ready-state is checked because `close()` can fire `load` before the
+    // listener is attached, and we never auto-close — some browsers cancel the
+    // print dialog when the window disappears under it.
+    const triggerPrint = () => {
+      printWindow.focus();
+      printWindow.print();
+    };
+    if (printWindow.document.readyState === 'complete') triggerPrint();
+    else printWindow.addEventListener('load', triggerPrint, { once: true });
   }
 
-  async function deleteTable(table: Table) {
+  async function retireTable(table: Table) {
     setLoading(true);
     const supabase = createClient();
     // Guard: a table with ACTIVE orders (pending/preparing/ready) cannot be
-    // deleted — the kitchen/orders screens still reference it. Only
-    // delivered/cancelled (or zero) orders allow deletion.
+    // retired — the kitchen/orders screens still reference it.
     const { count: activeOrders } = await supabase
       .from('orders')
       .select('id', { count: 'exact', head: true })
@@ -336,17 +355,27 @@ export function TablesClient({
     if ((activeOrders ?? 0) > 0) {
       setLoading(false);
       setConfirmDelete(null);
-      toast.error(`لا يمكن الحذف — ${activeOrders} طلب نشط على هذه الطاولة`);
+      toast.error(`لا يمكن الإيقاف — ${activeOrders} طلب نشط على هذه الطاولة`);
       return;
     }
-    const { error } = await supabase.from('tables').delete().eq('id', table.id).eq('project_id', projectId);
+    // SOFT delete. A real DELETE is impossible once the table has any session:
+    // table_sessions.table_id is ON DELETE RESTRICT (history), so every used
+    // table failed with a bare «فشل حذف الطاولة». Deactivating hides it from the
+    // menu/floor and keeps the history and the printed QR working.
+    const { error } = await supabase
+      .from('tables')
+      .update({ is_active: false })
+      .eq('id', table.id)
+      .eq('project_id', projectId);
     setLoading(false);
     setConfirmDelete(null);
-    if (error) { toast.error('فشل حذف الطاولة'); return; }
-    setTables((prev) => prev.filter((t) => t.id !== table.id));
-    // H8: same cache as above — a deleted table must disappear from the public list at once.
+    if (error) {
+      toast.error('فشل إيقاف الطاولة');
+      return;
+    }
+    setTables((prev) => prev.map((t) => (t.id === table.id ? { ...t, is_active: false } : t)));
     revalidateMenuCache(projectId);
-    toast.success('تم حذف الطاولة');
+    toast.success('تم إيقاف الطاولة — سجلها محفوظ ويمكن إعادة تفعيلها');
   }
 
   function openEdit(table: Table) {
@@ -820,19 +849,19 @@ export function TablesClient({
       )}
 
       {confirmDelete && (
-        <Modal title="حذف الطاولة" onClose={() => setConfirmDelete(null)}>
+        <Modal title="إيقاف الطاولة" onClose={() => setConfirmDelete(null)}>
           <div className="text-center">
             <div className="mb-3 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-danger-tint)]">
               <Trash2 className="h-6 w-6 text-[var(--color-danger)]" />
             </div>
             <p className="mb-1 text-sm font-bold">طاولة {confirmDelete.number}</p>
             <p className="mb-5 text-xs text-[var(--color-text-secondary)]">
-              هل أنت متأكد من حذف هذه الطاولة؟ الطلبات المرتبطة ستبقى.
-              لا يمكن الحذف إذا كان عليها طلبات نشطة (قيد التحضير أو جاهزة).
+              ستُخفى الطاولة من المنيو والمخطط، ويبقى سجل طلباتها ورابط QR محفوظاً.
+              لا يمكن الإيقاف إذا كان عليها طلبات نشطة (قيد التحضير أو جاهزة).
             </p>
             <div className="flex gap-2">
-              <Button variant="danger" block disabled={loading} onClick={() => deleteTable(confirmDelete)}>
-                {loading ? 'جاري…' : 'نعم، احذف'}
+              <Button variant="danger" block disabled={loading} onClick={() => retireTable(confirmDelete)}>
+                {loading ? 'جاري…' : 'نعم، أوقفها'}
               </Button>
               <Button variant="secondary" onClick={() => setConfirmDelete(null)}>
                 إلغاء

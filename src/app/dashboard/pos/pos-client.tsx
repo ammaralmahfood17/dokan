@@ -108,9 +108,13 @@ export function PosClient({
   // F6 (audit 2026-11-30): end-of-day close dialog + its result.
   const [closeDayOpen, setCloseDayOpen] = useState(false);
   const [closeDayBusy, setCloseDayBusy] = useState(false);
+  // After midnight the shift that just ended is YESTERDAY; closing "today" then
+  // books a 00:00-00:40 window and the evening's turnover lands in no report.
+  const [closeYesterday, setCloseYesterday] = useState(false);
   const [closeDayResult, setCloseDayResult] = useState<{
     cash_total: number; benefitpay_total: number; cancelled_count: number;
     unpaid_total: number; net_total: number; tables_closed: number;
+    unspecified_total?: number; business_day?: string; already_closed?: boolean;
   } | null>(null);
   // Last successful order — drives the "وصل المطبخ" confirmation banner.
   const [lastConfirmed, setLastConfirmed] = useState<{
@@ -405,7 +409,18 @@ export function PosClient({
       const res = await fetch('/api/pos/close-day', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId }),
+        body: JSON.stringify({
+          projectId,
+          // en-CA formats as YYYY-MM-DD; the server revalidates the shape and
+          // refuses a future day.
+          ...(closeYesterday
+            ? {
+                businessDay: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(
+                  new Date(Date.now() - 24 * 60 * 60 * 1000)
+                ),
+              }
+            : {}),
+        }),
       });
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean; error?: string; summary?: typeof closeDayResult;
@@ -737,8 +752,22 @@ export function PosClient({
         <Modal title="إغلاق الكاشير (نهاية اليوم)" onClose={() => setCloseDayOpen(false)}>
           {closeDayResult ? (
             <div className="space-y-2 text-small">
+              {closeDayResult.business_day && (
+                <div className="mb-2 flex items-center justify-between text-caption text-[var(--color-text-secondary)]">
+                  <span>يوم العمل</span>
+                  <span dir="ltr" className="tabular-nums">{closeDayResult.business_day}</span>
+                </div>
+              )}
+              {closeDayResult.already_closed && (
+                <p className="mb-3 rounded-[var(--radius-md)] bg-[var(--color-warning-tint)] px-3 py-2 text-caption">
+                  هذا اليوم مُغلق مسبقاً — هذه أرقام التقرير الأول، ولم تُضف مرة ثانية.
+                </p>
+              )}
               <div className="flex justify-between"><span>نقدي</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.cash_total, currency)}</span></div>
               <div className="flex justify-between"><span>بنفت باي</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.benefitpay_total, currency)}</span></div>
+              {(closeDayResult.unspecified_total ?? 0) > 0 && (
+                <div className="flex justify-between"><span>بدون طريقة دفع</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.unspecified_total ?? 0, currency)}</span></div>
+              )}
               <div className="flex justify-between"><span>ملغى</span><span dir="ltr" className="font-bold tabular-nums">{closeDayResult.cancelled_count}</span></div>
               <div className="flex justify-between"><span>غير مدفوع</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.unpaid_total, currency)}</span></div>
               <div className="flex justify-between border-t border-[var(--color-border)] pt-2"><span className="font-bold">صافي اليوم</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.net_total, currency)}</span></div>
@@ -751,8 +780,23 @@ export function PosClient({
             <>
               <p className="mb-3 text-small text-[var(--color-text-secondary)]">
                 سيُنشئ تقريرًا ختاميًا لمبيعات اليوم (نقدي/بنفت باي/ملغى/غير مدفوع) ويُغلق كل الطاولات
-                المفتوحة لبدء وردية جديدة. لا يُحذف أي طلب.
+                المفتوحة لبدء وردية جديدة. لا يُحذف أي طلب. إغلاق اليوم نفسه مرتين لا يضاعف الأرقام — يعيد التقرير الأول.
               </p>
+              <label className="mb-4 flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-[var(--color-accent)]"
+                  checked={closeYesterday}
+                  onChange={(e) => setCloseYesterday(e.target.checked)}
+                  disabled={closeDayBusy}
+                />
+                <span className="text-small">
+                  أغلق <span className="font-bold">يوم أمس</span>
+                  <span className="block text-caption text-[var(--color-text-secondary)]">
+                    استخدمه إذا كانت الوردية تمتد بعد منتصف الليل
+                  </span>
+                </span>
+              </label>
               <div className="flex justify-end gap-2">
                 <Button variant="secondary" size="sm" onClick={() => setCloseDayOpen(false)} disabled={closeDayBusy}>تراجع</Button>
                 <Button variant="danger" size="sm" onClick={() => void closeDay()} disabled={closeDayBusy}>

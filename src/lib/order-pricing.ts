@@ -179,7 +179,13 @@ export async function createSecureOrder(
       };
     }
 
-    const optionIdsForLine = Array.isArray(item.optionIds) ? item.optionIds.map((a) => String(a).trim()) : [];
+    // One id per choice. A repeated id (two taps that both made the array) made
+    // the picker count it twice while the RPC counted it once, so the line total
+    // shown and the total charged disagreed. Deduped here, at the only place the
+    // client's selection becomes money.
+    const optionIdsForLine = Array.isArray(item.optionIds)
+      ? [...new Set(item.optionIds.map((a) => String(a).trim()))]
+      : [];
     const lineGroups = groupsByProduct.get(product.id) ?? [];
 
     // Same rules the RPC enforces, from the same module, so the UI and the

@@ -47,17 +47,36 @@ export interface CspOptions {
   https?: boolean;
 }
 
+/**
+ * The Supabase origin as the browser sees it. The CSP used to allow every
+ * `*.supabase.co` host while next.config.ts deliberately pinned remotePatterns to
+ * this project's host — the wildcard defeated that pinning (a script injection
+ * could exfiltrate to any Supabase project). Falls back to the wildcard only when
+ * the URL is missing/unparseable, so a misconfigured env cannot break the app.
+ */
+function supabaseOrigins(): string {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  try {
+    const host = raw ? new URL(raw).host : '';
+    if (host) return `https://${host} wss://${host}`;
+  } catch {
+    // fall through
+  }
+  return 'https://*.supabase.co wss://*.supabase.co';
+}
+
 /** Shared directives; only `script-src` differs between the two policies. */
 function assemble(scriptSrc: string, https: boolean): string {
+  const supabase = supabaseOrigins();
   return [
     "default-src 'self'",
     scriptSrc,
     // React style props are inline by design; the audit item was script-src.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data: https://*.supabase.co",
+    `img-src 'self' blob: data: ${supabase}`,
     // The Sentry DSN host is region-scoped (…ingest.us.sentry.io), so the
     // wildcard must be *.sentry.io, not *.ingest.sentry.io.
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://challenges.cloudflare.com",
+    `connect-src 'self' ${supabase} https://*.sentry.io https://challenges.cloudflare.com`,
     // data: is REQUIRED: the خط ثمانية faces ship inside the stylesheet as data: URIs.
     "font-src 'self' data:",
     "object-src 'none'",
