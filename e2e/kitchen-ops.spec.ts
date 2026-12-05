@@ -176,7 +176,8 @@ async function placeOrder(
 
 async function cancelViaApi(request: APIRequestContext, orderId: string) {
   return request.post('/api/pos/cancel', {
-    data: { orderId },
+    // The route requires a reason (audit trail) or answers 400.
+    data: { orderId, reason: 'فحص آلي' },
     headers: { Cookie: cookieHeader },
   });
 }

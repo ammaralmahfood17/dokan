@@ -370,7 +370,8 @@ test('D2 order-status endpoint answers for the placed order', async ({ request }
 
 test('D3 waiter + bill service requests create typed rows (not real orders)', async ({ request }) => {
   for (const [ep, type] of [['waiter', 'waiter'], ['bill', 'bill']] as const) {
-    const res = await request.post(`/api/public/${ep}`, { data: { projectSlug: slugA, tableSlug: 'a-1' } });
+    // The service-request routes are token-gated like the order route.
+    const res = await request.post(`/api/public/${ep}`, { data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN } });
     expect(res.status(), ep).toBe(200);
   }
   const { data } = await admin.from('orders').select('service_type').eq('project_id', projectId).in('service_type', ['waiter', 'bill']);
