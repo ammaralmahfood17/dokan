@@ -441,6 +441,8 @@ export type Database = {
           cancel_reason: string | null
           cancelled_at: string | null
           cancelled_by: string | null
+          /** 'qr' | 'pos' — written by the POS route; null on historical rows. */
+          source: string | null
         }
         Insert: {
           client_request_id?: string | null
@@ -462,6 +464,7 @@ export type Database = {
           cancel_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
+          source?: string | null
         }
         Update: {
           client_request_id?: string | null
@@ -483,6 +486,7 @@ export type Database = {
           cancel_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
+          source?: string | null
         }
         Relationships: [
           {
@@ -1191,11 +1195,11 @@ export type Database = {
         Returns: Json
       }
       collect_table_session: {
-        Args: { p_session_id: string }
+        Args: { p_session_id: string; p_payment_method?: string | null }
         Returns: Json
       }
       mark_order_paid: {
-        Args: { p_order_id: string }
+        Args: { p_order_id: string; p_payment_method?: string | null }
         Returns: Json
       }
       ensure_table_session: {

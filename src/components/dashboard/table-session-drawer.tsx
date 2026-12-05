@@ -10,6 +10,7 @@ import { Num } from '@/components/ui/money';
 import { minutesSince, occupiedLabel, tableState, OCCUPANCY_LABEL } from '@/lib/floor-plan';
 import type { OrderStatus, TableBoardRow } from '@/lib/types';
 import { toast } from 'sonner';
+import { CollectMethodDialog, type CollectMethod } from '@/components/dashboard/collect-method-dialog';
 
 type SessionOrder = {
   id: string;
@@ -60,6 +61,10 @@ export function TableSessionDrawer({
   const [orders, setOrders] = useState<SessionOrder[]>([]);
   const [loading, setLoading] = useState(Boolean(row.session_id));
   const [busy, setBusy] = useState(false);
+  /** Which amount is being collected, and therefore what the method dialog title says. */
+  const [collectFor, setCollectFor] = useState<
+    { kind: 'session' } | { kind: 'order'; orderId: string; amount: number } | null
+  >(null);
   const [closing, setClosing] = useState(false);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
@@ -138,14 +143,16 @@ export function TableSessionDrawer({
     }
   }
 
-  async function collect() {
+  async function collect(method: CollectMethod) {
     if (!row.session_id) return;
     setBusy(true);
     const supabase = createClient();
     const { data, error } = await supabase.rpc('collect_table_session', {
       p_session_id: row.session_id,
+      p_payment_method: method,
     });
     setBusy(false);
+    setCollectFor(null);
     if (error) {
       toast.error(error.message.includes('NOT_AUTHORIZED') ? 'ما عندك صلاحية' : 'فشل التحصيل');
       return;
@@ -160,11 +167,15 @@ export function TableSessionDrawer({
    * Collect ONE order. The session total is derived from rows, so this is also
    * how a customer pays their own order in cash without settling the table.
    */
-  async function payOrder(orderId: string) {
+  async function payOrder(orderId: string, method: CollectMethod) {
     setBusy(true);
     const supabase = createClient();
-    const { data, error } = await supabase.rpc('mark_order_paid', { p_order_id: orderId });
+    const { data, error } = await supabase.rpc('mark_order_paid', {
+      p_order_id: orderId,
+      p_payment_method: method,
+    });
     setBusy(false);
+    setCollectFor(null);
     if (error) {
       toast.error(error.message.includes('NOT_AUTHORIZED') ? 'ما عندك صلاحية' : 'فشل تحصيل الطلب');
       return;
@@ -295,7 +306,9 @@ export function TableSessionDrawer({
                         ) : o.status !== 'cancelled' ? (
                           <button
                             type="button"
-                            onClick={() => void payOrder(o.id)}
+                            onClick={() =>
+                              setCollectFor({ kind: 'order', orderId: o.id, amount: o.total_amount })
+                            }
                             disabled={busy}
                             className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
                           >
@@ -336,7 +349,12 @@ export function TableSessionDrawer({
             </div>
 
             <footer className="flex flex-wrap gap-2 border-t border-[var(--color-border)] px-4 py-3">
-              <Button variant="secondary" size="sm" onClick={() => void collect()} disabled={busy || unpaid <= 0}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setCollectFor({ kind: 'session' })}
+                disabled={busy || unpaid <= 0}
+              >
                 <Receipt className="h-4 w-4" />
                 تحصيل {unpaid > 0 ? formatMoney(unpaid, currency) : ''}
               </Button>
@@ -437,6 +455,21 @@ export function TableSessionDrawer({
           </form>
         </div>
       )}
+
+      {collectFor ? (
+        <CollectMethodDialog
+          total={formatMoney(
+            collectFor.kind === 'session' ? unpaid : collectFor.amount,
+            currency
+          )}
+          busy={busy}
+          onPick={(method) => {
+            if (collectFor.kind === 'session') void collect(method);
+            else void payOrder(collectFor.orderId, method);
+          }}
+          onClose={() => setCollectFor(null)}
+        />
+      ) : null}
     </div>
   );
 }

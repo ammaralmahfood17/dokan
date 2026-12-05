@@ -5,12 +5,22 @@ import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { isUuid } from '@/lib/api/handler';
 import * as Sentry from '@sentry/nextjs';
 
+/** The Asia/Bahrain business day a timestamp belongs to, as YYYY-MM-DD. */
+function businessDay(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bahrain',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(iso));
+}
+
 /**
  * POST /api/pos/cancel
  * Server-side order cancellation with validation.
  * - Verifies user is a staff member of the project
- * - Validates order exists and belongs to the project
- * - Prevents cancelling already delivered/cancelled orders
+ * - A delivered order may be voided only when it is a POS sale from today's
+ *   business day; the RPC requires owner/manager for that edge
  * - Logs to audit trail
  */
 export async function POST(request: NextRequest) {
@@ -81,7 +91,7 @@ export async function POST(request: NextRequest) {
     // Get current order state — verify it belongs to one of the user's projects
     const { data: order } = await supabase
       .from('orders')
-      .select('id, status, project_id')
+      .select('id, status, project_id, source, created_at')
       .eq('id', orderId)
       .in('project_id', projectIds)
       .single();
@@ -121,12 +131,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'سبب الإلغاء مطلوب (حتى 300 حرف)' }, { status: 400 });
     }
 
-    // Validate: can only cancel orders not yet delivered/cancelled
-    if (order.status === 'delivered' || order.status === 'cancelled') {
-      return NextResponse.json(
-        { error: 'لا يمكن إلغاء طلب تم تسليمه أو إلغاؤه مسبقاً' },
-        { status: 400 }
-      );
+    // Validate: a delivered order may be VOIDED only when it came from the
+    // register (source='pos') and only within the same business day — the
+    // cashier-wrong-sale case. The RPC adds the real guard (owner/manager) and
+    // records the cancellation + stock restore in one transaction. Anything
+    // else that is already delivered stays final.
+    if (order.status === 'cancelled') {
+      return NextResponse.json({ error: 'الطلب ملغى مسبقاً' }, { status: 400 });
+    }
+    if (order.status === 'delivered') {
+      const sameBusinessDay =
+        businessDay(order.created_at) === businessDay(new Date().toISOString());
+      if (order.source !== 'pos' || !sameBusinessDay) {
+        return NextResponse.json(
+          {
+            error: sameBusinessDay
+              ? 'لا يمكن إلغاء طلب مُسلَّم — الإلغاء متاح لبيع الكاشير فقط'
+              : 'لا يمكن إلغاء بيع من يوم سابق — سجّل إرجاعاً يدوياً',
+          },
+          { status: 400 }
+        );
+      }
     }
 
     // The wrapper runs the state-machine RPC and stamps the reason in the same transaction.
@@ -148,6 +173,12 @@ export async function POST(request: NextRequest) {
     }
     if (updateErr?.message.includes('REASON_REQUIRED')) {
       return NextResponse.json({ error: 'سبب الإلغاء مطلوب' }, { status: 400 });
+    }
+    if (updateErr?.message.includes('VOID_REQUIRES_MANAGER')) {
+      return NextResponse.json(
+        { error: 'إلغاء بيع مُسلَّم يحتاج صلاحية مالك أو مدير' },
+        { status: 403 }
+      );
     }
     if (updateErr || !updated) {
       console.error('[Cancel] transition error:', updateErr);

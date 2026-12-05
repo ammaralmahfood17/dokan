@@ -254,6 +254,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Origin of the sale. A delivered QR order and a delivered POS sale are not
+    // the same thing: only the POS sale may be voided from the register (the
+    // RPC additionally requires owner/manager). Unconditional so a replay that
+    // already has paid_at still gets stamped; a failure here only means the sale
+    // cannot be voided from the UI, never that it is invalid.
+    const { error: sourceErr } = await supabase
+      .from('orders')
+      .update({ source: 'pos' })
+      .eq('id', orderId);
+    if (sourceErr) {
+      console.warn('[POS] Failed to stamp order source', sourceErr);
+      Sentry.captureException(sourceErr, { tags: { area: 'pos-source' } });
+    }
+
     // Post-create audit runs AFTER the response is sent via after() — the POS
     // staff sees the success toast immediately. The order is already delivered,
     // so there is no kitchen push/telegram: a completed sale must not ring the

@@ -41,6 +41,7 @@ import type { PaymentMethod, PosLine } from '@/components/pos/types';
 import { toast } from 'sonner';
 import { isSoldOut } from '@/lib/product-stock';
 import { postPosOrder } from '@/lib/pos-submit';
+import { CancelOrderDialog } from '@/components/dashboard/orders/cancel-order-dialog';
 import {
   enqueuePosOrder,
   listPosQueue,
@@ -113,11 +114,14 @@ export function PosClient({
   } | null>(null);
   // Last successful order — drives the "وصل المطبخ" confirmation banner.
   const [lastConfirmed, setLastConfirmed] = useState<{
+    /** Needed to void a sale rung by mistake — the only correction path. */
+    orderId: string;
     orderNumber: number;
     totalAmount: number;
     /** F4: the change owed back, when the sale was cash with a tendered amount. */
     cashChange?: number;
   } | null>(null);
+  const [voiding, setVoiding] = useState<{ orderId: string; orderNumber: number } | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -485,6 +489,7 @@ export function PosClient({
       // Confirmation state — shows "الطلب وصل المطبخ" banner + allows
       // repeat-last-order to restore the exact same cart in one tap.
       setLastConfirmed({
+        orderId: result.order.id,
         orderNumber: result.order.orderNumber,
         totalAmount: result.order.totalAmount,
         cashChange:
@@ -682,6 +687,20 @@ export function PosClient({
           order={lastConfirmed}
           currency={currency}
           onDismiss={() => setLastConfirmed(null)}
+          onVoid={() => setVoiding(lastConfirmed)}
+        />
+      )}
+
+      {voiding && (
+        <CancelOrderDialog
+          orderId={voiding.orderId}
+          orderNumber={voiding.orderNumber}
+          onClose={() => setVoiding(null)}
+          onCancelled={() => {
+            setVoiding(null);
+            setLastConfirmed(null);
+            void loadBoard();
+          }}
         />
       )}
 

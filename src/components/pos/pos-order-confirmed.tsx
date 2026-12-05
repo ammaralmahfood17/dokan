@@ -15,10 +15,13 @@ export function PosOrderConfirmed({
   order,
   currency,
   onDismiss,
+  onVoid,
 }: {
   order: { orderNumber: number; totalAmount: number; cashChange?: number };
   currency: string;
   onDismiss: () => void;
+  /** Void a sale rung by mistake. Rendered only when the caller can offer it. */
+  onVoid?: () => void;
 }) {
   return (
     <div className="fixed inset-x-0 top-3 z-[var(--z-modal)] flex justify-center px-4">
@@ -35,6 +38,15 @@ export function PosOrderConfirmed({
             </p>
           </div>
         </div>
+        {onVoid ? (
+          <button
+            type="button"
+            onClick={onVoid}
+            className="min-h-11 shrink-0 rounded-full px-3 text-caption font-bold text-white/90 transition-colors hover:bg-white/20 hover:text-white"
+          >
+            إلغاء البيع
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onDismiss}
