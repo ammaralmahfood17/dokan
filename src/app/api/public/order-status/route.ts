@@ -42,7 +42,11 @@ export async function GET(request: NextRequest) {
       // Per-order is the tightest and most meaningful key: it bounds how hard a
       // single order can be polled (and so how much a single caller can spend
       // minting junk order ids is bounded by the IP key above).
-      rateLimit(orderId, { limit: 45, windowMs: 60 * 1000, keyPrefix: 'order-status-order' }),
+      // 90, not 45: TWO pollers in this product run at 2.5s each (the success
+      // screen and the pager page opened from the push link) = 48/min for one
+      // order, so 45 tripped 429s in the first minute — exactly when the customer
+      // is watching for «جاهز». 90 still bounds a single order tightly.
+      rateLimit(orderId, { limit: 90, windowMs: 60 * 1000, keyPrefix: 'order-status-order' }),
     ]);
     if (!ipLimit.allowed) {
       const res = createRateLimitResponse(ipLimit.resetIn);

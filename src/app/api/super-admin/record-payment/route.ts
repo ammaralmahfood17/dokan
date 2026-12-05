@@ -39,7 +39,9 @@ export const POST = withSuperAdmin('record-payment', async (request, { userId, a
   if (clientRequestId !== undefined && !isUuid(clientRequestId)) {
     return NextResponse.json({ error: 'clientRequestId غير صالح (UUID)' }, { status: 400 });
   }
-  if (!amount || typeof amount !== 'number' || amount <= 0) {
+  // Number.isFinite: JSON carries 1e999 as Infinity, which is truthy, a number
+  // and > 0 — one request could write a payment that turns every SUM into Infinity.
+  if (!amount || typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
     return NextResponse.json({ error: 'المبلغ مطلوب ويجب أن يكون أكبر من صفر' }, { status: 400 });
   }
   if (!method || !PAYMENT_METHODS.includes(method)) {

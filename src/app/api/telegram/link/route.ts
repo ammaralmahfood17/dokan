@@ -45,6 +45,13 @@ export async function POST(request: NextRequest) {
   try {
     // Two ways this used to end as a 500 on an anonymous caller: `request.json()` threw on
     // a non-JSON body, and a literal `null` body threw a TypeError at the destructure below.
+    // Authentication BEFORE input validation (src/lib/api/handler.ts): a body
+    // check first answers 400 for junk and 401 for a well-formed body, which tells
+    // an anonymous caller the request shape.
+    const preAuth = await createClient();
+    const { data: { user: preUser } } = await preAuth.auth.getUser();
+    if (!preUser) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 });
+
     const body = (await request.json().catch(() => null)) as { projectId?: string };
     if (body === null || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });

@@ -22,17 +22,20 @@ import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json().catch(() => null)) as { projectId?: string } | null;
-    if (!body || typeof body !== 'object' || Array.isArray(body) || !body.projectId) {
-      return NextResponse.json({ error: 'بيانات ناقصة' }, { status: 400 });
-    }
-    const projectId = body.projectId;
-
+    // Authentication BEFORE input validation (the repo's handler rule): a body
+    // check first is a shape oracle for anonymous callers and forces an
+    // unnecessary GoTrue round trip that no rate limit can throttle.
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 });
+
+    const body = (await request.json().catch(() => null)) as { projectId?: string } | null;
+    if (!body || typeof body !== 'object' || Array.isArray(body) || !body.projectId) {
+      return NextResponse.json({ error: 'بيانات ناقصة' }, { status: 400 });
+    }
+    const projectId = body.projectId;
 
     const { data: membership } = await supabase
       .from('staff_members')
