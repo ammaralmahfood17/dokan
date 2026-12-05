@@ -52,17 +52,17 @@ GRANT SELECT, INSERT ON p8_result, p8_id TO authenticated, service_role;
 -- ── 1-4: the function's shape, and who may call it ──────────────────────────
 SELECT has_function(
   'public', 'upsert_product_with_options',
-  ARRAY['uuid', 'uuid', 'text', 'text', 'text', 'numeric', 'uuid', 'boolean', 'text', 'integer', 'jsonb'],
+  ARRAY['uuid', 'uuid', 'text', 'text', 'text', 'numeric', 'uuid', 'boolean', 'text', 'integer', 'jsonb', 'integer'],
   'the product upsert accepts the product fields + the option tree'
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.upsert_product_with_options(uuid,uuid,text,text,text,numeric,uuid,boolean,text,integer,jsonb)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.upsert_product_with_options(uuid,uuid,text,text,text,numeric,uuid,boolean,text,integer,jsonb,integer)', 'EXECUTE'),
   'anon cannot call the product upsert (it has no write policy on products or options)'
 );
 
 SELECT ok(
-  has_function_privilege('authenticated', 'public.upsert_product_with_options(uuid,uuid,text,text,text,numeric,uuid,boolean,text,integer,jsonb)', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.upsert_product_with_options(uuid,uuid,text,text,text,numeric,uuid,boolean,text,integer,jsonb,integer)', 'EXECUTE'),
   'authenticated can call it — RLS, not the grant, is what narrows it to owner/manager'
 );
 
