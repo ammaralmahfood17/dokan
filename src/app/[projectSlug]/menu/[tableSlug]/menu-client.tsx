@@ -183,6 +183,11 @@ export function MenuClient({
   // away). Start at 'ar' and apply the preference one frame later, the same
   // deferred pattern the guest id uses below.
   const [lang, setLang] = useState<'ar' | 'en'>('ar');
+  // Same trap the cart had: the persist effect below runs in the SAME commit with
+  // the initial 'ar', so it wrote «ar» to storage before the deferred read could
+  // see the stored preference — a returning English customer was reset to Arabic
+  // on every mount. The flag makes the persist wait for the restore.
+  const langRestoredRef = useRef(false);
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       let stored: 'ar' | 'en' = 'ar';
@@ -193,10 +198,12 @@ export function MenuClient({
       }
       setLang(stored);
       document.documentElement.lang = stored;
+      langRestoredRef.current = true;
     });
     return () => cancelAnimationFrame(raf);
   }, []);
   useEffect(() => {
+    if (!langRestoredRef.current) return;
     try {
       localStorage.setItem('dokan-lang', lang);
     } catch {

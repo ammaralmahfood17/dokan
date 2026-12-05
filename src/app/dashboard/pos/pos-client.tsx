@@ -21,6 +21,7 @@ import { Check, ChefHat, Search, ShoppingBag, WifiOff, X } from 'lucide-react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { formatMoney, money, currencyDecimals, newClientRequestId } from '@/lib/utils';
+import { maxOrderableQty } from '@/lib/product-stock';
 import type { OrderType, Product, ProductOptionGroup, ProductWithOptions, TableBoardRow } from '@/lib/types';
 import {
   availableChoices,
@@ -115,6 +116,7 @@ export function PosClient({
     cash_total: number; benefitpay_total: number; cancelled_count: number;
     unpaid_total: number; net_total: number; tables_closed: number;
     unspecified_total?: number; business_day?: string; already_closed?: boolean;
+    refunded_total?: number; refunded_count?: number;
   } | null>(null);
   // Last successful order — drives the "وصل المطبخ" confirmation banner.
   const [lastConfirmed, setLastConfirmed] = useState<{
@@ -326,12 +328,25 @@ export function PosClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [repeatLoading, projectId, products]);
 
+  // Stock ceiling for the steppers. addLine checked stock, but «+» and the
+  // quantity field did not — a cashier could nudge a line past the shelf, and the
+  // server then rejected the WHOLE basket at payment (409 OUT_OF_STOCK) with a
+  // queue waiting. Clamp here, with the same helper the customer menu uses.
+  function capToStock(productId: string, qty: number): number {
+    const p = products.find((x) => x.id === productId);
+    if (!p) return qty;
+    const max = maxOrderableQty(p);
+    return Math.max(0, Math.min(qty, max));
+  }
+
   function updateQty(key: string, delta: number) {
-    setLines((prev) => changePosQty(prev, key, delta));
+    setLines((prev) =>
+      prev.map((l) => (l.key === key ? { ...l, quantity: capToStock(l.productId, l.quantity + delta) } : l))
+    );
   }
 
   function setQty(key: string, qty: number) {
-    setLines((prev) => setPosQty(prev, key, qty));
+    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, quantity: capToStock(l.productId, qty) } : l)));
   }
 
   // ---------- Offline queue (Wave 3) ----------
@@ -767,6 +782,15 @@ export function PosClient({
               <div className="flex justify-between"><span>بنفت باي</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.benefitpay_total, currency)}</span></div>
               {(closeDayResult.unspecified_total ?? 0) > 0 && (
                 <div className="flex justify-between"><span>بدون طريقة دفع</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.unspecified_total ?? 0, currency)}</span></div>
+              )}
+              {/* A sale voided AFTER it was paid is a refund: it leaves the cash /
+                  benefitpay buckets, so the report has to show where the money went
+                  or the till cannot be reconciled with the paper. */}
+              {(closeDayResult.refunded_total ?? 0) > 0 && (
+                <div className="flex justify-between text-[var(--color-danger)]">
+                  <span>مسترجَع ({closeDayResult.refunded_count ?? 0})</span>
+                  <span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.refunded_total ?? 0, currency)}</span>
+                </div>
               )}
               <div className="flex justify-between"><span>ملغى</span><span dir="ltr" className="font-bold tabular-nums">{closeDayResult.cancelled_count}</span></div>
               <div className="flex justify-between"><span>غير مدفوع</span><span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.unpaid_total, currency)}</span></div>

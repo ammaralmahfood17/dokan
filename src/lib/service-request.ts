@@ -65,7 +65,19 @@ async function resolveTable(
       p_project_slug: projectSlug,
       p_table_token: tableToken,
     });
-    return (data as { id: string; number: number } | null) ?? null;
+    const resolved = (data as { id: string; number: number } | null) ?? null;
+    if (!resolved) return null;
+    // The token identifies a table on its own, so the SLUG in the path used to be
+    // decoration: one valid token authorised every tableSlug (and the per-table
+    // 20/h budget is keyed on that slug, so rotating it bypassed the cap). The
+    // order route forbids the mismatch since 751b0f5; this family must agree.
+    const { data: row } = await supabase
+      .from('tables')
+      .select('slug')
+      .eq('id', resolved.id)
+      .maybeSingle();
+    if (!row || row.slug !== tableSlug) return null;
+    return resolved;
   }
   // REQUIRE_TABLE_TOKEN rollout window: a tokenless request falls back to the slug. No secret is
   // involved in this lookup, and a wrong-but-well-formed token never reaches it (the guard 404s).

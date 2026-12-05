@@ -36,7 +36,17 @@ export async function POST(request: NextRequest) {
     // Rejected shapes are 400; a future day is refused because no order exists in it.
     let day: string | null = null;
     if (businessDay !== undefined && businessDay !== null) {
-      if (typeof businessDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(businessDay)) {
+      // Shape is not enough: «2026-02-31» matches the regex, then Postgres rejects
+      // the cast and the route answered a caller-controlled 500. Round-trip the
+      // date so only a real calendar day gets through.
+      const parsed = typeof businessDay === 'string' ? new Date(`${businessDay}T00:00:00Z`) : null;
+      if (
+        typeof businessDay !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(businessDay) ||
+        !parsed ||
+        Number.isNaN(parsed.getTime()) ||
+        parsed.toISOString().slice(0, 10) !== businessDay
+      ) {
         return NextResponse.json({ error: 'تاريخ غير صالح' }, { status: 400 });
       }
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(new Date());
