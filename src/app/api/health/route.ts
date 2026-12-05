@@ -132,11 +132,14 @@ export async function GET(request: Request) {
       // Per-dependency, not a boolean blob: the whole point is knowing WHICH
       // one broke.
       checks,
+      // Every response is stamped, so a monitor can tell a cached answer from a
+      // fresh one. The LIGHT probe deliberately omits it (documented below): the
+      // cheap liveness path must add no load, and a timestamp is the first thing
+      // an uptime checker would store.
+      ...(light ? {} : { timestamp: new Date().toISOString() }),
       // `integrations` names the alert channels that are live — recon for an attacker
       // deciding whether anyone would notice. Token-gated (audit T2 #8).
-      ...(privileged && !light
-        ? { integrations, timestamp: new Date().toISOString() }
-        : {}),
+      ...(privileged && !light ? { integrations } : {}),
     },
     {
       status: healthy ? 200 : 503,

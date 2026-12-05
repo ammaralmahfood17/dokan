@@ -91,9 +91,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
     const guestLabel = typeof body.guestLabel === 'string' ? body.guestLabel.trim().slice(0, 40) : '';
-    if (!guestLabel) {
-      return NextResponse.json({ error: 'الاسم مطلوب' }, { status: 400 });
-    }
+    // Emptiness is checked LATER (just before the insert): a closed store must
+    // still answer «موقوف» and an unknown table must still 404, so a missing name
+    // cannot mask a real refusal.
 
     // Rate limit per (project, IP) + per IP. A slug-only budget let one
     // client 429 an entire store's ordering (2026-09-20 hardening: key
@@ -221,6 +221,14 @@ export async function POST(request: NextRequest) {
     }
 
     // 3. Server-side pricing + insert (core security)
+    // The customer's name is REQUIRED (owner decision 2026-12-05) and is checked
+    // here — after the store, subscription and table-token gates — so a missing
+    // name never hides «المتجر موقوف» or a 404. The kitchen calls an order by its
+    // name; an anonymous ticket is one nobody can hand over.
+    if (!guestLabel) {
+      return NextResponse.json({ error: 'الاسم مطلوب' }, { status: 400 });
+    }
+
     const result = await createSecureOrder(supabase, {
       projectId: project.id,
       currency: project.currency,
