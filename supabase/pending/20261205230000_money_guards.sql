@@ -62,6 +62,11 @@ begin
 end;
 $function$;
 
+-- A trigger function needs no EXECUTE grant, and CREATE FUNCTION grants it to
+-- PUBLIC by default: phase12 asserts that only the documented pre-auth read
+-- carries a PUBLIC entry, and this one is not it.
+revoke all on function public.orders_cancel_guard() from public, anon, authenticated;
+
 drop trigger if exists orders_cancel_guard on public.orders;
 create trigger orders_cancel_guard
   before update on public.orders
