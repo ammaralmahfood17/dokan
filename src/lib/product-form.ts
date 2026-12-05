@@ -60,6 +60,12 @@ export type SaveProductInput = {
   values: ProductFormValues;
   groups: FormGroupInput[];
   currency: string;
+  /**
+   * The stock the form was OPENED with. Sent as the compare-and-set value: the
+   * RPC refuses to overwrite a count a sale has moved since (STOCK_CHANGED).
+   * Omit when creating.
+   */
+  stockAtLoad?: number | null;
 };
 
 export type SaveProductResult =
@@ -155,6 +161,8 @@ function messageForRpcError(error: { message?: string; code?: string } | null, e
     case 'INVALID_STOCK':
     case 'INVALID_CHOICE_PRICE':
       return 'عدد الحصص يجب أن يكون رقماً صحيحاً غير سالب';
+    case 'STOCK_CHANGED':
+      return 'تغيّر المخزون أثناء التعديل (بيع جديد) — أعد فتح المنتج وحدّث العدد';
     case 'GROUP_NAME_REQUIRED':
       return 'اكتب اسم الخيار';
     case 'GROUP_NEEDS_CHOICE':
@@ -178,13 +186,13 @@ export async function saveProduct(
   supabase: SupabaseClient<Database>,
   input: SaveProductInput
 ): Promise<SaveProductResult> {
-  const { projectId, productId, values, groups, currency } = input;
+  const { projectId, productId, values, groups, currency, stockAtLoad } = input;
   const editing = productId !== null;
 
   const groupsResult = validateOptionGroups(groups, currency);
   if (!groupsResult.ok) return { ok: false, message: groupsResult.message };
 
-  const { data, error } = await supabase.rpc('upsert_product_with_options', {
+  let { data, error } = await supabase.rpc('upsert_product_with_options', {
     p_project_id: projectId,
     p_product_id: productId,
     p_name: values.name.trim(),
@@ -195,8 +203,28 @@ export async function saveProduct(
     p_is_available: values.isAvailable,
     p_image_url: values.imageUrl.trim() || null,
     p_stock: parseStockInput(values.stock),
+    p_stock_expected: stockAtLoad ?? null,
     p_groups: groupsResult.groups,
   });
+
+  // Transitional: p_stock_expected ships with the pending compare-and-set
+  // migration. Until it is applied, the old signature still answers — save
+  // without the guard rather than breaking the products screen in production.
+  if (error && /Could not find the function|schema cache/i.test(error.message)) {
+    ({ data, error } = await supabase.rpc('upsert_product_with_options', {
+      p_project_id: projectId,
+      p_product_id: productId,
+      p_name: values.name.trim(),
+      p_name_en: values.nameEn.trim() || null,
+      p_description: values.description.trim() || null,
+      p_price: money(Number(values.price), currencyDecimals(currency)),
+      p_category_id: values.categoryId || null,
+      p_is_available: values.isAvailable,
+      p_image_url: values.imageUrl.trim() || null,
+      p_stock: parseStockInput(values.stock),
+      p_groups: groupsResult.groups,
+    }));
+  }
 
   if (error || !data) {
     return { ok: false, message: messageForRpcError(error, editing) };

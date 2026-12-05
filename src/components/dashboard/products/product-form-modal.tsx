@@ -116,6 +116,7 @@ export function ProductFormModal({
         values: { name, nameEn, description, price, categoryId, isAvailable, imageUrl, stock },
         groups: optionGroups.groups,
         currency,
+        stockAtLoad: editing?.stock ?? null,
       });
 
       if (!result.ok) {

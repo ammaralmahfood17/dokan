@@ -1176,10 +1176,13 @@ export type Database = {
         Returns: { id: string; status: string; cancel_reason: string }
       }
       close_business_day: {
-        Args: { p_project_id: string; p_caller_user_id?: string }
+        Args: { p_project_id: string; p_caller_user_id?: string; p_business_day?: string | null }
         Returns: {
           cash_total: number
           benefitpay_total: number
+          unspecified_total?: number
+          business_day?: string
+          already_closed?: boolean
           cancelled_count: number
           unpaid_total: number
           net_total: number
@@ -1381,6 +1384,7 @@ export type Database = {
           p_product_id: string | null
           p_project_id: string
           p_stock: number | null
+          p_stock_expected?: number | null
         }
         Returns: Json
       }
