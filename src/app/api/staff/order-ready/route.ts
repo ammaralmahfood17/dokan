@@ -55,13 +55,11 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (!order) return NextResponse.json({ error: 'الطلب غير موجود' }, { status: 404 });
-    if (order.status !== 'ready') {
-      return NextResponse.json({ error: 'الطلب ليس جاهزاً بعد' }, { status: 409 });
-    }
 
-    // Membership is checked here rather than trusted from the kitchen screen:
-    // this route takes an arbitrary order id, and a session alone says nothing
-    // about WHICH store it may page.
+    // Membership BEFORE the status branch: checking `status` first let any
+    // signed-in user tell "no such order" (404) from "exists, not ready" (409)
+    // from "exists and ready" (403) for another store's order id. A non-member
+    // now gets the same 404 an unknown id gets.
     const { data: staff } = await admin
       .from('staff_members')
       .select('user_id')
@@ -69,7 +67,11 @@ export async function POST(request: NextRequest) {
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (!staff) return NextResponse.json({ error: 'غير مصرح' }, { status: 403 });
+    if (!staff) return NextResponse.json({ error: 'الطلب غير موجود' }, { status: 404 });
+
+    if (order.status !== 'ready') {
+      return NextResponse.json({ error: 'الطلب ليس جاهزاً بعد' }, { status: 409 });
+    }
 
     await sendPushToGuestOrder(order.id);
 
