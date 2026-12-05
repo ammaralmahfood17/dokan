@@ -86,7 +86,10 @@ export async function rateLimit(
   // silently, the fallback tightens the limit 10x and reports EVERY failure
   // (deduped to one message a minute) — a weakened limiter should be loud, and
   // the one-shot-per-cold-start alert could not distinguish a blip from an outage.
-  const inProduction = process.env.VERCEL_ENV === 'production';
+  // Vercel sets VERCEL_ENV; any other production host only sets NODE_ENV, and on
+  // such a host a broken DB limiter silently degraded to the full budget.
+  const inProduction =
+    process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
   if (inProduction && Date.now() - fellBackToInMemoryAlerted > 60_000) {
     fellBackToInMemoryAlerted = Date.now();
     import('@sentry/nextjs')

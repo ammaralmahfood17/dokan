@@ -54,12 +54,12 @@ export async function POST(request: NextRequest) {
     // another tenant's menu cache.
     const { data: membership } = await userClient
       .from('staff_members')
-      .select('id')
+      .select('id, role')
       .eq('project_id', body.projectId)
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (!membership) {
+    if (!membership || (membership.role !== 'owner' && membership.role !== 'manager')) {
       return NextResponse.json({ error: 'غير مصرح' }, { status: 403 });
     }
 

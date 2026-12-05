@@ -1208,6 +1208,11 @@ export type Database = {
           unpaid_total: number
           net_total: number
           tables_closed: number
+          refunded_total?: number
+          refunded_count?: number
+          refunded_cash_total?: number
+          refunded_benefitpay_total?: number
+          net_collected?: number
         }
       }
       modify_order_items: {

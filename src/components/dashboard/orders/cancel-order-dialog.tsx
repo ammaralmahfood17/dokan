@@ -72,7 +72,7 @@ export function CancelOrderDialog({
             key={r}
             type="button"
             onClick={() => setReason(r)}
-            className="min-h-9 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
           >
             {r}
           </button>

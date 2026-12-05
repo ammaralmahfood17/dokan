@@ -1,7 +1,7 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
@@ -247,15 +247,26 @@ function isPrivatePath(pathname) {
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-/** M6: LRU-ish trim — keep the most recent MAX_CACHE_ENTRIES in a cache. */
-async function trimCache(cache, maxEntries) {
+/**
+ * M6: LRU-ish trim — keep the most recent MAX_CACHE_ENTRIES in a cache.
+ *
+ * `pinned` (optional) are URLs that must survive the trim no matter how old they
+ * are: navigations are stored in CACHE_SHELL, whose precached entries were
+ * inserted FIRST at install, so after ~120 navigations the trim evicted '/',
+ * '/offline.html' and the icons — the offline fallback silently degraded to a
+ * plain 503 and the icons 404'd offline.
+ */
+async function trimCache(cache, maxEntries, pinned) {
   try {
     const keys = await cache.keys();
     if (keys.length <= maxEntries) return;
-    // keys() returns insertion order; delete the oldest first.
+    const pinnedPaths = new Set((pinned || []).map((u) => new URL(u, self.location.origin).pathname));
+    const evictable = keys.filter((k) => !pinnedPaths.has(new URL(k.url).pathname));
     const excess = keys.length - maxEntries;
+    if (excess <= 0) return;
+    // keys() returns insertion order; delete the oldest evictable first.
     await Promise.all(
-      keys.slice(0, excess).map((k) => cache.delete(k))
+      evictable.slice(0, excess).map((k) => cache.delete(k))
     );
   } catch (e) {}
 }
@@ -290,7 +301,7 @@ function cacheFirst(request, cacheName) {
 }
 
 /** Network-first: try network, fall back to cache, then offline page */
-function networkFirst(request, cacheName) {
+function networkFirst(request, cacheName, pinned) {
   return fetch(request).then((response) => {
     // H6: a printed QR link carries the table token in the query (`?k=`). Caching that URL
     // stored the store's scan token in the shell cache, where any later script could read it.
@@ -299,7 +310,7 @@ function networkFirst(request, cacheName) {
       const clone = response.clone();
       caches.open(cacheName).then((cache) => {
         cache.put(request, clone);
-        trimCache(cache, MAX_CACHE_ENTRIES);
+        trimCache(cache, MAX_CACHE_ENTRIES, pinned);
       });
     }
     return response;

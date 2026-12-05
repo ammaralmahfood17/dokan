@@ -104,8 +104,19 @@ export function useOrdersFeed({
     counts: countStatuses(initialOrders),
   }));
 
+  // Every read is stamped: a slower answer for the PREVIOUS day must never paint
+  // the day the merchant just picked.
+  const requestSeq = useRef(0);
+  const dateKeyRef = useRef(dateKey);
+  useEffect(() => {
+    dateKeyRef.current = dateKey;
+  }, [dateKey]);
+
+  // `stamp` is the caller's requestSeq. Stats used to be the ONE read the stamp
+  // did not cover: two overlapping stats queries resolved out of order and the
+  // loser painted «مبيعات اليوم» with the other day's figure.
   const refreshDayStats = useCallback(
-    async (key?: string) => {
+    async (key?: string, stamp?: number) => {
       const { start, end } = dayRange(key ?? dateKey);
       const supabase = createClient();
       // Two columns only. `order_items(*)` and `tables(*)` are the heavy part
@@ -119,6 +130,7 @@ export function useOrdersFeed({
         .gte('created_at', start.toISOString())
         .lt('created_at', end.toISOString());
       if (!data) return;
+      if (stamp !== undefined && stamp !== requestSeq.current) return;
       setDayStats({
         total: sumDaySales(data as { status: OrderStatus; total_amount: number }[]),
         counts: countStatuses(data as { status: OrderStatus }[]),
@@ -130,8 +142,6 @@ export function useOrdersFeed({
   // Every read is stamped. Two date taps overlap (Yesterday's slower response can
   // land AFTER Today's) and the loser used to overwrite the winner: the toolbar
   // said one day while the rows and the «مبيعات اليوم» figure were another day's.
-  const requestSeq = useRef(0);
-
   const refresh = useCallback(
     async (key?: string, append = false) => {
       const seq = requestSeq.current + 1;
@@ -167,7 +177,7 @@ export function useOrdersFeed({
           return [...byId.values()];
         });
         setLoadedCount(data.length);
-        void refreshDayStats(target);
+        void refreshDayStats(target, seq);
       }
     },
     [projectId, dateKey, refreshDayStats, setLoadedCount]
@@ -176,7 +186,12 @@ export function useOrdersFeed({
   const loadMore = useCallback(async () => {
     if (loadingMore) return;
     setLoadingMore(true);
-    const { start, end } = dayRange(dateKey);
+    // Same stamp as `refresh`: a page-2 read for Today that lands after a tap on
+    // «أمس» used to inject Today's rows into Yesterday's list (and set the
+    // loaded count), because only `refresh` was guarded.
+    const seq = requestSeq.current;
+    const target = dateKey;
+    const { start, end } = dayRange(target);
     const supabase = createClient();
     // Offset from the ref so a burst of clicks can't reuse a stale closure.
     // (React batches, so `loadingMore` only flips on the next render; the ref
@@ -191,6 +206,7 @@ export function useOrdersFeed({
       .lt('created_at', end.toISOString())
       .order('created_at', { ascending: false })
       .range(from, from + PAGE_SIZE - 1);
+    if (seq !== requestSeq.current || target !== dateKeyRef.current) return;
     if (data) {
       // Merge inside the updater, against the LATEST state: the old version built
       // the map from the `orders` captured at click time, so any row that arrived
@@ -202,7 +218,7 @@ export function useOrdersFeed({
         return [...byId.values()];
       });
       setLoadedCount(from + data.length);
-      void refreshDayStats();
+      void refreshDayStats(target, seq);
     }
     setLoadingMore(false);
   }, [loadingMore, dateKey, projectId, refreshDayStats, setLoadedCount]);

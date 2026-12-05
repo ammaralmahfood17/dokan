@@ -204,6 +204,20 @@ export async function POST(request: NextRequest) {
     if (updateErr?.message.includes('REASON_REQUIRED')) {
       return NextResponse.json({ error: 'سبب الإلغاء مطلوب' }, { status: 400 });
     }
+    // Raised by the orders_cancel_guard trigger when a caller outside the refund
+    // path tries to un-collect money.
+    if (updateErr?.message.includes('REFUND_REQUIRED')) {
+      return NextResponse.json(
+        { error: 'الطلب مدفوع — يجب تسجيل الاسترجاع أولاً', requiresRefund: true },
+        { status: 409 }
+      );
+    }
+    if (updateErr?.message.includes('VOID_NOT_POS')) {
+      return NextResponse.json({ error: 'الإلغاء المباشر لطلب مُسلَّم يخص بيع الكاشير فقط' }, { status: 403 });
+    }
+    if (updateErr?.message.includes('VOID_NOT_TODAY')) {
+      return NextResponse.json({ error: 'لا يمكن إلغاء بيع من يوم سابق — سجّل استرجاعاً' }, { status: 409 });
+    }
     if (updateErr?.message.includes('ALREADY_REFUNDED')) {
       return NextResponse.json({ error: 'سبق استرجاع هذا الطلب' }, { status: 409 });
     }

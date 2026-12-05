@@ -134,7 +134,7 @@ export function OptionGroupEditor({
                 onClick={() => onToggleChoice(group.key, choice.key)}
                 aria-pressed={!choice.isAvailable}
                 title={choice.isAvailable ? 'متوفر — اضغط للإيقاف' : 'موقوف — اضغط للتفعيل'}
-                className={`min-h-9 shrink-0 rounded-full border px-2.5 text-caption font-bold transition-colors ${
+                className={`min-h-11 shrink-0 rounded-full border px-2.5 text-caption font-bold transition-colors ${
                   choice.isAvailable
                     ? 'border-[var(--color-success)] text-[var(--color-success)]'
                     : 'border-[var(--color-border-strong)] text-[var(--color-text-muted)] line-through'

@@ -41,7 +41,13 @@ export const POST = withSuperAdmin('record-payment', async (request, { userId, a
   }
   // Number.isFinite: JSON carries 1e999 as Infinity, which is truthy, a number
   // and > 0 — one request could write a payment that turns every SUM into Infinity.
-  if (!amount || typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+  if (
+    !amount ||
+    typeof amount !== 'number' ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 10_000 // a renewal is a monthly fee, not a wire transfer
+  ) {
     return NextResponse.json({ error: 'المبلغ مطلوب ويجب أن يكون أكبر من صفر' }, { status: 400 });
   }
   if (!method || !PAYMENT_METHODS.includes(method)) {
@@ -51,7 +57,7 @@ export const POST = withSuperAdmin('record-payment', async (request, { userId, a
     return NextResponse.json({ error: 'رقم الإيصال غير صالح' }, { status: 400 });
   }
 
-  const renewalDays = typeof days === 'number' && days > 0 && days <= 365 ? days : 30;
+  const renewalDays = typeof days === 'number' && Number.isSafeInteger(days) && days > 0 && days <= 365 ? days : 30;
 
   // Verify project exists
   const { data: project } = await admin

@@ -99,11 +99,13 @@ test('the load-more button is reachable UNDER a rare filter (FIX-PAGE-003)', asy
   await expect(loadMore).toBeVisible();
 
   // And it must actually do something rather than sit there looking fine.
-  const before = await page.locator('article.dashboard-card').count();
+  // `article.dashboard-card` no longer exists — order cards are buttons now, so
+  // this counted 0 twice and 0 >= 0 could never fail. Count what the page renders.
+  const rows = page.locator('button[aria-label^="تفاصيل الطلب"]');
+  const before = await rows.count();
   await loadMore.click();
   await expect(page.getByText('جاري التحميل…')).toBeHidden();
-  const after = await page.locator('article.dashboard-card').count();
-  expect(after).toBeGreaterThanOrEqual(before);
+  await expect.poll(() => rows.count()).toBeGreaterThan(before);
 });
 
 test('the header total and chips count the WHOLE day, not the loaded page (FIX-PAGE-004)', async ({

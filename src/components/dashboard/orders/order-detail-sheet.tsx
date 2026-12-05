@@ -41,6 +41,7 @@ export function OrderDetailSheet({
   onEdited?: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   // F3 (audit 2026-11-30): quantity editing, only while the order is still movable.
   const editable = order.status === 'pending' || order.status === 'preparing' || order.status === 'ready';
@@ -86,7 +87,28 @@ export function OrderDetailSheet({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      // The sheet declared aria-modal="true" and moved focus to the close button,
+      // but nothing stopped Tab from walking onto the list behind it.
+      if (e.key !== 'Tab') return;
+      const nodes = panelRef.current?.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!nodes || !nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const active = document.activeElement;
+      const outside = !panelRef.current?.contains(active);
+      if (e.shiftKey && (active === first || outside)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (active === last || outside)) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     const unlockBody = lockBodyScroll();
@@ -116,7 +138,11 @@ export function OrderDetailSheet({
         if (e.key === 'Escape') onClose();
       }}
     >
-      <div className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] bg-[var(--color-surface)] shadow-float sm:max-w-lg sm:rounded-[var(--radius-lg)]">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] bg-[var(--color-surface)] shadow-float sm:max-w-lg sm:rounded-[var(--radius-lg)]"
+      >
         <header className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -228,7 +254,7 @@ export function OrderDetailSheet({
                             type="button"
                             aria-label="إنقاص الكمية"
                             onClick={() => setDrafts((d) => ({ ...d, [item.id]: Math.max(0, (d[item.id] ?? item.quantity) - 1) }))}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
+                            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
@@ -237,7 +263,7 @@ export function OrderDetailSheet({
                             type="button"
                             aria-label="زيادة الكمية"
                             onClick={() => setDrafts((d) => ({ ...d, [item.id]: Math.min(99, (d[item.id] ?? item.quantity) + 1) }))}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
+                            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>

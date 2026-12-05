@@ -39,11 +39,15 @@ export async function POST(request: NextRequest) {
 
     const { data: membership } = await supabase
       .from('staff_members')
-      .select('project_id')
+      .select('project_id, role')
       .eq('user_id', user.id)
       .eq('project_id', projectId)
       .maybeSingle();
-    if (!membership) return NextResponse.json({ error: 'غير مصرح' }, { status: 403 });
+    // Membership alone let a kitchen account ring every staff phone (and spend
+    // Telegram calls). The settings screen is owner/manager; so is the endpoint.
+    if (!membership || (membership.role !== 'owner' && membership.role !== 'manager')) {
+      return NextResponse.json({ error: 'غير مصرح' }, { status: 403 });
+    }
 
     const limit = await rateLimit(`notify-test:${user.id}`, {
       limit: 5,

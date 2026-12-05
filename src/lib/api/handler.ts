@@ -101,10 +101,28 @@ export type JsonBody =
  * caller (not JSON at all, or JSON that is not an object) into one 400 instead
  * of an uncaught throw → 500 + Sentry noise for input nobody validated.
  */
+/** 64 KB is ~40x the largest legitimate body (an order with 50 lines). */
+export const MAX_JSON_BODY_BYTES = 64_000;
+
+/**
+ * A declared body above the cap is refused BEFORE `request.json()` buffers it:
+ * nothing in these routes used to look at Content-Length, so the platform's 4.5 MB
+ * function limit was the only bound an anonymous caller had.
+ */
+export function tooLargeBody(request: NextRequest): NextResponse | null {
+  const declared = Number(request.headers.get('content-length') ?? '');
+  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) {
+    return NextResponse.json({ error: 'الطلب كبير' }, { status: 413 });
+  }
+  return null;
+}
+
 export async function readJsonBody(
   request: NextRequest,
   message = 'بيانات غير صالحة'
 ): Promise<JsonBody> {
+  const tooLarge = tooLargeBody(request);
+  if (tooLarge) return { ok: false, response: tooLarge };
   const raw = await request.json().catch(() => null);
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, response: NextResponse.json({ error: message }, { status: 400 }) };

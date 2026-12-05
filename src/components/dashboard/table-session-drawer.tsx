@@ -236,6 +236,14 @@ export function TableSessionDrawer({
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+  // The drawer OWNS two nested dialogs («إغلاق الطاولة» and «طريقة التحصيل»).
+  // Its document-level Escape was unconditional and, with `[]` deps, blind to
+  // both: Escape inside the reason prompt closed the whole drawer and threw the
+  // typed reason away.
+  const nestedOpenRef = useRef(false);
+  useEffect(() => {
+    nestedOpenRef.current = closing || collectFor !== null;
+  }, [closing, collectFor]);
 
   useEffect(() => {
     const release = lockBodyScroll();
@@ -243,10 +251,14 @@ export function TableSessionDrawer({
     const raf = requestAnimationFrame(() => panelRef.current?.focus());
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // A nested dialog is on top of us: it handles its own Escape (and its
+        // own stopPropagation); closing the drawer here would discard its state.
+        if (nestedOpenRef.current) return;
         onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab') return;
+      if (nestedOpenRef.current) return; // let the nested dialog keep its own focus
       const el = panelRef.current;
       if (!el) return;
       const nodes = el.querySelectorAll<HTMLElement>(

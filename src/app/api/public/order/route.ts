@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/nextjs';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createSecureOrder } from '@/lib/order-pricing';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
+import { tooLargeBody } from '@/lib/api/handler';
 import { getClientIp } from '@/lib/ip';
 import { isTableTokenRequired, requireTableToken } from '@/lib/public-write-guard';
 import { sendPushToProject } from '@/lib/push';
@@ -12,6 +13,8 @@ import type { PublicOrderItemInput } from '@/lib/types';
 
 export async function POST(request: NextRequest) {
   try {
+    const tooLarge = tooLargeBody(request);
+    if (tooLarge) return tooLarge;
     // A non-JSON body (or an empty one) made `request.json()` throw, and the route's
     // catch-all answered 500 — an unauthenticated caller could spend the error budget and
     // fill Sentry. The repo's own e2e/resilience.spec.ts R1 asserts the 400 contract.

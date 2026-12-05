@@ -117,6 +117,7 @@ export function PosClient({
     unpaid_total: number; net_total: number; tables_closed: number;
     unspecified_total?: number; business_day?: string; already_closed?: boolean;
     refunded_total?: number; refunded_count?: number;
+    refunded_cash_total?: number; refunded_benefitpay_total?: number; net_collected?: number;
   } | null>(null);
   // Last successful order — drives the "وصل المطبخ" confirmation banner.
   const [lastConfirmed, setLastConfirmed] = useState<{
@@ -135,6 +136,7 @@ export function PosClient({
     if (e.key === 'Escape') {
       // Only the picker handled Escape; the MOBILE CART (aria-modal, but focus
       // stayed on the bar behind it) could not be dismissed from the keyboard.
+      if (paymentOpen) return; // the payment sheet owns Escape while it is up
       if (pickerRef.current) setPicker(null);
       else setCartOpen(false);
       return;
@@ -150,11 +152,14 @@ export function PosClient({
     const last = focusable[focusable.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
-  }, []);
+  }, [paymentOpen]);
 
-  // Scroll lock + keyboard trap while ANY overlay (addon picker, cart sheet) is open
+  // Scroll lock + keyboard trap while ANY overlay is open. The PAYMENT sheet was
+  // missing here although it declares aria-modal="true": on desktop cartOpen is
+  // always false, so the last step of every sale had no lock, no Escape and no
+  // focus move at all.
   useEffect(() => {
-    if (!picker && !cartOpen) return;
+    if (!picker && !cartOpen && !paymentOpen) return;
     document.addEventListener('keydown', pickerKeyDown);
     // Scroll lock (iOS-safe) — one implementation, lib/use-body-scroll-lock.
     const unlockBody = lockBodyScroll();
@@ -162,7 +167,7 @@ export function PosClient({
       document.removeEventListener('keydown', pickerKeyDown);
       unlockBody();
     };
-  }, [picker, cartOpen, pickerKeyDown]);
+  }, [picker, cartOpen, paymentOpen, pickerKeyDown]);
 
   // UX-U12: ترتيب الأكثر طلبًا أولًا (آخر 7 أيام) — يحافظ على sort_order كـ
   // tiebreaker للاستقرار. القاعدة نفسها في lib/pos-cart (نقية ومختبَرة).
@@ -338,21 +343,37 @@ export function PosClient({
   // quantity field did not — a cashier could nudge a line past the shelf, and the
   // server then rejected the WHOLE basket at payment (409 OUT_OF_STOCK) with a
   // queue waiting. Clamp here, with the same helper the customer menu uses.
-  function capToStock(productId: string, qty: number): number {
+  // The shelf is shared by every line of the same product (sizes, add-ons), so
+  // the cap has to discount what the OTHER lines already hold — otherwise two
+  // variants at qty N each pass the clamp and the server 409s at payment.
+  function capToStock(productId: string, qty: number, exceptKey: string | undefined, list: PosLine[]): number {
     const p = products.find((x) => x.id === productId);
     if (!p) return qty;
-    const max = maxOrderableQty(p);
+    const held = list.reduce(
+      (sum, l) => (l.productId === productId && l.key !== exceptKey ? sum + l.quantity : sum),
+      0
+    );
+    const max = Math.max(0, maxOrderableQty(p) - held);
     return Math.max(0, Math.min(qty, max));
   }
 
+  // A line that reaches 0 must LEAVE the cart. The map alone left a 0-qty row:
+  // the checkout button is gated on `!lines.length`, so the sale went out with an
+  // invalid line and the server rejected the WHOLE basket at payment.
   function updateQty(key: string, delta: number) {
     setLines((prev) =>
-      prev.map((l) => (l.key === key ? { ...l, quantity: capToStock(l.productId, l.quantity + delta) } : l))
+      prev
+        .map((l) => (l.key === key ? { ...l, quantity: capToStock(l.productId, l.quantity + delta, key, prev) } : l))
+        .filter((l) => l.quantity > 0)
     );
   }
 
   function setQty(key: string, qty: number) {
-    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, quantity: capToStock(l.productId, qty) } : l)));
+    setLines((prev) =>
+      prev
+        .map((l) => (l.key === key ? { ...l, quantity: capToStock(l.productId, qty, key, prev) } : l))
+        .filter((l) => l.quantity > 0)
+    );
   }
 
   // ---------- Offline queue (Wave 3) ----------
@@ -594,7 +615,14 @@ export function PosClient({
       </Link>
       <button
         type="button"
-        onClick={() => { setCloseDayResult(null); setCloseDayOpen(true); }}
+        onClick={() => {
+          setCloseDayResult(null);
+          // A dismissed dialog kept the box ticked, so the next close silently
+          // closed YESTERDAY again (already_closed, a no-op) and today's shift
+          // never closed.
+          setCloseYesterday(false);
+          setCloseDayOpen(true);
+        }}
         className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
       >
         إغلاق اليوم
@@ -799,6 +827,15 @@ export function PosClient({
                 <div className="flex justify-between text-[var(--color-danger)]">
                   <span>مسترجَع ({closeDayResult.refunded_count ?? 0})</span>
                   <span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.refunded_total ?? 0, currency)}</span>
+                </div>
+              )}
+              {/* The number that must match the drawer: gross buckets MINUS the money
+                  handed back. Shown even when zero, so «مسترجع 5، صافي 5» cannot be
+                  read as «درج فيه صفر». */}
+              {closeDayResult.net_collected !== undefined && (
+                <div className="mt-1 flex justify-between border-t border-[var(--color-border)] pt-1">
+                  <span className="font-bold">الصافي المحصّل</span>
+                  <span dir="ltr" className="font-bold tabular-nums">{formatMoney(closeDayResult.net_collected, currency)}</span>
                 </div>
               )}
               <div className="flex justify-between"><span>ملغى</span><span dir="ltr" className="font-bold tabular-nums">{closeDayResult.cancelled_count}</span></div>

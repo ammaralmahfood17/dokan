@@ -119,7 +119,7 @@ export function PosPaymentSheet({
                   key={d}
                   type="button"
                   onClick={() => setCashTender(d.toFixed(decimals))}
-                  className="min-h-10 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-semibold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                  className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-semibold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
                   dir="ltr"
                 >
                   {d % 1 === 0 ? d : d.toFixed(decimals)}
@@ -128,7 +128,7 @@ export function PosPaymentSheet({
               <button
                 type="button"
                 onClick={() => setCashTender(total.toFixed(decimals))}
-                className="min-h-10 rounded-full border border-[var(--color-primary)] px-3 text-label font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                className="min-h-11 rounded-full border border-[var(--color-primary)] px-3 text-label font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
               >
                 مطابق تمامًا
               </button>

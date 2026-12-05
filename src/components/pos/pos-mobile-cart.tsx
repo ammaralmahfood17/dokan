@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
 import { ShoppingBag, X } from 'lucide-react';
 import { formatMoney } from '@/lib/utils';
 import { CartPanel } from '@/components/pos/cart-panel';
@@ -36,6 +36,15 @@ export function PosMobileCart({
   onOpen: () => void;
   onClose: () => void;
 }) {
+  // The sheet declares aria-modal="true"; without this, focus stayed on the bar
+  // behind it and Tab walked the page underneath.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const raf = requestAnimationFrame(() => panelRef.current?.focus());
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
+
   return (
     <>
       {/* ── Mobile: floating total bar ───────────────────────────────── */}
@@ -79,7 +88,12 @@ export function PosMobileCart({
             if (e.key === 'Escape') onClose();
           }}
         >
-          <div className="flex h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-[var(--color-surface)] animate-slide-up">
+          <div
+            ref={panelRef}
+            tabIndex={-1}
+            autoFocus
+            className="flex h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-[var(--color-surface)] animate-slide-up"
+          >
             <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-2">
               <span className="mx-auto h-1 w-10 rounded-full bg-[var(--color-border)]" aria-hidden="true" />
               <button

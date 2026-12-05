@@ -38,7 +38,14 @@ export async function GET(request: NextRequest) {
     const ip = getClientIp(request);
     const [ipLimit, projectLimit, orderLimit] = await Promise.all([
       rateLimit(`ip:${ip}`, { limit: 600, windowMs: 60 * 1000, keyPrefix: 'order-status-ip' }),
-      rateLimit(projectSlug, { limit: 2000, windowMs: 60 * 1000, keyPrefix: 'order-status' }),
+      // Per (slug, caller): a single shared project pot was drained by random
+      // UUIDs before the order was even resolved, so four IPs could 429 a whole
+      // store's status page. The per-order key below is the real ceiling.
+      rateLimit(`${projectSlug}:${ip}`, {
+        limit: 2000,
+        windowMs: 60 * 1000,
+        keyPrefix: 'order-status',
+      }),
       // Per-order is the tightest and most meaningful key: it bounds how hard a
       // single order can be polled (and so how much a single caller can spend
       // minting junk order ids is bounded by the IP key above).
