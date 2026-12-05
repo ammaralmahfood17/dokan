@@ -82,7 +82,9 @@ test.describe('Storefront root page', () => {
 
   test('a deleted store (dar-salam) is not orderable either', async ({ page }) => {
     const res = await page.goto(`${E2E_BASE_URL}/dar-salam`);
-    expect(res?.status()).toBe(200);
+    // Deleted/unknown stores answer a real 404 (was a 200 shell when the route
+    // was force-static).
+    expect(res?.status()).toBe(404);
     // The 404 renders the app's not-found shell, not the storefront's
     // unavailable card (there is no store to draw one for).
     await expect(page.getByText('الصفحة غير موجودة')).toBeVisible();

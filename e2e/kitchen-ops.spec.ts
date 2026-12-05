@@ -191,6 +191,15 @@ async function openKitchen(page: Page) {
   await expect(
     page.getByRole('heading', { name: `${storeName} — شاشة المطبخ` })
   ).toBeVisible({ timeout: 25_000 });
+  // The stage filter is sticky and survives navigation (a cook's choice), so a
+  // test that walked stages leaves the NEXT test looking at «جاهز». Reset it.
+  await page
+    .getByRole('navigation', { name: 'تصفية الطلبات حسب الحالة' })
+    .getByRole('button', { name: /^الكل/ })
+    .click()
+    .catch(() => {});
+  await expect(page.getByRole('navigation', { name: 'تصفية الطلبات حسب الحالة' })
+    .getByRole('button', { name: /^الكل/ })).toHaveAttribute('aria-pressed', 'true');
 }
 
 /**

@@ -524,6 +524,9 @@ test('R5 public order: unknown slugs and cross-project table slugs are 404', asy
   const line = (projectSlug: string, tableSlug: string) => ({
     projectSlug,
     tableSlug,
+    // Token-gated route: without a token the probe answers 403 before the
+    // (slug, project) lookup that this test is about.
+    tableToken: seed.tableToken,
     items: [{ productId: seed.productId, quantity: 1 }],
   });
   try {
@@ -543,7 +546,7 @@ test('R5 public order: unknown slugs and cross-project table slugs are 404', asy
     // the 404s above are the tenant check and not a broken fixture.
     const ok = await request.post('/api/public/order', {
       headers: JSON_CT,
-      data: { projectSlug: seed.slug, tableSlug: seed.tableSlug, items: [{ productId: seed.productId, quantity: 1 }] },
+      data: { projectSlug: seed.slug, tableSlug: seed.tableSlug, tableToken: seed.tableToken, items: [{ productId: seed.productId, quantity: 1 }] },
     });
     expect(ok.status(), 'control: store A can order its own product at its own table').toBe(200);
   } finally {

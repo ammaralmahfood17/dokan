@@ -308,7 +308,9 @@ test('C2 products: availability toggle syncs DB + menu cache (revalidate-menu)',
 test('C3 tables page lists the seeded table', async ({ page }) => {
   await asOwner(page);
   await page.goto('/dashboard/tables');
-  await expect(page.getByText(/طاولة 1|1/).first()).toBeVisible();
+  // Default lens is the floor plan (cards carry the number as an aria-label);
+  // the list lens renders «طاولة 1» as text.
+  await expect(page.getByRole('button', { name: /^طاولة 1/ }).first()).toBeVisible();
 });
 
 test('C4 analytics: renders the designed empty-state for a store with no orders yet', async ({ page }) => {
