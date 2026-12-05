@@ -102,7 +102,8 @@ test('cancel: normal cancel → 200, double cancel → clean rejection', async (
 
   const second = await cancelOrder(orderId);
   expect(second.status).toBe(400); // already cancelled — clean, no crash
-  expect(JSON.stringify(second.body)).toContain('إلغاء');
+  // The route answers «الطلب ملغى مسبقاً» — the word is «ملغى», not «إلغاء».
+  expect(JSON.stringify(second.body)).toContain('ملغى');
 
   // Order stays cancelled, never corrupted.
   const { data: order } = await admin.from('orders').select('status').eq('id', orderId).single();

@@ -470,6 +470,7 @@ test('R3 public order: item-level validation rejects bad lines with 400', async 
       data: {
         projectSlug: seed.slug,
         tableSlug: seed.tableSlug,
+        tableToken: seed.tableToken,
         items: Array.from({ length: 51 }, () => ({ productId: seed.productId, quantity: 1 })),
       },
     });

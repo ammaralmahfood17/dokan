@@ -359,6 +359,9 @@ test('5) tables UI: create 2 tables + assert a real QR image is generated', asyn
   await expect(page.getByText('طاولة 1').first()).toBeVisible({ timeout: 20_000 });
   await qr1.getByRole('button', { name: 'إغلاق' }).click();
   await expect(qr1).toBeHidden({ timeout: 20_000 });
+  // The default lens is the FLOOR plan, whose cards carry the table number as an
+  // aria-label; «طاولة 1» as TEXT lives in the list lens.
+  await page.getByRole('button', { name: 'الطاولات و QR' }).click();
 
   // ---- table 2 (slugs derive from the number) ----
   await page.getByRole('button', { name: 'طاولة جديدة', exact: true }).click();

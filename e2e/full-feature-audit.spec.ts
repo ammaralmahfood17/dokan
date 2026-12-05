@@ -221,7 +221,9 @@ test('C1 dashboard loads with store greeting + KPI structure', async ({ page }) 
   await asOwner(page);
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: new RegExp(storeName) }).first()).toBeVisible({ timeout: 25_000 });
-  await expect(page.locator('aside, nav').first()).toBeVisible();
+  // The dashboard shell's nav is one of several landmarks; assert a LINK in it
+  // rather than "the first aside, nav", which matched a hidden element.
+  await expect(page.getByRole('link', { name: 'الطلبات' }).first()).toBeVisible();
   await expect(page.getByText('نشط').first()).toBeVisible();
 });
 

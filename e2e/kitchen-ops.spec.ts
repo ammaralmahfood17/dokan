@@ -202,29 +202,41 @@ function ticket(page: Page, orderNumber: number) {
   return page.getByRole('article', { name: new RegExp(`^طلب رقم ${orderNumber}\\b`) });
 }
 
-/** The stage column <section aria-label="جديد | قيد التحضير | جاهز للتسليم">. */
-function column(page: Page, label: string) {
-  return page.getByRole('region', { name: label });
+/** The stage labels the FILTER renders (F8 replaced the three columns). */
+const STAGE_FILTER_LABEL: Record<string, string> = {
+  [COL_NEW]: 'جديد',
+  [COL_PREPARING]: 'تحضير',
+  [COL_READY]: 'جاهز',
+};
+
+/** Select a stage in the sticky filter nav (the board is one grid now). */
+async function selectStage(page: Page, label: string): Promise<void> {
+  await page
+    .getByRole('navigation', { name: 'تصفية الطلبات حسب الحالة' })
+    .getByRole('button', { name: new RegExp(`^${STAGE_FILTER_LABEL[label]}`) })
+    .click();
 }
 
 /**
- * Assert a KDS column does not hold `text`.
+ * Assert a stage HOLDS a line. The board is a filtered grid now (F8), so this
+ * selects the stage and asserts the line is visible — the same guarantee the old
+ * `column(label)` + `toContainText` pair made.
+ */
+async function expectInStage(page: Page, label: string, text: string): Promise<void> {
+  await selectStage(page, label);
+  await expect(page.getByText(text, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+}
+
+/**
+ * Assert a stage does NOT hold `text`.
  *
- * The board renders a column only while it has tickets, so as a table empties
- * out the region disappears entirely — and `expect(locator).not.toContainText()`
- * on a locator that matches NOTHING fails with "element(s) not found" instead of
- * passing. A plain negative assertion is therefore unsatisfiable on a nearly
- * empty board: it either passes for the wrong reason while the column is full,
- * or fails for the wrong reason once the column is gone.
- *
- * The honest form is "absent, or present without our text" — which is what
- * this asserts. Pair it with a positive locator assertion (`toHaveCount(0)` on
- * the ticket itself, or a DB poll) so the step is still proving something.
+ * F8: the board is one grid behind a stage FILTER, so "the ticket is not in this
+ * stage" is proved by selecting the stage and finding no such line — the honest
+ * form (an absent line cannot be "present without our text").
  */
 async function columnLacks(page: Page, label: string, text: string): Promise<void> {
-  const region = column(page, label);
-  if ((await region.count()) === 0) return; // column not rendered: it holds nothing
-  await expect(region).not.toContainText(text);
+  await selectStage(page, label);
+  await expect(page.getByText(text, { exact: true })).toHaveCount(0);
 }
 
 /* ------------------------------------------------------------------ *
@@ -383,68 +395,32 @@ test('kitchen board: ticket listed in the جديد column with both product line
   await expect(card.getByText(orderANotes, { exact: true })).toBeVisible();
 
   // Column state: sits in 'جديد' with the start button, nowhere else.
-  await expect(column(page, COL_NEW)).toContainText(productAName, { timeout: 20_000 });
+  await expectInStage(page, COL_NEW, productAName);
   await columnLacks(page, COL_PREPARING, productAName);
   await columnLacks(page, COL_READY, productAName);
   await expect(card.getByRole('button', { name: BTN_START, exact: true })).toBeVisible();
 });
 
 /* ====================================================================== *
- * 2b) BOARD TRACK — the three stages are one horizontal, swipeable row.
- *     Regression net for the 2026-11 change: the phone used to mount ONE
- *     column behind tabs (no gesture), and at 1024 the clipped third column
- *     carried no affordance. Asserts the layout contract, not a gesture
- *     (Playwright has no touch drag), so it runs on every engine.
+ * 2b) STAGE FILTER — F8 replaced the three-column track with ONE grid behind a
+ *     sticky filter. This pins the contract that replaced it: four stages, the
+ *     selected one reports aria-pressed, and the selection actually sticks.
  * ====================================================================== */
-test('kitchen board: one horizontal stage track, and scrolling it syncs the tab', async ({
-  page,
-}) => {
+test('kitchen board: the stage filter selects and reports its state', async ({ page }) => {
   await openKitchen(page);
+  const nav = page.getByRole('navigation', { name: 'تصفية الطلبات حسب الحالة' });
+  await expect(nav).toBeVisible();
 
-  const board = page.getByRole('region', { name: 'تذاكر المطبخ' });
-  await expect(board).toBeVisible();
-
-  const geom = await board.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    const cols = [...el.querySelectorAll('section[data-stage]')];
-    return {
-      overflowX: cs.overflowX,
-      snap: cs.scrollSnapType,
-      dir: cs.direction,
-      clientW: el.clientWidth,
-      scrollW: el.scrollWidth,
-      colWidths: cols.map((c) => Math.round(c.getBoundingClientRect().width)),
-      rows: new Set(cols.map((c) => Math.round(c.getBoundingClientRect().top))).size,
-    };
-  });
-
-  expect(geom.dir, 'the board must stay a RTL track').toBe('rtl');
-  expect(geom.overflowX, 'the board is the horizontal scroller').toBe('auto');
-  expect(geom.snap, 'a swipe must settle on a stage').toContain('x');
-  expect(
-    geom.scrollW,
-    'three phone-width stages must overflow the viewport'
-  ).toBeGreaterThan(geom.clientW + 100);
-  expect(geom.rows, 'the stages sit on ONE row — not stacked').toBe(1);
-  expect(geom.colWidths.length, 'all three stages are rendered').toBe(3);
-  for (const w of geom.colWidths) {
-    // min-w-full minus the board's 20px gutters.
-    expect(w).toBeGreaterThanOrEqual(geom.clientW - 48);
+  for (const label of ['الكل', 'جديد', 'تحضير', 'جاهز']) {
+    await expect(nav.getByRole('button', { name: new RegExp(`^${label}`) })).toBeVisible();
   }
 
-  const stages = page.getByRole('navigation', { name: 'مراحل الطلبات' });
-  await expect(stages.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
-
-  // Jump to the far end of the track: the tab must follow the scroll position.
-  const moved = await board.evaluate((el) => {
-    const rtl = getComputedStyle(el).direction === 'rtl';
-    el.scrollLeft = (rtl ? -1 : 1) * el.scrollWidth;
-    return el.scrollLeft;
-  });
-  expect(Math.abs(moved), 'the track must actually scroll').toBeGreaterThan(100);
-  await expect(stages.getByRole('button').last()).toHaveAttribute('aria-pressed', 'true', {
-    timeout: 5_000,
-  });
+  await nav.getByRole('button', { name: /^جديد/ }).click();
+  await expect(nav.getByRole('button', { name: /^جديد/ })).toHaveAttribute('aria-pressed', 'true');
+  await nav.getByRole('button', { name: /^جاهز/ }).click();
+  await expect(nav.getByRole('button', { name: /^جاهز/ })).toHaveAttribute('aria-pressed', 'true');
+  await nav.getByRole('button', { name: /^الكل/ }).click();
+  await expect(nav.getByRole('button', { name: /^الكل/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
 /* ====================================================================== *
@@ -465,7 +441,7 @@ test('بدء التحضير: click the real button → orders + BOTH order_items
     .toEqual({ status: 'preparing', items: ['preparing', 'preparing'] });
 
   // Board followed: the ticket is now in 'قيد التحضير' offering the next action.
-  await expect(column(page, COL_PREPARING)).toContainText(productAName, { timeout: 20_000 });
+  await expectInStage(page, COL_PREPARING, productAName);
   await columnLacks(page, COL_NEW, productAName);
   await expect(card.getByRole('button', { name: BTN_READY, exact: true })).toBeVisible();
   await expect(card.getByRole('button', { name: BTN_START, exact: true })).toHaveCount(0);
@@ -488,7 +464,7 @@ test('جاهز للتسليم: every item ready AND the parent order is ready', 
     .poll(() => dbState(orderAId), { timeout: 20_000, message: 'order + items → ready' })
     .toEqual({ status: 'ready', items: ['ready', 'ready'] });
 
-  await expect(column(page, COL_READY)).toContainText(productAName, { timeout: 20_000 });
+  await expectInStage(page, COL_READY, productAName);
   await columnLacks(page, COL_PREPARING, productAName);
   await expect(card.getByRole('button', { name: BTN_DELIVER, exact: true })).toBeVisible();
 });
