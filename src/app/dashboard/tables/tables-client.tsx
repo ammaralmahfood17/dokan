@@ -581,6 +581,14 @@ export function TablesClient({
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-bold">طاولة {t.number}</p>
+                      {/* A retired table stays in this list (its history and QR are kept), so
+                          it must LOOK retired — otherwise the row reads as live and the
+                          merchant wonders why customers stopped ordering from it. */}
+                      {!t.is_active && (
+                        <span className="rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]">
+                          موقوفة
+                        </span>
+                      )}
                       <span className={`rounded-full px-2 py-0.5 text-caption font-bold ${stateTone(stateByTable.get(t.id) ?? 'free')}`}>
                         {OCCUPANCY_LABEL[stateByTable.get(t.id) ?? 'free']}
                       </span>

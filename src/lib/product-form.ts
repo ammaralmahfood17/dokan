@@ -192,7 +192,7 @@ export async function saveProduct(
   const groupsResult = validateOptionGroups(groups, currency);
   if (!groupsResult.ok) return { ok: false, message: groupsResult.message };
 
-  let { data, error } = await supabase.rpc('upsert_product_with_options', {
+  const { data, error } = await supabase.rpc('upsert_product_with_options', {
     p_project_id: projectId,
     p_product_id: productId,
     p_name: values.name.trim(),
@@ -206,25 +206,6 @@ export async function saveProduct(
     p_stock_expected: stockAtLoad ?? null,
     p_groups: groupsResult.groups,
   });
-
-  // Transitional: p_stock_expected ships with the pending compare-and-set
-  // migration. Until it is applied, the old signature still answers — save
-  // without the guard rather than breaking the products screen in production.
-  if (error && /Could not find the function|schema cache/i.test(error.message)) {
-    ({ data, error } = await supabase.rpc('upsert_product_with_options', {
-      p_project_id: projectId,
-      p_product_id: productId,
-      p_name: values.name.trim(),
-      p_name_en: values.nameEn.trim() || null,
-      p_description: values.description.trim() || null,
-      p_price: money(Number(values.price), currencyDecimals(currency)),
-      p_category_id: values.categoryId || null,
-      p_is_available: values.isAvailable,
-      p_image_url: values.imageUrl.trim() || null,
-      p_stock: parseStockInput(values.stock),
-      p_groups: groupsResult.groups,
-    }));
-  }
 
   if (error || !data) {
     return { ok: false, message: messageForRpcError(error, editing) };
