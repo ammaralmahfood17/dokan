@@ -35,7 +35,8 @@ export async function POST(request: NextRequest) {
       clientRequestId?: string;
       /** Device-scoped guest identity — groups one customer's orders at a shared table. */
       guestId?: string;
-      /** Optional name the customer enters, shown to staff on the ticket. */
+      /** REQUIRED since 2026-12-05 (owner decision): the name the staff calls the
+       *  order by. A blank/missing one is a 400, never an anonymous ticket. */
       guestLabel?: string;
     };
 
