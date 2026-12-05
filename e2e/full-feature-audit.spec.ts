@@ -272,6 +272,7 @@ test('C2 products: availability toggle syncs DB + menu cache (revalidate-menu)',
       projectSlug: slugA,
       tableSlug: 'a-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId, quantity: 1 }],
       // A real uuid: the route REJECTS a malformed idempotency key with 400
       // rather than ignoring it, and a 400 for the wrong reason would make
@@ -339,11 +340,11 @@ test('C5 notification prefs persist through the API (staff table truth)', async 
  * D) CUSTOMER JOURNEY — public order → status → waiter → bill
  * ====================================================================== */
 test('D1 public order: valid → order row; invalid → 400', async ({ request }) => {
-  const bad = await request.post('/api/public/order', { data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, items: [] } });
+  const bad = await request.post('/api/public/order', { data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, guestLabel: 'فحص آلي', items: [] } });
   expect(bad.status()).toBe(400);
 
   const res = await request.post('/api/public/order', {
-    data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, items: [{ productId, quantity: 2 }], notes: 'فحص آلي' },
+    data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, guestLabel: 'فحص آلي', items: [{ productId, quantity: 2 }], notes: 'فحص آلي' },
   });
   expect(res.status(), await res.text().catch(() => '')).toBe(200);
   const body = await res.json();
@@ -442,7 +443,7 @@ test('E3 deactivate → public order blocked → reactivate', async ({ page, req
   const deact = await page.request.post(`/api/super-admin/deactivate?projectId=${projectId}`, { data: {} });
   expect(deact.status(), await deact.text().catch(() => '')).toBe(200);
   const blocked = await request.post('/api/public/order', {
-    data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, items: [{ productId, quantity: 1 }] },
+    data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, guestLabel: 'فحص آلي', items: [{ productId, quantity: 1 }] },
   });
   expect(blocked.status()).toBeGreaterThanOrEqual(400);
   // reactivate for teardown sanity

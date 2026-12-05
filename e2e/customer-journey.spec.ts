@@ -377,6 +377,9 @@ test('3. submitting shows the success screen and hands back the order id + numbe
   const posted = cust.waitForResponse(
     (r) => r.url().includes('/api/public/order') && r.request().method() === 'POST'
   );
+  // The name is required (2026-12-05): the confirm button stays disabled until
+  // it is typed, so a spec that only clicks would wait forever.
+  await cart.locator('#guest-name').fill('سارة');
   await cart.getByRole('button', { name: 'تأكيد الطلب', exact: true }).click();
   const res = await posted;
   expect(res.status(), await res.text().catch(() => '')).toBe(200);
@@ -600,6 +603,7 @@ test('5. a sold-out product cannot be added to the cart and orders for it 400 (n
       projectSlug: slug,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: plainProductId, quantity: 1 }],
     },
   });
@@ -618,6 +622,7 @@ test('5. a sold-out product cannot be added to the cart and orders for it 400 (n
       projectSlug: slug,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: optionProductId, quantity: 1, optionIds: [optionId] }],
     },
   });

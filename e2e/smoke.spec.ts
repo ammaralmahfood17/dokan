@@ -187,6 +187,8 @@ test('5. checkout submits, reaches the success state, and the order exists in th
     (r) => r.url().includes('/api/public/order') && r.request().method() === 'POST',
     { timeout: 30_000 }
   );
+  // Required since 2026-12-05 — the button is disabled without a name.
+  await page.locator('#guest-name').fill('سارة');
   await page.getByRole('button', { name: 'تأكيد الطلب' }).click();
   const res = await orderPost;
   expect(res.status(), `order POST must not fail: ${await res.text().catch(() => '')}`).toBe(200);

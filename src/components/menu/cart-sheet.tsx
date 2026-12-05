@@ -106,10 +106,15 @@ export function CartSheet({
       </ul>
 
       <div className="mb-4">
-        <label htmlFor="guest-name" className="label">اسمك (اختياري)</label>
+        <label htmlFor="guest-name" className="label">
+          اسمك <span className="text-[var(--color-danger)]">*</span>
+        </label>
         <input
           id="guest-name"
           className="input"
+          required
+          aria-required="true"
+          aria-invalid={guestLabel.trim().length === 0}
           value={guestLabel}
           onChange={(e) => {
             if (e.target.value.length <= 40) onGuestLabelChange(e.target.value);
@@ -117,7 +122,11 @@ export function CartSheet({
           placeholder="مثال: أحمد"
           maxLength={40}
         />
-        <p className="hint">يظهر لطاقم المطعم لتمييز طلبك على الطاولة المشتركة</p>
+        <p className="hint">
+          {guestLabel.trim()
+            ? 'يظهر لطاقم المطعم — ينادى به طلبك على الطاولة'
+            : 'مطلوب قبل إرسال الطلب — ينادى به طلبك على الطاولة'}
+        </p>
       </div>
 
       <div className="mb-4">
@@ -145,7 +154,7 @@ export function CartSheet({
       {orderingEnabled ? (
         <Button
           block
-          disabled={submitting || !lines.length}
+          disabled={submitting || !lines.length || guestLabel.trim().length === 0}
           onClick={onPlaceOrder}
           className="min-h-[52px]"
         >

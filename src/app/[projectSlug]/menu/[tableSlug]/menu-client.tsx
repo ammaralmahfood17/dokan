@@ -521,6 +521,13 @@ export function MenuClient({
 
   async function placeOrder() {
     if (!cart.length) return;
+    // The name is required (owner decision 2026-12-05) — the server rejects a
+    // nameless order with 400 «الاسم مطلوب», so refuse here with the same words
+    // and keep the sheet open on the field instead of round-tripping a failure.
+    if (!guestLabel.trim()) {
+      setOrderError('اكتب اسمك أولاً — ينادى به طلبك على الطاولة');
+      return;
+    }
     setSubmitting(true);
     // One idempotency key per checkout attempt, minted on the FIRST attempt and
     // reused by every retry (button press, offline queue replay, background

@@ -75,8 +75,10 @@ export async function POST(request: NextRequest) {
     }
     const idempotencyKey = typeof clientRequestId === 'string' ? clientRequestId : null;
 
-    // Guest identity (optional). Same strict-uuid shape as the idempotency key —
-    // the value lands in a uuid column, and a label is capped at 40 chars.
+    // Guest identity. The LABEL is required (owner decision 2026-12-05): the
+    // kitchen calls an order by its name on a shared table, so an anonymous
+    // ticket is a ticket nobody can hand over. Shape is strict (string, 40 chars
+    // after trim) and a blank one is a 400, not an order with no name.
     let guestId: string | null = null;
     if (body.guestId !== undefined && body.guestId !== null) {
       if (typeof body.guestId !== 'string' || !UUID_RE.test(body.guestId)) {
@@ -84,12 +86,12 @@ export async function POST(request: NextRequest) {
       }
       guestId = body.guestId;
     }
-    let guestLabel: string | null = null;
-    if (body.guestLabel !== undefined && body.guestLabel !== null) {
-      if (typeof body.guestLabel !== 'string') {
-        return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
-      }
-      guestLabel = body.guestLabel.trim().slice(0, 40) || null;
+    if (body.guestLabel !== undefined && body.guestLabel !== null && typeof body.guestLabel !== 'string') {
+      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+    }
+    const guestLabel = typeof body.guestLabel === 'string' ? body.guestLabel.trim().slice(0, 40) : '';
+    if (!guestLabel) {
+      return NextResponse.json({ error: 'الاسم مطلوب' }, { status: 400 });
     }
 
     // Rate limit per (project, IP) + per IP. A slug-only budget let one

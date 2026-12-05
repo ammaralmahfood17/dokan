@@ -33,6 +33,9 @@ async function placeOrder(): Promise<string> {
       projectSlug: slug,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      // The name is required by the route (2026-12-05) — an anonymous ticket
+      // cannot be handed over on a shared table.
+      guestLabel: 'فحص آلي',
       items: [{ productId: productId, quantity: 1, notes: '' }],
     }),
   });

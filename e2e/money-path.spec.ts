@@ -72,6 +72,7 @@ test('money path: signup → store → product → table → order → kitchen',
   await expect(menu.getByText('قهوة عربية').first()).toBeVisible({ timeout: 20_000 });
   await menu.getByText('قهوة عربية').first().click();
   // Cart auto-opens on first add → confirm
+  await menu.locator('#guest-name').fill('سارة');
   await expect(menu.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toBeVisible();
   await menu.getByRole('button', { name: 'تأكيد الطلب', exact: true }).click();
   await expect(menu.getByText('تم استلام طلبك')).toBeVisible({ timeout: 20_000 });
