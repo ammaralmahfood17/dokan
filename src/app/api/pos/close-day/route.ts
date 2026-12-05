@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { isUuid } from '@/lib/api/handler';
 import * as Sentry from '@sentry/nextjs';
@@ -43,8 +42,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: res.error }, { status: res.status });
     }
 
-    const supabase = createAdminClient();
-    const { data: summary, error } = await supabase.rpc('close_business_day', {
+    // The RPC authorises with has_project_role(), which reads auth.uid() — so it
+    // must be called on the USER's session client, not the service role (a
+    // service-role call has no sub, auth.uid() is null, and every owner/manager
+    // got 42501 "not authorized" → 500 «فشل إغلاق اليوم»). The function is
+    // SECURITY DEFINER and EXECUTE is granted to `authenticated`.
+    const { data: summary, error } = await userClient.rpc('close_business_day', {
       p_project_id: projectId,
       p_caller_user_id: user.id,
     });
