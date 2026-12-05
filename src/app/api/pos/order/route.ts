@@ -85,11 +85,20 @@ export async function POST(request: NextRequest) {
       type = 'dinein';
     }
 
-    // Payment method (optional — a cached PWA from before this shipped omits it).
-    let paymentMethod: 'cash' | 'benefitpay' | null = null;
-    if (body.paymentMethod === 'cash' || body.paymentMethod === 'benefitpay') {
-      paymentMethod = body.paymentMethod;
+    // Payment method: OPTIONAL (a cached PWA from before this shipped omits it)
+    // but never guessed. Anything present and unknown used to be downgraded to
+    // null, so the sale was created with paid_at NULL and the cashier had to
+    // collect the same money twice — every neighbouring field is a hard 400.
+    if (
+      body.paymentMethod !== undefined &&
+      body.paymentMethod !== null &&
+      body.paymentMethod !== 'cash' &&
+      body.paymentMethod !== 'benefitpay'
+    ) {
+      return NextResponse.json({ error: 'طريقة دفع غير صالحة' }, { status: 400 });
     }
+    const paymentMethod: 'cash' | 'benefitpay' | null =
+      body.paymentMethod === 'cash' || body.paymentMethod === 'benefitpay' ? body.paymentMethod : null;
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: 'السلة فارغة' }, { status: 400 });

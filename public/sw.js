@@ -76,7 +76,12 @@ self.addEventListener('activate', (event) => {
             k === CACHE_SHELL ||
             k === CACHE_IMAGES ||
             k === CACHE_STATIC ||
-            k === CACHE_PAGES
+            k === CACHE_PAGES ||
+            // H6 wrote runtime assets (brand fonts, misc same-origin files) here;
+            // leaving it off this list deleted the CURRENT version's bucket on
+            // every activation, so the fonts were re-downloaded after each update
+            // and an offline revisit rendered without them.
+            k === CACHE_RUNTIME
           ) return;
           return caches.delete(k);
         })

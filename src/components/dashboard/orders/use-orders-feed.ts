@@ -127,8 +127,15 @@ export function useOrdersFeed({
     [projectId, dateKey]
   );
 
+  // Every read is stamped. Two date taps overlap (Yesterday's slower response can
+  // land AFTER Today's) and the loser used to overwrite the winner: the toolbar
+  // said one day while the rows and the «مبيعات اليوم» figure were another day's.
+  const requestSeq = useRef(0);
+
   const refresh = useCallback(
     async (key?: string, append = false) => {
+      const seq = requestSeq.current + 1;
+      requestSeq.current = seq;
       const target = key ?? dateKey;
       const { start, end } = dayRange(target);
       const supabase = createClient();
@@ -148,6 +155,9 @@ export function useOrdersFeed({
         .lt('created_at', end.toISOString())
         .order('created_at', { ascending: false })
         .range(0, span - 1);
+      // A newer request started while this one was in flight: its answer is the
+      // truth for the selected day, so drop this one instead of painting it.
+      if (seq !== requestSeq.current) return;
       if (data) {
         setOrders((prev) => {
           // When appending, merge by id (realtime may have added rows).
@@ -182,14 +192,20 @@ export function useOrdersFeed({
       .order('created_at', { ascending: false })
       .range(from, from + PAGE_SIZE - 1);
     if (data) {
-      const byId = new Map(orders.map((o) => [o.id, o]));
-      for (const o of data as unknown as OrderRow[]) byId.set(o.id, o);
-      setOrders([...byId.values()]);
+      // Merge inside the updater, against the LATEST state: the old version built
+      // the map from the `orders` captured at click time, so any row that arrived
+      // through realtime while this page was in flight was dropped from the list
+      // (the status chips still counted it — the merchant saw a row vanish).
+      setOrders((prev) => {
+        const byId = new Map(prev.map((o) => [o.id, o]));
+        for (const o of data as unknown as OrderRow[]) byId.set(o.id, o);
+        return [...byId.values()];
+      });
       setLoadedCount(from + data.length);
       void refreshDayStats();
     }
     setLoadingMore(false);
-  }, [loadingMore, dateKey, projectId, orders, refreshDayStats, setLoadedCount]);
+  }, [loadingMore, dateKey, projectId, refreshDayStats, setLoadedCount]);
 
   // الخادم (Vercel = UTC) والآن يجلب نطاق يوم البحرين نفسه الذي يجلبه المتصفح
   // المحلي (+03) — فالعرض صحيح من أول paint. تبقى إعادة الجلب هذه شبكة أمان

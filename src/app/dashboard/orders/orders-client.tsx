@@ -144,6 +144,9 @@ export function OrdersClient({
           order={selectedOrder}
           currency={currency}
           onClose={() => setSelected(null)}
+          // The sheet keeps rendering its `order` prop; without this the edited
+          // quantities and total stayed on screen until an unrelated refresh.
+          onEdited={() => void feed.refresh()}
         />
       )}
     </div>

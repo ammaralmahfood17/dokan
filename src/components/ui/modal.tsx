@@ -68,10 +68,16 @@ export function Modal({ title, children, onClose }: ModalProps) {
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
 
-      if (e.shiftKey && document.activeElement === first) {
+      // The panel itself is focusable (tabIndex=-1) and gets focus when the
+      // dialog has no text input, so `activeElement === first` was never true and
+      // Shift+Tab walked BACKWARDS out of the modal. Handle the panel case and,
+      // belt-and-braces, any element that is not inside the dialog at all.
+      const active = document.activeElement;
+      const outside = !el.contains(active);
+      if (e.shiftKey && (active === first || active === el || outside)) {
         e.preventDefault();
         last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && (active === last || outside)) {
         e.preventDefault();
         first?.focus();
       }

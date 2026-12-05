@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Receipt, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusChip } from '@/components/ui/status-chip';
 import { createClient } from '@/lib/supabase/client';
 import { formatMoney } from '@/lib/utils';
+import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
 import { Num } from '@/components/ui/money';
 import { minutesSince, occupiedLabel, tableState, OCCUPANCY_LABEL } from '@/lib/floor-plan';
 import type { OrderStatus, TableBoardRow } from '@/lib/types';
@@ -226,6 +227,53 @@ export function TableSessionDrawer({
   // forced reason as active orders.
   const needsReason = hasActive || unpaid > 0;
 
+  // The drawer declared role="dialog" aria-modal="true" but never locked the page,
+  // never took focus and never trapped Tab — its onKeyDown only fired when focus
+  // was ALREADY inside, and nothing put it there. A keyboard user was left on the
+  // table card behind an aria-modal overlay.
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const release = lockBodyScroll();
+    const opener = document.activeElement as HTMLElement | null;
+    const raf = requestAnimationFrame(() => panelRef.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const el = panelRef.current;
+      if (!el) return;
+      const nodes = el.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const active = document.activeElement;
+      const outside = !el.contains(active);
+      if (e.shiftKey && (active === first || active === el || outside)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (active === last || outside)) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('keydown', onKey);
+      release();
+      opener?.focus?.();
+    };
+  }, []);
+
   return (
     <div
       className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
@@ -239,7 +287,11 @@ export function TableSessionDrawer({
         if (e.key === 'Escape') onClose();
       }}
     >
-      <div className="animate-slide-up flex max-h-dvh w-full flex-col overflow-hidden rounded-t-[14px] bg-[var(--color-surface)] pb-safe-bottom shadow-float sm:max-h-[85vh] sm:max-w-lg sm:rounded-[var(--radius-lg)] sm:pb-0">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="animate-slide-up flex max-h-dvh w-full flex-col overflow-hidden rounded-t-[14px] bg-[var(--color-surface)] pb-safe-bottom shadow-float sm:max-h-[85vh] sm:max-w-lg sm:rounded-[var(--radius-lg)] sm:pb-0"
+      >
         <header className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
           <div>
             <h2 id="session-title" className="text-h2">

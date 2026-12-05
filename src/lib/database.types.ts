@@ -1252,6 +1252,7 @@ export type Database = {
       create_order_transactional: {
         Args: {
           p_caller_user_id?: string
+          p_client_request_id?: string | null
           p_items: Json
           p_notes?: string | null
           p_order_number: number
@@ -1328,6 +1329,7 @@ export type Database = {
         Args: {
           p_amount: number
           p_caller_id?: string
+          p_client_request_id?: string | null
           p_days?: number
           p_method: string
           p_notes?: string | null

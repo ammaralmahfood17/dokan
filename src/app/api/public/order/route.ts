@@ -312,6 +312,27 @@ export async function POST(request: NextRequest) {
     // make the kitchen prepare the same plate twice, which is the exact
     // symptom idempotency exists to remove.
     if (result.order.replayed) {
+      // The attach block above is skipped for a replay (it only stamps a NEW
+      // order), so guestTotal was provably null in exactly the case the success
+      // screen needs it: the service worker replaying a queued order.
+      if (!guestTotal && guestId) {
+        const { data: replayRow } = await supabase
+          .from('orders')
+          .select('session_id')
+          .eq('id', result.order.id)
+          .maybeSingle();
+        if (replayRow?.session_id) {
+          const { data: guestRows } = await supabase
+            .from('orders')
+            .select('total_amount')
+            .eq('session_id', replayRow.session_id)
+            .eq('guest_id', guestId)
+            .is('service_type', null)
+            .neq('status', 'cancelled');
+          const sum = (guestRows ?? []).reduce((s, o) => s + Number(o.total_amount ?? 0), 0);
+          guestTotal = money(sum, currencyDecimals(project.currency));
+        }
+      }
       return NextResponse.json({
         replayed: true,
         guestTotal,

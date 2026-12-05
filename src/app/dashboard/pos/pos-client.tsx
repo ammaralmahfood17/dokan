@@ -132,7 +132,13 @@ export function PosClient({
   const searchRef = useRef<HTMLInputElement>(null);
 
   const pickerKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Escape') { setPicker(null); return; }
+    if (e.key === 'Escape') {
+      // Only the picker handled Escape; the MOBILE CART (aria-modal, but focus
+      // stayed on the bar behind it) could not be dismissed from the keyboard.
+      if (pickerRef.current) setPicker(null);
+      else setCartOpen(false);
+      return;
+    }
     if (e.key !== 'Tab') return;
     const el = pickerRef.current;
     if (!el) return;
@@ -445,6 +451,9 @@ export function PosClient({
         return;
       }
       setCloseDayResult(data.summary ?? null);
+      // The close frees every open session; without this the picker still shows
+      // «مفتوحة — الإجمالي X» for tables the report just said were closed.
+      void loadBoard();
     } catch {
       toast.error('تعذّر الاتصال');
     } finally {
