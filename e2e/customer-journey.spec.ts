@@ -279,13 +279,9 @@ test('1. scanning the table QR opens the store menu with the seeded products', a
 
   // Store identity in the header.
   await expect(cust.getByRole('heading', { name: storeName, level: 1 })).toBeVisible({ timeout: 25_000 });
-  // «طاولة» + padStart(2,'0') in a dir="ltr" span → «طاولة 01». Both live in
-  // the SAME element (menu-client.tsx: `{label} <span dir="ltr">{n}</span>`), so
-  // there is no element whose text is exactly «طاولة» — matching it alone made
-  // this assertion unsatisfiable. Assert the joined text instead.
-  const tableChip = cust.locator('span[dir="ltr"]').filter({ hasText: /^0?1$/ }).first();
-  await expect(tableChip).toBeVisible();
-  await expect(cust.getByText(/^طاولة\s*0?1$/)).toBeVisible();
+  // The header renders «طاولة 1» as one text run. The old locator looked for a
+  // bare «01» inside a dir="ltr" span, which the header no longer renders.
+  await expect(cust.getByText(/^طاولة\s*0?1$/).first()).toBeVisible();
   // Category heading + both products are on the page.
   await expect(cust.getByText(categoryName).first()).toBeVisible();
   await expect(cust.getByText(optionProductName).first()).toBeVisible();

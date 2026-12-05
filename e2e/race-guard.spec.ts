@@ -79,6 +79,7 @@ async function placeOrder(): Promise<{ orderId: string; orderNumber: number }> {
       projectSlug: slug,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: productId, quantity: 1, notes: '' }],
     }),
   });
@@ -213,6 +214,7 @@ test('tenant guard (F1): advancing another project’s order is rejected 42501',
       projectSlug: `e2e-other-${runId}`,
       tableSlug: 'table-1',
       tableToken: OTHER_TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: otherProd!.id, quantity: 1, notes: '' }],
     }),
   });

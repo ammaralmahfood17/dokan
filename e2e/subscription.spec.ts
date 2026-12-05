@@ -95,6 +95,7 @@ test('expired subscription: dashboard blocked, public ordering blocked', async (
       projectSlug: slug,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: productId, quantity: 1, notes: '' }],
     }),
   });
@@ -147,6 +148,7 @@ test('renewal: owner self-renewal rejected, super admin renews and restores', as
       projectSlug: slug,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: productId, quantity: 1, notes: '' }],
     }),
   });

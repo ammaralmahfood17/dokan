@@ -154,6 +154,8 @@ async function placeOrder(
     data: {
       projectSlug: slug,
       tableSlug,
+      // Required since 2026-12-05 — an anonymous ticket cannot be handed over.
+      guestLabel: 'فحص آلي',
       items,
       notes,
       // Optional idempotency key (migration 0014) — must be a real uuid or the

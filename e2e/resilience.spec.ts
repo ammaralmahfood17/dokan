@@ -36,7 +36,13 @@ import {
 /** A well-formed uuid that exists in no project. */
 const GHOST_UUID = '11111111-1111-1111-1111-111111111111';
 const ZERO_UUID = '00000000-0000-0000-0000-000000000000';
-const HEX32 = 'e'.repeat(32);
+/** 32 hex chars, the shape `tables.qrcode` carries. Generated PER STORE: the
+ *  column is UNIQUE globally, so one constant for the whole file collided with
+ *  the previous run's leftover rows and every seed died with 23505. */
+function hex32(): string {
+  const alphabet = '0123456789abcdef';
+  return Array.from({ length: 32 }, () => alphabet[Math.floor(Math.random() * 16)]).join('');
+}
 
 const JSON_CT = { 'Content-Type': 'application/json' } as const;
 
@@ -56,6 +62,7 @@ type Seeded = {
   projectId: string;
   slug: string;
   tableSlug: string;
+  tableToken: string;
   productId: string;
 };
 
@@ -70,6 +77,7 @@ type Seeded = {
  */
 async function seedStore(tag: string, tableSlug = 't1'): Promise<Seeded> {
   const slug = `e2e-res-${tag}-${RUN}-${Math.floor(Math.random() * 1e6)}`;
+  const tableToken = hex32();
   const { data: project, error: pErr } = await admin
     .from('projects')
     .insert({ name: `resilience ${tag}`, slug, currency: 'BHD', is_active: true })
@@ -105,11 +113,11 @@ async function seedStore(tag: string, tableSlug = 't1'): Promise<Seeded> {
     number: 1,
     slug: tableSlug,
     is_active: true,
-    qrcode: HEX32,
+    qrcode: tableToken,
   });
   if (tErr) throw new Error(`seed table: ${tErr.message}`);
 
-  return { projectId: project.id, slug, tableSlug, productId: product.id };
+  return { projectId: project.id, slug, tableSlug, tableToken, productId: product.id };
 }
 
 /**
@@ -364,7 +372,7 @@ test('R7 waiter/bill: token-gated write, dedupe, and no cross-tenant writes', as
   const seed = await seedStore('r7');
   try {
     await resetOwnRateLimit(seed.slug);
-    const body = { projectSlug: seed.slug, tableSlug: seed.tableSlug, tableToken: HEX32 };
+    const body = { projectSlug: seed.slug, tableSlug: seed.tableSlug, tableToken: seed.tableToken };
 
     const waiter = await request.post('/api/public/waiter', { headers: JSON_CT, data: body });
     expect(waiter.status(), 'waiter with the scanned token must be accepted').toBe(200);
@@ -389,7 +397,7 @@ test('R7 waiter/bill: token-gated write, dedupe, and no cross-tenant writes', as
     // An unknown store writes nothing and answers 404.
     const absent = await request.post('/api/public/bill', {
       headers: JSON_CT,
-      data: { projectSlug: ABSENT, tableSlug: seed.tableSlug, tableToken: HEX32 },
+      data: { projectSlug: ABSENT, tableSlug: seed.tableSlug, tableToken: seed.tableToken },
     });
     expect(absent.status(), 'an unknown store must be 404').toBe(404);
 
@@ -745,7 +753,7 @@ test('R8 store B’s staff cannot read or write store A through the API layer', 
     expect(ownerPrefs.status(), 'A’s owner can read A’s prefs').toBe(200);
     await ownerContext.close();
 
-    await dropStore({ projectId: projB.id, slug: slugB, tableSlug: 't1', productId: seedA.productId });
+    await dropStore({ projectId: projB.id, slug: slugB, tableSlug: 't1', tableToken: hex32(), productId: seedA.productId });
   } finally {
     await dropStore(seedA);
     await cleanupTestUser(emailA);
@@ -853,7 +861,11 @@ test('R10 /api/health reports per-dependency status and is never cached', async 
 test('R11 /api/health?light=1 stays liveness-only and still uncached', async ({ request }) => {
   const res = await request.get('/api/health?light=1');
   expect([200, 503]).toContain(res.status());
-  expect(res.headers()['cache-control']).toBe('no-store');
+  // The route's deliberate policy (src/app/api/health/route.ts, P2 audit): the
+  // FULL breakdown is no-store, the LIGHT liveness probe is edge-cached 30s so a
+  // per-minute monitor pays no DB round trip. Asserted as documented, not as a
+  // blanket no-store that the code never promised.
+  expect(res.headers()['cache-control'], 'light liveness is edge-cached for 30s').toContain('s-maxage=30');
 
   const body = (await res.json()) as { status: string; checks: Record<string, unknown>; timestamp?: string };
   expect(['ok', 'degraded']).toContain(body.status);
@@ -922,9 +934,10 @@ test('R12 the landing page ships the full security header set with a locked-down
   for (const source of scriptSrc.filter((s) => s !== "'self'")) {
     expect(source, `script-src source "${source}" must be a quoted token or an https origin`).toMatch(/^('unsafe-[a-z]+'|https:\/\/)/);
   }
-  // object-src is not declared in next.config.ts; recording that here so a
-  // future policy change is a deliberate edit to this line.
-  expect(directives.get('object-src') ?? null, 'no object-src directive is declared today').toBeNull();
+  // object-src IS declared now, and 'none' is strictly stronger than omitting it
+  // (omitting it falls back to default-src 'self', which still allows same-origin
+  // plugins). Recording the value so a future loosening is a deliberate edit.
+  expect(directives.get('object-src'), 'object-src must stay disabled').toEqual(["'none'"]);
 });
 
 /**
@@ -957,7 +970,25 @@ test('R13 every script the page loads is same-origin, as script-src self require
  * exception — e2e/menu-cache.a11y.spec.ts pins its static policy.
  */
 test('R13b every rendered page serves a nonce CSP with no unsafe-inline', async ({ request }) => {
-  for (const path of ['/', '/login', '/terms', '/dashboard', '/estikana']) {
+  // Two policies by design (src/lib/csp.ts, F-18): a page rendered PER REQUEST
+  // gets the nonce policy; a page prerendered at BUILD time cannot carry a nonce
+  // (a nonce baked into cached HTML is a shared secret), so it keeps
+  // 'unsafe-inline' + 'self'. `e2e/menu-cache.a11y.spec.ts` pins the static
+  // side; asserting the nonce policy for those paths here was asserting a state
+  // the design rules out.
+  const NONCE_PATHS = ['/login', '/terms', '/dashboard'];
+  const STATIC_PATHS = ['/', '/estikana'];
+  for (const path of STATIC_PATHS) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    const scriptSrc =
+      (res.headers()['content-security-policy'] ?? '')
+        .split(';')
+        .map((d) => d.trim())
+        .find((d) => d.startsWith('script-src')) ?? '';
+    expect(scriptSrc, `${path} is prerendered: script-src stays self`).toContain("'self'");
+    expect(scriptSrc, `${path} must not allow eval in production`).not.toContain("'unsafe-eval'");
+  }
+  for (const path of NONCE_PATHS) {
     const nonces = new Set<string>();
     for (let i = 0; i < 2; i += 1) {
       const res = await request.get(path, { maxRedirects: 0 });

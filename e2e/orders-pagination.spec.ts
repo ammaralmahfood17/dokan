@@ -137,7 +137,8 @@ test('a 60s refresh does not collapse pages 2+ back to the first page (FIX-PAGE-
   await page.goto('/dashboard/orders');
   await expect(page.getByRole('heading', { name: 'الطلبات' })).toBeVisible();
 
-  const cards = page.locator('article.dashboard-card');
+  // Rows are buttons now (an order row IS an action); `article.dashboard-card` is gone.
+  const cards = page.locator('button[aria-label^="تفاصيل الطلب"]');
   // The server component loops 1000/page up to 5 pages, so at 121 orders it
   // ships the WHOLE day in the RSC payload — the client pages at 50 only as a
   // safety net for stores past the 5000-row cap. So on THIS fixture the row

@@ -125,11 +125,12 @@ test('2. public storefront renders RTL with real content, and its browse link wo
 
   expect(await page.getAttribute('html', 'dir')).toBe('rtl');
   await expect(page.locator('h1').first()).toContainText(STORE_NAME);
-  // Informational root (no silent redirect to the menu): tells the customer to scan the QR.
-  await expect(page.getByText('امسح رمز QR')).toBeVisible();
+  // Informational root (no silent redirect to the menu): a table picker since the
+  // root gained one, so a visitor without a QR can still reach their table.
+  await expect(page.getByText('أنا جالس على طاولة')).toBeVisible();
   expect(new URL(page.url()).pathname, 'the storefront root must not redirect').toBe(`/${slug}`);
 
-  const browse = page.getByRole('link', { name: 'تصفّح القائمة' });
+  const browse = page.getByRole('link', { name: 'تصفح القائمة' });
   await expect(browse).toBeVisible();
   await browse.click();
   await page.waitForURL(new RegExp(`/${slug}/menu/table-1$`));

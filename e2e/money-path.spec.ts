@@ -80,9 +80,11 @@ test('money path: signup → store → product → table → order → kitchen',
 
   // ---------- 6) ORDERS BOARD: order arrived (grab its number from the card) ----------
   await page.goto('/dashboard/orders');
-  const orderCard = page.locator('article').filter({ hasText: 'قهوة عربية' }).first();
+  // The orders list renders each row as a <button aria-label="تفاصيل الطلب رقم N">
+  // (it is an action, not an article) and no longer prints the raw `order-N` id.
+  const orderCard = page.locator('button[aria-label^="تفاصيل الطلب"]').first();
   await expect(orderCard).toBeVisible({ timeout: 20_000 });
-  const orderNumber = (await orderCard.textContent())?.match(/order-(\d+)/)?.[1];
+  const orderNumber = (await orderCard.getAttribute('aria-label'))?.match(/(\d+)\s*$/)?.[1];
   expect(orderNumber, 'order number should be on the card').toBeTruthy();
   console.log('✅ ORDER CREATED — order #', orderNumber);
 

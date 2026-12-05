@@ -53,10 +53,18 @@ test.describe('realtime: a new order reaches the board without a refresh', () =>
     let orderId: string | undefined;
 
     try {
-      const { data: created, error: cErr } = await admin.auth.admin.createUser({ email, password: PW, email_confirm: true });
-      expect(cErr, `createUser: ${cErr?.message}`).toBeNull();
-      expect(created?.user?.id, 'createUser returned no user').toBeTruthy();
-      userId = created?.user?.id as string;
+      // provision_auth_user, not GoTrue's admin.createUser: the latter answers 500
+      // «Database error creating new user» on this project because auth.users carries
+      // NULL token-column defaults (helpers.ts documents the same scar).
+      const { data: provisioned, error: cErr } = await admin.rpc('provision_auth_user', {
+        p_email: email,
+        p_password: PW,
+        p_full_name: 'E2E Realtime',
+        p_email_confirm: true,
+      });
+      expect(cErr, `provision_auth_user: ${cErr?.message}`).toBeNull();
+      expect(provisioned, 'provision_auth_user returned no id').toBeTruthy();
+      userId = String(provisioned);
       const { data: proj } = await admin.from('projects')
         .insert({ name: `e2e-rt-${suffix}`, slug: `e2e-rt-${suffix}`, currency: 'BHD' }).select('id').single();
       projectId = proj!.id;

@@ -80,6 +80,7 @@ test.beforeAll(async () => {
       projectSlug: `e2e-iso-b-${runId}`,
       tableSlug: 'table-1',
       tableToken: TABLE_TOKEN,
+      guestLabel: 'فحص آلي',
       items: [{ productId: productBId, quantity: 1, notes: '' }],
     }),
   });

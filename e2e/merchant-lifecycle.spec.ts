@@ -72,6 +72,12 @@ async function ensureSession(context: BrowserContext): Promise<void> {
  * ------------------------------------------------------------------ */
 test('1) signup via the real /register form → /onboarding', async ({ page, context }) => {
   await page.goto('/register');
+  // SIGNUP_ENABLED=false in this environment: the page says «التسجيل الذاتي متوقف
+  // مؤقتًا» and the form is gone. That is a product decision, not a regression, so
+  // the UI signup flow cannot be exercised here — skip with the reason on record.
+  if (await page.getByText('التسجيل الذاتي متوقف مؤقتًا').isVisible().catch(() => false)) {
+    test.skip(true, 'self-serve signup is closed here (SIGNUP_ENABLED=false)');
+  }
   await expect(page.getByRole('heading', { name: 'إنشاء حساب' })).toBeVisible({ timeout: 25_000 });
 
   await page.locator('#fullName').fill('تاجر الاختبار');
