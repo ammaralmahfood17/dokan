@@ -73,3 +73,6 @@
 20261204130000_guest_push_project_index.sql 2026-12-05
 20261205120000_z_report_payment_methods.sql 2026-12-05
 20261205130000_void_delivered_pos_sale.sql 2026-12-05
+20261205140000_day_close_idempotent.sql 2026-12-05
+20261205150000_product_stock_cas.sql 2026-12-05
+20261205160000_order_edit_guards.sql 2026-12-05
