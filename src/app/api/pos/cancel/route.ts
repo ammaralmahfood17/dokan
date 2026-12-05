@@ -51,8 +51,12 @@ export async function POST(request: NextRequest) {
     if (rawBody === null || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
-    const body = rawBody as { orderId?: string; reason?: string };
+    const body = rawBody as { orderId?: string; reason?: string; refundMethod?: string };
     const { orderId } = body;
+    const refundMethod =
+      body.refundMethod === 'cash' || body.refundMethod === 'benefitpay' || body.refundMethod === 'other'
+        ? body.refundMethod
+        : null;
 
     // H2 (audit 2026-11-30): validate the id shape before it reaches PostgREST — a non-UUID
     // used to come back as a 400 from the database layer, indistinguishable from a real fault.
@@ -91,7 +95,7 @@ export async function POST(request: NextRequest) {
     // Get current order state — verify it belongs to one of the user's projects
     const { data: order } = await supabase
       .from('orders')
-      .select('id, status, project_id, source, created_at')
+      .select('id, status, project_id, source, created_at, paid_at')
       .eq('id', orderId)
       .in('project_id', projectIds)
       .single();
@@ -155,12 +159,52 @@ export async function POST(request: NextRequest) {
     }
 
     // The wrapper runs the state-machine RPC and stamps the reason in the same transaction.
-    const { data: updated, error: updateErr } = await supabase.rpc('cancel_order_with_reason', {
-      p_order_id: orderId,
-      p_expected_status: order.status,
-      p_reason: reason,
-      p_caller_user_id: user.id,
-    });
+    // Money that was collected cannot be cancelled without saying how it went
+    // back. The refund is written in the SAME transaction as the cancel
+    // (cancel_and_refund_order), so a cancel can never exist without its ledger
+    // row; an unpaid order skips the refund entirely.
+    if (order.paid_at && !refundMethod) {
+      return NextResponse.json(
+        {
+          error: 'الطلب مدفوع — حدّد طريقة الاسترجاع (نقدي أو بنفت باي)',
+          requiresRefund: true,
+        },
+        { status: 409 }
+      );
+    }
+
+    // Narrowed into two explicit branches: TS cannot carry the `paid_at &&
+    // !refundMethod` guard into a ternary, and a `?? 'cash'` default would let a
+    // missing method become a real refund.
+    const cancelCall = order.paid_at
+      ? await supabase.rpc('cancel_and_refund_order', {
+          p_order_id: orderId,
+          p_expected_status: order.status,
+          p_reason: reason,
+          p_refund_method: refundMethod as 'cash' | 'benefitpay' | 'other',
+          p_caller_user_id: user.id,
+        })
+      : await supabase.rpc('cancel_order_with_reason', {
+          p_order_id: orderId,
+          p_expected_status: order.status,
+          p_reason: reason,
+          p_caller_user_id: user.id,
+        });
+    const { data: updated, error: updateErr } = cancelCall;
+
+    // Transitional: cancel_and_refund_order ships with the pending refunds
+    // migration. Until it is applied the function does not exist, and a paid
+    // cancel must not 500 — fall back to the plain cancel (the report then shows
+    // the money under the old inferred refund rule).
+    if (updateErr && /Could not find the function|schema cache/i.test(updateErr.message)) {
+      const fallback = await supabase.rpc('cancel_order_with_reason', {
+        p_order_id: orderId,
+        p_expected_status: order.status,
+        p_reason: reason,
+        p_caller_user_id: user.id,
+      });
+      if (!fallback.error) return NextResponse.json({ ok: true, refunded: false });
+    }
 
     if (updateErr?.message.includes('STALE_STATUS')) {
       return NextResponse.json(
@@ -173,6 +217,15 @@ export async function POST(request: NextRequest) {
     }
     if (updateErr?.message.includes('REASON_REQUIRED')) {
       return NextResponse.json({ error: 'سبب الإلغاء مطلوب' }, { status: 400 });
+    }
+    if (updateErr?.message.includes('ALREADY_REFUNDED')) {
+      return NextResponse.json({ error: 'سبق استرجاع هذا الطلب' }, { status: 409 });
+    }
+    if (updateErr?.message.includes('REFUND_METHOD_REQUIRED')) {
+      return NextResponse.json({ error: 'طريقة الاسترجاع مطلوبة' }, { status: 400 });
+    }
+    if (updateErr?.message.includes('REFUND_REQUIRES_MANAGER')) {
+      return NextResponse.json({ error: 'الاسترجاع يحتاج صلاحية مالك أو مدير' }, { status: 403 });
     }
     if (updateErr?.message.includes('VOID_REQUIRES_MANAGER')) {
       return NextResponse.json(

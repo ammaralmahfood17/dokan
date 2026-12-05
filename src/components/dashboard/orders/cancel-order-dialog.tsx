@@ -21,6 +21,10 @@ export function CancelOrderDialog({
 }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  // Set when the server answers 409 requiresRefund: the sale was paid, so the
+  // money has to be accounted for before the cancel goes through.
+  const [needsRefund, setNeedsRefund] = useState(false);
+  const [refundMethod, setRefundMethod] = useState<'cash' | 'benefitpay' | null>(null);
 
   async function submit() {
     const trimmed = reason.trim();
@@ -30,9 +34,20 @@ export function CancelOrderDialog({
       const res = await fetch('/api/pos/cancel', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId, reason: trimmed }),
+        body: JSON.stringify({
+          orderId,
+          reason: trimmed,
+          ...(refundMethod ? { refundMethod } : {}),
+        }),
       });
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      const data = (await res.json().catch(() => null)) as
+        | { error?: string; requiresRefund?: boolean }
+        | null;
+      if (res.status === 409 && data?.requiresRefund) {
+        setNeedsRefund(true);
+        toast.error(data.error || 'حدّد طريقة الاسترجاع');
+        return;
+      }
       if (!res.ok) {
         toast.error(data?.error || 'فشل الإلغاء');
         return;
@@ -72,12 +87,42 @@ export function CancelOrderDialog({
         className="input w-full resize-none"
         placeholder="سبب الإلغاء (مطلوب)"
       />
+      {needsRefund && (
+        <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+          <p className="mb-2 text-small font-semibold">الطلب مدفوع — كيف ترجع المبلغ؟</p>
+          <div className="flex gap-2">
+            {([
+              ['cash', 'نقدي'],
+              ['benefitpay', 'بنفت باي'],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={refundMethod === value}
+                onClick={() => setRefundMethod(value)}
+                className={`min-h-11 flex-1 rounded-[var(--radius-md)] border px-3 text-small font-bold ${
+                  refundMethod === value
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+                    : 'border-[var(--color-border-strong)] text-[var(--color-text)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="mt-3 flex justify-end gap-2">
         <Button variant="secondary" size="sm" onClick={onClose} disabled={busy}>
           تراجع
         </Button>
-        <Button variant="danger" size="sm" onClick={() => void submit()} disabled={busy || !reason.trim()}>
-          تأكيد الإلغاء
+        <Button
+          variant="danger"
+          size="sm"
+          onClick={() => void submit()}
+          disabled={busy || !reason.trim() || (needsRefund && !refundMethod)}
+        >
+          {needsRefund ? 'تأكيد الإلغاء والاسترجاع' : 'تأكيد الإلغاء'}
         </Button>
       </div>
     </Modal>
