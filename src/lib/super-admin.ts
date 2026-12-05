@@ -317,11 +317,14 @@ export async function endImpersonation(sessionId: string): Promise<{
   const { data: row } = await admin
     .from('impersonation_sessions')
     .select(
-      'id, super_admin_session, super_admin_user_id, target_project_id, target_user_id, ended_at, target_session'
+      'id, super_admin_session, super_admin_user_id, target_project_id, target_user_id, ended_at, expires_at, target_session'
     )
     .eq('id', sessionId)
     .maybeSingle();
   if (!row || row.ended_at) return null;
+  // An EXPIRED marker has no business restoring the stored support token: the
+  // 15-minute cap was enforced at start and in the layout, never on the way out.
+  if (row.expires_at && new Date(row.expires_at as string).getTime() <= Date.now()) return null;
 
   // Kill the session we minted, now that support is over. Best-effort: the row still has to
   // be closed even if GoTrue is unreachable, and the access token dies at its own exp anyway.
