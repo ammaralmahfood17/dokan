@@ -51,16 +51,18 @@ alter table public.guest_push_subscriptions enable row level security;
 -- scripts/check-public-write-gates.mjs. Adding a "permissive policy to make the
 -- subscribe page work" would turn a delivery address into a public table.
 
--- Hourly purge. Mirrors 20261023120000_table_sessions.sql: cron.schedule is
--- idempotent by jobname, and the existence guard keeps the migration replayable
--- on a database without pg_cron (0000_init registers it in production).
+-- Hourly purge at :17 — offset from the :07 session sweep so the two never queue
+-- behind each other on a small instance. Same shape as
+-- 20261023120000_table_sessions.sql: unschedule-then-schedule keeps the migration
+-- replayable instead of stacking a second job.
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
-    PERFORM cron.schedule(
-      'guest-push-purge',
-      '17 * * * *',
-      $cron$delete from public.guest_push_subscriptions where expires_at < now()$cron$
-    );
+  IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'guest-push-purge') THEN
+    PERFORM cron.unschedule('guest-push-purge');
   END IF;
+  PERFORM cron.schedule(
+    'guest-push-purge',
+    '17 * * * *',
+    $cron$delete from public.guest_push_subscriptions where expires_at < now()$cron$
+  );
 END $$;

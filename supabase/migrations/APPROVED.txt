@@ -69,3 +69,4 @@
 20261202030000_day_closures.sql 2026-12-02
 20261202030100_day_closures_index.sql 2026-12-02
 20261202040000_modify_order_items.sql 2026-12-02
+20261204120000_guest_push_subscriptions.sql 2026-12-05
