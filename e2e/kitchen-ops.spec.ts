@@ -407,6 +407,9 @@ test('kitchen board: ticket listed in the جديد column with both product line
   await expectInStage(page, COL_NEW, productAName);
   await columnLacks(page, COL_PREPARING, productAName);
   await columnLacks(page, COL_READY, productAName);
+  // The stage FILTER hides the other stages (F8), so come back to the stage the
+  // ticket is in before asserting its own controls.
+  await selectStage(page, COL_NEW);
   await expect(card.getByRole('button', { name: BTN_START, exact: true })).toBeVisible();
 });
 
@@ -452,6 +455,7 @@ test('بدء التحضير: click the real button → orders + BOTH order_items
   // Board followed: the ticket is now in 'قيد التحضير' offering the next action.
   await expectInStage(page, COL_PREPARING, productAName);
   await columnLacks(page, COL_NEW, productAName);
+  await selectStage(page, COL_PREPARING);
   await expect(card.getByRole('button', { name: BTN_READY, exact: true })).toBeVisible();
   await expect(card.getByRole('button', { name: BTN_START, exact: true })).toHaveCount(0);
 });
@@ -475,6 +479,7 @@ test('جاهز للتسليم: every item ready AND the parent order is ready', 
 
   await expectInStage(page, COL_READY, productAName);
   await columnLacks(page, COL_PREPARING, productAName);
+  await selectStage(page, COL_READY);
   await expect(card.getByRole('button', { name: BTN_DELIVER, exact: true })).toBeVisible();
 });
 

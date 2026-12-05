@@ -316,7 +316,9 @@ test('C3 tables page lists the seeded table', async ({ page }) => {
 test('C4 analytics: renders the designed empty-state for a store with no orders yet', async ({ page }) => {
   await asOwner(page);
   await page.goto('/dashboard/analytics');
-  await expect(page.getByText('الإحصائيات').first()).toBeVisible({ timeout: 30_000 });
+  // The sidebar item is a truncated <span> (hidden at some widths); the page
+  // heading is the stable landmark.
+  await expect(page.getByRole('heading', { name: 'الإحصائيات' }).first()).toBeVisible({ timeout: 30_000 });
   // Zero orders at this stage → KPI cards + explicit empty state (charts are
   // conditional by design). Full-chart path is covered by the existing
   // super-admin Phase B spec and by C4b after orders exist.
@@ -412,7 +414,9 @@ test('D5 POS order + cancel via API (owner membership enforced)', async ({ page,
 test('D6 analytics with live data: charts appear once orders exist', async ({ page }) => {
   await asOwner(page);
   await page.goto('/dashboard/analytics');
-  await expect(page.getByText('الإحصائيات').first()).toBeVisible({ timeout: 30_000 });
+  // The sidebar item is a truncated <span> (hidden at some widths); the page
+  // heading is the stable landmark.
+  await expect(page.getByRole('heading', { name: 'الإحصائيات' }).first()).toBeVisible({ timeout: 30_000 });
   // at least one order exists now (D1/D3/D5) → charts replace the empty state
   await expect(page.locator('h2', { hasText: 'الإيراد اليومي' }).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('h2', { hasText: 'الأكثر' }).first()).toBeVisible();

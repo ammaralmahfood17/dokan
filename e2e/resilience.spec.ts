@@ -196,14 +196,15 @@ async function expectErrorBody(api: APIRequestContext, path: string, init: { sta
     headers: JSON_CT,
     ...(init.raw !== undefined ? { data: init.raw } : { data: init.data ?? {} }),
   });
-  expect(res.status(), `${path} status`).toBe(init.status);
-  const body = await res.json();
+  const rawBody = await res.text();
+  expect(res.status(), `${path} status (body: ${rawBody.slice(0, 160)})`).toBe(init.status);
+  const body = JSON.parse(rawBody) as { error?: string; order?: unknown };
   expect(body, `${path} body must be an object`).toBeTruthy();
   expect(typeof body.error, `${path} must carry an \`error\` key`).toBe('string');
-  expect(body.error.length).toBeGreaterThan(0);
+  expect(String(body.error ?? '').length).toBeGreaterThan(0);
   // An error response must not double as a write receipt.
   expect(body.order ?? null, `${path} must not create an order`).toBeNull();
-  expectNoLeak(await res.text(), path);
+  expectNoLeak(rawBody, path);
 }
 
 /**
@@ -527,6 +528,9 @@ test('R5 public order: unknown slugs and cross-project table slugs are 404', asy
     // Token-gated route: without a token the probe answers 403 before the
     // (slug, project) lookup that this test is about.
     tableToken: seed.tableToken,
+    // The route requires a name before the insert; these probes must reach the
+    // (slug, project) lookup they are about, not stop at a body validation.
+    guestLabel: 'فحص آلي',
     items: [{ productId: seed.productId, quantity: 1 }],
   });
   try {
@@ -546,7 +550,7 @@ test('R5 public order: unknown slugs and cross-project table slugs are 404', asy
     // the 404s above are the tenant check and not a broken fixture.
     const ok = await request.post('/api/public/order', {
       headers: JSON_CT,
-      data: { projectSlug: seed.slug, tableSlug: seed.tableSlug, tableToken: seed.tableToken, items: [{ productId: seed.productId, quantity: 1 }] },
+      data: { projectSlug: seed.slug, tableSlug: seed.tableSlug, tableToken: seed.tableToken, guestLabel: 'فحص آلي', items: [{ productId: seed.productId, quantity: 1 }] },
     });
     expect(ok.status(), 'control: store A can order its own product at its own table').toBe(200);
   } finally {

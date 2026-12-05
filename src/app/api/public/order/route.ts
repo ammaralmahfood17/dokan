@@ -195,6 +195,25 @@ export async function POST(request: NextRequest) {
     let tableId: string | null = resolvedTable?.id ?? null;
     let tableNumber: number | null = resolvedTable?.number ?? null;
 
+    // The token identifies a table on its own, so the SLUG in the path was
+    // decoration: `/menu/table-9?k=<table 1's token>` silently ordered to table 1
+    // while the customer read «طاولة 9» (and a foreign store's slug + a valid
+    // token created an order, which is what R5 caught). A printed QR always
+    // carries a matching pair, so a mismatch is a hand-edited URL: 404.
+    if (resolvedTable) {
+      const { data: slugRow } = await supabase
+        .from('tables')
+        .select('slug')
+        .eq('id', resolvedTable.id)
+        .maybeSingle();
+      if (!slugRow || slugRow.slug !== tableSlug) {
+        return NextResponse.json(
+          { error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' },
+          { status: 404 }
+        );
+      }
+    }
+
     // Rollout window (REQUIRE_TABLE_TOKEN off → tableToken === ''): a tokenless order is
     // still accepted, so identity falls back to the slug. That lookup involves no secret at
     // all. When a token IS present the RPC above is the only path — a wrong or foreign token
