@@ -27,9 +27,16 @@ SELECT ok(
   'saving a product persists the switch, and a caller that omits it cannot reset it'
 );
 
+-- The daily close is a button; the 8-hour sweep that frees an abandoned TABLE is
+-- still scheduled (they were briefly removed together, 20261205192000).
 SELECT ok(
-  NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'auto-close-table-sessions'),
-  'no job closes table sessions automatically'
+  EXISTS (
+    SELECT 1 FROM cron.job
+     WHERE jobname = 'auto-close-table-sessions'
+       AND schedule = '7 * * * *'
+       AND command LIKE '%auto_close_stale_sessions%'
+  ),
+  'an abandoned table is still freed hourly, and nothing else closes the day'
 );
 
 SELECT ok(
