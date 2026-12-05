@@ -49,6 +49,10 @@ comment on table public.refunds is
 
 create unique index if not exists refunds_one_per_order on public.refunds (order_id);
 create index if not exists refunds_project_created on public.refunds (project_id, created_at desc);
+-- phase7 asserts EVERY foreign key in public has a covering index whose first
+-- column is the key; actor_user_id -> auth.users had none, so the fresh-database
+-- job went red on an otherwise correct migration.
+create index if not exists refunds_actor_idx on public.refunds (actor_user_id);
 
 alter table public.refunds enable row level security;
 
