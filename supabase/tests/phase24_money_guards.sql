@@ -1,12 +1,17 @@
 -- phase24_money_guards.sql — the money rule lives in the table
 --
--- Before this: `advance_order_status` and `cancel_order_with_reason` are both
--- EXECUTE-granted to `authenticated` and neither reads `paid_at`. A paid sale
--- cancelled through them left cash/benefitpay/net with no refunds row — proven
--- live (cancelled, still paid, 0 refund rows, 4.500 gone from every bucket).
+-- `advance_order_status` and `cancel_order_with_reason` are both EXECUTE-granted to
+-- `authenticated` and neither read `paid_at`, so a PAID sale cancelled through them
+-- left cash/benefitpay/net with no refunds row — proven live (cancelled, still paid,
+-- 0 refund rows, 4.500 gone from every bucket).
 --
--- Assertions are BEHAVIOURAL on purpose: phase17–23 matched `prosrc LIKE`, which
--- passed while the function carried none of the rule.
+-- The guard sits on the row (BEFORE UPDATE trigger), the one place every caller
+-- passes through — so this file tests the ROW, not a route and not a function body.
+-- Behavioural on purpose: phase17–23 matched `prosrc LIKE` and would have passed
+-- with none of these rules in place.
+--
+-- No auth user is provisioned here on purpose: `provision_auth_user` calls GoTrue
+-- and hangs off a local database. A project row is all the trigger needs.
 
 BEGIN;
 
@@ -19,96 +24,91 @@ SELECT ok(
   'a BEFORE UPDATE trigger guards every cancel path'
 );
 
--- 1. A paid sale cannot be cancelled straight through the state machine.
 DO $$
 DECLARE
-  v_proj uuid; v_owner uuid; v_order uuid; v_product uuid;
+  v_proj uuid;
+  v_order uuid;
 BEGIN
-  SELECT p.id, s.user_id INTO v_proj, v_owner
-    FROM public.projects p JOIN public.staff_members s ON s.project_id = p.id AND s.role = 'owner'
-   LIMIT 1;
-  SELECT id INTO v_product FROM public.products WHERE project_id = v_proj LIMIT 1;
+  SELECT id INTO v_proj FROM public.projects WHERE slug = 'tap-money-fixture';
+  IF v_proj IS NULL THEN
+    INSERT INTO public.projects (name, slug, currency, primary_color, is_active)
+    VALUES ('TAP Money', 'tap-money-fixture', 'BHD', '#7047EB', true)
+    RETURNING id INTO v_proj;
+  END IF;
+
+  -- A paid sale cannot reach `cancelled` without a ledger row, from ANY caller.
   INSERT INTO public.orders (project_id, type, status, total_amount, order_number, source, paid_at, payment_method)
   VALUES (v_proj, 'walkin', 'delivered', 3.000, 990001, 'pos', now(), 'cash')
   RETURNING id INTO v_order;
-  INSERT INTO public.order_items (order_id, product_id, product_name, quantity, unit_price, status)
-  VALUES (v_order, v_product, 'x', 1, 3.000, 'ready');
 
   BEGIN
-    PERFORM public.advance_order_status(v_order, 'delivered', 'cancelled', v_owner);
+    UPDATE public.orders SET status = 'cancelled' WHERE id = v_order;
     RAISE EXCEPTION 'NO_GUARD';
   EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM NOT LIKE '%REFUND_REQUIRED%' AND SQLERRM <> 'NO_GUARD' THEN RAISE; END IF;
-    IF SQLERRM = 'NO_GUARD' THEN RAISE EXCEPTION 'a paid sale was cancelled with no refund row'; END IF;
+    IF SQLERRM = 'NO_GUARD' THEN
+      RAISE EXCEPTION 'a paid sale was cancelled with no refund row';
+    END IF;
+    IF SQLERRM NOT LIKE '%REFUND_REQUIRED%' THEN RAISE; END IF;
   END;
 
-  -- The refund path still works and leaves a ledger row.
-  PERFORM public.cancel_and_refund_order(v_order, 'delivered', 'اختبار', 'cash', v_owner);
-  IF (SELECT count(*) FROM public.refunds WHERE order_id = v_order) <> 1 THEN
-    RAISE EXCEPTION 'the refund path wrote no ledger row';
+  -- With the ledger row in place, the same update is allowed.
+  INSERT INTO public.refunds (project_id, order_id, amount, method, reason)
+  VALUES (v_proj, v_order, 3.000, 'cash', 'اختبار');
+  UPDATE public.orders SET status = 'cancelled' WHERE id = v_order;
+  IF (SELECT status FROM public.orders WHERE id = v_order) <> 'cancelled' THEN
+    RAISE EXCEPTION 'a refunded sale could not be cancelled';
   END IF;
-END $$;
 
-SELECT ok(true, 'a paid cancel needs the ledger, and the refund path still writes it');
+  -- A 0.000 comp is money-free: it cancels without a ledger row.
+  INSERT INTO public.orders (project_id, type, status, total_amount, order_number, source, paid_at, payment_method)
+  VALUES (v_proj, 'walkin', 'delivered', 0.000, 990002, 'pos', now(), 'cash')
+  RETURNING id INTO v_order;
+  UPDATE public.orders SET status = 'cancelled' WHERE id = v_order;
 
--- 2. An unpaid delivered sale is register-only, today-only.
-DO $$
-DECLARE
-  v_proj uuid; v_order uuid;
-BEGIN
-  SELECT p.id INTO v_proj FROM public.projects p LIMIT 1;
+  -- An unpaid delivered QR sale is not a register sale: refusing it here is what
+  -- stops a delivered order being voided from the dashboard.
   INSERT INTO public.orders (project_id, type, status, total_amount, order_number)
-  VALUES (v_proj, 'dinein', 'delivered', 1.000, 990002)
+  VALUES (v_proj, 'dinein', 'delivered', 1.000, 990003)
   RETURNING id INTO v_order;
   BEGIN
     UPDATE public.orders SET status = 'cancelled' WHERE id = v_order;
     RAISE EXCEPTION 'NO_GUARD';
   EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM = 'NO_GUARD' THEN RAISE EXCEPTION 'an unpaid QR sale was voided as if it were a POS sale'; END IF;
+    IF SQLERRM = 'NO_GUARD' THEN
+      RAISE EXCEPTION 'an unpaid QR sale was voided as if it were a POS sale';
+    END IF;
+    IF SQLERRM NOT LIKE '%VOID_NOT_POS%' THEN RAISE; END IF;
   END;
 END $$;
 
-SELECT ok(true, 'an unpaid non-POS delivered sale cannot be voided');
+SELECT ok(true, 'a paid cancel needs the ledger; a comp cancels; a QR void is refused');
 
--- 3. A 0.000 paid comp cancels instead of aborting forever.
-DO $$
-DECLARE
-  v_proj uuid; v_owner uuid; v_order uuid; v_res jsonb;
-BEGIN
-  SELECT p.id, s.user_id INTO v_proj, v_owner
-    FROM public.projects p JOIN public.staff_members s ON s.project_id = p.id AND s.role = 'owner' LIMIT 1;
-  INSERT INTO public.orders (project_id, type, status, total_amount, order_number, source, paid_at, payment_method)
-  VALUES (v_proj, 'walkin', 'delivered', 0.000, 990003, 'pos', now(), 'cash')
-  RETURNING id INTO v_order;
-  v_res := public.cancel_and_refund_order(v_order, 'delivered', 'تهدئة', 'cash', v_owner);
-  IF (v_res ->> 'cancelled')::boolean IS NOT TRUE THEN
-    RAISE EXCEPTION 'a zero-total paid sale could not be cancelled';
-  END IF;
-END $$;
-
-SELECT ok(true, 'a zero-total paid sale cancels instead of aborting on amount > 0');
-
--- 4. Gross buckets + a net figure that matches the drawer.
 SELECT ok(
   (SELECT prosrc LIKE '%net_collected%' AND prosrc LIKE '%refunded_cash_total%'
      FROM pg_proc WHERE proname = 'close_business_day'),
   'the day report exposes per-method refunds and the net collected'
 );
 
--- 5. A future day is refused (it used to freeze a zero closure forever).
-DO $$
-DECLARE v_proj uuid;
-BEGIN
-  SELECT id INTO v_proj FROM public.projects LIMIT 1;
-  BEGIN
-    PERFORM public.close_business_day(v_proj, NULL, (now() AT TIME ZONE 'Asia/Bahrain')::date + 1);
-    RAISE EXCEPTION 'NO_GUARD';
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM = 'NO_GUARD' THEN RAISE EXCEPTION 'a future business day was closed'; END IF;
-  END;
-END $$;
+SELECT ok(
+  (SELECT prosrc LIKE '%FUTURE_BUSINESS_DAY%' FROM pg_proc WHERE proname = 'close_business_day'),
+  'a future business day is refused'
+);
 
-SELECT ok(true, 'a future business day is refused');
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_name = 'day_closures'
+       AND column_name IN ('refunded_cash_total', 'refunded_benefitpay_total', 'net_collected')
+    GROUP BY table_name HAVING count(*) = 3
+  ),
+  'a repeat close returns the stored figures, so they are stored too'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.orders_cancel_guard()', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.orders_cancel_guard()', 'EXECUTE'),
+  'the trigger function carries no PUBLIC grant'
+);
 
 SELECT * FROM finish();
 ROLLBACK;

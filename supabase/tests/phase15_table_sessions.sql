@@ -183,8 +183,13 @@ BEGIN
   IF s3 IS NULL OR s3 = s1 THEN RAISE EXCEPTION 'a closed session was reused'; END IF;
 
   IF public.auto_close_stale_sessions() <> 0 THEN RAISE EXCEPTION 'auto-close touched a fresh session'; END IF;
+  -- The sweep is judged by LAST ACTIVITY, not by when the table opened: an old
+  -- session whose guest ordered a moment ago is still trading (the old rule
+  -- closed a 16:00 table at 00:07 while people were sitting at it).
   UPDATE public.table_sessions SET opened_at = now() - interval '9 hours' WHERE id = s3;
-  IF public.auto_close_stale_sessions() <> 1 THEN RAISE EXCEPTION 'auto-close did not close the stale session'; END IF;
+  IF public.auto_close_stale_sessions() <> 0 THEN RAISE EXCEPTION 'auto-close closed a table that is still trading'; END IF;
+  UPDATE public.orders SET created_at = now() - interval '9 hours' WHERE session_id = s3;
+  IF public.auto_close_stale_sessions() <> 1 THEN RAISE EXCEPTION 'auto-close did not close the abandoned session'; END IF;
   IF NOT (SELECT closed_automatically AND closed_by IS NULL FROM public.table_sessions WHERE id = s3) THEN
     RAISE EXCEPTION 'the automatic flag was not recorded';
   END IF;
