@@ -84,3 +84,4 @@
 20261205210000_refund_bucket_and_net_restore.sql 2026-12-05
 20261205220000_refunds_ledger.sql 2026-12-05
 20261205230000_money_guards.sql 2026-12-05
+20261205240000_auto_close_by_activity.sql 2026-12-05
