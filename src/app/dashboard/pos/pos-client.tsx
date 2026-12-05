@@ -20,7 +20,7 @@ import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
 import { Check, ChefHat, Search, ShoppingBag, WifiOff, X } from 'lucide-react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { formatMoney, money, currencyDecimals } from '@/lib/utils';
+import { formatMoney, money, currencyDecimals, newClientRequestId } from '@/lib/utils';
 import type { OrderType, Product, ProductOptionGroup, ProductWithOptions, TableBoardRow } from '@/lib/types';
 import {
   availableChoices,
@@ -431,10 +431,12 @@ export function PosClient({
     // One id per sale ATTEMPT: a retry reuses it (idempotent), a new sale gets
     // a new one. Generated before the request so a lost response is still
     // recoverable from the queue.
-    const clientRequestId =
-      typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    //
+    // The fallback must stay a REAL v4 uuid: /api/pos/order validates the key
+    // with a strict uuid regex, so the old `Date.now()-random` shape made every
+    // sale 400 on browsers without crypto.randomUUID (Safari < 15.4, non-secure
+    // contexts).
+    const clientRequestId = newClientRequestId();
     const payload: PosQueuePayload = {
       projectId,
       type,

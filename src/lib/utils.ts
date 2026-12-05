@@ -196,7 +196,47 @@ export const RESERVED_SLUGS = new Set([
   'public',
   'assets',
   'icons',
+  // Top-level app/ segments (2026-12-05). A store named e.g. «super-admin»
+  // slugified into a real route, so the storefront 404'd and every printed QR
+  // link dead-ended. src/lib/reserved-slugs.test.ts now derives this list from
+  // the filesystem, so the next page cannot be forgotten.
+  'super-admin',
+  'privacy',
+  'terms',
+  'store-unavailable',
+  'subscription-expired',
+  'reset-password',
+  'update-password',
 ]);
 export function isReservedSlug(slug: string): boolean {
   return RESERVED_SLUGS.has(slug.toLowerCase());
+}
+
+/**
+ * A v4 uuid that works everywhere.
+ *
+ * The POS idempotency key is validated with a STRICT uuid regex by
+ * /api/pos/order, so the old `Date.now()-random` fallback made every sale 400 on
+ * browsers without `crypto.randomUUID` (Safari < 15.4, non-secure contexts).
+ * `getRandomValues` is the fallback fallback; `Math.random` only when neither
+ * exists, which keeps the shape valid even then.
+ */
+export function newClientRequestId(): string {
+  // A local alias keeps TS from narrowing `crypto` to `never` after the
+  // `'randomUUID' in crypto` guard (it assumes the full Crypto interface).
+  const c = typeof crypto !== 'undefined' ? (crypto as Crypto | undefined) : undefined;
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+
+  const bytes = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === 'function') {
+    c.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  // Version 4 + RFC 4122 variant.
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

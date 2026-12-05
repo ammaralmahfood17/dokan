@@ -172,20 +172,30 @@ export async function handleServiceRequest(
     }
     const tableToken = tokenDecision.token;
 
-    // Per-PROJECT hourly budget — table rotation cannot dodge it. Runs in parallel with the table
-    // resolution below: they are independent, and each is a DB round trip (~150ms by this repo's
-    // own measurement), so serialising them added that much to every «طلب موظف» tap.
-    const [projectBudget, tableResolution] = await Promise.all([
+    // Two budgets, and the difference matters. The per-table one stops ONE diner
+    // from spending the whole store's allowance (a resolved request can be sent
+    // again immediately, so a single table could burn 30 in four minutes); the
+    // project one still bounds token rotation across tables.
+    const [projectBudget, tableBudget, tableResolution] = await Promise.all([
       rateLimit(`project:${project.id}`, {
-        limit: 30,
+        limit: 200,
         windowMs: 60 * 60 * 1000,
         keyPrefix: 'public-service-project',
+      }),
+      rateLimit(`${project.id}:${tableSlug}`, {
+        limit: 20,
+        windowMs: 60 * 60 * 1000,
+        keyPrefix: 'public-service-table',
       }),
       resolveTable(supabase, projectSlug, project.id, tableSlug, tableToken),
     ]);
 
     if (!projectBudget.allowed) {
       const res = createRateLimitResponse(projectBudget.resetIn);
+      return NextResponse.json({ error: res.error }, { status: res.status });
+    }
+    if (!tableBudget.allowed) {
+      const res = createRateLimitResponse(tableBudget.resetIn);
       return NextResponse.json({ error: res.error }, { status: res.status });
     }
 

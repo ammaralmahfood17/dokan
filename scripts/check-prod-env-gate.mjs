@@ -31,7 +31,9 @@ if (prod.status !== 0 && missingNamed.length === REQUIRED_ON_PROD.length && name
 const envPaused = { ...process.env, VERCEL_ENV: 'production', SIGNUP_ENABLED: 'false' };
 for (const k of REQUIRED_ON_PROD) delete envPaused[k];
 envPaused.SIGNUP_ENABLED = 'false';
-for (const k of ['HEALTH_TOKEN', 'REQUIRE_TABLE_TOKEN', 'ORDERS_TOKEN_TELEMETRY']) envPaused[k] = 'set-for-this-check';
+// boolean flags must be the exact strings the app compares against
+envPaused.REQUIRE_TABLE_TOKEN = 'true';
+envPaused.ORDERS_TOKEN_TELEMETRY = 'false';
 envPaused.HEALTH_TOKEN = 'a'.repeat(64);
 const paused = spawnSync('node', ['scripts/validate-env.mjs'], { env: envPaused, encoding: 'utf8' });
 const complainedAboutTurnstile = /TURNSTILE_SECRET|TURNSTILE_SITE_KEY/.test(paused.stdout + paused.stderr);
@@ -55,6 +57,8 @@ if (implicit.status !== 0 && (implicit.stdout + implicit.stderr).includes('SIGNU
 // 2. the same five present -> must exit 0
 const env2 = { ...process.env, VERCEL_ENV: 'production' };
 for (const k of REQUIRED_ON_PROD) env2[k] = 'set-for-this-check';
+env2.REQUIRE_TABLE_TOKEN = 'true';
+env2.ORDERS_TOKEN_TELEMETRY = 'true';
 env2.SIGNUP_ENABLED = 'true';
 env2.HEALTH_TOKEN = 'a'.repeat(64);
 const prodOk = spawnSync('node', ['scripts/validate-env.mjs'], { env: env2, encoding: 'utf8' });

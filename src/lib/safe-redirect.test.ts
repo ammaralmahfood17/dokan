@@ -25,6 +25,20 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/\\/evil.example')).toBeNull();
   });
 
+  it('rejects control characters that the URL parser strips into a new host', () => {
+    // searchParams.get() has already decoded %09 by the time this runs: the value
+    // below is literally "/<tab>/evil.example", which `new URL` resolves to
+    // https://evil.example/ once the tab is stripped. Verified against node's URL.
+    expect(safeNextPath('/\t/evil.example')).toBeNull();
+    expect(safeNextPath('/\n/evil.example')).toBeNull();
+    expect(safeNextPath('/\r/evil.example')).toBeNull();
+    expect(safeNextPath('/\u0000/evil.example')).toBeNull();
+  });
+
+  it('proves safety by resolution: an odd-looking path that stays on the origin passes', () => {
+    expect(safeNextPath('/dashboard/%2F%2Fevil.example')).toBe('/dashboard/%2F%2Fevil.example');
+  });
+
   it('rejects empty and whitespace', () => {
     expect(safeNextPath(null)).toBeNull();
     expect(safeNextPath(undefined)).toBeNull();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { RotateCcw, ShoppingBag, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Product, OrderType } from '@/lib/types';
@@ -68,6 +68,10 @@ export function CartPanel({
   submitting: boolean;
   className?: string;
 }) {
+  // CartPanel is mounted TWICE at once (the desktop column and the mobile sheet),
+  // so a literal id made `label htmlFor` point at the hidden copy on every screen
+  // below 1280px. useId gives each instance its own pair.
+  const notesFieldId = useId();
   const thumbnails = useMemo(
     () => new Map(products.map((p) => [p.id, p.image_url])),
     [products]
@@ -174,11 +178,11 @@ export function CartPanel({
 
       <footer className="shrink-0 space-y-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
         <div>
-          <label htmlFor="pos-notes" className="mb-1 block text-caption font-semibold text-[var(--color-text-secondary)]">
+          <label htmlFor={notesFieldId} className="mb-1 block text-caption font-semibold text-[var(--color-text-secondary)]">
             ملاحظات
           </label>
           <input
-            id="pos-notes"
+            id={notesFieldId}
             className="input"
             value={notes}
             onChange={(e) => {

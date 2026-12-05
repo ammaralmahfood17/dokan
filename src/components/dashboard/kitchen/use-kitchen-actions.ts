@@ -23,7 +23,10 @@ export function useKitchenActions({
   // A double tap during the RPC round-trip sends the same p_expected_status
   // twice; the second call is rejected as STALE_STATUS and fires a false
   // «تم تحديث حالة هذا الطلب من جهاز آخر». Gate per action while in flight.
-  const busyRef = useRef(false);
+  // One entry per ORDER in flight. It used to be a single boolean, so during a
+  // rush a tap on ticket #9 was silently discarded while ticket #12's RPC ran —
+  // the board and the DB stayed on the old stage and nothing said why.
+  const busyRef = useRef<Set<string>>(new Set());
 
   // Advance a WHOLE order: every line → toItem, order → toOrder status.
   // Uses the transactional advance_order_status RPC — status-checked
@@ -36,8 +39,8 @@ export function useKitchenActions({
       // moved on (cancelled/advanced elsewhere), the RPC rejects it.
       const current = orders.find((o) => o.id === orderId)?.status;
       if (!current) return; // not on the board anymore
-      if (busyRef.current) return;
-      busyRef.current = true;
+      if (busyRef.current.has(orderId)) return;
+      busyRef.current.add(orderId);
       try {
         const { data, error } = await supabase.rpc('advance_order_status', {
           p_order_id: orderId,
@@ -82,7 +85,7 @@ export function useKitchenActions({
           )
         );
       } finally {
-        busyRef.current = false;
+        busyRef.current.delete(orderId);
       }
     },
     // setOrders: React guarantees the useState setter's identity is stable —
@@ -97,8 +100,8 @@ export function useKitchenActions({
       const supabase = createClient();
       const current = orders.find((o) => o.id === orderId)?.status;
       if (!current) return;
-      if (busyRef.current) return;
-      busyRef.current = true;
+      if (busyRef.current.has(orderId)) return;
+      busyRef.current.add(orderId);
       try {
         const { error } = await supabase.rpc('advance_order_status', {
           p_order_id: orderId,
@@ -118,7 +121,7 @@ export function useKitchenActions({
         }
         setOrders((prev) => prev.filter((o) => o.id !== orderId));
       } finally {
-        busyRef.current = false;
+        busyRef.current.delete(orderId);
       }
     },
     [orders, setOrders, fullRefresh]

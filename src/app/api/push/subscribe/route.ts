@@ -48,10 +48,15 @@ export async function POST(request: NextRequest) {
     }
     const malformed =
       typeof sub.keys?.p256dh !== 'string' ||
+      sub.keys.p256dh.length === 0 ||
       sub.keys.p256dh.length > 200 ||
       typeof sub.keys?.auth !== 'string' ||
+      sub.keys.auth.length === 0 ||
       sub.keys.auth.length > 100;
     if (malformed) {
+      // An EMPTY key row used to be stored and then rejected by every send, so
+      // the device looked subscribed while receiving nothing (and, alone in the
+      // project, fired an «ALL deliveries failed» error on every order).
       return NextResponse.json({ error: 'بيانات الاشتراك غير صالحة' }, { status: 400 });
     }
 

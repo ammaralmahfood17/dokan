@@ -74,10 +74,14 @@ export async function POST(request: NextRequest) {
       template?: string;
     };
 
-    const name = body.name?.trim() ?? '';
-    let slug = (body.slug?.trim() || generateSlug(name)).toLowerCase();
-    const currency = body.currency?.trim() || 'BHD';
-    const primaryColor = body.primaryColor?.trim() || DEFAULT_PRIMARY_COLOR;
+    // Type-guard BEFORE trimming: optional chaining only skips null/undefined, so
+    // `{ "name": 123 }` evaluated (123).trim and surfaced as a 500 + Sentry noise
+    // for input that is unambiguously a 400.
+    const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+    const name = str(body.name);
+    let slug = (str(body.slug) || generateSlug(name)).toLowerCase();
+    const currency = str(body.currency) || 'BHD';
+    const primaryColor = str(body.primaryColor) || DEFAULT_PRIMARY_COLOR;
 
     // Input hardening
     if (name.length < 2 || name.length > 80) {

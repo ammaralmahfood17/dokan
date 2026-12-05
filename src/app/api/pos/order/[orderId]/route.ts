@@ -51,9 +51,14 @@ export async function PATCH(
           typeof i.orderItemId === 'string' &&
           isUuid(i.orderItemId) &&
           typeof i.quantity === 'number' &&
-          Number.isFinite(i.quantity)
+          Number.isInteger(i.quantity) &&
+          i.quantity >= 0 &&
+          i.quantity <= 99
       )
     ) {
+      // The RPC casts the value with `(…->>'quantity')::int`, so 2.5 and 1e20
+      // failed inside the database and surfaced as a 500 «فشل تعديل الطلب».
+      // Quantity 0 means «delete this line», which the RPC already handles.
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
 

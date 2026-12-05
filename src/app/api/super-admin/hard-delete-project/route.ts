@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
-import { withSuperAdmin, readJsonBody } from '@/lib/api/handler';
+import { withSuperAdmin, readJsonBody, isUuid } from '@/lib/api/handler';
 
 /**
  * POST /api/super-admin/hard-delete-project
@@ -16,7 +16,7 @@ export const POST = withSuperAdmin('hard-delete-project', async (request, { user
   const body = parsed.body as { projectId?: string; confirmName?: string; reason?: string };
 
   const reason = (body.reason ?? '').trim();
-  if (!body.projectId) return NextResponse.json({ error: 'projectId مطلوب' }, { status: 400 });
+  if (!isUuid(body.projectId)) return NextResponse.json({ error: 'projectId مطلوب' }, { status: 400 });
   if (reason.length < 10) {
     return NextResponse.json({ error: 'سبب الحذف يجب أن يكون 10 أحرف على الأقل' }, { status: 400 });
   }

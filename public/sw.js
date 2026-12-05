@@ -1,7 +1,7 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v11';
+const CACHE_VERSION = 'v12';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
@@ -272,7 +272,14 @@ function cacheFirst(request, cacheName) {
       if (cacheName === CACHE_IMAGES) {
         return new Response('', { status: 200, headers: { 'Content-Type': 'image/png' } });
       }
-      return caches.match('/offline.html').then((cached) => cached || OFFLINE_FALLBACK());
+      // A JS/CSS chunk must never be answered with the offline HTML page: the
+      // browser rejects a text/html module (MIME error) and the route dies
+      // instead of degrading. Navigation requests get the branded page; assets
+      // get a plain 503 so the failure stays a network error.
+      if (request.mode === 'navigate') {
+        return caches.match('/offline.html').then((cached) => cached || OFFLINE_FALLBACK());
+      }
+      return OFFLINE_FALLBACK();
     });
   });
 }

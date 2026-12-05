@@ -76,6 +76,18 @@ if (isProductionDeploy) {
       errors.push('HEALTH_TOKEN is shorter than 32 chars — use `openssl rand -hex 32`');
     }
   }
+
+  // Boolean-shaped flags are read with an exact comparison in the app
+  // (`=== 'true'`, see src/lib/public-write-guard.ts), so any other spelling
+  // silently flips a SECURITY GATE OFF while this validator only checks that
+  // the variable exists. `REQUIRE_TABLE_TOKEN=1` is the dangerous one: the build
+  // passes and anonymous callers may order without proving a table.
+  for (const name of ['REQUIRE_TABLE_TOKEN', 'ORDERS_TOKEN_TELEMETRY', 'SIGNUP_ENABLED']) {
+    const raw = process.env[name]?.trim();
+    if (raw && raw !== 'true' && raw !== 'false') {
+      errors.push(`${name} must be exactly 'true' or 'false' (got ${JSON.stringify(raw)})`);
+    }
+  }
 }
 
 const pairedGroups = [

@@ -14,9 +14,10 @@ type RateLimitRecord = {
 
 const store = new Map<string, RateLimitRecord>();
 
-// 1.9: one-shot prod alert for in-memory fallback (per serverless instance —
-// deliberate: one warning per cold start is the useful signal, not per hit).
-let fellBackToInMemoryAlerted = false;
+// 1.9: prod alert for the in-memory fallback. A timestamp, not a boolean: the
+// alert is deduped to one a minute so an outage reads as a rate, not a single
+// message, and a blip that recovers is followed by a fresh one if it recurs.
+let fellBackToInMemoryAlerted = 0;
 
 interface RateLimitOptions {
   limit: number;      // max requests
@@ -80,20 +81,25 @@ export async function rateLimit(
   const supabaseResult = await supabaseRateLimit(key, options);
   if (supabaseResult) return supabaseResult;
 
-  // 2. Fallback: in-memory Map (local dev only)
-  if (
-    process.env.VERCEL_ENV === 'production' &&
-    !fellBackToInMemoryAlerted
-  ) {
-    // A silently weakened (per-instance) rate limiter in prod is itself a
-    // security regression — alert once per instance instead of swallowing.
-    fellBackToInMemoryAlerted = true;
+  // 2. Fallback: in-memory Map. In production this instance is one of many, so
+  // the effective budget is `limit x instances`. Instead of accepting that
+  // silently, the fallback tightens the limit 10x and reports EVERY failure
+  // (deduped to one message a minute) — a weakened limiter should be loud, and
+  // the one-shot-per-cold-start alert could not distinguish a blip from an outage.
+  const inProduction = process.env.VERCEL_ENV === 'production';
+  if (inProduction && Date.now() - fellBackToInMemoryAlerted > 60_000) {
+    fellBackToInMemoryAlerted = Date.now();
     import('@sentry/nextjs')
       .then((Sentry) =>
-        Sentry.captureMessage('Rate limiter fell back to in-memory', 'warning')
+        Sentry.captureMessage(
+          `Rate limiter fell back to in-memory for ${key.split(':')[0]} — DB limiter unavailable`,
+          'warning'
+        )
       )
       .catch(() => {});
   }
+
+  const limit = inProduction ? Math.max(1, Math.ceil(options.limit / 10)) : options.limit;
   const now = Date.now();
   const record = store.get(key);
 
@@ -105,15 +111,15 @@ export async function rateLimit(
       }
     }
     store.set(key, { count: 1, resetAt: now + options.windowMs });
-    return { allowed: true, remaining: options.limit - 1, resetIn: options.windowMs };
+    return { allowed: true, remaining: limit - 1, resetIn: options.windowMs };
   }
 
-  if (record.count >= options.limit) {
+  if (record.count >= limit) {
     return { allowed: false, remaining: 0, resetIn: record.resetAt - now };
   }
 
   record.count += 1;
-  return { allowed: true, remaining: options.limit - record.count, resetIn: record.resetAt - now };
+  return { allowed: true, remaining: limit - record.count, resetIn: record.resetAt - now };
 }
 
 export function createRateLimitResponse(resetIn: number): { error: string; status: number } {

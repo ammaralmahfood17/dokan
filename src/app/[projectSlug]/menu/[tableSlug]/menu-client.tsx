@@ -176,23 +176,33 @@ export function MenuClient({
   const [menuQuery, setMenuQuery] = useState('');
   // تبديل لغة العرض: عربي / English (يستخدم name_en عندما متاح)
   // FIX-I-003: حفظ تفضيل اللغة في localStorage (لا يضيع عند refresh)
-  const [lang, setLang] = useState<'ar' | 'en'>(() => {
-    // UX-report C5: the WRITE below is try/caught but this READ was not —
-    // Safari private mode / blocked storage throws on getItem and crashed
-    // the whole public menu. Guard the read the same way.
-    try {
-      if (typeof window === 'undefined') return 'ar';
-      return localStorage.getItem('dokan-lang') === 'en' ? 'en' : 'ar';
-    } catch {
-      return 'ar';
-    }
-  });
+  //
+  // The FIRST render must match the server's Arabic HTML: reading the stored
+  // preference inside this initializer made a returning English customer hydrate
+  // English product names into Arabic markup (React #418 throws the server HTML
+  // away). Start at 'ar' and apply the preference one frame later, the same
+  // deferred pattern the guest id uses below.
+  const [lang, setLang] = useState<'ar' | 'en'>('ar');
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      let stored: 'ar' | 'en' = 'ar';
+      try {
+        stored = localStorage.getItem('dokan-lang') === 'en' ? 'en' : 'ar';
+      } catch {
+        // Safari private mode / blocked storage throws on getItem.
+      }
+      setLang(stored);
+      document.documentElement.lang = stored;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
   useEffect(() => {
     try {
       localStorage.setItem('dokan-lang', lang);
     } catch {
       // privacy mode — تجاهل بصمت
     }
+    document.documentElement.lang = lang;
   }, [lang]);
 
   // D3: the table token travels in the URL the QR encodes (`?k=…`) and is read HERE, on the client,

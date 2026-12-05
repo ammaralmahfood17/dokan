@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, Banknote, Smartphone, X } from 'lucide-react';
 import { Money } from '@/components/ui/money';
-import { money } from '@/lib/utils';
+import { currencyDecimals, money } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod } from './types';
 
 const METHOD_ICONS: Record<PaymentMethod, typeof Banknote> = {
@@ -38,8 +38,11 @@ export function PosPaymentSheet({
   const [cashTender, setCashTender] = useState<string>('');
   const [showCash, setShowCash] = useState(false);
 
+  // BHD is 3-decimal, SAR/AED/QAR are 2 — the sheet used to hardcode 3 and show
+  // a phantom third decimal (and an over-precise quick tender) in 2-decimal stores.
+  const decimals = currencyDecimals(currency);
   const tendered = Number.parseFloat(cashTender);
-  const change = Number.isFinite(tendered) ? money(tendered - total, 3) : null;
+  const change = Number.isFinite(tendered) ? money(tendered - total, decimals) : null;
   const canConfirmCash = change !== null && change >= 0;
 
   function pickCash() {
@@ -106,7 +109,7 @@ export function PosPaymentSheet({
                 value={cashTender}
                 onChange={(e) => setCashTender(e.target.value.replace(/[^0-9.]/g, ''))}
                 className="input w-full text-h2 font-bold tabular-nums"
-                placeholder="0.000"
+                placeholder={`0.${'0'.repeat(decimals)}`}
               />
             </div>
 
@@ -115,16 +118,16 @@ export function PosPaymentSheet({
                 <button
                   key={d}
                   type="button"
-                  onClick={() => setCashTender(d.toFixed(3))}
+                  onClick={() => setCashTender(d.toFixed(decimals))}
                   className="min-h-10 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-semibold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
                   dir="ltr"
                 >
-                  {d % 1 === 0 ? d : d.toFixed(3)}
+                  {d % 1 === 0 ? d : d.toFixed(decimals)}
                 </button>
               ))}
               <button
                 type="button"
-                onClick={() => setCashTender(total.toFixed(3))}
+                onClick={() => setCashTender(total.toFixed(decimals))}
                 className="min-h-10 rounded-full border border-[var(--color-primary)] px-3 text-label font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
               >
                 مطابق تمامًا
@@ -137,7 +140,7 @@ export function PosPaymentSheet({
                 className={`text-body font-bold tabular-nums ${change !== null && change < 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-success)]'}`}
                 dir="ltr"
               >
-                {change === null ? '—' : `${change >= 0 ? '' : '−'}${Math.abs(change).toFixed(3)}`}
+                {change === null ? '—' : `${change >= 0 ? '' : '−'}${Math.abs(change).toFixed(decimals)}`}
               </span>
             </div>
 

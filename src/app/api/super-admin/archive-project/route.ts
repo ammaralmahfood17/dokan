@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import * as Sentry from '@sentry/nextjs';
 // F4: purge the project's cached public menu after activation changes.
-import { withSuperAdmin, readJsonBody } from '@/lib/api/handler';
+import { withSuperAdmin, readJsonBody, isUuid } from '@/lib/api/handler';
 import { logSuperAdminAction } from '@/lib/super-admin';
 
 /**
@@ -22,7 +22,7 @@ export const POST = withSuperAdmin('archive-project', async (request, { userId, 
   const body = parsed.body as { projectId?: string; reason?: string };
 
   const reason = (body.reason ?? '').trim();
-  if (!body.projectId) return NextResponse.json({ error: 'projectId مطلوب' }, { status: 400 });
+  if (!isUuid(body.projectId)) return NextResponse.json({ error: 'projectId مطلوب' }, { status: 400 });
   if (!reason) return NextResponse.json({ error: 'السبب مطلوب' }, { status: 400 });
 
   const { data: project } = await admin
