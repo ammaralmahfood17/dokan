@@ -51,6 +51,9 @@ export function ProductFormModal({
   const [price, setPrice] = useState(editing ? String(editing.price) : '');
   const [categoryId, setCategoryId] = useState(editing?.category_id ?? categories[0]?.id ?? '');
   const [isAvailable, setIsAvailable] = useState(editing?.is_available ?? true);
+  // «جديد» badge switch (2026-12-05). On by default: a product the merchant just
+  // added IS new; the switch exists to take the mark off early.
+  const [showNewBadge, setShowNewBadge] = useState(editing?.show_new_badge ?? true);
   // Stock (0018). '' = untracked/unlimited — the honest default for every
   // product that existed before the feature and for merchants who don't count
   // portions; is_available above remains their manual switch.
@@ -113,7 +116,7 @@ export function ProductFormModal({
       const result = await saveProduct(supabase, {
         projectId,
         productId: editing?.id ?? null,
-        values: { name, nameEn, description, price, categoryId, isAvailable, imageUrl, stock },
+        values: { name, nameEn, description, price, categoryId, isAvailable, imageUrl, stock, showNewBadge },
         groups: optionGroups.groups,
         currency,
         stockAtLoad: editing?.stock ?? null,
@@ -315,6 +318,22 @@ export function ProductFormModal({
           />
           <label htmlFor="product-available" className="cursor-pointer text-sm font-semibold">
             المنتج متاح للطلب
+          </label>
+        </div>
+
+        {/* ======== «جديد» BADGE TOGGLE ======== */}
+        <div className="flex items-center gap-3">
+          <Toggle
+            id="product-new-badge"
+            checked={showNewBadge}
+            onChange={setShowNewBadge}
+            aria-label="إظهار وسم «جديد» في المنيو"
+          />
+          <label htmlFor="product-new-badge" className="cursor-pointer text-sm font-semibold">
+            وسم «جديد» في المنيو
+            <span className="block text-caption font-normal text-[var(--color-text-secondary)]">
+              يظهر تلقائياً لأول 48 ساعة من إضافة المنتج — أوقفه لإخفائه الآن
+            </span>
           </label>
         </div>
 

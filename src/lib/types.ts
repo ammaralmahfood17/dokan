@@ -75,6 +75,9 @@ export interface Product {
   stock: number | null;
   sort_order: number;
   created_at?: string;
+  /** «جديد» badge switch (owner decision 2026-12-05). Absent/true = show it for
+   *  48h after creation; false = never show it, whatever the clock says. */
+  show_new_badge?: boolean;
 }
 
 export type IngredientUnit = 'g' | 'ml' | 'each';

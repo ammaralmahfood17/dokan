@@ -641,6 +641,7 @@ export type Database = {
           name_en: string | null
           price: number
           project_id: string
+          show_new_badge: boolean
           sort_order: number
           stock: number | null
         }
@@ -655,6 +656,7 @@ export type Database = {
           name_en?: string | null
           price: number
           project_id: string
+          show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
         }
@@ -669,6 +671,7 @@ export type Database = {
           name_en?: string | null
           price?: number
           project_id?: string
+          show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
         }
@@ -1385,6 +1388,7 @@ export type Database = {
           p_project_id: string
           p_stock: number | null
           p_stock_expected?: number | null
+          p_show_new_badge?: boolean
         }
         Returns: Json
       }

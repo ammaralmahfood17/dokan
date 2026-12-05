@@ -9,6 +9,7 @@ import { memo } from 'react';
 import { Check, Minus, Plus, X } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
 import { isSoldOut, lowStockLabel, maxOrderableQty } from '@/lib/product-stock';
+import { isNewProduct } from '@/lib/product-new';
 import { freeAddonChoices, hasAddons } from '@/lib/product-options';
 import type { Product, ProductOptionGroup } from '@/lib/types';
 import { Money, Num } from '@/components/ui/money';
@@ -46,6 +47,7 @@ function MenuProductRowBase({
   // UX-6: sold-out items stay visible, greyed, with a «غير متوفر» badge —
   // ordering is blocked here and server-side.
   const soldOut = isSoldOut(product);
+  const isNew = isNewProduct(product);
   const remaining = lowStockLabel(product);
   const atMax = quantity >= maxOrderableQty(product);
   const freeAddons = freeAddonChoices(product.option_groups ?? []);
@@ -122,6 +124,14 @@ function MenuProductRowBase({
             currency={currency}
             className="text-small font-semibold text-[var(--color-text)]"
           />
+          {/* «جديد» — added in the last 48h and not switched off by the merchant.
+              It marks the product, never the price, so it cannot be mistaken for
+              a discount. */}
+          {isNew && (
+            <span className="rounded-full bg-[var(--color-primary-tint)] px-2 py-0.5 text-caption font-bold text-[var(--color-primary)]">
+              جديد
+            </span>
+          )}
           {soldOut && (
             <span className="rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-semibold text-[var(--color-text-secondary)]">
               غير متوفر

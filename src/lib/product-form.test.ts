@@ -44,6 +44,7 @@ const values = {
   isAvailable: true,
   imageUrl: '',
   stock: '',
+  showNewBadge: true,
 };
 
 describe('parseStockInput', () => {
@@ -146,6 +147,7 @@ describe('saveProduct', () => {
       p_is_available: true,
       p_image_url: null,
       p_category_id: null,
+      p_show_new_badge: true,
     });
     expect(result).toEqual({ ok: true, product: { id: 'prod-1', name: 'قهوة عربية' } });
   });
