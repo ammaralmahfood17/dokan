@@ -296,18 +296,23 @@ export function MenuClient({
   // backgrounded-tab eviction does not lose the order the customer built. The
   // server re-validates stock/prices at checkout, so a stale cart fails closed.
   const cartStorageKey = `dokan-cart:${project.slug}:${table.slug}`;
+  // The restore below is deferred one frame (so it cannot cascade a render), and
+  // the persist effect runs in the SAME commit with the initial `[]` — without
+  // this flag it wrote "[]" to storage BEFORE the deferred read, so the saved
+  // cart was not merely ignored: it was erased on every mount.
+  const cartRestoredRef = useRef(false);
   useEffect(() => {
-    // Defer the read to a callback (not the effect body) so the restore never
-    // causes a synchronous cascading render — same pattern as the kitchen board.
     const raf = requestAnimationFrame(() => {
       try {
         const raw = localStorage.getItem(cartStorageKey);
         if (raw) setCart(JSON.parse(raw) as CartLine[]);
       } catch {}
+      cartRestoredRef.current = true;
     });
     return () => cancelAnimationFrame(raf);
   }, [cartStorageKey]);
   useEffect(() => {
+    if (!cartRestoredRef.current) return;
     try {
       localStorage.setItem(cartStorageKey, JSON.stringify(cart));
     } catch {}
