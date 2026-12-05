@@ -169,11 +169,12 @@ export type Database = {
         ]
       }
       guest_push_subscriptions: {
-        // PROVISIONAL (2026-12-04): hand-written to match
-        // supabase/pending/20261204120000_guest_push_subscriptions.sql so the pager
-        // can be typed before the migration is approved. Regenerate with
-        // `npm run db:types` in the same commit that applies the migration — the
-        // generator output is the source of truth.
+        // Hand-written to match supabase/migrations/20261204120000_guest_push_subscriptions.sql,
+        // applied to production 2026-12-05. Verified against `supabase gen types` on the live
+        // schema the same day: identical columns, nullability and the two FK relationships.
+        // (`npm run db:types` currently cannot run from this workstation — the CLI is provided by
+        // a different node version than the active one — so the block is maintained by hand until
+        // the next full regeneration.)
         Row: {
           auth: string
           created_at: string

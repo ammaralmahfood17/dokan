@@ -72,6 +72,7 @@ export function OrderStatusClient({
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
   const [cancelReason, setCancelReason] = useState<string | null>(null);
   const [lost, setLost] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [soundReady, setSoundReady] = useState(false);
   const [banner, setBanner] = useState<Banner>('hidden');
   const [pushBusy, setPushBusy] = useState(false);
@@ -105,6 +106,13 @@ export function OrderStatusClient({
           { cache: 'no-store' }
         );
         if (stopped) return;
+        if (res.status === 404) {
+          // The order does not exist (or was deleted): retrying forever would be
+          // a lie about a queue position that is not there.
+          stopped = true;
+          setMissing(true);
+          return;
+        }
         if (!res.ok) {
           failures += 1;
           attempt += 1;
@@ -333,7 +341,7 @@ export function OrderStatusClient({
 
   /* ------------------------------------------------------------------ render */
 
-  if (!orderId) {
+  if (!orderId || missing) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
         <h1 className="text-lg font-bold">الطلب غير موجود</h1>
