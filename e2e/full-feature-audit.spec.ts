@@ -412,7 +412,11 @@ test('D5 POS order + cancel via API (owner membership enforced)', async ({ page,
   posOrderId = mj.order?.id ?? mj.id ?? mj.orderId;
   expect(posOrderId).toBeTruthy();
 
-  const cancel = await request.post('/api/pos/cancel', { data: { orderId: posOrderId }, headers: jar });
+  // The cancel route requires a reason (audit trail) or answers 400.
+  const cancel = await request.post('/api/pos/cancel', {
+    data: { orderId: posOrderId, reason: 'فحص آلي' },
+    headers: jar,
+  });
   expect(cancel.status()).toBe(200);
   const { data } = await admin.from('orders').select('status').eq('id', posOrderId).single();
   expect(data!.status).toBe('cancelled');
