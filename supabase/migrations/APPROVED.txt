@@ -80,3 +80,4 @@
 20261205180000_close_past_day_and_portion_stock.sql 2026-12-05
 20261205191000_product_new_badge.sql 2026-12-05
 20261205192000_no_auto_close_sessions.sql 2026-12-05
+20261205193000_reschedule_stale_sweep.sql 2026-12-05
