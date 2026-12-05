@@ -102,13 +102,15 @@ SELECT ok(
 
 -- Per-order collection (20261023150000): staff can settle one order without
 -- closing the table, and the public menu cannot.
-SELECT has_function('public', 'mark_order_paid', ARRAY['uuid'], 'per-order payment RPC exists');
+-- 2026-12-05: the signature gained p_payment_method, so a Z-report can split
+-- cash from BenefitPay. Same function, same grants — only the argument list grew.
+SELECT has_function('public', 'mark_order_paid', ARRAY['uuid', 'text'], 'per-order payment RPC exists');
 SELECT ok(
-  has_function_privilege('authenticated', 'public.mark_order_paid(uuid)', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.mark_order_paid(uuid,text)', 'EXECUTE'),
   'staff can collect one order'
 );
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.mark_order_paid(uuid)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.mark_order_paid(uuid,text)', 'EXECUTE'),
   'the public menu cannot mark an order paid'
 );
 
