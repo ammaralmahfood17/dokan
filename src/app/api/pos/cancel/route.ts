@@ -192,20 +192,6 @@ export async function POST(request: NextRequest) {
         });
     const { data: updated, error: updateErr } = cancelCall;
 
-    // Transitional: cancel_and_refund_order ships with the pending refunds
-    // migration. Until it is applied the function does not exist, and a paid
-    // cancel must not 500 — fall back to the plain cancel (the report then shows
-    // the money under the old inferred refund rule).
-    if (updateErr && /Could not find the function|schema cache/i.test(updateErr.message)) {
-      const fallback = await supabase.rpc('cancel_order_with_reason', {
-        p_order_id: orderId,
-        p_expected_status: order.status,
-        p_reason: reason,
-        p_caller_user_id: user.id,
-      });
-      if (!fallback.error) return NextResponse.json({ ok: true, refunded: false });
-    }
-
     if (updateErr?.message.includes('STALE_STATUS')) {
       return NextResponse.json(
         { error: 'تعذر الإلغاء — تغيرت حالة الطلب، حدّث الصفحة وحاول مجدداً' },
