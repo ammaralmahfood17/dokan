@@ -77,3 +77,4 @@
 20261205150000_product_stock_cas.sql 2026-12-05
 20261205160000_order_edit_guards.sql 2026-12-05
 20261205170000_order_edit_ingredients.sql 2026-12-05
+20261205180000_close_past_day_and_portion_stock.sql 2026-12-05
