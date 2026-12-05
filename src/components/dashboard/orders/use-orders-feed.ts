@@ -201,24 +201,26 @@ export function useOrdersFeed({
     // Offset from the ref so a burst of clicks can't reuse a stale closure.
     // (React batches, so `loadingMore` only flips on the next render; the ref
     // is already correct by then, which is the point of having both.)
-    let from = loadedRef.current;
-    // Under a CHIP FILTER the pages are read unfiltered (the day, newest first),
-    // so page 2 of «جديد» can be empty while 100 other orders sit behind it: the
-    // merchant tapped «تحميل المزيد» and nothing happened, forever. Keep paging
-    // (bounded) until this click actually adds a matching row or the day ends.
-    const maxPages = filter === 'all' ? 1 : 4;
-    for (let page = 0; page < maxPages; page += 1) {
-      const { data } = await supabase
-        .from('orders')
-        .select('*, tables(number, slug), order_items(*)')
-        .eq('project_id', projectId)
-        .is('service_type', null)
-        .gte('created_at', start.toISOString())
-        .lt('created_at', end.toISOString())
-        .order('created_at', { ascending: false })
-        .range(from, from + PAGE_SIZE - 1);
-      if (seq !== requestSeq.current || target !== dateKeyRef.current) return;
-      if (!data || !data.length) break;
+    const from = loadedRef.current;
+    // Under a CHIP FILTER the pages are read unfiltered (day, newest first), so
+    // page 2 of «جديد» could hold no pending rows: the merchant tapped «تحميل
+    // المزيد» and nothing happened, while the button stayed forever. A chip means
+    // «show me the rest of THAT status», so one tap finishes the day (bounded to
+    // 500 rows — a café's business day is far below that) and the button leaves
+    // once the day is fully loaded.
+    const span =
+      filter === 'all' ? PAGE_SIZE : Math.min(500, Math.max(PAGE_SIZE, dayTotal - from));
+    const { data } = await supabase
+      .from('orders')
+      .select('*, tables(number, slug), order_items(*)')
+      .eq('project_id', projectId)
+      .is('service_type', null)
+      .gte('created_at', start.toISOString())
+      .lt('created_at', end.toISOString())
+      .order('created_at', { ascending: false })
+      .range(from, from + span - 1);
+    if (seq !== requestSeq.current || target !== dateKeyRef.current) return;
+    if (data) {
       const rows = data as unknown as OrderRow[];
       // Merge inside the updater, against the LATEST state: the old version built
       // the map from the `orders` captured at click time, so any row that arrived
@@ -229,14 +231,11 @@ export function useOrdersFeed({
         for (const o of rows) byId.set(o.id, o);
         return [...byId.values()];
       });
-      from += rows.length;
-      setLoadedCount(from);
-      const matched = filter === 'all' || rows.some((o) => o.status === filter);
-      if (matched || rows.length < PAGE_SIZE) break; // enough, or end of the day
+      setLoadedCount(from + rows.length);
     }
     void refreshDayStats(target, seq);
     setLoadingMore(false);
-  }, [loadingMore, dateKey, projectId, filter, refreshDayStats, setLoadedCount]);
+  }, [loadingMore, dateKey, projectId, filter, dayTotal, refreshDayStats, setLoadedCount]);
 
   // الخادم (Vercel = UTC) والآن يجلب نطاق يوم البحرين نفسه الذي يجلبه المتصفح
   // المحلي (+03) — فالعرض صحيح من أول paint. تبقى إعادة الجلب هذه شبكة أمان
