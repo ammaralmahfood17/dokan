@@ -67,7 +67,7 @@ SELECT ok(
 -- 5. The recreated functions kept their grants (no PUBLIC/anon EXECUTE).
 SELECT ok(
   NOT has_function_privilege('anon',
-    'public.upsert_product_with_options(uuid,uuid,text,text,text,numeric,uuid,boolean,text,integer,jsonb,integer)',
+    'public.upsert_product_with_options(uuid,uuid,text,text,text,numeric,uuid,boolean,text,integer,jsonb,integer,boolean)',
     'EXECUTE'),
   'anon cannot save products'
 );

@@ -95,9 +95,12 @@ SELECT ok(
   'table_sessions is published to realtime'
 );
 
+-- 2026-12-05 (owner decision): the sweep is NOT scheduled any more — a person
+-- closes the day, so this now asserts the OPPOSITE. Same test slot, same count:
+-- the guarantee is "nothing closes a session behind the staff's back".
 SELECT ok(
-  EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'auto-close-table-sessions'),
-  'the 8-hour sweep is scheduled'
+  NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'auto-close-table-sessions'),
+  'no job closes table sessions automatically'
 );
 
 -- Per-order collection (20261023150000): staff can settle one order without
