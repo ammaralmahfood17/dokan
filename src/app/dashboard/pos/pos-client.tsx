@@ -419,6 +419,10 @@ export function PosClient({
   }
 
   async function submit(method: PaymentMethod, cashTendered?: number) {
+    // Re-entrancy guard: a double-tap on a touchscreen used to mint two
+    // clientRequestIds (so the server correctly created TWO sales) because the
+    // sheet's buttons stayed enabled until the response landed.
+    if (submitting) return;
     setSubmitting(true);
     // One id per sale ATTEMPT: a retry reuses it (idempotent), a new sale gets
     // a new one. Generated before the request so a lost response is still
@@ -701,6 +705,7 @@ export function PosClient({
         <PosPaymentSheet
           total={total}
           currency={currency}
+          busy={submitting}
           onSelect={(method, tendered) => void submit(method, tendered)}
           onClose={() => setPaymentOpen(false)}
         />

@@ -24,11 +24,14 @@ const QUICK_TENDERS = [0.5, 1, 5, 10, 20];
 export function PosPaymentSheet({
   total,
   currency,
+  busy = false,
   onSelect,
   onClose,
 }: {
   total: number;
   currency: string;
+  /** True while the sale is being submitted — every button must be inert. */
+  busy?: boolean;
   onSelect: (method: PaymentMethod, cashTendered?: number) => void;
   onClose: () => void;
 }) {
@@ -78,8 +81,9 @@ export function PosPaymentSheet({
                 <button
                   key={m}
                   type="button"
+                  disabled={busy}
                   onClick={() => (m === 'cash' ? pickCash() : onSelect('benefitpay'))}
-                  className="flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-4 text-body font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                  className="flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-4 text-body font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <Icon className="h-5 w-5 text-[var(--color-text-secondary)]" aria-hidden="true" />
                   {PAYMENT_METHOD_LABELS[m]}
@@ -139,7 +143,7 @@ export function PosPaymentSheet({
 
             <button
               type="button"
-              disabled={!canConfirmCash}
+              disabled={!canConfirmCash || busy}
               onClick={() => onSelect('cash', tendered)}
               className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-body font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
             >
