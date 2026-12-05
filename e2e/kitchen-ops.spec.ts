@@ -154,6 +154,9 @@ async function placeOrder(
     data: {
       projectSlug: slug,
       tableSlug,
+      // The route is token-gated (REQUIRE_TABLE_TOKEN=true): without the scan
+      // token it answers 403 «امسح رمز الطاولة (QR)».
+      tableToken: TABLE_TOKEN,
       // Required since 2026-12-05 — an anonymous ticket cannot be handed over.
       guestLabel: 'فحص آلي',
       items,

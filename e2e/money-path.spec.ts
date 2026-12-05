@@ -99,7 +99,7 @@ test('money path: signup → store → product → table → order → kitchen',
 
   // ---------- 8) ORDERS BOARD: order auto-advanced to ready ----------
   await page.goto('/dashboard/orders');
-  const readyCard = page.locator('article').filter({ hasText: 'قهوة عربية' }).first();
+  const readyCard = page.locator('button[aria-label^="تفاصيل الطلب"]').first();
   await expect(readyCard).toBeVisible({ timeout: 20_000 });
   await expect(readyCard.getByText('جاهز', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
 

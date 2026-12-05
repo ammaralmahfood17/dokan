@@ -205,7 +205,7 @@ test('4) products UI: category → 2 products (one with addon) → toggle → ed
   await page.goto('/dashboard/products');
   await expect(page.getByRole('heading', { name: 'المنتجات' })).toBeVisible({ timeout: 25_000 });
   // Brand-new store: the products empty state is the starting point.
-  await expect(page.getByText('ما فيه منتجات حالياً')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('ما فيه منتجات حاليًا')).toBeVisible({ timeout: 20_000 });
 
   // ---- 4a. category ----
   await page.getByRole('button', { name: 'تصنيف جديد', exact: true }).click();

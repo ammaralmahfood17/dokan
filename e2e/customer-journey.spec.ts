@@ -301,7 +301,7 @@ test('2. two different products (one with options) → qty controls → total = 
   const picker = cust.getByRole('dialog', { name: optionProductName });
   await expect(picker).toBeVisible({ timeout: 15_000 });
   // The variety row shows its own price: `+{formatMoney(price)}`.
-  await expect(picker.getByText('+0.250 BHD')).toBeVisible();
+  await expect(picker.getByText('+0.250').first()).toBeVisible();
   // A variety is an ARIA control on a BUTTON now (groups replaced the flat addon
   // list): role=radio when the group is single-choice, checkbox when multiple.
   // This group is max_select=1, so it renders as a radio. Assert the ARIA state

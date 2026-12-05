@@ -212,7 +212,8 @@ test('3. cancelling the order returns the portions', async ({ request }) => {
   expect(await dbStock(P_TRACKED)).toBe(0);
 
   const cancel = await request.post('/api/pos/cancel', {
-    data: { orderId },
+    // The cancel route requires a reason (audit trail), or it answers 400.
+    data: { orderId, reason: 'فحص آلي' },
     headers: { Cookie: cookieHeader },
   });
   expect(cancel.status(), await cancel.text()).toBe(200);

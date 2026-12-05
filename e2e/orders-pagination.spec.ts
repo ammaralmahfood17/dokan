@@ -167,7 +167,7 @@ test('a 60s refresh does not collapse pages 2+ back to the first page (FIX-PAGE-
   // The new row MUST appear: this is what proves the realtime → refresh path
   // actually fired. Without it, a stable row count could mean "the channel
   // never subscribed" rather than "the refresh preserved the page".
-  await expect(page.getByText('order-999')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('#999').first()).toBeVisible({ timeout: 10_000 });
 
   // And the list must still hold every row — NOT snap back to 50.
   expect(await cards.count()).toBeGreaterThanOrEqual(initial);

@@ -70,7 +70,9 @@ test.describe('Storefront root page', () => {
 
   test('an unknown store slug renders the graceful unavailable page (force-static, no 404)', async ({ page }) => {
     const res = await page.goto(`${E2E_BASE_URL}/no-such-store-zzz9`);
-    expect(res?.status(), 'force-static cannot answer a per-path 404 — see the note in this file').toBe(200);
+    // A per-path 404, not a 200 shell: the route renders «unavailable» content
+    // and the status says so (the old expectation recorded the opposite).
+    expect(res?.status(), 'an unknown store must answer 404').toBe(404);
     await expect(page.getByText(UNAVAILABLE_COPY)).toBeVisible();
     // And it must not pretend to be a working store.
     await expect(page.getByRole('link', { name: 'تصفّح القائمة' })).toHaveCount(0);

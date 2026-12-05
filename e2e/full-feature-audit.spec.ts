@@ -126,8 +126,8 @@ test('A1 landing: RTL, hero, CTA, legal footer — no duplicate login CTA', asyn
   // UX-02: signups are closed (SIGNUP_ENABLED=false), so the CTA must open WhatsApp rather
   // than send the visitor into a form that answers 503.
   await expect(page.getByRole('link', { name: 'اطلب تجربتك' })).toHaveAttribute('href', /wa\.me/);
-  await expect(page.getByRole('link', { name: 'الشروط والأحكام' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'سياسة الخصوصية' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'الشروط', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'الخصوصية', exact: true })).toBeVisible();
   // Phase-2 regression guard: the removed duplicate must stay gone.
   await expect(page.getByText('لدي حساب')).toHaveCount(0);
 });

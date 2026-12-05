@@ -50,7 +50,9 @@ async function cancelOrder(orderId: string): Promise<{ status: number; body: unk
   const res = await fetch(`${E2E_BASE_URL}/api/pos/cancel`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(authCookieHeader ? { Cookie: authCookieHeader } : {}) },
-    body: JSON.stringify({ orderId }),
+    // /api/pos/cancel requires a reason since the audit trail was tightened:
+    // «سبب الإلغاء مطلوب (حتى 300 حرف)».
+    body: JSON.stringify({ orderId, reason: 'فحص آلي' }),
   });
   return { status: res.status, body: await res.json() };
 }
