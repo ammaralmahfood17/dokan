@@ -147,10 +147,17 @@ export function TableSessionDrawer({
     if (!row.session_id) return;
     setBusy(true);
     const supabase = createClient();
-    const { data, error } = await supabase.rpc('collect_table_session', {
+    let res = await supabase.rpc('collect_table_session', {
       p_session_id: row.session_id,
       p_payment_method: method,
     });
+    // Transitional: p_payment_method ships with the pending migration. Until it
+    // is applied, the old one-argument signature still answers — collect without
+    // the method rather than failing the drawer in production.
+    if (res.error && /Could not find the function|schema cache/i.test(res.error.message)) {
+      res = await supabase.rpc('collect_table_session', { p_session_id: row.session_id });
+    }
+    const { data, error } = res;
     setBusy(false);
     setCollectFor(null);
     if (error) {
@@ -170,10 +177,15 @@ export function TableSessionDrawer({
   async function payOrder(orderId: string, method: CollectMethod) {
     setBusy(true);
     const supabase = createClient();
-    const { data, error } = await supabase.rpc('mark_order_paid', {
+    let res = await supabase.rpc('mark_order_paid', {
       p_order_id: orderId,
       p_payment_method: method,
     });
+    // Same transitional fallback as collect() — see the comment there.
+    if (res.error && /Could not find the function|schema cache/i.test(res.error.message)) {
+      res = await supabase.rpc('mark_order_paid', { p_order_id: orderId });
+    }
+    const { data, error } = res;
     setBusy(false);
     setCollectFor(null);
     if (error) {
