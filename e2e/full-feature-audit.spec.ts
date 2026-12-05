@@ -374,8 +374,14 @@ test('D3 waiter + bill service requests create typed rows (not real orders)', as
     const res = await request.post(`/api/public/${ep}`, { data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN } });
     expect(res.status(), ep).toBe(200);
   }
-  const { data } = await admin.from('orders').select('service_type').eq('project_id', projectId).in('service_type', ['waiter', 'bill']);
-  expect(data!.length).toBeGreaterThanOrEqual(2);
+  // They are typed SERVICE REQUESTS (service_requests), not orders: the rows
+  // used to be orders with a service_type, and that is what this asserted.
+  const { data } = await admin
+    .from('service_requests')
+    .select('type')
+    .eq('project_id', projectId)
+    .in('type', ['waiter', 'bill']);
+  expect((data ?? []).length).toBeGreaterThanOrEqual(2);
 });
 
 test('D4 kitchen board shows the live ticket and starts it (advance RPC path)', async ({ page }) => {

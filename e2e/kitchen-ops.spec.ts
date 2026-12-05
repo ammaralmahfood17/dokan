@@ -657,7 +657,7 @@ test('waiter + bill: token-gated rows on the KDS service strip, resolvable in pl
   await expect(page.getByText(BTN_START, { exact: true })).toHaveCount(0);
 
   // Resolve the waiter card (created first → it is the first card).
-  await strip.getByRole('button', { name: 'تم ✓' }).first().click();
+  await strip.getByRole('button', { name: 'تم', exact: true }).first().click();
   await expect
     .poll(
       async () => {

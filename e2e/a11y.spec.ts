@@ -115,9 +115,23 @@ async function analyze(page: import('@playwright/test').Page, route: string) {
   // cannot render must say "cannot render", not "has an accessibility defect".
   const status = response?.status() ?? 0;
   const errorPage = await page.locator('text=Internal Server Error').count();
-  return { landed, status, errorPage, results: await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze() };
+  // /update-password redirects to /login without a recovery session, and the
+  // redirect can land DURING the analysis («Execution context was destroyed»).
+  // Settle on the final document and retry once — a gate that flakes on a
+  // redirect is a gate people learn to ignore.
+  const run = () =>
+    new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+  let results;
+  try {
+    results = await run();
+  } catch {
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(400);
+    results = await run();
+  }
+  return { landed, status, errorPage, results };
 }
 
 // Wave 5: the same route at three widths. A control can pass axe at 1280 and
