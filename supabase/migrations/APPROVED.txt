@@ -81,3 +81,4 @@
 20261205191000_product_new_badge.sql 2026-12-05
 20261205192000_no_auto_close_sessions.sql 2026-12-05
 20261205193000_reschedule_stale_sweep.sql 2026-12-05
+20261205210000_refund_bucket_and_net_restore.sql 2026-12-05
