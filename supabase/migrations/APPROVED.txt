@@ -71,3 +71,5 @@
 20261202040000_modify_order_items.sql 2026-12-02
 20261204120000_guest_push_subscriptions.sql 2026-12-05
 20261204130000_guest_push_project_index.sql 2026-12-05
+20261205120000_z_report_payment_methods.sql 2026-12-05
+20261205130000_void_delivered_pos_sale.sql 2026-12-05
