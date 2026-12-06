@@ -103,7 +103,12 @@ export function InstallPrompt() {
   const onAppRoute = APP_ROUTE_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );
-  if (!deferred || dismissed || !returning || onAppRoute || !isOnline) return null;
+  // A customer who installs from a QR menu lands in /dashboard (the manifest's
+  // start_url, a login wall) and still cannot order without rescanning, because
+  // the table token lives in the URL and cannot be baked into start_url. Offering
+  // install there is a dead end, so it is merchant-only.
+  const onCustomerMenu = /^\/[^/]+\/menu(\/|$)/.test(pathname);
+  if (!deferred || dismissed || !returning || onAppRoute || onCustomerMenu || !isOnline) return null;
 
   return (
     <div

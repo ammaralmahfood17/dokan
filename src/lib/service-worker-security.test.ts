@@ -89,6 +89,7 @@ function loadServiceWorker(
 ) {
   const handlers = new Map<string, (event: WorkerEvent) => void>();
   const cacheOpen = vi.fn();
+  const showNotification = vi.fn();
   const source = readFileSync(resolve(process.cwd(), 'public/sw.js'), 'utf8');
 
   vm.runInNewContext(source, {
@@ -111,12 +112,12 @@ function loadServiceWorker(
         claim: vi.fn(),
         matchAll: vi.fn(async () => windowClients),
       },
-      registration: { showNotification: vi.fn() },
+      registration: { showNotification },
       location: { host: 'localhost:3000' },
     },
   });
 
-  return { handlers, cacheOpen };
+  return { handlers, cacheOpen, showNotification };
 }
 
 function loadFetchHandler(fetchMock: ReturnType<typeof vi.fn>) {
@@ -266,5 +267,37 @@ describe('service worker pending-order sync', () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(db.records.has(stale.id)).toBe(false);
+  });
+});
+
+describe('service worker push notifications', () => {
+  it('keeps a new-order alert on screen, and leaves guest alerts dismissible', async () => {
+    const { handlers, showNotification } = loadServiceWorker(vi.fn());
+    const push = handlers.get('push') as ((event: unknown) => void) | undefined;
+    if (!push) throw new Error('push handler was not registered');
+
+    const fire = async (data: Record<string, unknown>) => {
+      let handled = false;
+      let work: Promise<unknown> | undefined;
+      push({
+        data: { json: () => data },
+        waitUntil: (promise: Promise<unknown>) => {
+          handled = true;
+          work = promise;
+        },
+      });
+      if (!handled) throw new Error('push event was not handled');
+      await work;
+    };
+
+    await fire({ title: 'طلب جديد', body: 'طلب #7', tag: 'order-abc', url: '/dashboard/kitchen' });
+    expect(showNotification).toHaveBeenLastCalledWith(
+      'طلب جديد',
+      expect.objectContaining({ requireInteraction: true, tag: 'order-abc' })
+    );
+
+    await fire({ title: 'طلبك جاهز', body: 'استلم طلبك', tag: 'ready-abc' });
+    const options = showNotification.mock.calls.at(-1)?.[1] as Record<string, unknown>;
+    expect(options.requireInteraction).toBeUndefined();
   });
 });

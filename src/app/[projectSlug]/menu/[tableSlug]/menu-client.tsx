@@ -75,6 +75,9 @@ import {
   type PendingOrderSyncMessage,
 } from '@/lib/pwa-events';
 
+/** A cart is only valid for the visit that built it (see the restore effect). */
+const CART_TTL_MS = 60 * 60 * 1000;
+
 export function MenuClient({
   project,
   table,
@@ -422,7 +425,17 @@ export function MenuClient({
     const raf = requestAnimationFrame(() => {
       try {
         const raw = localStorage.getItem(cartStorageKey);
-        if (raw) setCart(JSON.parse(raw) as CartLine[]);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { at?: number; lines?: CartLine[] } | CartLine[];
+          // A bare array is a pre-2026-12-06 record: no age, so treat it as stale.
+          // Restoring yesterday's cart brings yesterday's prices and sold-out
+          // lines, and the 409 at checkout reads as the shop refusing the order.
+          if (!Array.isArray(parsed) && parsed?.at && Date.now() - parsed.at < CART_TTL_MS) {
+            setCart(Array.isArray(parsed.lines) ? parsed.lines : []);
+          } else {
+            localStorage.removeItem(cartStorageKey);
+          }
+        }
       } catch {}
       cartRestoredRef.current = true;
     });
@@ -431,7 +444,7 @@ export function MenuClient({
   useEffect(() => {
     if (!cartRestoredRef.current) return;
     try {
-      localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+      localStorage.setItem(cartStorageKey, JSON.stringify({ at: Date.now(), lines: cart }));
     } catch {}
   }, [cart, cartStorageKey]);
 

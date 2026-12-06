@@ -1,7 +1,7 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
@@ -104,6 +104,11 @@ self.addEventListener('push', (event) => {
   if (!data) return;
 
   const { title, body, url, tag } = data;
+  // A new-order alert on the cook's phone must not slide away after a few
+  // seconds: Android auto-dismisses anything without requireInteraction, and a
+  // missed ticket is a missed sale. Guest «طلبك جاهز» alerts keep the default
+  // behaviour (they are a courtesy, not an obligation).
+  const isNewOrder = typeof tag === 'string' && tag.startsWith('order-');
 
   const options = {
     body: body || '',
@@ -114,6 +119,10 @@ self.addEventListener('push', (event) => {
     renotify: true,
     data: { url: url || '/' },
     silent: false,
+    timestamp: Date.now(),
+    ...(isNewOrder
+      ? { requireInteraction: true, actions: [{ action: 'open', title: 'فتح' }] }
+      : {}),
   };
 
   event.waitUntil(
