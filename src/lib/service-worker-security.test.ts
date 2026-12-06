@@ -239,4 +239,32 @@ describe('service worker pending-order sync', () => {
       error: 'المنتج لم يعد متاحاً',
     });
   });
+
+  // 429 is the rate limiter, not a verdict on the order. Treating it like any
+  // other 4xx deleted a real order exactly when the shop was busiest.
+  it('keeps a rate-limited order and asks for another sync', async () => {
+    const db = createPendingOrderDb([pending]);
+    const fetchMock = vi.fn(async () => new Response('slow down', { status: 429 }));
+    const { handlers } = loadServiceWorker(fetchMock, db.indexedDB);
+    const sync = handlers.get('sync') as ((event: SyncEvent) => void) | undefined;
+    if (!sync) throw new Error('sync handler was not registered');
+
+    await expect(dispatchSync(sync)).rejects.toThrow('require retry');
+    expect(db.records.has(pending.id)).toBe(true);
+  });
+
+  // A cart queued before closing time must not reach the kitchen the next day.
+  it('drops an order older than the TTL without calling the API', async () => {
+    const stale = { ...pending, queuedAt: Date.now() - 16 * 60 * 1000 };
+    const db = createPendingOrderDb([stale]);
+    const fetchMock = vi.fn(async () => new Response('{}'));
+    const { handlers } = loadServiceWorker(fetchMock, db.indexedDB);
+    const sync = handlers.get('sync') as ((event: SyncEvent) => void) | undefined;
+    if (!sync) throw new Error('sync handler was not registered');
+
+    await dispatchSync(sync);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(db.records.has(stale.id)).toBe(false);
+  });
 });

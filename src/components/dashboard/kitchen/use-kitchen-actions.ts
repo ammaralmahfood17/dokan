@@ -84,6 +84,14 @@ export function useKitchenActions({
               : o
           )
         );
+      } catch {
+        // A dropped connection used to become an unhandled rejection: no toast,
+        // no refresh, and the ticket looked stuck on the old stage while the
+        // cook kept tapping. Say it, then re-read the board.
+        toast.error('تعذّر تحديث الطلب — تحقّق من الاتصال', {
+          description: 'جرّب مرة ثانية',
+        });
+        await fullRefresh();
       } finally {
         busyRef.current.delete(orderId);
       }
@@ -120,6 +128,11 @@ export function useKitchenActions({
           return;
         }
         setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      } catch {
+        toast.error('تعذّر تسليم الطلب — تحقّق من الاتصال', {
+          description: 'جرّب مرة ثانية',
+        });
+        await fullRefresh();
       } finally {
         busyRef.current.delete(orderId);
       }
@@ -136,12 +149,23 @@ export function useKitchenActions({
     const supabase = createClient();
     const results = await Promise.all(
       pendingOrders.map(async (o) => {
-        const { data, error } = await supabase.rpc('advance_order_status', {
-          p_order_id: o.id,
-          p_expected_status: 'pending',
-          p_new_status: 'preparing',
-        });
-        return { orderId: o.id, orderNumber: o.order_number, data, error };
+        // Per-order catch: one thrown fetch used to reject the whole Promise.all
+        // and discard every other result, so no order advanced and no error said why.
+        try {
+          const { data, error } = await supabase.rpc('advance_order_status', {
+            p_order_id: o.id,
+            p_expected_status: 'pending',
+            p_new_status: 'preparing',
+          });
+          return { orderId: o.id, orderNumber: o.order_number, data, error };
+        } catch (err) {
+          return {
+            orderId: o.id,
+            orderNumber: o.order_number,
+            data: null,
+            error: err instanceof Error ? err : new Error('network'),
+          };
+        }
       })
     );
     const failed = results.filter((r) => r.error);

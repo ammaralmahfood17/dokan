@@ -44,7 +44,12 @@ export function OrderDetailSheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   // F3 (audit 2026-11-30): quantity editing, only while the order is still movable.
-  const editable = order.status === 'pending' || order.status === 'preparing' || order.status === 'ready';
+  // A paid order is already refused by the database (PAID_ORDER_NOT_EDITABLE);
+  // showing the editor anyway made the cashier discover the rule by hitting it.
+  const paid = Boolean(order.paid_at);
+  const editable =
+    !paid &&
+    (order.status === 'pending' || order.status === 'preparing' || order.status === 'ready');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, number>>({});

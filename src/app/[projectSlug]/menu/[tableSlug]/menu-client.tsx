@@ -64,8 +64,10 @@ import { OfflineBanner } from '@/components/ui/offline-banner';
 const subscribeNever = () => () => {};
 import {
   queuePendingOrder,
+  readPendingOrders,
   registerPendingOrderSync,
   removePendingOrder,
+  type PendingOrder,
   type PendingOrderPayload,
 } from '@/lib/pending-orders';
 import {
@@ -160,6 +162,10 @@ export function MenuClient({
   // offline-queue replay. Reset to null once the order is confirmed.
   const orderKeyRef = useRef<string | null>(null);
   const queuedCartRef = useRef<CartLine[] | null>(null);
+  // An order restored from IndexedDB that has not been confirmed yet. While it
+  // exists it owns the next submission: resolving it first is what stops a page
+  // reload from minting a second key and a second order.
+  const [queuedOrder, setQueuedOrder] = useState<PendingOrder | null>(null);
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null);
   const lastAddedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Service-request status polling: after «طلب موظف / طلب فاتورة» the menu asks
@@ -284,6 +290,97 @@ export function MenuClient({
     window.addEventListener(PENDING_ORDER_EVENT, handlePendingOrder);
     return () => window.removeEventListener(PENDING_ORDER_EVENT, handlePendingOrder);
   }, []);
+
+  /** One success transition, shared by the live submit and the queued replay. */
+  function applyOrderSuccess(
+    order: { id: string; totalAmount: number; orderNumber: number },
+    guestTotal: number | null,
+    orderedCart: CartLine[] | null
+  ) {
+    if (orderedCart) setLastCart(orderedCart);
+    orderKeyRef.current = null;
+    queuedCartRef.current = null;
+    setQueuedOrder(null);
+    setOrderError(null);
+    setOrderDone({
+      id: order.id,
+      totalAmount: order.totalAmount,
+      orderNumber: order.orderNumber,
+      guestTotal,
+    });
+    setCart([]);
+    setCartOpen(false);
+    setOrderNotes('');
+    setItemNotes('');
+  }
+
+  /**
+   * Send a queued payload with ITS OWN key. The server treats (project, key) as
+   * idempotent, so if the earlier attempt actually landed this returns that order
+   * instead of creating a second one.
+   */
+  async function submitQueued(pending: PendingOrder) {
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/public/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pending.payload),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        guestTotal?: number | null;
+        order?: { id: string; status: string; totalAmount: number; orderNumber: number };
+      } | null;
+      if (res.ok && data?.order) {
+        await removePendingOrder(pending.id).catch(() => {});
+        applyOrderSuccess(data.order, data.guestTotal ?? null, queuedCartRef.current);
+        return;
+      }
+      // 429 is the rate limiter — the record must survive it (the cap resets in
+      // under a minute). Any other 4xx is a verdict: this order will never be
+      // accepted, so drop it and let the customer fix the cart.
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+        await removePendingOrder(pending.id).catch(() => {});
+        orderKeyRef.current = null;
+        setQueuedOrder(null);
+        setOrderError(data?.error || 'تعذّر إرسال طلبك المؤجل');
+        return;
+      }
+      setOrderError('طلبك محفوظ — سيُرسل تلقائياً عند عودة الاتصال');
+    } catch {
+      setOrderError('طلبك محفوظ — سيُرسل تلقائياً عند عودة الاتصال');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  // Reload-after-failure used to be a duplicate-order hole: the idempotency key
+  // lived in memory only, so a remount minted a fresh one while the unconfirmed
+  // order waited in IndexedDB. Read the queue first and replay it with the key
+  // it was stored under.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const queued = await readPendingOrders().catch(() => []);
+      if (cancelled) return;
+      const mine = queued.find(
+        (q) => q.payload.projectSlug === project.slug && q.payload.tableSlug === table.slug
+      );
+      if (!mine) return;
+      orderKeyRef.current = mine.id;
+      setQueuedOrder(mine);
+      if (navigator.onLine) {
+        void submitQueued(mine);
+      } else {
+        setOrderError('طلبك محفوظ — سيُرسل تلقائياً عند عودة الاتصال');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.slug, table.slug]);
 
   // Ref for smooth-scrolling to products section
   const productsRef = useRef<HTMLDivElement>(null);
@@ -527,7 +624,14 @@ export function MenuClient({
   );
 
   async function placeOrder() {
-    if (!cart.length) return;
+    if (!cart.length && !queuedOrder) return;
+    // An unconfirmed queued order owns this button: resending the NEW cart under
+    // the OLD key would either be rejected as a replay or, worse, create the
+    // duplicate this whole path exists to prevent.
+    if (queuedOrder) {
+      void submitQueued(queuedOrder);
+      return;
+    }
     // The name is required (owner decision 2026-12-05) — the server rejects a
     // nameless order with 400 «الاسم مطلوب», so refuse here with the same words
     // and keep the sheet open on the field instead of round-tripping a failure.
@@ -573,6 +677,11 @@ export function MenuClient({
         order?: { id: string; status: string; totalAmount: number; orderNumber: number };
       };
       if (!res.ok || !data.order) {
+        // A 4xx means the server did NOT create this order, so the key is spent:
+        // holding it while the customer edits the cart would keep replaying a
+        // payload the server already refused. Keep it on 5xx/429, where the
+        // request may still be in flight or retryable.
+        if (res.status >= 400 && res.status < 500) orderKeyRef.current = null;
         // D10: keep the error visible next to the confirm button so the
         // customer can retry — a toast disappears and leaves them stuck.
         setOrderError(data.error || 'فشل إرسال الطلب');
@@ -585,23 +694,8 @@ export function MenuClient({
       if (Math.abs(Number(data.order.totalAmount) - total) > 0.0005) {
         toast('تم تحديث سعر بعض الأصناف — المبلغ المعروض هو النهائي', { duration: 4000 });
       }
-      setLastCart(cart);
-      // Order is confirmed — release the key so the NEXT checkout mints a
-      // fresh one. Until this point it must be preserved: a retry after a
-      // lost response is the whole point.
-      orderKeyRef.current = null;
-      queuedCartRef.current = null;
       void removePendingOrder(idempotencyKey).catch(() => {});
-      setOrderDone({
-        id: data.order.id,
-        totalAmount: data.order.totalAmount,
-        orderNumber: data.order.orderNumber,
-        guestTotal: data.guestTotal ?? null,
-      });
-      setCart([]);
-      setCartOpen(false);
-      setOrderNotes('');
-      setItemNotes('');
+      applyOrderSuccess(data.order, data.guestTotal ?? null, cart);
     } catch {
       // FIX-W-002: حفظ الطلب في IndexedDB + تسجيل Background Sync —
       // عند عودة الاتصال يُرسل تلقائيًا (Chromium). Safari/Firefox:

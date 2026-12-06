@@ -107,8 +107,21 @@ export async function PATCH(
     });
 
     if (error) {
-      if (error.message.includes('ORDER_NOT_EDITABLE')) {
-        return NextResponse.json({ error: 'لا يمكن تعديل طلب تم تسليمه أو إلغاؤه' }, { status: 400 });
+      // Match the most specific code FIRST: 'PAID_ORDER_NOT_EDITABLE' contains
+      // 'ORDER_NOT_EDITABLE' as a substring, so the old single check told a
+      // cashier their paid order was "delivered or cancelled" — a rule the UI
+      // never showed them. Everything the RPC can refuse gets a real message
+      // instead of a 500 + Sentry noise.
+      const known: Array<[code: string, message: string, status: number]> = [
+        ['PAID_ORDER_NOT_EDITABLE', 'الطلب مدفوع — لا يمكن تغيير قيمته', 409],
+        ['ORDER_NOT_EDITABLE', 'لا يمكن تعديل طلب تم تسليمه أو إلغاؤه', 409],
+        ['ORDER_EMPTY', 'يجب أن يبقى صنف واحد على الأقل — ألغِ الطلب بدلًا من ذلك', 400],
+        ['OUT_OF_INGREDIENT_STOCK', 'المكوّنات غير كافية لهذه الكمية', 409],
+        ['OUT_OF_STOCK', 'الكمية أكبر من المتوفر', 409],
+      ];
+      const hit = known.find(([code]) => error.message.includes(code));
+      if (hit) {
+        return NextResponse.json({ error: hit[1] }, { status: hit[2] });
       }
       Sentry.captureException(error, { tags: { area: 'pos-modify-order' } });
       return NextResponse.json({ error: 'فشل تعديل الطلب' }, { status: 500 });
