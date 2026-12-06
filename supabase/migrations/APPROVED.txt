@@ -85,3 +85,5 @@
 20261205220000_refunds_ledger.sql 2026-12-05
 20261205230000_money_guards.sql 2026-12-05
 20261205240000_auto_close_by_activity.sql 2026-12-05
+20261206093000_notifications_outbox.sql 2026-12-06
+20261206093500_whatsapp_links.sql 2026-12-06
