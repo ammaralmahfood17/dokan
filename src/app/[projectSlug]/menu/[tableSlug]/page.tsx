@@ -72,9 +72,15 @@ async function getMenuData(projectId: string) {
         // UX-6 (0011): sold-out items are fetched too and rendered greyed-out
         // with a «غير متوفر» badge instead of vanishing from the menu. Order
         // safety is server-side: createSecureOrder rejects unavailable items.
+        // Explicit columns, never `*`: `anon` holds a table-level SELECT, so a
+        // future internal column (a cost price, a supplier note) would ship to
+        // every customer the day it is added. These are the fields the menu
+        // renders — stock and is_available are required (sold-out badge, qty cap).
         supabase
           .from('products')
-          .select('*, option_groups(*, option_choices(*))')
+          .select(
+            'id, project_id, category_id, name, name_en, description, price, image_url, is_available, stock, sort_order, created_at, show_new_badge, option_groups(id, product_id, name, name_en, min_select, max_select, sort_order, option_choices(id, group_id, name, name_en, price, is_available, sort_order))'
+          )
           .eq('project_id', projectId)
           .order('is_available', { ascending: false })
           .order('sort_order'),

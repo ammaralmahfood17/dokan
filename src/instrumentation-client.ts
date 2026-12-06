@@ -59,6 +59,13 @@ if (
   shouldEnableSentry(clientVercelEnv, process.env.NEXT_PUBLIC_SENTRY_ENABLE_DEV)
 ) {
   const bootSentry = async () => {
+  // Drain the early queue FIRST: on a customer menu with nothing thrown, this is
+  // the evidence that lets us skip 175 KB of monitoring the customer pays for on
+  // mobile data. A menu that DID throw still reports (the queue is non-empty).
+  const earlyErrors = takeEarlyErrors();
+  const customerMenu = /^\/[^/]+\/menu(\/|$)/.test(window.location.pathname);
+  if (customerMenu && earlyErrors.length === 0) return;
+
   // Dynamic import: webpack keeps the SDK in its own chunk, off the critical path.
   const Sentry = await import('@/lib/sentry-boot');
   Sentry.init({
@@ -91,7 +98,7 @@ if (
   });
 
   // Anything thrown before the SDK existed is reported now, once, in order.
-  for (const early of takeEarlyErrors()) {
+  for (const early of earlyErrors) {
     if (early.kind === 'error') Sentry.captureException(new Error(early.message));
     else Sentry.captureMessage(early.message, 'error');
   }

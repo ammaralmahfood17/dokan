@@ -20,6 +20,22 @@ export function moneyParts(amount: number, currency = "BHD") {
 }
 
 export const formatMoney = (amount: number, currency = "BHD") => {
-  const p = moneyParts(amount, currency);
-  return `${p.value} ${p.currency}`;
+  // One formatter, not two. `utils.formatMoney` used to carry the rounding and
+  // the bidi isolates while this copy carried neither, so a component importing
+  // the wrong module printed an unrounded value or «0.900 BHD» that bidi could
+  // reorder inside an RTL sentence. Both now resolve to the behaviour below.
+  const parts = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    currencyDisplay: "code",
+  });
+  // Currency decimals come from Intl (BHD 3, SAR 2) instead of a local table.
+  const decimals = parts.resolvedOptions().maximumFractionDigits ?? 2;
+  const factor = 10 ** decimals;
+  const rounded = Number.isFinite(amount)
+    ? Math.round((amount + Number.EPSILON) * factor) / factor
+    : 0;
+  const p = moneyParts(rounded || 0, currency);
+  // LRI…PDI keeps "0.900 BHD" reading number-then-unit inside RTL text.
+  return `\u2066${p.value} ${p.currency}\u2069`;
 };

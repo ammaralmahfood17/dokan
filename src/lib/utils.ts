@@ -1,6 +1,5 @@
 import { type ClassValue, clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
-import { moneyParts } from './money';
 
 /**
  * Merge Tailwind classes safely.
@@ -105,22 +104,12 @@ export function money(value: number, decimals = 3): number {
 /**
  * Format money for display with the currency code, ONCE.
  *
- * v2.0: the value/currency split lives in `moneyParts` (src/lib/money.ts) — the
- * old code formatted a DECIMAL and appended `${currency}` by hand, so any second
- * manual append anywhere produced «1.500 BHD BHD».
- *
- * BIDI: "0.900 BHD" starts with weak digits, so inside an RTL paragraph the bidi
- * algorithm can move the Latin code to the front. The value is wrapped in LRI…PDI
- * (U+2066/U+2069), zero-width characters ignored by screen readers, so it always
- * reads number-then-currency regardless of the caller's direction.
+ * The implementation lives in `src/lib/money.ts` and is re-exported here so the
+ * ~18 existing imports keep working. It used to live in BOTH files; this copy
+ * rounded and added bidi isolates, the other did neither — a new component
+ * importing `@/lib/money` printed an unrounded value inside RTL text.
  */
-export function formatMoney(value: number, currency = 'BHD'): string {
-  // Round first: Intl renders -0.0001 as «-0.000», but a value that rounds to
-  // zero is zero and must never read as a refund.
-  const n = Number.isFinite(value) ? money(value, currencyDecimals(currency)) : 0;
-  const parts = moneyParts(n || 0, currency);
-  return `\u2066${parts.value} ${parts.currency}\u2069`;
-}
+export { formatMoney } from './money';
 
 /** Bahrain wall-clock date for a UTC instant.
  *

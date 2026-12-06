@@ -108,7 +108,12 @@ export async function POST(request: NextRequest) {
     // round-trip; serializing them added ~250ms of pure latency).
     const [limitResult, ipLimitResult] = await Promise.all([
       rateLimit(rateKey, { limit: 20, windowMs: 60 * 1000, keyPrefix: 'public-order' }),
-      rateLimit(`ip:${ip}`, { limit: 30, windowMs: 60 * 1000, keyPrefix: 'public-order-ip' }),
+      // The per-(project, IP) key above is the meaningful bound on one store.
+      // This one only stops one IP spraying MANY stores, and Bahraini mobile
+      // carriers put many customers behind one CGNAT address — 30/min across a
+      // mall's shared carrier IP was close enough to a busy Friday to refuse
+      // real customers. 120 keeps the cap without measuring the carrier.
+      rateLimit(`ip:${ip}`, { limit: 120, windowMs: 60 * 1000, keyPrefix: 'public-order-ip' }),
     ]);
 
     if (!limitResult.allowed) {
