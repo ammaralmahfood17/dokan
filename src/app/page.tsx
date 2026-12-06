@@ -12,6 +12,7 @@ import { SUPPORT_WHATSAPP_URL, SIGNUP_WHATSAPP_URL } from '@/lib/support';
 import { serializeJsonLd } from '@/lib/jsonld';
 import { getSiteUrl } from '@/lib/site-url';
 import { Num } from '@/components/ui/money';
+import { Badge } from '@/components/ui/badge';
 import { DokanMark } from '@/components/brand/dokan-mark';
 
 /** A real, publicly readable menu. Browse-only (a table token is required to order). */
@@ -119,11 +120,8 @@ export default function LandingPage() {
 
   return (
     <div className="storefront min-h-dvh bg-[var(--color-bg)]">
-      {/* The root layout already renders the skip link («تخطي إلى المحتوى» → #main-content).
-          A second one here was a duplicate tab stop and a duplicate axe target. */}
-
       <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
-        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-4">
+        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-6 px-4">
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-[var(--radius-md)]"
@@ -149,10 +147,11 @@ export default function LandingPage() {
       </header>
 
       <main id="main">
-        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-24 lg:grid-cols-[1.15fr_0.85fr]">
+        {/* HERO — the claim beside the product's own kitchen board */}
+        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div>
             <h1 className="max-w-[18ch] text-display font-bold leading-[1.25] text-[var(--color-text)] [text-wrap:balance]">
-              من التسجيل إلى أول طلب في أقل من 7 دقائق
+              من التسجيل إلى أول طلب في أقل من <Num>7</Num> دقائق
             </h1>
             <p className="mt-5 max-w-[34em] text-body text-[var(--color-text-secondary)]">
               دكان منصة إدارة مطاعم ومقاهي: قائمة QR لكل طاولة، طلبات تصل لحظيًا، شاشة مطبخ
@@ -166,7 +165,7 @@ export default function LandingPage() {
                 className="btn btn-primary btn-lg w-full sm:w-auto"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                ابدأ تجربة 14 يومًا مجانًا
+                ابدأ تجربة 14 يومًا
               </a>
               <Link
                 href={DEMO_MENU}
@@ -176,94 +175,209 @@ export default function LandingPage() {
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <p className="mt-4">
-              <Link
-                href="/register"
-                className="inline-flex min-h-11 items-center text-small text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-accent)] hover:underline"
-              >
-                أنشئ حسابك بنفسك
-              </Link>
-            </p>
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+              <div>
+                <dt className="text-caption text-[var(--color-text-muted)]">التجربة</dt>
+                <dd className="mt-0.5 text-h3 font-bold">
+                  <Num>14</Num> يومًا
+                </dd>
+              </div>
+              <div>
+                <dt className="text-caption text-[var(--color-text-muted)]">الاشتراك</dt>
+                <dd className="mt-0.5 text-h3 font-bold">
+                  <Num>7</Num> د.ب شهريًا
+                </dd>
+              </div>
+              <div>
+                <dt className="text-caption text-[var(--color-text-muted)]">العمولة</dt>
+                <dd className="mt-0.5 text-h3 font-bold">صفر</dd>
+              </div>
+            </dl>
           </div>
 
-          <figure className="mx-auto w-full max-w-[260px]">
-            <div className="overflow-hidden rounded-[2.25rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)]">
-              <picture>
-                <source
-                  type="image/avif"
-                  srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
-                  sizes="260px"
-                />
-                <source
-                  type="image/webp"
-                  srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
-                  sizes="260px"
-                />
-                <img
-                  src="/demo/menu-480.webp"
-                  alt="قائمة متجر يعمل الآن على دكان"
-                  width={390}
-                  height={844}
-                  fetchPriority="low"
-                  decoding="async"
-                  className="h-[440px] w-full object-cover object-top"
-                />
-              </picture>
+          {/* The kitchen board is the product: real tickets, real statuses, in the app's own colours. */}
+          <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <p className="text-small font-semibold">المطبخ — فرع السيف</p>
+              <p className="flex items-center gap-1.5 text-caption text-[var(--color-success)]">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-success)]" />
+                متصل
+              </p>
             </div>
-            <figcaption className="mt-4 text-center text-small text-[var(--color-text-secondary)]">
-              قائمة متجر يعمل الآن على دكان
-            </figcaption>
-          </figure>
+            <div className="grid gap-3">
+              {[
+                {
+                  no: 1043,
+                  tone: 'accent' as const,
+                  label: 'جديد',
+                  table: 4,
+                  total: '2.500',
+                  items: ['شاي كرك ×2', 'خبز بيض ×1'],
+                },
+                {
+                  no: 1042,
+                  tone: 'warning' as const,
+                  label: 'قيد التحضير',
+                  table: 7,
+                  total: '1.800',
+                  items: ['عصير برتقال ×2', 'كروسان ×1'],
+                },
+                {
+                  no: 1041,
+                  tone: 'success' as const,
+                  label: 'جاهز',
+                  table: 12,
+                  total: '3.200',
+                  items: ['شاي أحمر ×1', 'كيك تمر ×2'],
+                },
+              ].map((ticket) => (
+                <article
+                  key={ticket.no}
+                  className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-small font-semibold">
+                      #<Num>{ticket.no}</Num>
+                    </p>
+                    <Badge tone={ticket.tone}>{ticket.label}</Badge>
+                  </div>
+                  <ul className="mt-3 space-y-1 text-small text-[var(--color-text-secondary)]">
+                    {ticket.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-small font-semibold">
+                    <span>طاولة {ticket.table}</span>
+                    <span className="tabular-nums">{ticket.total} د.ب</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2 border-t border-[var(--color-border)] pt-4 text-caption text-[var(--color-text-secondary)]">
+              <span>
+                طلبات اليوم <b className="font-semibold text-[var(--color-text)]"><Num>38</Num></b>
+              </span>
+              <span>
+                متوسط التحضير <b className="font-semibold text-[var(--color-text)]"><Num>6</Num> دقائق</b>
+              </span>
+              <span>
+                المبيعات <b className="font-semibold text-[var(--color-text)]"><Num>412.500</Num> د.ب</b>
+              </span>
+            </div>
+          </div>
         </section>
 
-        <section className="border-y border-[var(--color-border)] bg-[var(--color-surface)]">
-          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
+        {/* STEPS — one band, on the sunken surface */}
+        <section className="border-y border-[var(--color-border)] bg-[var(--color-surface-sunken)]">
+          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-20">
             <h2 className="text-h2 font-bold">ثلاث خطوات، وبس</h2>
-            <ol className="mt-10 grid gap-10 md:grid-cols-3">
+            <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
               {STEPS.map((step, index) => (
-                <li key={step.title} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-small font-bold">
-                    <Num>{index + 1}</Num>
+                <li
+                  key={step.title}
+                  className="border-t border-[var(--color-border-strong)] pt-4"
+                >
+                  <span className="block text-caption font-semibold text-[var(--color-text-muted)]">
+                    <Num>{String(index + 1).padStart(2, '0')}</Num>
                   </span>
-                  <div>
-                    <h3 className="text-h3 font-semibold">{step.title}</h3>
-                    <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{step.body}</p>
-                  </div>
+                  <h3 className="mt-2 text-h3 font-semibold">{step.title}</h3>
+                  <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{step.body}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
-          <h2 className="text-h2 font-bold">كل ما تحتاجه لتشغيل الطلبات</h2>
-          <ul className="mt-10 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <li key={feature.title} className="grid gap-3 py-8 md:grid-cols-[240px_1fr] md:gap-10">
-                  <div className="flex items-center gap-3">
-                    <Icon className="h-5 w-5 shrink-0 text-[var(--color-text)]" aria-hidden="true" />
-                    <h3 className="text-h3 font-semibold">{feature.title}</h3>
-                  </div>
-                  <p className="max-w-[48ch] text-body text-[var(--color-text-secondary)]">
-                    {feature.body}
-                  </p>
+        {/* PRODUCT — the guest side, with the real menu on a phone */}
+        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-20 lg:grid-cols-[1fr_380px] lg:gap-16">
+          <div>
+            <h2 className="text-h2 font-bold">العميل يمسح الرمز ويطلب، بلا تطبيق</h2>
+            <p className="mt-3 max-w-[34em] text-body text-[var(--color-text-secondary)]">
+              قائمة المتجر تفتح على جوال العميل بلغة المطعم وصوره وأسعاره. يختار، يرسل، والطلب
+              يوصل للمطبخ في نفس اللحظة.
+            </p>
+            <ul className="mt-8 grid gap-3">
+              {[
+                'السعر يُحسب في السيرفر، لا في المتصفح',
+                'لكل طاولة رابطها، فما يختلط طلب بطاولة',
+                'طلب الموظف والفاتورة من نفس القائمة',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2 text-small">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]" aria-hidden="true" />
+                  {item}
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          </div>
+
+          <figure className="mx-auto w-full max-w-[300px]">
+            <div className="overflow-hidden rounded-[2rem] border-[6px] border-[var(--color-text)] bg-[var(--color-surface)]">
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/demo/menu-480.avif 480w, /demo/menu-720.avif 720w"
+                  sizes="300px"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/demo/menu-480.webp 480w, /demo/menu-720.webp 720w"
+                  sizes="300px"
+                />
+                <img
+                  src="/demo/menu-480.webp"
+                  alt="قائمة متجر يعمل الآن على دكان، مفتوحة على جوال العميل"
+                  width={390}
+                  height={844}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[520px] w-full object-cover object-top"
+                />
+              </picture>
+            </div>
+          </figure>
         </section>
 
-        <section id="pricing" className="border-y border-[var(--color-border)] bg-[var(--color-surface)]">
-          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
-            <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-              <div>
-                <h2 className="text-h2 font-bold">باقة واحدة</h2>
-                <p className="mt-3 max-w-[34em] text-body text-[var(--color-text-secondary)]">
-                  لا رسوم خفية ولا عقود. جرّب 14 يومًا كاملة، وادفع لما تكون جاهز.
+        {/* FEATURES — four tiles */}
+        <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-20">
+            <h2 className="text-h2 font-bold">كل ما تحتاجه لتشغيل الطلبات</h2>
+            <ul className="mt-10 grid gap-4 md:grid-cols-2">
+              {FEATURES.map((feature) => {
+                const Icon = feature.icon;
+                return (
+                  <li
+                    key={feature.title}
+                    className="rounded-[var(--radius-lg)] border border-[var(--color-border)] p-6"
+                  >
+                    <Icon className="h-6 w-6 text-[var(--color-text)]" aria-hidden="true" />
+                    <h3 className="mt-4 text-h3 font-semibold">{feature.title}</h3>
+                    <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{feature.body}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        {/* PRICE + FAQ — one plan beside the questions */}
+        <section id="pricing" className="border-t border-[var(--color-border)]">
+          <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-20">
+            <h2 className="text-h2 font-bold">باقة واحدة، بلا رسوم خفية</h2>
+            <p className="mt-3 max-w-[34em] text-body text-[var(--color-text-secondary)]">
+              جرّب 14 يومًا كاملة، وادفع لما تكون جاهز.
+            </p>
+            <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr] lg:gap-16">
+              <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-8">
+                <p className="text-small font-semibold text-[var(--color-text-secondary)]">اشتراك شهري</p>
+                <p className="mt-2 flex items-baseline gap-2">
+                  <span className="text-display font-bold leading-none">
+                    <Num>7</Num>
+                  </span>
+                  <span className="text-body font-semibold text-[var(--color-text-secondary)]">
+                    د.ب / شهريًا
+                  </span>
                 </p>
-                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                   {PLAN_ITEMS.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-small">
                       <Check
@@ -274,23 +388,6 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-bg)] p-8">
-                <p className="text-small font-semibold text-[var(--color-text-secondary)]">
-                  اشتراك شهري
-                </p>
-                <p className="mt-2 flex items-baseline gap-2">
-                  <span className="text-display font-bold leading-none">
-                    <Num>7</Num>
-                  </span>
-                  <span className="text-body font-semibold text-[var(--color-text-secondary)]">
-                    د.ب / شهريًا
-                  </span>
-                </p>
-                <p className="mt-2 text-small text-[var(--color-text-secondary)]">
-                  بعد 14 يوم تجربة مجانية كاملة
-                </p>
                 <a
                   href={SIGNUP_WHATSAPP_URL}
                   target="_blank"
@@ -304,36 +401,34 @@ export default function LandingPage() {
                   نفتح لك الحساب ونجهّزه معك، بلا بطاقة ائتمان.
                 </p>
               </div>
-            </div>
-          </div>
-        </section>
 
-        <section className="mx-auto max-w-[1120px] px-4 py-16 md:py-24">
-          <h2 className="text-h2 font-bold">أسئلة شائعة</h2>
-          <div className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {FAQ.map((item) => (
-              <details key={item.q} className="group">
-                {/* The row is the target: py-5 on <details> put the 44px floor on the
-                    block, not on the clickable <summary> (27px → a thumb miss on a phone). */}
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
-                  {item.q}
-                  <span
-                    aria-hidden="true"
-                    className="text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 max-w-[60ch] text-small text-[var(--color-text-secondary)]">
-                  {item.a}
-                </p>
-              </details>
-            ))}
+              <div>
+                <h3 className="text-h2 font-bold">أسئلة شائعة</h3>
+                <div className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+                  {FAQ.map((item) => (
+                    <details key={item.q} className="group">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
+                        {item.q}
+                        <span
+                          aria-hidden="true"
+                          className="text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
+                        >
+                          +
+                        </span>
+                      </summary>
+                      <p className="mb-3 mt-1 max-w-[60ch] text-small text-[var(--color-text-secondary)]">
+                        {item.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[var(--color-border)]">
+      <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-10 text-small text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
           <p>© {COPYRIGHT_YEAR} دكان — منصة إدارة المطاعم والمقاهي</p>
           <nav aria-label="روابط التذييل" className="flex flex-wrap items-center gap-x-5 gap-y-2">
