@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { PushNotificationManager } from '@/components/push-notification-manager';
 import { TelegramManager } from '@/components/telegram-manager';
-import { WhatsappManager } from '@/components/whatsapp-manager';
 import { NotificationsTest } from '@/components/notifications-test';
 import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
@@ -153,9 +152,6 @@ export function SettingsClient({
 
         {/* Telegram Alert Settings */}
         <TelegramManager projectId={projectId} />
-
-        {/* Owner WhatsApp alerts (order / bill / waiter) */}
-        <WhatsappManager projectId={projectId} />
 
         {/* One button that proves both channels (F-18 follow-up, 2026-10-18) */}
         <NotificationsTest projectId={projectId} />

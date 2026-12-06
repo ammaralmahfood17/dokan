@@ -8,7 +8,6 @@ import { getClientIp } from '@/lib/ip';
 import { isTableTokenRequired, requireTableToken } from '@/lib/public-write-guard';
 import { sendPushToProject } from '@/lib/push';
 import { sendTelegramAlert } from '@/lib/telegram';
-import { queueOwnerAlert, orderAlertText } from '@/lib/notifications';
 import { formatMoney, money, currencyDecimals } from '@/lib/utils';
 import type { PublicOrderItemInput } from '@/lib/types';
 
@@ -399,19 +398,6 @@ export async function POST(request: NextRequest) {
           totalText: formatMoney(result.order.totalAmount, project.currency),
           ...(tableNumber !== null ? { tableNumber } : {}),
         }).catch(() => {}),
-
-        // Owner WhatsApp alert: one durable row, delivered by the notifier worker.
-        // The dedupe key is the order id, so a retried request never double-sends.
-        queueOwnerAlert(
-          project.id,
-          'order',
-          orderAlertText({
-            orderNumber: result.order.orderNumber,
-            totalText: formatMoney(result.order.totalAmount, project.currency),
-            ...(tableNumber !== null ? { tableNumber } : {}),
-          }),
-          `order:${result.order.id}`
-        ).catch(() => {}),
       ]);
     });
 

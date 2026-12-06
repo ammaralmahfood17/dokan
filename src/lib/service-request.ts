@@ -6,7 +6,6 @@ import { getClientIp } from './ip';
 import { requireTableToken } from './public-write-guard';
 import { sendPushToProject } from './push';
 import { sendTelegramServiceAlert } from './telegram';
-import { queueOwnerAlert, serviceAlertText } from './notifications';
 
 /**
  * Customer-initiated service request from the table menu — «طلب موظف» (call a
@@ -272,14 +271,6 @@ export async function handleServiceRequest(
         tableNumber: table.number,
         projectName: project.name,
       }),
-      // Owner WhatsApp alert. Keyed to the request row, so a customer double-tap
-      // (or a retried POST) cannot buzz the cart twice.
-      queueOwnerAlert(
-        project.id,
-        kind,
-        serviceAlertText({ kind, tableNumber: table.number, projectName: project.name }),
-        `${kind}:${created.id}`
-      ),
     ]);
 
     return NextResponse.json({ ok: true, id: created.id });

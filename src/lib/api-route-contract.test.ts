@@ -34,8 +34,6 @@ const DYNAMIC_CALL_SITES: Record<string, string[]> = {
   '/api/public/${kind}': ['/api/public/waiter', '/api/public/bill'],
   // order-detail-sheet.tsx save() — F3 PATCH on a single order id
   '/api/pos/order/${order.id}': ['/api/pos/order/[orderId]'],
-  // whatsapp-manager.tsx loadLinks() — GET with the project as a query string
-  '/api/whatsapp/link?projectId=${projectId}': ['/api/whatsapp/link'],
 };
 
 function walk(dir: string, out: string[] = []): string[] {
