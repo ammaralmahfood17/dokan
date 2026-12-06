@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
+import { MAX_JSON_BODY_BYTES, readCappedText } from '@/lib/api/body-cap';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -102,7 +103,7 @@ export type JsonBody =
  * of an uncaught throw → 500 + Sentry noise for input nobody validated.
  */
 /** 64 KB is ~40x the largest legitimate body (an order with 50 lines). */
-export const MAX_JSON_BODY_BYTES = 64_000;
+export { MAX_JSON_BODY_BYTES } from '@/lib/api/body-cap';
 
 /**
  * A declared body above the cap is refused BEFORE `request.json()` buffers it:
@@ -123,7 +124,19 @@ export async function readJsonBody(
 ): Promise<JsonBody> {
   const tooLarge = tooLargeBody(request);
   if (tooLarge) return { ok: false, response: tooLarge };
-  const raw = await request.json().catch(() => null);
+  const text = await readCappedText(request.body);
+  if (text === null) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: 'الطلب كبير' }, { status: 413 }),
+    };
+  }
+  let raw: unknown = null;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    raw = null;
+  }
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, response: NextResponse.json({ error: message }, { status: 400 }) };
   }

@@ -92,6 +92,11 @@ export function SettingsClient({
     project.primary_color || DEFAULT_PRIMARY_COLOR
   );
   const [isActive, setIsActive] = useState(project.is_active);
+  // Closing the shop used to mean turning off 41 products one by one (or hiding
+  // the whole store). This keeps the menu browsable and refuses only ordering.
+  const [isAcceptingOrders, setIsAcceptingOrders] = useState(
+    project.is_accepting_orders !== false
+  );
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   // Guards the store-disable toggle — turning the store off instantly closes
@@ -114,6 +119,7 @@ export function SettingsClient({
           currency,
           primary_color: primaryColor,
           is_active: isActive,
+          is_accepting_orders: isAcceptingOrders,
         })
         .eq('id', project.id);
       if (error) {
@@ -252,6 +258,24 @@ export function SettingsClient({
                 setIsActive(true);
               }
             }}
+          />
+        </div>
+
+        {/* The state the merchant actually uses at closing time: menu stays up,
+            ordering stops. Replaces turning off 41 products by hand (F1). */}
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <label htmlFor="store-accepting" className="text-sm font-semibold">
+              استقبال الطلبات
+            </label>
+            <p className="text-caption text-[var(--color-text-secondary)]">
+              عند الإيقاف تبقى القائمة متاحة للتصفح، ويُرفض الطلب وطلب الفاتورة حتى تعيد تشغيله.
+            </p>
+          </div>
+          <Toggle
+            id="store-accepting"
+            checked={isAcceptingOrders}
+            onChange={setIsAcceptingOrders}
           />
         </div>
 

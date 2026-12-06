@@ -163,58 +163,52 @@ export async function POST(request: NextRequest) {
 
     const supabase = createAdminClient();
 
-    // 1. Validate project — HARD subscription cutoff via the SECURITY
-    //    DEFINER RPC (reads subscription_expires_at exactly; anon can't
-    //    select that column and pg_cron's daily is_active flip would leak
-    //    up to 24h of free orders after expiry).
-    const { data: isAvailable } = await supabase.rpc('is_project_publicly_available', {
-      p_slug: projectSlug,
-    });
-    if (!isAvailable) {
+    // 1+2. Store, subscription and table, in ONE barrier. These three reads
+    // depend only on projectSlug and the token, and used to cost three sequential
+    // round trips (~200 ms each from Bahrain) before a single price was read.
+    // The token only ever enters the SECURITY DEFINER RPC — never this process.
+    const [availableRes, projectRes, resolvedRes] = await Promise.all([
+      supabase.rpc('is_project_publicly_available', { p_slug: projectSlug }),
+      supabase.from('projects').select('id, currency, is_accepting_orders').eq('slug', projectSlug).single(),
+      supabase.rpc('resolve_table_by_token', {
+        p_project_slug: projectSlug,
+        p_table_token: tableToken,
+      }),
+    ]);
+
+    const project = projectRes.data;
+    if (!availableRes.data || projectRes.error || !project) {
       return NextResponse.json({ error: 'المتجر غير متاح' }, { status: 404 });
     }
 
-    const { data: project, error: projectErr } = await supabase
-      .from('projects')
-      .select('id, currency')
-      .eq('slug', projectSlug)
-      .single();
-
-    if (projectErr || !project) {
-      return NextResponse.json({ error: 'المتجر غير متاح' }, { status: 404 });
+    // Closed for orders, open for browsing. `is_project_publicly_available`
+    // deliberately ignores this flag: the POS uses that same RPC, and a shop
+    // that stopped taking QR orders still rings walk-ins at the counter.
+    if (project.is_accepting_orders === false) {
+      return NextResponse.json(
+        { error: 'المتجر مغلق الآن — تفضل بالاطلاع على القائمة' },
+        { status: 409 }
+      );
     }
 
-    // 2. Validate table belongs to project
-    // Audit T2 #1 + amendment A3: resolution goes through the SECURITY DEFINER RPC, so the
-    // 128-bit scan token is compared INSIDE the database and never enters this process's
-    // memory. Nothing here can leak the token into a log line, a Sentry event, a heap dump
-    // or an error message — there is no `select qrcode` and no local variable holding it.
-    const { data: resolved } = await supabase.rpc('resolve_table_by_token', {
-      p_project_slug: projectSlug,
-      p_table_token: tableToken,
-    });
-    const resolvedTable = resolved as { id: string; number: number } | null;
+    // The resolver returns the table's slug too, so the old extra `tables`
+    // SELECT (a fourth barrier) is gone.
+    const resolvedTable = resolvedRes.data as
+      | { id: string; number: number; slug: string }
+      | null;
 
     let tableId: string | null = resolvedTable?.id ?? null;
     let tableNumber: number | null = resolvedTable?.number ?? null;
 
-    // The token identifies a table on its own, so the SLUG in the path was
+    // The token identifies a table on its own, so the SLUG in the path is
     // decoration: `/menu/table-9?k=<table 1's token>` silently ordered to table 1
-    // while the customer read «طاولة 9» (and a foreign store's slug + a valid
-    // token created an order, which is what R5 caught). A printed QR always
-    // carries a matching pair, so a mismatch is a hand-edited URL: 404.
-    if (resolvedTable) {
-      const { data: slugRow } = await supabase
-        .from('tables')
-        .select('slug')
-        .eq('id', resolvedTable.id)
-        .maybeSingle();
-      if (!slugRow || slugRow.slug !== tableSlug) {
-        return NextResponse.json(
-          { error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' },
-          { status: 404 }
-        );
-      }
+    // while the customer read «طاولة 9». A printed QR always carries a matching
+    // pair, so a mismatch is a hand-edited URL: 404.
+    if (resolvedTable && resolvedTable.slug !== tableSlug) {
+      return NextResponse.json(
+        { error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' },
+        { status: 404 }
+      );
     }
 
     // Rollout window (REQUIRE_TABLE_TOKEN off → tableToken === ''): a tokenless order is

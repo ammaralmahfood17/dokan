@@ -240,7 +240,10 @@ export function MenuClient({
     },
     () => ''
   );
-  const orderingEnabled = !requireToken || Boolean(tableToken);
+  // Two independent gates: the merchant closed the shop (browsable, not
+  // orderable), and this visitor has a scanned table token.
+  const acceptingOrders = project.is_accepting_orders !== false;
+  const orderingEnabled = acceptingOrders && (!requireToken || Boolean(tableToken));
 
   const displayName = useCallback(
     (p: ProductWithOptions) =>
@@ -767,6 +770,16 @@ export function MenuClient({
   }
 
   async function callService(kind: 'waiter' | 'bill') {
+    // No round trip for a request the server is going to refuse: say which of
+    // the two gates is closed (shop closed, or no QR token on this device).
+    if (!orderingEnabled) {
+      toast.error(
+        acceptingOrders
+          ? 'امسح رمز الطاولة (QR) لطلب خدمة'
+          : 'المتجر مغلق الآن — تفضل بالاطلاع على القائمة'
+      );
+      return;
+    }
     setBusyAction(kind);
     try {
       const res = await fetch(`/api/public/${kind}`, {
@@ -889,6 +902,20 @@ export function MenuClient({
         busyAction={busyAction}
         onCallService={callService}
       />
+
+      {!acceptingOrders ? (
+        <div className="menu-shell px-4 pt-2" role="status">
+          <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
+            المتجر مغلق الآن — يمكنك تصفح القائمة، ويتاح الطلب عند فتحه.
+          </p>
+        </div>
+      ) : !orderingEnabled ? (
+        <div className="menu-shell px-4 pt-2" role="status">
+          <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
+            للطلب، امسح رمز الطاولة (QR) الموجود على طاولتك.
+          </p>
+        </div>
+      ) : null}
 
       {/* CATEGORIES — extracted component (wave 4 phase b) */}
       {categories.length > 0 && (
