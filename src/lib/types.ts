@@ -29,6 +29,9 @@ export interface Project {
   is_active: boolean;
   /** BenefitPay collection IBAN (ADR 0008). null = cash only. */
   iban?: string | null;
+  /** Hour (Asia/Bahrain) the trading day rolls over: 0 = midnight. Set it after
+   *  the last order so a shift that ends at 01:30 stays one report. */
+  day_end_hour?: number;
   /** false = the menu is browsable but ordering/waiter/bill are refused (F1). */
   is_accepting_orders?: boolean;
   subscription_expires_at: string | null;

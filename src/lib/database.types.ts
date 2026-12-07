@@ -701,6 +701,9 @@ export type Database = {
           id: string
           // Hand-added 2026-12-07 with 20261207130000_project_iban.sql (ADR 0008).
           iban: string | null
+          // Hand-added 2026-12-07 with 20261207190000_business_day_end_hour.sql.
+          // The hour (Asia/Bahrain) the trading day rolls over; 0 = midnight.
+          day_end_hour: number
           // Hand-added 2026-12-06 with 20261206110000_store_accepting_orders.sql (gen types needs Docker).
           is_accepting_orders: boolean
           is_active: boolean
@@ -716,6 +719,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string
+          day_end_hour?: number
           deleted_at?: string | null
           iban?: string | null
           id?: string
@@ -732,6 +736,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string
+          day_end_hour?: number
           deleted_at?: string | null
           iban?: string | null
           id?: string

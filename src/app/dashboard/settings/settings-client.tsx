@@ -20,6 +20,14 @@ type FieldErrors = {
   iban?: string;
 };
 
+/** Option labels for «وقت انتهاء اليوم»: a 12-hour clock, because the merchant
+ *  reasons in «بعد الفجر» / «بعد منتصف الليل», not in 03:00. */
+function hourLabel(h: number): string {
+  if (h === 0) return '12 منتصف الليل';
+  if (h === 12) return '12 ظهراً';
+  return h < 12 ? `${h} صباحاً` : `${h - 12} مساءً`;
+}
+
 function validateSettings(name: string, color: string): FieldErrors {
   const errors: FieldErrors = {};
   if (!name.trim()) {
@@ -102,6 +110,9 @@ export function SettingsClient({
   // ADR 0008: where a store collects BenefitPay. Empty = cash only, which is a
   // valid permanent choice — the bill screen then shows no QR at all.
   const [iban, setIban] = useState(project.iban ?? '');
+  // The hour the trading day rolls over (0 = midnight). Stored per project because
+  // a cart that closes at 01:30 must keep one shift in one report.
+  const [dayEndHour, setDayEndHour] = useState<number>(project.day_end_hour ?? 0);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   // Guards the store-disable toggle — turning the store off instantly closes
@@ -132,6 +143,7 @@ export function SettingsClient({
           is_active: isActive,
           is_accepting_orders: isAcceptingOrders,
           iban: nextIban || null,
+          day_end_hour: dayEndHour,
         })
         .eq('id', project.id);
       if (error) {
@@ -303,6 +315,33 @@ export function SettingsClient({
               {errors.iban}
             </p>
           )}
+        </div>
+
+        {/* Where the trading day ends. The Z-report, the order numbering and the
+            void-today guard all read this hour through public.business_date(), so
+            a cart that closes at 01:30 keeps one shift = one day = one report. */}
+        <div className="field mb-4">
+          <label className="label" htmlFor="store-day-end">
+            وقت انتهاء اليوم
+          </label>
+          <select
+            id="store-day-end"
+            className="input"
+            value={dayEndHour}
+            onChange={(e) => setDayEndHour(Number(e.target.value))}
+            aria-describedby="store-day-end-hint"
+          >
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>
+                {hourLabel(h)}
+              </option>
+            ))}
+          </select>
+          <p id="store-day-end-hint" className="hint">
+            التقرير اليومي وترقيم الطلبات يبدأان يوماً جديداً عند هذه الساعة. اختر ساعة
+            بعد آخر طلب ممكن — عربة تسكّر 1:30 تختار 3 صباحاً، فيبقى الشيفت كله في تقرير
+            واحد.
+          </p>
         </div>
 
         {/* The state the merchant actually uses at closing time: menu stays up,

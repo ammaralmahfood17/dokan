@@ -88,3 +88,4 @@
 20261206100000_resolve_table_slug.sql 2026-12-07
 20261206110000_store_accepting_orders.sql 2026-12-07
 20261207130000_project_iban.sql 2026-12-07
+20261207190000_business_day_end_hour.sql 2026-12-07
