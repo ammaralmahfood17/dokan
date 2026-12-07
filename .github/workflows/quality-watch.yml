@@ -53,12 +53,16 @@ jobs:
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
           E2E_FONT_PATHS: /login,/,/estikana/menu/table-1
       - name: Upload failure screenshots
-        if: failure()
+        # Three things were wrong here (2026-12-07): v4 refuses a duplicate artifact
+        # name, so a re-run of the same commit failed on the upload itself; and the
+        # step only makes sense when there is something to upload.
+        if: failure() && hashFiles('test-results/**') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: responsive-failures
+          name: responsive-failures-${{ github.run_attempt }}
           path: test-results/
           retention-days: 7
+          if-no-files-found: ignore
 
   lighthouse:
     name: Core Web Vitals (mobile 360, 4× CPU, 1.6 Mbps)
@@ -100,6 +104,16 @@ jobs:
         run: npm run test:webkit
         env:
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+      # The one job that catches Safari-only geometry had no trace to look at: its
+      # 2026-12-07 failure was diagnosed from text alone.
+      - name: Upload failure traces
+        if: failure() && hashFiles('test-results/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit-failures-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Wave 6 — merchant responsive matrix. This job CREATES a fixture merchant
   # (user + store + products + tables) and deletes it in afterAll, which means it
@@ -144,9 +158,10 @@ jobs:
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
           PW_CHANNEL: chromium
       - name: Upload failure screenshots
-        if: failure()
+        if: failure() && hashFiles('test-results/**') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: authed-matrix-failures
+          name: authed-matrix-failures-${{ github.run_attempt }}
           path: test-results/
           retention-days: 7
+          if-no-files-found: ignore
