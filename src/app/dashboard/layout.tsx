@@ -5,6 +5,7 @@ import { AppSidebar } from '@/components/dashboard/app-sidebar';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { getImpersonationById } from '@/lib/super-admin';
+import { Toaster } from 'sonner';
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
@@ -91,6 +92,23 @@ export default async function DashboardLayout({
           existed only on the customer menu. Bottom placement so it cannot
           cover the support-mode bar. */}
       <OfflineBanner placement="bottom" aboveNav />
+
+      {/* Sonner lives here, not in the root layout: the five dashboard screens
+          that toast are all under /dashboard, and the public menu now uses its own
+          ~1KB MenuToaster. actionButtonStyle keeps sonner's action button at the
+          44px touch contract. */}
+      <Toaster
+        position="top-center"
+        offset={84}
+        mobileOffset={84}
+        richColors
+        dir="rtl"
+        style={{ fontFamily: 'var(--font-sans)' }}
+        toastOptions={{
+          actionButtonStyle: { minHeight: '44px' },
+          classNames: { toast: 'font-sans' },
+        }}
+      />
     </div>
   );
 }

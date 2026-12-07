@@ -80,8 +80,15 @@ export function MenuProductArea({
               {visibleCategories.map((cat, catIdx) => {
                 const catProducts = productsByCategory.get(cat.id) ?? [];
                 if (!catProducts.length) return null;
+                // 41 rows × image + text was 884ms of Style & Layout on a simulated
+                // mid-tier phone (Lighthouse, 2026-12-07). content-visibility skips
+                // layout+paint for offscreen categories; `auto` makes the browser
+                // remember a section's real height after it is shown once.
                 return (
-                  <section key={cat.id} className="mb-8">
+                  <section
+                    key={cat.id}
+                    className="mb-8 [contain-intrinsic-size:auto_520px] [content-visibility:auto]"
+                  >
                     <div className="mb-1 flex items-baseline justify-between gap-2">
                       <h2 className="text-h3 font-semibold">{cat.name}</h2>
                       <p className="text-caption text-[var(--color-text-secondary)]">
@@ -96,7 +103,7 @@ export function MenuProductArea({
                 );
               })}
               {uncategorized.length > 0 && (
-                <section className="mb-8">
+                <section className="mb-8 [contain-intrinsic-size:auto_520px] [content-visibility:auto]">
                   <div className="mb-1 flex items-baseline justify-between gap-2">
                     <h2 className="text-h3 font-semibold">بدون تصنيف</h2>
                     <p className="text-caption text-[var(--color-text-secondary)]">

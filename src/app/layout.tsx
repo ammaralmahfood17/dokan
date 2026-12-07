@@ -14,7 +14,6 @@ import type { Metadata, Viewport } from 'next';
 //   2. NO BUNDLED FONT SHEET. scripts/check-critical-css.mjs fails the build if font data ever
 //      returns to the critical path; the @font-face rules live in globals.css and point at
 //      /fonts/*.woff2.
-import { Toaster } from 'sonner';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { WebVitals } from '@/components/web-vitals';
 import { getSiteUrl } from '@/lib/site-url';
@@ -182,27 +181,6 @@ export default function RootLayout({
         <div id="main-content">
           {children}
         </div>
-        {/* actionButtonStyle: sonner's default action button renders ~24px tall, which
-            is under the 44px touch contract on a phone — and this specific action
-            ("إعادة تحميل") appears after EVERY deploy, i.e. on the merchant's device. */}
-        <Toaster
-          position="top-center"
-          /* top-center used to sit ON the sticky headers: the menu's brand row and
-             the dashboard top bar. 68px clears a 57px header plus its border. */
-          offset={84}
-          mobileOffset={84}
-          richColors
-          dir="rtl"
-          // Sonner ships its own system-font stack and injects it inline on the
-          // toast subtree, so toasts were the ONE piece of UI still rendering in
-          // a system font instead of the brand face. Single-family decision
-          // (2026-10-07): give them the same family as the rest of the product.
-          style={{ fontFamily: 'var(--font-sans)' }}
-          toastOptions={{
-            actionButtonStyle: { minHeight: '44px' },
-            classNames: { toast: 'font-sans' },
-          }}
-        />
         <ServiceWorkerRegister />
         <WebVitals />
         <InstallPrompt />
