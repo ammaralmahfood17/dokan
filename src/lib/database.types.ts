@@ -422,6 +422,9 @@ export type Database = {
       }
       orders: {
         Row: {
+          // Hand-added 2026-12-07 with 20261207190000_business_day_end_hour.sql:
+          // stamped by trigger at insert, bucketed by the project's day_end_hour.
+          business_date: string
           client_request_id: string | null
           created_at: string
           id: string
@@ -445,6 +448,7 @@ export type Database = {
           source: string | null
         }
         Insert: {
+          business_date?: string
           client_request_id?: string | null
           created_at?: string
           id?: string
@@ -467,6 +471,7 @@ export type Database = {
           source?: string | null
         }
         Update: {
+          business_date?: string
           client_request_id?: string | null
           created_at?: string
           id?: string
@@ -1175,6 +1180,18 @@ export type Database = {
     Functions: {
       auto_close_stale_sessions: {
         Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      business_date: {
+        Args: { p_project_id: string; p_ts?: string }
+        Returns: string
+      }
+      business_day_start: {
+        Args: { p_project_id: string; p_day: string }
+        Returns: string
+      }
+      day_end_hour: {
+        Args: { p_project_id: string }
         Returns: number
       }
       provision_auth_user: {

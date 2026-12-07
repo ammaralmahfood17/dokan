@@ -5,16 +5,6 @@ import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { isUuid } from '@/lib/api/handler';
 import * as Sentry from '@sentry/nextjs';
 
-/** The Asia/Bahrain business day a timestamp belongs to, as YYYY-MM-DD. */
-function businessDay(iso: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Bahrain',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(iso));
-}
-
 /**
  * POST /api/pos/cancel
  * Server-side order cancellation with validation.
@@ -95,7 +85,7 @@ export async function POST(request: NextRequest) {
     // Get current order state — verify it belongs to one of the user's projects
     const { data: order } = await supabase
       .from('orders')
-      .select('id, status, project_id, source, created_at, paid_at')
+      .select('id, status, project_id, source, created_at, paid_at, business_date')
       .eq('id', orderId)
       .in('project_id', projectIds)
       .single();
@@ -144,8 +134,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'الطلب ملغى مسبقاً' }, { status: 400 });
     }
     if (order.status === 'delivered') {
-      const sameBusinessDay =
-        businessDay(order.created_at) === businessDay(new Date().toISOString());
+      // Compare against the store's OWN trading day (projects.day_end_hour), not a
+      // calendar date: a 23:50 sale voided at 00:10 is the same shift, and the DB
+      // guard (orders_cancel_guard → business_date) already says so. The calendar
+      // version refused it with «بيع من يوم سابق».
+      const { data: currentBusinessDay } = await userClient.rpc('business_date', {
+        p_project_id: order.project_id,
+      });
+      const sameBusinessDay = Boolean(currentBusinessDay) && order.business_date === currentBusinessDay;
       if (order.source !== 'pos' || !sameBusinessDay) {
         return NextResponse.json(
           {

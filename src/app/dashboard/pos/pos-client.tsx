@@ -453,15 +453,10 @@ export function PosClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           projectId,
-          // en-CA formats as YYYY-MM-DD; the server revalidates the shape and
-          // refuses a future day.
-          ...(closeYesterday
-            ? {
-                businessDay: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(
-                  new Date(Date.now() - 24 * 60 * 60 * 1000)
-                ),
-              }
-            : {}),
+          // The SERVER owns the trading day (projects.day_end_hour): -1 is the
+          // shift before the current one. Subtracting 24h here was wrong past
+          // midnight — at 02:00 with a 03:00 boundary, now-24h is still today.
+          ...(closeYesterday ? { offsetDays: -1 } : {}),
         }),
       });
       const data = (await res.json().catch(() => null)) as {
