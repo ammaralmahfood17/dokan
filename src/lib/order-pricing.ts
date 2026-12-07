@@ -158,11 +158,25 @@ export async function createSecureOrder(
 
     const product = productsById.get(String(item.productId).trim());
 
-    if (!product || !product.is_available) {
+    if (!product) {
+      // The line points at a row this store no longer has (deleted product, or a
+      // stale tab from before a menu edit). Say "refresh", not "unavailable".
       return {
         ok: false,
-        error: 'منتج غير متاح أو لا ينتمي لهذا المتجر',
-        status: 400,
+        error: 'أحد الأصناف لم يعد في القائمة — حدّث الصفحة وأعد المحاولة',
+        status: 409,
+      };
+    }
+    if (!product.is_available) {
+      // NAME THE ITEM. A cart keeps its lines across a merchant edit, so a
+      // sold-out product sits silently in the cart while the customer orders
+      // something else; checkout then failed with «منتج غير متاح» and blamed
+      // the wrong product (support case 2026-12-07: كستر sold out, the customer
+      // was ordering شاي and could not tell which line was the problem).
+      return {
+        ok: false,
+        error: `الصنف «${product.name}» غير متوفر الآن — احذفه من السلة وأعد الإرسال`,
+        status: 409,
       };
     }
 
@@ -174,7 +188,10 @@ export async function createSecureOrder(
     if (left !== null && left < quantity) {
       return {
         ok: false,
-        error: left <= 0 ? 'الصنف خلص — حدّث القائمة' : 'الكمية المطلوبة أكثر من المتوفر',
+        error:
+          left <= 0
+            ? `الصنف «${product.name}» خلص — احذفه من السلة`
+            : `الكمية المطلوبة من «${product.name}» أكثر من المتوفر (${left})`,
         status: 409,
       };
     }
