@@ -23,7 +23,11 @@ test.use({ ...devices['iPhone 13'] });
 
 test.describe('@webkit iOS', () => {
   test('product sheet stays inside the visual viewport', async ({ page }) => {
-    const res = await page.goto('/estikana/menu/table-1', { waitUntil: 'domcontentloaded' });
+    // The demo store, not estikana: this test needs an ADD BUTTON, and estikana's
+    // owner turns every item off after closing — which turned this nightly gate red
+    // for a reason that has nothing to do with the build (2026-12-07). /demo always
+    // has 40 available items, so the gate measures the code, not the shop's hours.
+    const res = await page.goto('/demo/menu/table-1', { waitUntil: 'domcontentloaded' });
     expect(res?.status() ?? 0).toBeLessThan(400);
 
     await page
