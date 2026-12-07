@@ -3,15 +3,16 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 /**
- * The customer menu's own toast, ~1KB, replacing `sonner` on the public route.
+ * A ~1KB toast for the surfaces that must not carry `sonner`: the public menu
+ * (opened by scanning a QR on a 4-year-old phone) and the service-worker sync
+ * notices, which render on every page.
  *
- * Why: sonner's `<Toaster/>` sat in the ROOT layout, so every public page — the
- * menu a customer opens by scanning a QR on a 4-year-old phone — shipped the
- * library and its hydration for a control the menu uses twice. The dashboard
- * keeps sonner (five screens use it); the menu gets this.
+ * Why: sonner's `<Toaster/>` sat in the ROOT layout, so every public page paid
+ * for the library and its hydration. The dashboard keeps sonner — five screens
+ * there use it heavily; this covers the public half.
  *
- * API-compatible with the two calls the menu makes (`toast.success` /
- * `toast.error` + `{ duration }`), so the call sites did not change.
+ * API-compatible with sonner's `toast(...)` / `toast.success` / `toast.error`
+ * plus `{ duration }`, so the call sites did not change.
  */
 
 type Kind = 'success' | 'error';
@@ -38,7 +39,7 @@ function snapshot() {
   return items;
 }
 
-/** Exported for menu-toast.test.ts: the store is otherwise only reachable through React. */
+/** Exported for light-toast.test.ts: the store is otherwise only reachable through React. */
 export const __toastStore = { subscribe, getToasts: snapshot };
 
 function dismiss(id: number) {
@@ -60,7 +61,7 @@ function push(kind: Kind, message: string, options?: { duration?: number }) {
   timers.set(id, setTimeout(() => dismiss(id), ttl));
 }
 
-export const toast = Object.assign(
+export const lightToast = Object.assign(
   // `toast(msg)` — sonner's neutral form, which the menu uses for the
   // "prices were updated server-side" notice. Rendered in the success tone
   // because the message is informational, not a failure.
@@ -71,7 +72,7 @@ export const toast = Object.assign(
   }
 );
 
-export function MenuToaster() {
+export function LightToaster() {
   const list = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
 
   useEffect(() => {

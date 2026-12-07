@@ -34,7 +34,7 @@ import {
   uncategorizedProducts,
 } from '@/lib/menu-cart';
 import type { CartLine, Category, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
-import { MenuToaster, toast } from '@/components/menu/menu-toast';
+import { lightToast as toast } from '@/components/ui/light-toast';
 // D2: extracted sections — bottom sheet + product row now live in
 // src/components/menu/ (menu-client stays the orchestrator).
 // FIX-C-003: الأسطح المستخرجة — cart + success state
@@ -1023,9 +1023,6 @@ export function MenuClient({
           onClose={() => setCartOpen(false)}
         />
       )}
-      {/* The menu's own toaster (see menu-toast.tsx): sonner now lives in the
-          dashboard layout only, so the public route stops paying for it. */}
-      <MenuToaster />
     </div>
   );
 }

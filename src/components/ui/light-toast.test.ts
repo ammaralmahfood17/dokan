@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { __toastStore, toast } from '@/components/menu/menu-toast';
+import { __toastStore, lightToast } from '@/components/ui/light-toast';
 
 /**
  * The menu's toast replaced sonner on the public route (2026-12-07). A toast that
@@ -26,7 +26,7 @@ describe('menu toast store', () => {
     const seen = vi.fn();
     const unsubscribe = __toastStore.subscribe(seen);
 
-    toast.success('أُضيف إلى السلة');
+    lightToast.success('أُضيف إلى السلة');
 
     expect(__toastStore.getToasts()).toHaveLength(1);
     expect(__toastStore.getToasts()[0]).toMatchObject({ kind: 'success', message: 'أُضيف إلى السلة' });
@@ -35,7 +35,7 @@ describe('menu toast store', () => {
   });
 
   it('dismisses a success after its default 1600ms', () => {
-    toast.success('تم');
+    lightToast.success('تم');
     vi.advanceTimersByTime(1599);
     expect(__toastStore.getToasts()).toHaveLength(1);
     vi.advanceTimersByTime(1);
@@ -43,13 +43,13 @@ describe('menu toast store', () => {
   });
 
   it('keeps an error up longer, and honours an explicit duration', () => {
-    toast.error('تعذّر إرسال الطلب');
+    lightToast.error('تعذّر إرسال الطلب');
     vi.advanceTimersByTime(2000);
     expect(__toastStore.getToasts()).toHaveLength(1);
     vi.advanceTimersByTime(600);
     expect(__toastStore.getToasts()).toHaveLength(0);
 
-    toast.success('سعر', { duration: 4000 });
+    lightToast.success('سعر', { duration: 4000 });
     vi.advanceTimersByTime(3999);
     expect(__toastStore.getToasts()).toHaveLength(1);
     vi.advanceTimersByTime(1);
@@ -57,7 +57,7 @@ describe('menu toast store', () => {
   });
 
   it('supports the neutral call form the price-change notice uses', () => {
-    toast('تم تحديث سعر بعض الأصناف — المبلغ المعروض هو النهائي', { duration: 4000 });
+    lightToast('تم تحديث سعر بعض الأصناف — المبلغ المعروض هو النهائي', { duration: 4000 });
     expect(__toastStore.getToasts()).toHaveLength(1);
     vi.advanceTimersByTime(4000);
     expect(__toastStore.getToasts()).toHaveLength(0);

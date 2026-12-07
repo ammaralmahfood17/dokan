@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import { UpdateBanner } from '@/components/ui/update-banner';
+import { LightToaster, lightToast } from '@/components/ui/light-toast';
 import {
   isPendingOrderSyncMessage,
   PENDING_ORDER_EVENT,
@@ -53,9 +53,9 @@ export function ServiceWorkerRegister() {
         new CustomEvent(PENDING_ORDER_EVENT, { detail: event.data })
       );
       if (event.data.type === 'PENDING_ORDER_SUBMITTED') {
-        toast.success('تم إرسال الطلب المؤجل بنجاح');
+        lightToast.success('تم إرسال الطلب المؤجل بنجاح');
       } else {
-        toast.error(event.data.error);
+        lightToast.error(event.data.error);
       }
     };
     navigator.serviceWorker.addEventListener('message', handleMessage);
@@ -70,7 +70,15 @@ export function ServiceWorkerRegister() {
     };
   }, []);
 
-  return updateReady ? (
-    <UpdateBanner onUpdate={() => window.location.reload()} onDismiss={dismissUpdate} />
-  ) : null;
+  // The light toaster is mounted here, not in a page: a queued order can sync on
+  // ANY page (the menu a customer is holding, or the dashboard), and this component
+  // is the one thing present everywhere. It replaces sonner on the public half.
+  return (
+    <>
+      {updateReady ? (
+        <UpdateBanner onUpdate={() => window.location.reload()} onDismiss={dismissUpdate} />
+      ) : null}
+      <LightToaster />
+    </>
+  );
 }
