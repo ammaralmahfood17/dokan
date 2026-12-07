@@ -85,3 +85,6 @@
 20261205220000_refunds_ledger.sql 2026-12-05
 20261205230000_money_guards.sql 2026-12-05
 20261205240000_auto_close_by_activity.sql 2026-12-05
+20261206100000_resolve_table_slug.sql 2026-12-07
+20261206110000_store_accepting_orders.sql 2026-12-07
+20261207130000_project_iban.sql 2026-12-07

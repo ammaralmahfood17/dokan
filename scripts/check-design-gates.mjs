@@ -107,6 +107,7 @@ const HEX_ALLOW = new Set([
   'src/app/onboarding/page.tsx', // brand-colour palette data
   'src/app/api/super-admin/create-project/route.ts', // DB default primary_color
   'src/app/dashboard/tables/tables-client.tsx', // QR generator + standalone printable HTML
+  'src/components/dashboard/table-session-drawer.tsx', // bill QR: qrcode paints into a 2D canvas, tokens are not resolvable there
 ]);
 
 const rules = [
