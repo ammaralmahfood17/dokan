@@ -45,6 +45,13 @@ jobs:
         run: node scripts/check-route-budgets.mjs
         env:
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+      # 2026-12-07: the font gate existed but never ran anywhere — it needs a
+      # browser and a URL, both of which this job already has.
+      - name: Font delivery (self-hosted, preloaded, one family)
+        run: node scripts/check-font-delivery.mjs
+        env:
+          E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+          E2E_FONT_PATHS: /login,/,/estikana/menu/table-1
       - name: Upload failure screenshots
         if: failure()
         uses: actions/upload-artifact@v4

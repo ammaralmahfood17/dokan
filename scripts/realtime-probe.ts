@@ -181,6 +181,11 @@ async function main(): Promise<number> {
       email,
       password,
       email_confirm: true,
+      // 20261016123000_auth_signup_requires_api_marker: a direct insert into
+      // auth.users is refused unless the API marker is present. Without this the
+      // probe dies with an empty `{}` error and has been unable to run since
+      // that migration shipped.
+      app_metadata: { provisioned_by: 'dokan-admin-api' },
     });
     if (errU || !userRes?.user) throw new Error(`could not create probe user: ${errU?.message}`);
     created.userId = userRes.user.id;

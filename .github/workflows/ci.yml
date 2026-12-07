@@ -32,7 +32,10 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: `latest` resolves through the GitHub releases API, which
+          # rate-limited a run on 2026-12-07 and failed the fresh-database job
+          # before it started. 3.5.0 was the resolved version that day.
+          version: 3.5.0
 
       - name: Start local Supabase
         run: supabase start
