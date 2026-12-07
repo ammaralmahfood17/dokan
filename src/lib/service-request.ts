@@ -156,7 +156,7 @@ export async function handleServiceRequest(
 
     const { data: project } = await supabase
       .from('projects')
-      .select('id, name')
+      .select('id, name, is_accepting_orders')
       .eq('slug', projectSlug)
       .eq('is_active', true)
       .single();
@@ -173,6 +173,15 @@ export async function handleServiceRequest(
     });
     if (!available) {
       return NextResponse.json({ error: 'المتجر غير متاح' }, { status: 404 });
+    }
+
+    // Closed for orders ≠ closed for the POS: the counter still rings walk-ins.
+    // Waiter/bill are customer self-service, so they stop with the shop.
+    if (project.is_accepting_orders === false) {
+      return NextResponse.json(
+        { error: 'المتجر مغلق الآن — تفضل بالاطلاع على القائمة' },
+        { status: 409 }
+      );
     }
 
     // The caller must prove the scanned table. `tableToken === ''` is the

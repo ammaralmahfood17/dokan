@@ -50,8 +50,40 @@ export async function queuePendingOrder(
   try {
     const transaction = db.transaction(STORE_NAME, 'readwrite');
     const completed = waitForTransaction(transaction);
-    transaction.objectStore(STORE_NAME).put({ id, payload });
+    // queuedAt is what lets the service worker drop a stale order instead of
+    // delivering yesterday's cart to the kitchen when Wi-Fi comes back.
+    transaction.objectStore(STORE_NAME).put({ id, payload, queuedAt: Date.now() });
     await completed;
+  } finally {
+    db.close();
+  }
+}
+
+export type PendingOrder = {
+  id: string;
+  payload: PendingOrderPayload;
+  /** Absent on records written before 2026-12-06; treated as "age unknown". */
+  queuedAt?: number;
+};
+
+/**
+ * The page could only WRITE this queue, never read it — so a reload after a
+ * failed submit minted a fresh idempotency key and could create a second order
+ * while the first sat here waiting for background sync. Reading on mount is what
+ * closes that hole (see menu-client's replay effect).
+ */
+export async function readPendingOrders(): Promise<PendingOrder[]> {
+  const db = await openPendingOrdersDb();
+  try {
+    const transaction = db.transaction(STORE_NAME, 'readonly');
+    const completed = waitForTransaction(transaction);
+    const rows = await new Promise<PendingOrder[]>((resolve, reject) => {
+      const request = transaction.objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve((request.result ?? []) as PendingOrder[]);
+      request.onerror = () => reject(request.error);
+    });
+    await completed;
+    return rows;
   } finally {
     db.close();
   }

@@ -1,7 +1,7 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
@@ -104,6 +104,11 @@ self.addEventListener('push', (event) => {
   if (!data) return;
 
   const { title, body, url, tag } = data;
+  // A new-order alert on the cook's phone must not slide away after a few
+  // seconds: Android auto-dismisses anything without requireInteraction, and a
+  // missed ticket is a missed sale. Guest «طلبك جاهز» alerts keep the default
+  // behaviour (they are a courtesy, not an obligation).
+  const isNewOrder = typeof tag === 'string' && tag.startsWith('order-');
 
   const options = {
     body: body || '',
@@ -114,6 +119,10 @@ self.addEventListener('push', (event) => {
     renotify: true,
     data: { url: url || '/' },
     silent: false,
+    timestamp: Date.now(),
+    ...(isNewOrder
+      ? { requireInteraction: true, actions: [{ action: 'open', title: 'فتح' }] }
+      : {}),
   };
 
   event.waitUntil(
@@ -329,6 +338,10 @@ function networkFirst(request, cacheName, pinned) {
    ========================================================================== */
 const PENDING_DB = 'dokan-pending-orders';
 const PENDING_STORE = 'orders';
+/** A queued cart is only meaningful for the shift it was built in. */
+const PENDING_ORDER_TTL_MS = 15 * 60 * 1000;
+/** 408/425/429 are "try again", not "this order is invalid". */
+const RETRYABLE_STATUS = new Set([408, 425, 429]);
 
 function openPendingDb() {
   return new Promise((resolve, reject) => {
@@ -347,6 +360,19 @@ async function submitPendingOrders() {
 
   for (const order of all) {
     try {
+      // An order queued before closing time must never reach the kitchen the
+      // next morning. Records written before 2026-12-06 have no queuedAt and
+      // replay as they always did.
+      if (order.queuedAt && Date.now() - order.queuedAt > PENDING_ORDER_TTL_MS) {
+        await deletePendingOrder(order.id);
+        await notifyCustomer({
+          type: 'PENDING_ORDER_FAILED',
+          id: order.id,
+          error: 'انتهت صلاحية الطلب المؤجل — أعد إرسال طلبك',
+          url: '/',
+        });
+        continue;
+      }
       const res = await fetch('/api/public/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -361,13 +387,17 @@ async function submitPendingOrders() {
           order: result?.order || null,
         });
       } else {
-        if (res.status >= 400 && res.status < 500) {
+        // 429 is the rate limiter, not a verdict on the order: the cap resets
+        // in under a minute, so deleting here destroyed real orders exactly
+        // when the shop was busiest (and the 4xx branch used to do that).
+        if (res.status >= 400 && res.status < 500 && !RETRYABLE_STATUS.has(res.status)) {
           const result = await readJsonResponse(res);
           await deletePendingOrder(order.id);
-          await notifyWindowClients({
+          await notifyCustomer({
             type: 'PENDING_ORDER_FAILED',
             id: order.id,
             error: result?.error || 'تعذّر إرسال الطلب المؤجل',
+            url: '/',
           });
         } else {
           shouldRetry = true;
@@ -426,12 +456,39 @@ async function notifyWindowClients(message) {
     type: 'window',
     includeUncontrolled: true,
   });
+  let sent = 0;
   for (const client of clients) {
     try {
       client.postMessage(message);
+      sent += 1;
     } catch {
       // A window can close between matchAll() and postMessage().
     }
+  }
+  return sent;
+}
+
+/**
+ * The queued-order outcome must reach the customer even when the tab is gone —
+ * which is the normal state for an order waiting on Background Sync. With no
+ * window listening, show it as a notification instead of dropping it.
+ */
+async function notifyCustomer(message) {
+  // The window message contract stays exactly as it was (the page listens for
+  // type/id/error); `url` is only for the notification fallback.
+  const { url, ...windowMessage } = message;
+  const sent = await notifyWindowClients(windowMessage);
+  if (sent > 0) return;
+  try {
+    await self.registration.showNotification('دكان', {
+      body: message.error,
+      tag: 'dokan-pending-order',
+      data: { url: url || '/' },
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+    });
+  } catch {
+    // Notification permission revoked: nothing else can be done from here.
   }
 }
 

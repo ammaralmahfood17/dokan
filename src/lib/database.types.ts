@@ -699,6 +699,8 @@ export type Database = {
           currency: string
           deleted_at: string | null
           id: string
+          // Hand-added 2026-12-06 with 20261206110000_store_accepting_orders.sql (gen types needs Docker).
+          is_accepting_orders: boolean
           is_active: boolean
           logo_url: string | null
           name: string
@@ -714,6 +716,7 @@ export type Database = {
           currency?: string
           deleted_at?: string | null
           id?: string
+          is_accepting_orders?: boolean
           is_active?: boolean
           logo_url?: string | null
           name: string
@@ -728,6 +731,7 @@ export type Database = {
           currency?: string
           deleted_at?: string | null
           id?: string
+          is_accepting_orders?: boolean
           is_active?: boolean
           logo_url?: string | null
           name?: string

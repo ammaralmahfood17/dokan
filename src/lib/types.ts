@@ -27,6 +27,8 @@ export interface Project {
   primary_color: string;
   logo_url: string | null;
   is_active: boolean;
+  /** false = the menu is browsable but ordering/waiter/bill are refused (F1). */
+  is_accepting_orders?: boolean;
   subscription_expires_at: string | null;
   deleted_at: string | null;
   created_at: string;

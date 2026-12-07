@@ -39,7 +39,14 @@ export type TokenDecision =
  * whether enforcement is on (amendment A6 reads it for the tokenless budget).
  */
 export function isTableTokenRequired(): boolean {
-  return process.env.REQUIRE_TABLE_TOKEN === 'true';
+  // Fail CLOSED: only the literal `false` opens the rollout window. A missing or
+  // misspelled value in production used to mean "no token needed", which is the
+  // one state where anyone holding a printed table link can inject orders.
+  // Development stays open so a local `next dev` can order without a QR sheet.
+  const flag = process.env.REQUIRE_TABLE_TOKEN;
+  if (flag === 'false') return false;
+  if (flag === 'true') return true;
+  return process.env.NODE_ENV === 'production';
 }
 
 /**
