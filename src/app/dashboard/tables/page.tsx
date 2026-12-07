@@ -35,6 +35,7 @@ export default async function TablesPage() {
       currency={ctx.project.currency}
       canManage={ctx.membership.role !== 'staff'}
       qrReprintedAt={ctx.project.qr_reprinted_at ?? null}
+      benefitPayIban={ctx.project.iban ?? null}
     />
   );
 }

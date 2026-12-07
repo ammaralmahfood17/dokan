@@ -46,6 +46,7 @@ export function TablesClient({
   currency,
   canManage,
   qrReprintedAt,
+  benefitPayIban,
 }: {
   projectId: string;
   projectSlug: string;
@@ -58,6 +59,8 @@ export function TablesClient({
   canManage: boolean;
   /** projects.qr_reprinted_at — NULL means the merchant has not dealt with the reprint yet. */
   qrReprintedAt: string | null;
+  /** projects.iban — null means cash only; the bill screen then shows no QR (ADR 0008). */
+  benefitPayIban: string | null;
 }) {
   const router = useRouter();
   const [tables, setTables] = useState(initialTables);
@@ -882,6 +885,7 @@ export function TablesClient({
         <TableSessionDrawer
           row={activeRow}
           currency={currency}
+          benefitPayIban={benefitPayIban}
           onClose={() => setActiveRow(null)}
           onChanged={() => void loadBoard()}
         />

@@ -11,11 +11,13 @@ import { NotificationsTest } from '@/components/notifications-test';
 import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
 import { revalidateMenuCache } from '@/lib/products-utils';
+import { isValidIban, normaliseIban } from '@/lib/benefitpay';
 import { useRouter } from 'next/navigation';
 
 type FieldErrors = {
   name?: string;
   color?: string;
+  iban?: string;
 };
 
 function validateSettings(name: string, color: string): FieldErrors {
@@ -97,6 +99,9 @@ export function SettingsClient({
   const [isAcceptingOrders, setIsAcceptingOrders] = useState(
     project.is_accepting_orders !== false
   );
+  // ADR 0008: where a store collects BenefitPay. Empty = cash only, which is a
+  // valid permanent choice — the bill screen then shows no QR at all.
+  const [iban, setIban] = useState(project.iban ?? '');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   // Guards the store-disable toggle — turning the store off instantly closes
@@ -106,6 +111,12 @@ export function SettingsClient({
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const errs = validateSettings(name, primaryColor);
+    const nextIban = normaliseIban(iban);
+    // Shape + checksum: a single mistyped digit keeps the shape and sends the
+    // merchant's money to a stranger, so the IBAN is checked here, not at the QR.
+    if (nextIban && !isValidIban(nextIban)) {
+      errs.iban = 'IBAN غير صحيح — 22 خانة تبدأ بـ BH، تحقق من الأرقام';
+    }
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
@@ -120,6 +131,7 @@ export function SettingsClient({
           primary_color: primaryColor,
           is_active: isActive,
           is_accepting_orders: isAcceptingOrders,
+          iban: nextIban || null,
         })
         .eq('id', project.id);
       if (error) {
@@ -259,6 +271,38 @@ export function SettingsClient({
               }
             }}
           />
+        </div>
+
+        {/* ADR 0008: the account the table QR pays into. Optional — cash stays
+            a first-class method — but without it the bill screen has no QR. */}
+        <div className="field mb-4">
+          <label className="label" htmlFor="store-iban">
+            رقم IBAN للتحصيل (BenefitPay)
+          </label>
+          <input
+            id="store-iban"
+            className={`input ${errors.iban ? 'input-error' : ''}`}
+            dir="ltr"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={34}
+            placeholder="BH00 XXXX 0000 0000 0000 00"
+            aria-invalid={!!errors.iban}
+            aria-describedby="store-iban-hint"
+            value={iban}
+            onChange={(e) => {
+              setIban(e.target.value);
+              if (errors.iban) setErrors((prev) => ({ ...prev, iban: undefined }));
+            }}
+          />
+          <p id="store-iban-hint" className="hint">
+            يظهر كرمز QR على شاشة الموظف عند طلب الفاتورة. اتركه فارغاً للدفع نقداً فقط.
+          </p>
+          {errors.iban && (
+            <p className="error-text" role="alert">
+              {errors.iban}
+            </p>
+          )}
         </div>
 
         {/* The state the merchant actually uses at closing time: menu stays up,

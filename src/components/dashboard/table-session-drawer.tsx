@@ -12,6 +12,7 @@ import { minutesSince, occupiedLabel, tableState, OCCUPANCY_LABEL } from '@/lib/
 import type { OrderStatus, TableBoardRow } from '@/lib/types';
 import { toast } from 'sonner';
 import { CollectMethodDialog, type CollectMethod } from '@/components/dashboard/collect-method-dialog';
+import { buildBenefitPayPayload } from '@/lib/benefitpay';
 
 type SessionOrder = {
   id: string;
@@ -36,6 +37,90 @@ type SessionOrderItem = {
 };
 
 /**
+ * The bill's payment QR (ADR 0008).
+ *
+ * The amount is GENERATED, never typed: the customer scans it from the staff
+ * phone, so this component never renders on the customer side. It is rebuilt
+ * whenever the unpaid total changes — a stale amount is a wrong charge.
+ * No IBAN or a non-BHD store renders nothing at all (cash as before).
+ */
+function BenefitPayQr({
+  iban,
+  amount,
+  currency,
+}: {
+  iban: string;
+  amount: number;
+  currency: string;
+}) {
+  // Keyed by the exact inputs: a stale render is ignored instead of being
+  // cleared by a synchronous setState inside the effect (the repo's
+  // react-hooks/set-state-in-effect rule, and a wasted render anyway).
+  const key = `${iban}|${amount}|${currency}`;
+  const [qr, setQr] = useState<{ key: string; url: string | null } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const payload = buildBenefitPayPayload(iban, amount, currency);
+        // Lazy: the POS page must not carry the QR encoder until a bill opens.
+        const QRCode = (await import('qrcode')).default;
+        const url = await QRCode.toDataURL(payload, {
+          width: 320,
+          margin: 1,
+          color: { dark: '#1F2320', light: '#FFFFFF' },
+        });
+        if (!cancelled) setQr({ key, url });
+      } catch {
+        if (!cancelled) setQr({ key, url: null });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [iban, amount, currency, key]);
+
+  const current = qr?.key === key ? qr : null;
+  const dataUrl = current?.url ?? null;
+  const failed = Boolean(current && current.url === null);
+
+  return (
+    <section
+      aria-label="رمز الدفع"
+      className="border-b border-[var(--color-border)] px-4 py-3"
+    >
+      <div className="flex items-center gap-3">
+        <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] bg-white p-1">
+          {dataUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a client-generated data URL; next/image cannot optimise it
+            <img
+              src={dataUrl}
+              alt={`رمز دفع ${formatMoney(amount, currency)}`}
+              width={112}
+              height={112}
+            />
+          ) : (
+            <span className="text-caption text-[var(--color-text-muted)]">
+              {failed ? 'تعذّر توليد الرمز' : '…'}
+            </span>
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="text-caption text-[var(--color-text-secondary)]">امسح للدفع عبر BenefitPay</p>
+          <p className="mt-0.5 text-h3 font-bold text-[var(--color-text)]" dir="ltr">
+            {formatMoney(amount, currency)}
+          </p>
+          <p className="mt-1 text-caption text-[var(--color-text-muted)]">
+            المبلغ محدد — لا يحتاج الزبون كتابته
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
  * «لوحة الجلسة» — what a staff member opens when they tap a table.
  *
  * One screen, three answers: which orders make up this seating, how much of it
@@ -51,11 +136,14 @@ type SessionOrderItem = {
 export function TableSessionDrawer({
   row,
   currency,
+  benefitPayIban,
   onClose,
   onChanged,
 }: {
   row: TableBoardRow;
   currency: string;
+  /** projects.iban — null = cash only, no QR block (ADR 0008). */
+  benefitPayIban: string | null;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -334,6 +422,10 @@ export function TableSessionDrawer({
               <Metric label="مدفوع" value={formatMoney(row.paid_amount, currency)} tone="success" />
               <Metric label="غير مدفوع" value={formatMoney(unpaid, currency)} tone={unpaid > 0 ? 'warn' : undefined} />
             </div>
+
+            {benefitPayIban && unpaid > 0 && currency === 'BHD' && (
+              <BenefitPayQr iban={benefitPayIban} amount={unpaid} currency={currency} />
+            )}
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
               <p className="section-title">طلبات الجلسة ({row.orders_count})</p>
