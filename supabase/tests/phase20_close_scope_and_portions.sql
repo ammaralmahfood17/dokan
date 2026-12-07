@@ -20,7 +20,7 @@ SELECT ok(
     SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public' AND p.proname = 'close_business_day'
        AND prosrc LIKE '%v_closed := 0%'
-       AND prosrc LIKE '%if v_business_day = (now() at time zone ''Asia/Bahrain'')::date%'
+       AND prosrc LIKE '%if v_business_day = public.business_date(p_project_id)%'
   ),
   'only a current-day close frees the open tables'
 );

@@ -59,12 +59,16 @@ as $$
           at time zone 'Asia/Bahrain')
 $$;
 
+-- NOT anon: the security suite pins "exactly two public functions are
+-- anon-executable" (is_project_publicly_available + resolve_table_by_token), and
+-- nothing on the public path needs the calendar. The definer functions below call
+-- these as their owner.
 revoke all on function public.day_end_hour(uuid) from public;
 revoke all on function public.business_date(uuid, timestamptz) from public;
 revoke all on function public.business_day_start(uuid, date) from public;
-grant execute on function public.day_end_hour(uuid) to anon, authenticated, service_role;
-grant execute on function public.business_date(uuid, timestamptz) to anon, authenticated, service_role;
-grant execute on function public.business_day_start(uuid, date) to anon, authenticated, service_role;
+grant execute on function public.day_end_hour(uuid) to authenticated, service_role;
+grant execute on function public.business_date(uuid, timestamptz) to authenticated, service_role;
+grant execute on function public.business_day_start(uuid, date) to authenticated, service_role;
 
 -- ── orders carry their business day ───────────────────────────────────────
 alter table public.orders add column if not exists business_date date;
@@ -90,6 +94,10 @@ begin
   return new;
 end;
 $$;
+
+-- A trigger function is called by the FK's owner; PUBLIC must not be able to
+-- execute it (the security suite flags any extra PUBLIC grant).
+revoke all on function public.set_order_business_date() from public;
 
 drop trigger if exists orders_set_business_date on public.orders;
 create trigger orders_set_business_date
