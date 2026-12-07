@@ -247,6 +247,15 @@ export function MenuClient({
   // orderable), and this visitor has a scanned table token.
   const acceptingOrders = project.is_accepting_orders !== false;
   const orderingEnabled = acceptingOrders && (!requireToken || Boolean(tableToken));
+  // The server snapshot above is '' for every visitor, so `orderingEnabled` is
+  // false during SSR — which baked «امسح رمز الطاولة» into the cached HTML for
+  // customers who HAD scanned, until hydration replaced it. The scan banner is
+  // client-only; the closed banner is not (it comes from a server prop).
+  const clientReady = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  );
 
   const displayName = useCallback(
     (p: ProductWithOptions) =>
@@ -922,7 +931,7 @@ export function MenuClient({
             المتجر مغلق الآن — يمكنك تصفح القائمة، ويتاح الطلب عند فتحه.
           </p>
         </div>
-      ) : !orderingEnabled ? (
+      ) : clientReady && !orderingEnabled ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
             للطلب، امسح رمز الطاولة (QR) الموجود على طاولتك.
