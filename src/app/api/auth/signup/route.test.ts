@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * clean up).
  */
 
-const createUser = vi.fn();
+const provision = vi.fn();
 const resend = vi.fn();
 
 vi.mock('@/lib/rate-limit', () => ({
@@ -21,7 +21,7 @@ vi.mock('@/lib/rate-limit', () => ({
 }));
 
 vi.mock('@/lib/supabase/admin', () => ({
-  createAdminClient: () => ({ auth: { admin: { createUser } } }),
+  createAdminClient: () => ({ rpc: provision }),
 }));
 
 vi.mock('@/lib/supabase/anon', () => ({
@@ -51,8 +51,8 @@ const VALID = {
 };
 
 beforeEach(() => {
-  createUser.mockReset();
-  createUser.mockResolvedValue({ data: { user: { id: 'user-1', email: 'merchant@example.com' } }, error: null });
+  provision.mockReset();
+  provision.mockResolvedValue({ data: 'user-1', error: null });
   resend.mockReset();
   resend.mockResolvedValue({ error: null });
   vi.stubEnv('TURNSTILE_SECRET', '');
@@ -71,13 +71,13 @@ describe('payload shape', () => {
   it('rejects a non-JSON body with 400, never a 500', async () => {
     const res = await post('not-json-at-all');
     expect(res.status).toBe(400);
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 
   it('rejects JSON null and JSON array with 400', async () => {
     expect((await post('null')).status).toBe(400);
     expect((await post('[]')).status).toBe(400);
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 
   it('rejects a missing email or password', async () => {
@@ -90,7 +90,7 @@ describe('payload shape', () => {
       const res = await json({ ...VALID, email });
       expect(res.status, `email=${String(email)}`).toBe(400);
     }
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 });
 
@@ -100,7 +100,7 @@ describe('fullName type and length (A5)', () => {
       const res = await json({ ...VALID, fullName });
       expect(res.status, `fullName=${JSON.stringify(fullName)}`).toBe(400);
     }
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 
   it('rejects a fullName shorter than 2 characters after trimming', async () => {
@@ -113,7 +113,7 @@ describe('fullName type and length (A5)', () => {
   it('rejects a fullName longer than 80 characters', async () => {
     const res = await json({ ...VALID, fullName: 'ا'.repeat(81) });
     expect(res.status).toBe(400);
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 
   it('accepts exactly 2 characters and exactly 80 characters', async () => {
@@ -135,7 +135,7 @@ describe('password policy at the route boundary (min 10, lower+upper+digit)', ()
   it.each(rejected)('rejects %s with 400', async (_label, password) => {
     const res = await json({ ...VALID, password });
     expect(res.status).toBe(400);
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 
   it('rejects over 72 characters (bcrypt truncation)', async () => {
@@ -153,7 +153,7 @@ describe('Turnstile at the route boundary (A5, decisions 7/8)', () => {
     vi.stubEnv('VERCEL_ENV', 'production');
     const res = await json({ ...VALID, turnstileToken: 'x' });
     expect(res.status).toBe(503);
-    expect(createUser).not.toHaveBeenCalled();
+    expect(provision).not.toHaveBeenCalled();
   });
 
   it('never creates an account when a configured Turnstile rejects the token', async () => {
@@ -165,7 +165,7 @@ describe('Turnstile at the route boundary (A5, decisions 7/8)', () => {
     try {
       const res = await json({ ...VALID, turnstileToken: 'bad-token' });
       expect(res.status).toBe(400);
-      expect(createUser).not.toHaveBeenCalled();
+      expect(provision).not.toHaveBeenCalled();
     } finally {
       fetchSpy.mockRestore();
     }
@@ -177,12 +177,16 @@ describe('the created account is UNCONFIRMED (decision 7)', () => {
     const res = await json(VALID);
     expect(res.status).toBe(200);
 
-    expect(createUser).toHaveBeenCalledTimes(1);
-    const arg = createUser.mock.calls[0][0] as { email: string; email_confirm: boolean };
-    expect(arg.email_confirm).toBe(false);
+    expect(provision).toHaveBeenCalledTimes(1);
+    const [fnName, params] = provision.mock.calls[0] as [
+      string,
+      { p_email: string; p_email_confirm: boolean },
+    ];
+    expect(fnName).toBe('provision_auth_user');
+    expect(params.p_email_confirm).toBe(false);
     // The address is normalised before it reaches Auth, so the confirmation mail and the
     // login form cannot disagree about which account they mean.
-    expect(arg.email).toBe('merchant@example.com');
+    expect(params.p_email).toBe('merchant@example.com');
     expect(resend).toHaveBeenCalledWith({ type: 'signup', email: 'merchant@example.com' });
 
     const body = (await res.json()) as { needsConfirmation?: boolean; emailSent?: boolean };
@@ -200,8 +204,8 @@ describe('the created account is UNCONFIRMED (decision 7)', () => {
   });
 
   it('does not leak the provider error to the client', async () => {
-    createUser.mockResolvedValue({
-      data: { user: null },
+    provision.mockResolvedValue({
+      data: null,
       error: { message: 'User already registered: merchant@example.com' },
     });
     const res = await json(VALID);
@@ -219,7 +223,7 @@ describe('the signup switch fails closed', () => {
       vi.stubEnv('SIGNUP_ENABLED', value);
       const res = await json(VALID);
       expect(res.status).toBe(503);
-      expect(createUser).not.toHaveBeenCalled();
+      expect(provision).not.toHaveBeenCalled();
     }
   );
 });

@@ -1172,6 +1172,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      provision_auth_user: {
+        Args: {
+          p_email: string
+          p_password: string
+          p_full_name?: string
+          p_email_confirm?: boolean
+        }
+        Returns: string
+      }
       super_admin_analytics_rollup: {
         Args: { p_hard_cap?: number }
         Returns: {

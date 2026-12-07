@@ -98,35 +98,35 @@ export async function POST(request: Request) {
 
     const admin = createAdminClient();
 
-    // Create user using admin client (reliable, works with email_confirm disabled)
-    const { data: createData, error: createError } = await admin.auth.admin.createUser({
-      email: email.trim().toLowerCase(),
-      password: String(password),
-      email_confirm: false,
-      // Owner decision 7: confirmations are ON, so the account starts UNCONFIRMED and the
-      // merchant proves the inbox before it can be used.
-      user_metadata: {
-        full_name: fullName.trim(),
-      },
-      // B-1: app_metadata is set by the SERVER (GoTrue's own signup endpoint maps client input to
-      // user_metadata only), so it is the one field a direct /auth/v1/signup call cannot forge.
-      // The migration that guards auth.users keys on this marker, which is what makes the owner's
-      // "signups are closed" decision true at the data layer instead of only in this route.
-      app_metadata: {
-        provisioned_by: 'dokan-admin-api',
-      },
-    });
+    // 2026-12-07: `admin.auth.admin.createUser` answers 500 on this project —
+    // auth.users has NULL defaults on the token columns where GoTrue writes '',
+    // and the postgres role does not own the table, so the defaults cannot be
+    // fixed. `provision_auth_user` (20261019000000) is the documented path: it
+    // writes the row + identity in the shape GoTrue reads, with the provisioning
+    // marker the auth.users guard requires. The e2e helpers already use it.
+    const normalizedEmail = email.trim().toLowerCase();
+    const { data: provisionedId, error: createError } = await admin.rpc(
+      'provision_auth_user',
+      {
+        p_email: normalizedEmail,
+        p_password: String(password),
+        p_full_name: fullName.trim(),
+        // Owner decision 7: confirmations are ON, so the account starts
+        // UNCONFIRMED and the merchant proves the inbox before it can be used.
+        p_email_confirm: false,
+      }
+    );
 
-    if (createError) {
+    if (createError || !provisionedId) {
       // Don't leak internal error details / user-enumeration signals to clients.
-      console.error('[API /auth/signup] createUser error:', createError.message);
-      Sentry.captureException(createError);
+      console.error('[API /auth/signup] provision error:', createError?.message);
+      if (createError) Sentry.captureException(createError);
       return NextResponse.json({
         error: 'تعذر إنشاء الحساب، يرجى المحاولة مرة أخرى',
       }, { status: 400 });
     }
 
-    const userId = createData.user?.id;
+    const userId = provisionedId as string;
 
     if (!userId) {
       return NextResponse.json({ 
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
       emailSent: !sendError,
       user: {
         id: userId,
-        email: createData.user?.email,
+        email: normalizedEmail,
       },
       message: sendError
         ? 'تم إنشاء الحساب، لكن تعذّر إرسال رسالة التأكيد. جرّب تسجيل الدخول ثم «نسيت كلمة المرور».'

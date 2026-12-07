@@ -177,18 +177,17 @@ async function main(): Promise<number> {
     if (errB || !projB) throw new Error(`could not create probe project B: ${errB?.message}`);
     created.projects.push(projB.id);
 
-    const { data: userRes, error: errU } = await admin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      // 20261016123000_auth_signup_requires_api_marker: a direct insert into
-      // auth.users is refused unless the API marker is present. Without this the
-      // probe dies with an empty `{}` error and has been unable to run since
-      // that migration shipped.
-      app_metadata: { provisioned_by: 'dokan-admin-api' },
+    // 2026-12-07: admin.createUser answers 500 on this project (auth.users has
+    // NULL token defaults and postgres does not own the table). provision_auth_user
+    // writes the row in the shape GoTrue reads, with the provisioning marker.
+    const { data: provisionedId, error: errU } = await admin.rpc('provision_auth_user', {
+      p_email: email,
+      p_password: password,
+      p_full_name: 'probe',
+      p_email_confirm: true,
     });
-    if (errU || !userRes?.user) throw new Error(`could not create probe user: ${errU?.message}`);
-    created.userId = userRes.user.id;
+    if (errU || !provisionedId) throw new Error(`could not create probe user: ${errU?.message}`);
+    created.userId = provisionedId as string;
 
     // Membership in A only — this is what makes B "another tenant".
     const { error: errM } = await admin
@@ -242,9 +241,20 @@ async function main(): Promise<number> {
     await sleep(500); // let the server register the subscription
 
     // ── check 1: own tenant MUST arrive ────────────────────────────────────────
-    const ownId = await insertOrder(projA.id, 'own project A');
+    // A cold Realtime tenant drops the very first event after SUBSCRIBED: on
+    // 2026-12-07 the first insert into A never arrived even after the 30 s drain,
+    // while an identical later insert landed at 67 s. Retry once so the positive
+    // control measures the channel, not the tenant's warm-up — otherwise a working
+    // system reports FAIL and the run is inconclusive.
+    let ownId = await insertOrder(projA.id, 'own project A');
     labels.set(ownId, 'OWN(project A)');
     await sleep(args.timeoutMs);
+    if (!seen.has(ownId)) {
+      log('own-tenant control missed on the first insert — retrying once (cold tenant)');
+      ownId = await insertOrder(projA.id, 'own project A (retry)');
+      labels.set(ownId, 'OWN(project A)');
+      await sleep(args.timeoutMs);
+    }
     record('own-tenant order arrives', seen.has(ownId), `inserted into A, event received: ${seen.has(ownId)}`);
 
     // ── check 2: foreign tenant MUST NOT arrive ────────────────────────────────
