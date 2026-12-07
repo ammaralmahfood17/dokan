@@ -144,6 +144,11 @@ jobs:
       - name: Assert no control drops its focus outline without a substitute
         run: node scripts/check-focus-visible.mjs
 
+      # 2026-12-07: the design-system grep gates were widened to all of src but only ever ran by
+      # hand, which is how a new QR component shipped two hex literals past review.
+      - name: Assert the design-system grep gates
+        run: npm run check:design
+
       # 2026-10 follow-up: the build used to fetch the font from Google at BUILD time, which
       # failed CI twice for identical code. Cairo is self-hosted now; this keeps it that way.
       - name: Assert the build needs no network for assets
