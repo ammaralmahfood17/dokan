@@ -22,6 +22,7 @@ const ALLOW = {
   // ── public (no session) ─────────────────────────────────────────────────────
   'api/public/order': 'table scan token required; per-(project,IP) + per-IP limits, tighter tokenless budget in the rollout window',
   'api/public/order-status': 'order uuid + tenant join; per-IP/per-order limits; returns status + the daily order number only, never amounts or identity',
+  'api/public/my-orders': 'device guest uuid (v4, project-scoped) + per-guest/per-IP limits; read-only last 10 orders, no name, table or payment fields',
   'api/public/push/subscribe': 'order uuid as the only credential + 12h freshness + active store; 20/h per IP + 6/h per order; push-provider allow-list; writes a delivery address, reads nothing back',
   'api/public/service-request-status': 'unforgeable request uuid (handed only to the caller) + project slug join + is_active; read-only boolean, no writes and no PII',
   'api/auth/signup': 'unauthenticated by design; Turnstile (fail-closed in prod) + 3/min per email + 10/h per IP',

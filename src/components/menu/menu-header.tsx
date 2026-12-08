@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Languages, ReceiptText, UserRound } from 'lucide-react';
+import { History, Languages, ReceiptText, UserRound } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
 import { Sheet } from './sheet';
 import { Num } from '@/components/ui/money';
@@ -20,6 +20,8 @@ export function MenuHeader({
   onToggleLang,
   busyAction,
   onCallService,
+  hasOrders,
+  onOpenOrders,
 }: {
   projectName: string;
   tableNumber: number;
@@ -28,6 +30,9 @@ export function MenuHeader({
   onToggleLang: () => void;
   busyAction: 'waiter' | 'bill' | null;
   onCallService: (kind: 'waiter' | 'bill') => void;
+  /** The device has a guest id (it has placed at least one order). */
+  hasOrders: boolean;
+  onOpenOrders: () => void;
 }) {
   const [serviceOpen, setServiceOpen] = useState(false);
 
@@ -48,6 +53,17 @@ export function MenuHeader({
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            {hasOrders && (
+              <button
+                type="button"
+                onClick={onOpenOrders}
+                aria-label="طلباتي"
+                title="طلباتي"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+              >
+                <History className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             {showLangToggle && (
               <button
                 type="button"

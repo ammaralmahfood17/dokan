@@ -30,10 +30,11 @@ import {
   productQtyInCart,
   qtyByProduct,
   removeLine,
+  reorderLines,
   toggleOptionSelection,
   uncategorizedProducts,
 } from '@/lib/menu-cart';
-import type { CartLine, Category, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
+import type { CartLine, Category, MyOrderItem, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
 import { lightToast as toast } from '@/components/ui/light-toast';
 // D2: extracted sections — bottom sheet + product row now live in
 // src/components/menu/ (menu-client stays the orchestrator).
@@ -48,6 +49,11 @@ const CartSheet = dynamic(() => import('@/components/menu/cart-sheet').then((m) 
 // so it is lazy-loaded too — it has no place in the customer's first byte budget.
 const OrderSuccessState = dynamic(
   () => import('@/components/menu/order-success-state').then((m) => m.OrderSuccessState),
+  { ssr: false }
+);
+// «طلباتي» is opened on demand; keep its list code out of the first byte.
+const MyOrdersSheet = dynamic(
+  () => import('@/components/menu/my-orders-sheet').then((m) => m.MyOrdersSheet),
   { ssr: false }
 );
 import { DokanCredit } from '@/components/brand/dokan-credit';
@@ -102,6 +108,7 @@ export function MenuClient({
 }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [ordersOpen, setOrdersOpen] = useState(false);
   const [picker, setPicker] = useState<ProductWithOptions | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [itemNotes, setItemNotes] = useState('');
@@ -791,6 +798,35 @@ export function MenuClient({
     pollTimerRef.current = setTimeout(tick, 5000);
   }
 
+  /**
+   * Rebuild a past order into the cart from the CURRENT menu. Lines that no
+   * longer exist (deleted product, removed choice, sold out) are counted and
+   * reported — never silently dropped.
+   */
+  function reorderPastOrder(items: MyOrderItem[]) {
+    const { lines, skipped } = reorderLines(items, products, currency);
+    if (!lines.length) {
+      toast.error('الأصناف ما عادت متوفرة — حدّث القائمة');
+      return;
+    }
+    setCart((prev) => {
+      let next = prev;
+      for (const line of lines) {
+        next = addUnits(next, line).map((l) =>
+          l.key === line.key ? { ...l, quantity: Math.min(l.quantity, 99) } : l
+        );
+      }
+      return next;
+    });
+    setOrdersOpen(false);
+    setCartOpen(true);
+    toast.success(
+      skipped > 0
+        ? `أضفنا طلبك — تخطّينا ${skipped} صنف ما عاد متوفر`
+        : 'أضفنا طلبك السابق للسلة'
+    );
+  }
+
   async function callService(kind: 'waiter' | 'bill') {
     // No round trip for a request the server is going to refuse: say which of
     // the two gates is closed (shop closed, or no QR token on this device).
@@ -923,6 +959,8 @@ export function MenuClient({
         onToggleLang={toggleLang}
         busyAction={busyAction}
         onCallService={callService}
+        hasOrders={Boolean(guestId)}
+        onOpenOrders={() => setOrdersOpen(true)}
       />
 
       {!acceptingOrders ? (
@@ -997,6 +1035,17 @@ export function MenuClient({
           onQuantityChange={setPickerQty}
           onConfirm={confirmAdd}
           onClose={() => setPicker(null)}
+        />
+      )}
+
+      {/* طلباتي — this device's past orders; reorder rebuilds from the live menu */}
+      {ordersOpen && guestId && (
+        <MyOrdersSheet
+          projectSlug={project.slug}
+          guestId={guestId}
+          currency={currency}
+          onReorder={reorderPastOrder}
+          onClose={() => setOrdersOpen(false)}
         />
       )}
 

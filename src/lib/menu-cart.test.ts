@@ -16,6 +16,7 @@ import {
   productQtyInCart,
   qtyByProduct,
   removeLine,
+  reorderLines,
   toggleOptionSelection,
   uncategorizedProducts,
 } from './menu-cart';
@@ -26,6 +27,7 @@ import type {
   Product,
   ProductOptionChoice,
   ProductOptionGroup,
+  MyOrderItem,
   ProductWithOptions,
 } from './types';
 
@@ -291,5 +293,66 @@ describe('needsPicker', () => {
   });
   it('is false when every variety of the group is sold out', () => {
     expect(needsPicker(product({ option_groups: [group({ option_choices: [choice('c1', 0, false)] })] }))).toBe(false);
+  });
+});
+
+
+describe('reorderLines', () => {
+  function item(over: Partial<MyOrderItem> = {}): MyOrderItem {
+    return {
+      product_id: 'p1',
+      product_name: 'قهوة',
+      quantity: 1,
+      notes: null,
+      addons: [],
+      ...over,
+    };
+  }
+
+  it('prices the line from the CURRENT menu, not the stored order', () => {
+    const { lines } = reorderLines([item({ quantity: 2 })], [product({ price: 2.5 })], 'BHD');
+    expect(lines).toHaveLength(1);
+    expect(lines[0].unitPrice).toBe(2.5);
+    expect(lines[0].quantity).toBe(2);
+  });
+
+  it('adds the current option price on top of the product price', () => {
+    const p = product({ price: 2, option_groups: [group({ option_choices: [choice('c1', 0.5)] })] });
+    const { lines } = reorderLines(
+      [item({ addons: [{ id: 'c1', name: 'كبير', price: 0.5 }] })],
+      [p],
+      'BHD'
+    );
+    expect(lines[0].unitPrice).toBe(2.5);
+    expect(lines[0].addons[0].price).toBe(0.5);
+  });
+
+  it('skips a product that is gone or sold out', () => {
+    expect(reorderLines([item()], [], 'BHD')).toEqual({ lines: [], skipped: 1 });
+    expect(reorderLines([item()], [product({ is_available: false })], 'BHD').skipped).toBe(1);
+  });
+
+  it('skips a line whose saved choice no longer exists', () => {
+    const p = product({ option_groups: [group()] });
+    const { lines, skipped } = reorderLines(
+      [item({ addons: [{ id: 'gone', name: 'قديم', price: 0 }] })],
+      [p],
+      'BHD'
+    );
+    expect(lines).toEqual([]);
+    expect(skipped).toBe(1);
+  });
+
+  it('merges duplicate lines and clamps the quantity to stock', () => {
+    const p = product({ stock: 3 });
+    const { lines } = reorderLines([item({ quantity: 2 }), item({ quantity: 2 })], [p], 'BHD');
+    expect(lines).toHaveLength(1);
+    expect(lines[0].quantity).toBe(3);
+  });
+
+  it('keeps the note as part of the line', () => {
+    const { lines } = reorderLines([item({ notes: 'بدون سكر' })], [product()], 'BHD');
+    expect(lines[0].notes).toBe('بدون سكر');
+    expect(lines[0].key).toBe(lineKey('p1', [], 'بدون سكر'));
   });
 });

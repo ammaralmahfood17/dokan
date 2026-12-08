@@ -8,10 +8,12 @@ import {
 import type {
   CartLine,
   Category,
+  MyOrderItem,
   OrderItemOption,
   ProductOptionGroup,
   ProductWithOptions,
 } from '@/lib/types';
+import { remainingStock } from '@/lib/product-stock';
 
 /**
  * The public menu's cart and browsing rules, as pure functions.
@@ -248,4 +250,83 @@ export function buildQuickLine(product: ProductWithOptions, currency: string): C
 /** Does this product have anything to choose? If so, quick-add must open the picker. */
 export function needsPicker(product: ProductWithOptions): boolean {
   return (product.option_groups || []).some((g) => availableChoices(g).length > 0);
+}
+
+/**
+ * Rebuild cart lines from a past order («أعد الطلب»).
+ *
+ * Prices come from the CURRENT menu, never from the stored order: a merchant
+ * may have repriced or removed a choice since. A line is skipped (not guessed)
+ * when the product is gone/sold out, a stored choice no longer exists or is
+ * unavailable, the required groups no longer validate, or stock is 0. Quantity
+ * is clamped to what is left on the shelf; the server still re-prices and
+ * re-checks atomically, so this pass exists to keep the cart honest, not to
+ * authorise the sale.
+ */
+export function reorderLines(
+  items: readonly MyOrderItem[],
+  products: readonly ProductWithOptions[],
+  currency: string
+): { lines: CartLine[]; skipped: number } {
+  const decimals = currencyDecimals(currency);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  let lines: CartLine[] = [];
+  let skipped = 0;
+
+  for (const item of items) {
+    const product = item.product_id ? byId.get(item.product_id) : undefined;
+    if (!product || !product.is_available || item.quantity <= 0) {
+      skipped += 1;
+      continue;
+    }
+
+    const groups = product.option_groups ?? [];
+    const choiceById = new Map(
+      groups.flatMap((g) => g.option_choices ?? []).map((c) => [c.id, c])
+    );
+    const chosenIds = Array.isArray(item.addons) ? item.addons.map((a) => a.id) : [];
+
+    // A stored choice that no longer exists (or is off) cannot be reproduced.
+    if (chosenIds.some((id) => !choiceById.get(id)?.is_available)) {
+      skipped += 1;
+      continue;
+    }
+    if (validateOptionSelection(groups, chosenIds)) {
+      skipped += 1;
+      continue;
+    }
+
+    const chosen = chosenIds.map((id) => choiceById.get(id)!);
+    const optionTotal = money(
+      chosen.reduce((sum, c) => sum + money(Number(c.price), decimals), 0),
+      decimals
+    );
+    const unitPrice = money(Number(product.price) + optionTotal, decimals);
+    const left = remainingStock(product);
+    const maxQty = Math.min(99, left === null ? 99 : left);
+    if (maxQty < 1) {
+      skipped += 1;
+      continue;
+    }
+
+    const notes = (item.notes ?? '').trim();
+    const line: CartLine = {
+      key: lineKey(product.id, chosenIds, notes),
+      productId: product.id,
+      productName: product.name,
+      unitPrice,
+      quantity: Math.min(item.quantity, maxQty),
+      addons: chosen.map((c) => ({
+        id: c.id,
+        name: c.name,
+        price: money(Number(c.price), decimals),
+      })),
+      notes,
+    };
+    lines = addUnits(lines, line).map((l) =>
+      l.key === line.key ? { ...l, quantity: Math.min(l.quantity, maxQty) } : l
+    );
+  }
+
+  return { lines, skipped };
 }
