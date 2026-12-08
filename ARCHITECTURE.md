@@ -35,6 +35,7 @@ src/
 ├── proxy.ts                      # Next.js Proxy (middleware) — جلسة Supabase + حماية المسارات
 ├── app/
 │   ├── [projectSlug]/menu/[tableSlug]/   # القائمة العامة (QR) — تركيب فقط
+│   ├── [projectSlug]/pickup/             # اطلب واستلم — بلا طاولة أو رمز
 │   ├── login|register|reset-password|update-password|onboarding
 │   ├── dashboard/                # pos, orders, kitchen, products, tables, inventory, analytics, settings
 │   ├── super-admin/              # نظرة عامة، تحليلات، اشتراكات، مستخدمون، سجل تدقيق
