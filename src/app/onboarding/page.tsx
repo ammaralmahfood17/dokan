@@ -67,7 +67,7 @@ export default function OnboardingPage() {
         if (membershipErr) {
           // A transient read must not read as «لا يوجد متجر» — that would show the
           // create form to a merchant who already owns one (duplicate-store risk).
-          setError('تعذّر التحقق من حسابك. أعد تحميل الصفحة للمحاولة.');
+          setError('ما قدرنا نتأكد من حسابك — أعد تحميل الصفحة.');
           setChecking(false);
         } else if (membership) {
           router.replace('/dashboard');
@@ -107,7 +107,7 @@ export default function OnboardingPage() {
           const newSlug = `${effectiveSlug}-${Math.random().toString(36).slice(2, 6)}`;
           setSlug(newSlug);
           setSlugTouched(true);
-          setError('تم اقتراح معرّف جديد. حاول مرة أخرى.');
+          setError('اخترنا لك معرّف ثاني — جرّب مرة ثانية.');
           setLoading(false);
           return;
         }

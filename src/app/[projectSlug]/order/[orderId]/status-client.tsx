@@ -402,7 +402,7 @@ export function OrderStatusClient({
 
         {lost ? (
           <p className="mt-1 text-caption text-[var(--color-text-muted)]">
-            تعذّر تحديث الحالة — نحاول مرة أخرى تلقائياً
+            ما قدرنا نحدّث الحالة — نحاول مرة ثانية تلقائيًا
           </p>
         ) : null}
 

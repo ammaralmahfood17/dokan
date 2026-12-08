@@ -202,7 +202,7 @@ export function CartSheet({
       )}
 
       <p className="mt-2 text-center text-caption text-[var(--color-text-muted)]">
-        الأسعار تُحسب من الخادم
+        الأسعار محدّثة من المطعم — الإجمالي النهائي قبل التأكيد
       </p>
     </Sheet>
   );

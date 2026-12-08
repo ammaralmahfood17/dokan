@@ -244,7 +244,7 @@ export function OrderSuccessState({
           <div className="mt-3 flex items-center justify-center gap-1.5 text-caption text-[var(--color-text-secondary)]">
             <Clock className="h-3.5 w-3.5" />
             {lost
-              ? 'تعذّر تحديث الحالة — سنخبرك عند الجاهزية'
+              ? 'ما قدرنا نحدّث الحالة — بنخبرك أول ما يجهز'
               : status === 'ready' || status === 'delivered'
                 ? 'طلبك جاهز'
                 : status === 'preparing'

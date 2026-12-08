@@ -270,7 +270,7 @@ export function SettingsClient({
 
         <div className="mb-4 flex items-center justify-between gap-3">
           <label htmlFor="store-active" className="text-sm font-semibold">
-            المتجر نشط (القائمة العامة متاحة)
+            المتجر مفتوح — القائمة تظهر للزبائن
           </label>
           <Toggle
             id="store-active"
@@ -338,7 +338,7 @@ export function SettingsClient({
             ))}
           </select>
           <p id="store-day-end-hint" className="hint">
-            التقرير اليومي وترقيم الطلبات يبدأان يوماً جديداً عند هذه الساعة. اختر ساعة
+            التقرير اليومي وترقيم الطلبات يبدون يوم جديد من هالساعة. اختر ساعة
             بعد آخر طلب ممكن — عربة تسكّر 1:30 تختار 3 صباحاً، فيبقى الشيفت كله في تقرير
             واحد.
           </p>

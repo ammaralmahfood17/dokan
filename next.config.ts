@@ -31,6 +31,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // F8 (audit): the framework header is a free version fingerprint.
+  poweredByHeader: false,
   experimental: {
     // Barrel imports: `import { X } from 'lucide-react'` otherwise ships every icon in the
     // library to the client, and sonner's barrel pulls its whole surface into the landing.

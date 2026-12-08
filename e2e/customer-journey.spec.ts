@@ -670,7 +670,7 @@ test('7. the completed order’s status screen shows the final state', async () 
   await expect(cust.getByRole('heading', { name: 'تم استلام طلبك' })).toBeVisible({ timeout: 30_000 });
   await expect(cust.getByText('طلبك جاهز')).toBeVisible();
   // The polling bar is NOT in its error state (the "lost" branch).
-  await expect(cust.getByText('تعذّر تحديث الحالة')).toHaveCount(0);
+  await expect(cust.getByText('ما قدرنا نحدّث الحالة')).toHaveCount(0);
   await expect(cust.getByText('يتم تحديث الحالة تلقائيًا')).toHaveCount(0);
   // The diner can still reach the two service actions from here.
   await expect(cust.getByRole('button', { name: 'طلب موظف' })).toBeVisible();

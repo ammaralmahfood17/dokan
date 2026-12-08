@@ -842,7 +842,7 @@ export function MenuClient({
       toast.error(
         acceptingOrders
           ? 'امسح رمز الطاولة (QR) لطلب خدمة'
-          : 'المتجر مغلق الآن — تفضل بالاطلاع على القائمة'
+          : 'المتجر مسكّر الحين — تقدر تتصفح القائمة'
       );
       return;
     }
@@ -976,7 +976,7 @@ export function MenuClient({
       {!acceptingOrders ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
-            المتجر مغلق الآن — يمكنك تصفح القائمة، ويتاح الطلب عند فتحه.
+            المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.
           </p>
         </div>
       ) : clientReady && !orderingEnabled ? (

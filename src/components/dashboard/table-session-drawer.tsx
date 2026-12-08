@@ -698,7 +698,21 @@ export function TableSessionDrawer({
               </p>
             )}
 
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
+              {unpaid > 0 && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => {
+                    setClosing(false);
+                    setCollectFor({ kind: 'session' });
+                  }}
+                >
+                  تحصيل {formatMoney(unpaid, currency)} أولًا
+                </Button>
+              )}
               <Button type="submit" variant="danger" size="sm" disabled={busy}>
                 {needsReason ? 'أغلق رغم ذلك' : 'إغلاق الطاولة'}
               </Button>

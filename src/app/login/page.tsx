@@ -68,7 +68,7 @@ function LoginForm() {
       supabase = await loadClient();
     } catch {
       setLoading(false);
-      setError('تعذّر تحميل صفحة الدخول. تحقّق من الاتصال وحاول مرة أخرى.');
+      setError('ما قدرنا نحمّل صفحة الدخول — تأكد من الاتصال وجرّب مرة ثانية.');
       return;
     }
     const { data, error: authError } = await supabase.auth.signInWithPassword({
@@ -96,7 +96,7 @@ function LoginForm() {
     const { data: isSuperAdmin, error: roleErr } = await supabase.rpc('is_super_admin');
     if (roleErr) {
       setLoading(false);
-      setError('تعذّر التحقق من نوع الحساب. تحقّق من الاتصال وحاول مرة أخرى.');
+      setError('ما قدرنا نتأكد من نوع حسابك — تأكد من الاتصال وجرّب مرة ثانية.');
       return;
     }
     let dest = isSuperAdmin

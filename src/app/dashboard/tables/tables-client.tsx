@@ -259,7 +259,7 @@ export function TablesClient({
     void markReprinted();
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      toast.error('الرجاء السماح للنوافذ المنبثقة (popups)');
+      toast.error('اسمح للنوافذ المنبثقة من إعدادات المتصفح عشان يطلع لك QR');
       return;
     }
     const qrPromises = tables.map(async (t) => {
@@ -378,7 +378,7 @@ export function TablesClient({
     }
     setTables((prev) => prev.map((t) => (t.id === table.id ? { ...t, is_active: false } : t)));
     revalidateMenuCache(projectId);
-    toast.success('تم إيقاف الطاولة — سجلها محفوظ ويمكن إعادة تفعيلها');
+    toast.success('وقّفنا الطاولة — سجلها محفوظ وتقدر ترجّعها');
   }
 
   function openEdit(table: Table) {

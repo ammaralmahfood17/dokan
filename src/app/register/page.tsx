@@ -21,8 +21,8 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      title="التسجيل الذاتي متوقف مؤقتًا"
-      subtitle="نفتح المتاجر يدويًا هذه الفترة"
+      title="فتح المتاجر متوقف مؤقتًا"
+      subtitle="نسجّل المتاجر يدويًا هالفترة"
       footer={
         <>
           لديك حساب؟{' '}

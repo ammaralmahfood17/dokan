@@ -179,7 +179,7 @@ export async function handleServiceRequest(
     // Waiter/bill are customer self-service, so they stop with the shop.
     if (project.is_accepting_orders === false) {
       return NextResponse.json(
-        { error: 'المتجر مغلق الآن — تفضل بالاطلاع على القائمة' },
+        { error: 'المتجر مسكّر الحين — تقدر تتصفح القائمة' },
         { status: 409 }
       );
     }

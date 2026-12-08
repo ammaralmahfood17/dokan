@@ -64,7 +64,7 @@ export function CancelOrderDialog({
   return (
     <Modal title={`إلغاء الطلب #${orderNumber}`} onClose={onClose}>
       <p className="mb-3 text-small text-[var(--color-text-secondary)]">
-        الإلغاء يرجع المخزون ويظهر السبب لشاشة الزبون — اختَر سببًا أو اكتبه.
+        الإلغاء يرجّع المخزون ويبيّن السبب للزبون — اختر سبب أو اكتبه.
       </p>
       <div className="mb-3 flex flex-wrap gap-1.5">
         {QUICK_REASONS.map((r) => (
