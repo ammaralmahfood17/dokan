@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupUnpaidDebts, type UnpaidOrder } from './unpaid-debts';
+import { groupUnpaidDebts, splitGuestBills, type SplitOrder, type UnpaidOrder } from './unpaid-debts';
 
 function order(over: Partial<UnpaidOrder> = {}): UnpaidOrder {
   return {
@@ -80,5 +80,76 @@ describe('groupUnpaidDebts', () => {
       'BHD'
     );
     expect(groups[0].total).toBe(0.3);
+  });
+});
+
+
+describe('splitGuestBills', () => {
+  function line(over: Partial<SplitOrder> = {}): SplitOrder {
+    return {
+      id: 'o1',
+      guest_id: 'g1',
+      guest_label: 'أحمد',
+      total_amount: 1.5,
+      paid_at: null,
+      status: 'delivered',
+      ...over,
+    };
+  }
+
+  it('separates two guests and their paid/unpaid halves', () => {
+    const bills = splitGuestBills(
+      [
+        line({ id: 'a', total_amount: 1.5, paid_at: '2026-12-08T10:00:00Z' }),
+        line({ id: 'b', total_amount: 2.0 }),
+        line({ id: 'c', guest_id: 'g2', guest_label: 'سارة', total_amount: 3.0 }),
+      ],
+      'BHD'
+    );
+    expect(bills).toHaveLength(2);
+    const ahmed = bills.find((b) => b.label === 'أحمد')!;
+    expect(ahmed.total).toBe(3.5);
+    expect(ahmed.paid).toBe(1.5);
+    expect(ahmed.unpaid).toBe(2);
+    expect(ahmed.unpaidOrderIds).toEqual(['b']);
+    expect(bills.find((b) => b.label === 'سارة')!.unpaid).toBe(3);
+  });
+
+  it('ignores a cancelled order', () => {
+    const bills = splitGuestBills(
+      [line({ id: 'a' }), line({ id: 'b', status: 'cancelled', total_amount: 9 })],
+      'BHD'
+    );
+    expect(bills).toHaveLength(1);
+    expect(bills[0].total).toBe(1.5);
+    expect(bills[0].ordersCount).toBe(1);
+  });
+
+  it('falls back to the name when the phone had no guest id', () => {
+    const bills = splitGuestBills(
+      [line({ guest_id: null, id: 'a' }), line({ guest_id: null, id: 'b' })],
+      'BHD'
+    );
+    expect(bills).toHaveLength(1);
+    expect(bills[0].label).toBe('أحمد');
+  });
+
+  it('buckets anonymous orders into one بدون اسم row', () => {
+    const bills = splitGuestBills(
+      [line({ guest_id: null, guest_label: null, id: 'a' }), line({ guest_id: null, guest_label: null, id: 'b' })],
+      'BHD'
+    );
+    expect(bills).toHaveLength(1);
+    expect(bills[0].label).toBe('بدون اسم');
+    expect(bills[0].ordersCount).toBe(2);
+    expect(bills[0].total).toBe(3);
+  });
+
+  it('rounds the split to the currency decimals', () => {
+    const bills = splitGuestBills(
+      [line({ id: 'a', total_amount: 0.1 }), line({ id: 'b', total_amount: 0.2 })],
+      'BHD'
+    );
+    expect(bills[0].total).toBe(0.3);
   });
 });

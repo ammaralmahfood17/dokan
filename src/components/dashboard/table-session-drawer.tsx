@@ -13,6 +13,7 @@ import type { OrderStatus, TableBoardRow } from '@/lib/types';
 import { toast } from 'sonner';
 import { CollectMethodDialog, type CollectMethod } from '@/components/dashboard/collect-method-dialog';
 import { buildBenefitPayPayload } from '@/lib/benefitpay';
+import { splitGuestBills } from '@/lib/unpaid-debts';
 
 type SessionOrder = {
   id: string;
@@ -23,6 +24,8 @@ type SessionOrder = {
   created_at: string;
   /** H5 (audit 2026-11-30): the guest name the customer chose at a shared table. */
   guest_label: string | null;
+  /** Device-scoped identity — the split-bill key that keeps two «أحمد»s apart. */
+  guest_id: string | null;
   /** F1 (audit 2026-11-30): the lines behind that order — what the customer actually ordered. */
   order_items?: SessionOrderItem[] | null;
 };
@@ -152,7 +155,10 @@ export function TableSessionDrawer({
   const [busy, setBusy] = useState(false);
   /** Which amount is being collected, and therefore what the method dialog title says. */
   const [collectFor, setCollectFor] = useState<
-    { kind: 'session' } | { kind: 'order'; orderId: string; amount: number } | null
+    | { kind: 'session' }
+    | { kind: 'order'; orderId: string; amount: number }
+    | { kind: 'guest'; label: string; orderIds: string[]; amount: number }
+    | null
   >(null);
   const [closing, setClosing] = useState(false);
   const [reason, setReason] = useState('');
@@ -170,7 +176,7 @@ export function TableSessionDrawer({
     const supabase = createClient();
     const { data, error } = await supabase
       .from('orders')
-      .select('id, order_number, status, total_amount, paid_at, created_at, guest_label, order_items(id, quantity, product_name, unit_price, notes, addons)')
+      .select('id, order_number, status, total_amount, paid_at, created_at, guest_id, guest_label, order_items(id, quantity, product_name, unit_price, notes, addons)')
       .eq('session_id', row.session_id)
       .is('service_type', null)
       .neq('status', 'cancelled')
@@ -275,6 +281,31 @@ export function TableSessionDrawer({
     onChanged();
   }
 
+  /** Collect one person's unpaid orders (the split-bill row). */
+  async function payOrders(orderIds: string[], method: CollectMethod, label: string) {
+    setBusy(true);
+    const supabase = createClient();
+    let paid = 0;
+    let failed = 0;
+    for (const orderId of orderIds) {
+      const { error } = await supabase.rpc('mark_order_paid', {
+        p_order_id: orderId,
+        p_payment_method: method,
+      });
+      if (error) failed += 1;
+      else paid += 1;
+    }
+    setBusy(false);
+    setCollectFor(null);
+    if (failed > 0) {
+      toast.error(`تحصّل ${paid} وفشل ${failed} — حدّث وحاول مرة ثانية`);
+    } else {
+      toast.success(`تم تحصيل حساب ${label}`);
+    }
+    await load();
+    onChanged();
+  }
+
   async function submitClose(force: boolean) {
     if (!row.session_id) return;
     if (force && reason.trim().length < 3) {
@@ -317,6 +348,7 @@ export function TableSessionDrawer({
   }
 
   const unpaid = row.unpaid_amount;
+  const bills = splitGuestBills(orders, currency);
   const hasActive = row.active_orders > 0;
   // A close that hides money must be deliberate: unpaid delivered orders vanish
   // from table_board the instant the session closes, so they demand the same
@@ -436,6 +468,59 @@ export function TableSessionDrawer({
             )}
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+              {bills.length > 1 && (
+                <>
+                  <p className="section-title">تقسيم الحساب</p>
+                  <ul className="mb-4 space-y-1.5">
+                    {bills.map((bill) => (
+                      <li
+                        key={bill.key}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-label font-bold">{bill.label}</p>
+                          <p
+                            className={`text-caption font-semibold ${
+                              bill.unpaid > 0
+                                ? 'text-[var(--color-warn)]'
+                                : 'text-[var(--color-success)]'
+                            }`}
+                          >
+                            {bill.ordersCount === 1 ? 'طلب واحد' : `${bill.ordersCount} طلبات`}
+                            {' · '}
+                            {bill.unpaid > 0
+                              ? `عليه ${formatMoney(bill.unpaid, currency)}`
+                              : 'مدفوع'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold tabular-nums">
+                            {formatMoney(bill.total, currency)}
+                          </span>
+                          {bill.unpaid > 0 && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() =>
+                                setCollectFor({
+                                  kind: 'guest',
+                                  label: bill.label,
+                                  orderIds: bill.unpaidOrderIds,
+                                  amount: bill.unpaid,
+                                })
+                              }
+                              className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-50"
+                            >
+                              تحصيل
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
               <p className="section-title">طلبات الجلسة ({row.orders_count})</p>
               {loading ? (
                 <p className="py-6 text-center text-sm text-[var(--color-text-secondary)]">نجيب الطلبات…</p>
@@ -634,7 +719,8 @@ export function TableSessionDrawer({
           busy={busy}
           onPick={(method) => {
             if (collectFor.kind === 'session') void collect(method);
-            else void payOrder(collectFor.orderId, method);
+            else if (collectFor.kind === 'order') void payOrder(collectFor.orderId, method);
+            else void payOrders(collectFor.orderIds, method, collectFor.label);
           }}
           onClose={() => setCollectFor(null)}
         />

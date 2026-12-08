@@ -75,3 +75,75 @@ export function groupUnpaidDebts(orders: readonly UnpaidOrder[], currency: strin
     a.oldestAt === b.oldestAt ? b.total - a.total : a.oldestAt < b.oldestAt ? -1 : 1
   );
 }
+
+/** A session order as the split-bill view reads it. */
+export type SplitOrder = {
+  id: string;
+  guest_id: string | null;
+  guest_label: string | null;
+  total_amount: number;
+  paid_at: string | null;
+  status: string;
+};
+
+/** One person's share of a table session. */
+export type GuestBill = {
+  key: string;
+  label: string;
+  total: number;
+  paid: number;
+  unpaid: number;
+  ordersCount: number;
+  /** Orders still unpaid — what a "collect this person" tap pays. */
+  unpaidOrderIds: string[];
+};
+
+/**
+ * Split ONE table session by person.
+ *
+ * Grouping is by device guest id when present. Orders without one fall back to
+ * the display name *within this session* (the only signal a shared table gives),
+ * and then to the order itself. Two different guests on one table therefore stay
+ * apart whenever their phones minted separate ids — which every QR order does.
+ */
+export function splitGuestBills(orders: readonly SplitOrder[], currency: string): GuestBill[] {
+  const decimals = currencyDecimals(currency);
+  const bills = new Map<string, GuestBill>();
+
+  for (const order of orders) {
+    if (order.status === 'cancelled') continue;
+    const amount = Number(order.total_amount);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+
+    const label = (order.guest_label ?? '').trim();
+    // No identity at all (a POS sale): one «بدون اسم» bucket for the session,
+    // never one row per order.
+    const key = order.guest_id
+      ? `guest:${order.guest_id}`
+      : label
+        ? `label:${label}`
+        : 'anonymous';
+
+    const bill = bills.get(key) ?? {
+      key,
+      label: label || 'بدون اسم',
+      total: 0,
+      paid: 0,
+      unpaid: 0,
+      ordersCount: 0,
+      unpaidOrderIds: [],
+    };
+
+    bill.total = money(bill.total + amount, decimals);
+    bill.ordersCount += 1;
+    if (order.paid_at) {
+      bill.paid = money(bill.paid + amount, decimals);
+    } else {
+      bill.unpaid = money(bill.unpaid + amount, decimals);
+      bill.unpaidOrderIds.push(order.id);
+    }
+    bills.set(key, bill);
+  }
+
+  return [...bills.values()];
+}
