@@ -196,5 +196,69 @@ export function useKitchenActions({
     }
   }, [orders, setOrders, fullRefresh]);
 
-  return { advanceOrder, deliverOrder, startAll };
+  /**
+   * Mark every PREPARING ticket ready in one tap. Mirrors startAll, plus the
+   * customer's «جاهز» push per order — the single-ticket path sends it, and a
+   * bulk action must not be the one that leaves phones silent.
+   */
+  const readyAll = useCallback(async () => {
+    const preparingOrders = orders.filter((o) => o.status === 'preparing');
+    if (!preparingOrders.length) return;
+    const supabase = createClient();
+    const results = await Promise.all(
+      preparingOrders.map(async (o) => {
+        try {
+          const { data, error } = await supabase.rpc('advance_order_status', {
+            p_order_id: o.id,
+            p_expected_status: 'preparing',
+            p_new_status: 'ready',
+          });
+          if (!error) {
+            void fetch('/api/staff/order-ready', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ orderId: o.id }),
+              keepalive: true,
+            }).catch(() => {});
+          }
+          return { orderId: o.id, orderNumber: o.order_number, data, error };
+        } catch (err) {
+          return {
+            orderId: o.id,
+            orderNumber: o.order_number,
+            data: null,
+            error: err instanceof Error ? err : new Error('network'),
+          };
+        }
+      })
+    );
+    const failed = results.filter((r) => r.error);
+    const staleCount = failed.filter((r) => r.error?.message.includes('STALE_STATUS')).length;
+    const otherCount = failed.length - staleCount;
+    if (staleCount > 0) {
+      toast.error(`تغيّرت حالة ${staleCount} من الطلبات على جهاز آخر`, {
+        description: 'لم يتم تجهيزها — جارٍ تحديث الشاشة…',
+      });
+    }
+    if (otherCount > 0) {
+      toast.error(`فشل تجهيز ${otherCount} من الطلبات`);
+    }
+    if (failed.length > 0) {
+      await fullRefresh();
+    } else {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.status === 'preparing'
+            ? {
+                ...o,
+                status: 'ready',
+                order_items: (o.order_items ?? []).map((it) => ({ ...it, status: 'ready' })),
+              }
+            : o
+        )
+      );
+    }
+  }, [orders, setOrders, fullRefresh]);
+
+  return { advanceOrder, deliverOrder, startAll, readyAll };
 }

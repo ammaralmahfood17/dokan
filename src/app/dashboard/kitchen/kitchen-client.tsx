@@ -219,7 +219,7 @@ export function KitchenClient({
   // ---------- Ticket-level KDS ----------
 
   // FIX-C-003: advance/deliver/startAll extracted as-is
-  const { advanceOrder, deliverOrder, startAll } = useKitchenActions({
+  const { advanceOrder, deliverOrder, startAll, readyAll } = useKitchenActions({
     orders,
     setOrders,
     fullRefresh,
@@ -369,6 +369,17 @@ export function KitchenClient({
             >
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
               بدء الكل ({pendingCount})
+            </button>
+          )}
+          {preparingCount > 0 && (
+            <button
+              type="button"
+              onClick={readyAll}
+              disabled={!isOnline}
+              className="flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-4 text-caption font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              جاهز للكل ({preparingCount})
             </button>
           )}
           {/* UX-U15: مؤشر الذروة الحي — مخفي على الهاتف لأن شريط المراحل يعرض العدد نفسه */}
