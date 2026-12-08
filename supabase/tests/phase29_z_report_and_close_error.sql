@@ -46,13 +46,13 @@ SELECT 'd2900000-0000-0000-0000-000000000001'::uuid AS pid,
 -- Money in, four buckets + one refunded sale.
 INSERT INTO public.orders
   (project_id, type, status, total_amount, source, created_at, paid_at, payment_method)
-SELECT pid, 'walkin', 'delivered', amount, 'pos', at, at, method
+SELECT pid, 'walkin', status::public.order_status, amount, 'pos', day_start + delay, day_start + delay, method
 FROM zr_fixture,
-     (VALUES (5.000::numeric, day_start + interval '10 hours', 'cash'),
-             (3.000, day_start + interval '11 hours', 'benefitpay'),
-             (2.000, day_start + interval '12 hours', NULL),
-             (6.000, day_start + interval '14 hours', 'cash')
-     ) AS v(amount, at, method);
+     (VALUES (5.000::numeric, interval '10 hours', 'cash', 'delivered'),
+             (3.000, interval '11 hours', 'benefitpay', 'delivered'),
+             (2.000, interval '12 hours', NULL, 'delivered'),
+             (6.000, interval '14 hours', 'cash', 'cancelled')
+     ) AS v(amount, delay, method, status);
 
 -- An unpaid order is its own bucket, never cash.
 INSERT INTO public.orders
@@ -61,16 +61,12 @@ SELECT pid, 'walkin', 'pending', 4.000, 'qr', day_start + interval '13 hours', N
 FROM zr_fixture;
 
 -- The 6.000 cash sale is cancelled AND refunded: it stays in the gross cash
--- bucket and the ledger subtracts it. The ledger row comes FIRST — the
--- orders_cancel_guard refuses a paid cancel without it.
+-- bucket and the ledger subtracts it. Inserted already-cancelled on purpose —
+-- the money guard is an UPDATE trigger, and this file is about the report.
 INSERT INTO public.refunds (project_id, order_id, amount, method, reason, created_at)
 SELECT o.project_id, o.id, 6.000, 'cash', 'استرجاع', f.day_start + interval '15 hours'
   FROM public.orders o, zr_fixture f
  WHERE o.project_id = f.pid AND o.total_amount = 6.000;
-
-UPDATE public.orders
-   SET status = 'cancelled'
- WHERE project_id = (SELECT pid FROM zr_fixture) AND total_amount = 6.000;
 
 -- Two more refunds whose orders are not in this project's day: the ledger is
 -- the source, and one of them uses the method that used to vanish.
