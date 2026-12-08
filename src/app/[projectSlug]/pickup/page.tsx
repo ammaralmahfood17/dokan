@@ -14,7 +14,7 @@ import { MenuClient } from '../menu/[tableSlug]/menu-client';
  * No `force-static`: unlike a QR scan, this page is reached from the storefront
  * link, and its data reads are the same cached queries the menu uses.
  */
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,

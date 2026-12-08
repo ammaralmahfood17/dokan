@@ -18,11 +18,9 @@ import { DokanMark } from '@/components/brand/dokan-mark';
 /** A real, publicly readable menu. Browse-only (a table token is required to order). */
 const DEMO_MENU = '/estikana/menu/table-1';
 
-/** Static marketing page — prerendered at build and revalidated hourly (ISR). It has no
- *  user input or dynamic data, so it needs neither the per-request CSP nonce nor a cold
- *  server round-trip; the edge serves the cached HTML. src/lib/csp.ts gives `/` the static
- *  policy (same as the cached customer menu). */
-export const revalidate = 3600;
+/** F7: renders per request for the CSP nonce (see src/lib/csp.ts); the page has no data reads,
+ *  so the render is cheap and the only cost is losing the old hourly ISR cache. */
+export const dynamic = 'force-dynamic';
 
 const COPYRIGHT_YEAR = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',

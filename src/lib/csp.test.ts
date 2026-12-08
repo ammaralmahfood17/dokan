@@ -103,6 +103,7 @@ describe('buildStaticCsp — the cached menu and the 404 shell', () => {
 describe('isNoncePath — which routes can carry a nonce', () => {
   it('covers the pages that render per request', () => {
     for (const path of [
+      '/',
       '/login',
       '/register',
       '/reset-password',
@@ -116,16 +117,17 @@ describe('isNoncePath — which routes can carry a nonce', () => {
       '/dashboard/orders',
       '/super-admin/users',
       '/estikana', // the tenant storefront (single segment)
+      '/estikana/menu/table-1', // F7: the menu now renders per request for the nonce
+      '/fofo/menu/t12',
+      '/estikana/pickup',
+      '/estikana/order/abc',
     ]) {
       expect(isNoncePath(path), path).toBe(true);
     }
   });
 
-  it('excludes the cached menu, the 404 shell and JSON', () => {
+  it('excludes only the static 404 shell and JSON', () => {
     for (const path of [
-      '/',
-      '/estikana/menu/table-1',
-      '/fofo/menu/t12',
       '/no/such/deep/path',
       '/a/b',
       '/api/pos/orders',

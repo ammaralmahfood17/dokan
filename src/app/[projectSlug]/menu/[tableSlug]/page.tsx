@@ -46,19 +46,16 @@ async function getMenuTable(projectId: string, tableSlug: string) {
 // server-side by /api/public/order, which is the security boundary. Data reads stay cached
 // (`unstable_cache` + the `menu-${projectId}` tag), so edits still show up immediately.
 //
-// F-18 (2026-10-18): this is the ONE page that stays `force-static` — every QR scan is served from
-// the CDN. The strict nonce policy needs a per-request render (measured: +0.6-0.9 s on the QR
-// flow), so src/lib/csp.ts gives exactly this path the static policy and src/proxy.ts skips the
-// nonce. This works because the statically/dynamically decision lives per ROUTE: a nested
-// `force-static` under a `force-dynamic` ROOT throws "Dynamic server usage" (that is how the
-// menu 500'd on 2026-10-18 — see the commit trail), so the root layout sets neither.
+// F7 (2026-12-08): this page used to be the ONE `force-static` route so the CDN served every QR
+// scan; the strict nonce policy required a per-request render and src/lib/csp.ts gave the menu
+// `'unsafe-inline'` instead. That exception is gone: the menu now renders per request with the
+// nonce, and the city-scale data reads stay cached (`unstable_cache` + the `menu-${projectId}`
+// tag), so only the React render is per-request.
 //
-// `force-static` is also what keeps the table token out of the render: the route ignores the
-// query entirely, so `?k=` never reaches the Flight payload. The client reads the token from its
-// own URL (query on sheets printed before 2026-10-18, fragment on newer ones) and
-// /api/public/order enforces it.
-export const dynamic = 'force-static';
-export const revalidate = 60;
+// The table token still never enters the render: the route ignores `searchParams`; the client
+// reads it from its own URL (query on sheets printed before 2026-10-18, fragment on newer ones)
+// and /api/public/order enforces it.
+export const dynamic = 'force-dynamic';
 
 // A2/UX-report: every public menu served under 3 hostnames had no canonical —
 // search engines saw duplicates. Store name also becomes the tab/OG title.

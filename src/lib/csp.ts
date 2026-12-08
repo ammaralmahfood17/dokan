@@ -10,6 +10,8 @@
 
 const MENU_PATH = /^\/[^/]+\/menu\/[^/]+\/?$/;
 const STORE_PATH = /^\/[^/]+\/?$/;
+/** Customer screens below the store: pickup and order status. */
+const CUSTOMER_PREFIX = /^\/[^/]+\/(pickup|order)(\/|$)/;
 
 /** Pages that must render per request for the nonce (they carry `dynamic = 'force-dynamic'`). */
 const DYNAMIC_EXACT = new Set([
@@ -26,16 +28,19 @@ const DYNAMIC_EXACT = new Set([
 const DYNAMIC_PREFIXES = ['/dashboard', '/super-admin'];
 
 /**
- * Which paths get the NONCE policy. Everything else on the HTML matcher gets the static policy:
- * the cached customer menu (`force-static`) and the 404 shell for an unmatched path (Next serves
- * the static `_not-found` page, which has no nonce to stamp).
+ * Which paths get the NONCE policy. Every real page does; the only exception is an unmatched
+ * path, which Next answers with the static `_not-found` shell (HTML built once, so a per-request
+ * nonce cannot be stamped on it).
  */
 export function isNoncePath(pathname: string): boolean {
   if (pathname.startsWith('/api')) return false;
-  if (MENU_PATH.test(pathname)) return false;
+  if (pathname === '/') return true;
+  if (MENU_PATH.test(pathname)) return true;
+  if (STORE_PATH.test(pathname)) return true;
+  if (CUSTOMER_PREFIX.test(pathname)) return true;
   if (DYNAMIC_EXACT.has(pathname)) return true;
   if (DYNAMIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return true;
-  return STORE_PATH.test(pathname);
+  return false;
 }
 
 export interface CspOptions {
@@ -105,8 +110,8 @@ export function buildCsp({ nonce, dev = false, https = true }: CspOptions): stri
 }
 
 /**
- * The static policy — the cached menu and the 404 shell. Named separately so the only places that
- * allow inline scripts are explicit, never a fallback branch of buildCsp().
+ * The static policy — the 404 shell only. Named separately so the one place that allows inline
+ * scripts is explicit, never a fallback branch of buildCsp().
  */
 export function buildStaticCsp({ dev = false, https = true }: Omit<CspOptions, 'nonce'> = {}): string {
   const evalSource = dev ? " 'unsafe-eval'" : '';

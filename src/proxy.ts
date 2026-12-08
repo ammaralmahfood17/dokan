@@ -8,9 +8,9 @@ import { buildCsp, buildStaticCsp, isNoncePath, siteIsHttps } from '@/lib/csp';
  * Two jobs:
  *  1. Refresh the Supabase session and apply the UX-level route gates
  *     (`updateSession`) — only on the routes that need it.
- *  2. Emit the Content-Security-Policy. Pages that render per request get a fresh
- *     nonce; the cached menu and the 404 shell get the static policy (a nonce cannot
- *     be attached to HTML built once).
+ *  2. Emit the Content-Security-Policy. Every page that can render gets a fresh nonce;
+ *     only the static 404 shell keeps the inline-script policy (a nonce cannot be
+ *     attached to HTML built once).
  *
  * The nonce must be on the REQUEST header: that is how Next learns to stamp
  * `nonce="…"` onto its own script tags during server rendering.
