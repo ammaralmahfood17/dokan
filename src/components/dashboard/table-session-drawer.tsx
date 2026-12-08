@@ -295,6 +295,14 @@ export function TableSessionDrawer({
         setReasonError('السبب مطلوب عند وجود طلبات نشطة أو مبالغ غير مدفوعة');
         return;
       }
+      if (error.message.includes('TABLE_HAS_OPEN_ITEMS')) {
+        // The row was stale (an order landed after the drawer loaded): the DB
+        // now names the active count and the unpaid amount — refresh so the
+        // cashier can collect instead of reading a generic failure.
+        toast.error('الطاولة فيها طلبات أو مبالغ لسه مفتوحة — حصّلها أول');
+        await load();
+        return;
+      }
       if (error.message.includes('NOT_AUTHORIZED')) {
         toast.error('ما عندك صلاحية إغلاق الطاولة');
         return;
