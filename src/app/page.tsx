@@ -140,7 +140,7 @@ export default function LandingPage() {
               rel="noopener noreferrer"
               className="btn btn-primary"
             >
-              اطلب تجربتك
+              اطلب فتح متجرك
             </a>
           </nav>
         </div>
@@ -151,7 +151,7 @@ export default function LandingPage() {
         <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div>
             <h1 className="max-w-[18ch] text-display font-bold leading-[1.25] text-[var(--color-text)] [text-wrap:balance]">
-              من التسجيل إلى أول طلب في أقل من <Num>7</Num> دقائق
+              من فتح المتجر إلى أول طلب في أقل من <Num>7</Num> دقائق
             </h1>
             <p className="mt-5 max-w-[34em] text-body text-[var(--color-text-secondary)]">
               دكان منصة إدارة مطاعم ومقاهي: قائمة QR لكل طاولة، طلبات تصل لحظيًا، شاشة مطبخ
@@ -165,7 +165,7 @@ export default function LandingPage() {
                 className="btn btn-primary btn-lg w-full sm:w-auto"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                ابدأ تجربة 14 يومًا
+                اطلب فتح متجرك
               </a>
               <Link
                 href={DEMO_MENU}
@@ -209,7 +209,7 @@ export default function LandingPage() {
                 {
                   no: 1043,
                   tone: 'accent' as const,
-                  label: 'جديد',
+                  label: 'قيد الانتظار',
                   table: 4,
                   total: '2.500',
                   items: ['شاي كرك ×2', 'خبز بيض ×1'],
@@ -395,7 +395,7 @@ export default function LandingPage() {
                   className="btn btn-primary btn-lg mt-7 w-full"
                 >
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  ابدأ تجربتك المجانية
+                  اطلب فتح متجرك
                 </a>
                 <p className="mt-3 text-caption text-[var(--color-text-secondary)]">
                   نفتح لك الحساب ونجهّزه معك، بلا بطاقة ائتمان.

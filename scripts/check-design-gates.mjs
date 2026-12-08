@@ -103,6 +103,7 @@ const HEX_ALLOW = new Set([
   'src/lib/floor-plan-image.ts', // canvas 2D fillStyle needs literals
   'src/lib/types.ts', // DEFAULT_PRIMARY_COLOR (DB default)
   'src/app/manifest.ts', // PWA manifest colours must be literal
+  'src/app/[projectSlug]/manifest.webmanifest/route.ts', // per-store customer manifest: same reason
   'src/app/global-error.tsx', // self-contained inline styles (no tokens available)
   'src/app/onboarding/page.tsx', // brand-colour palette data
   'src/app/api/super-admin/create-project/route.ts', // DB default primary_color

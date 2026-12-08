@@ -20,7 +20,7 @@ export const BAHRAIN_TZ = 'Asia/Bahrain';
 /** Status chips. `all` is a chip too, so it is part of this list. */
 export const FILTERS: { value: OrderStatus | 'all'; label: string }[] = [
   { value: 'all', label: 'الكل' },
-  { value: 'pending', label: 'جديد' },
+  { value: 'pending', label: 'قيد الانتظار' },
   { value: 'preparing', label: 'تحضير' },
   { value: 'ready', label: 'جاهز' },
   { value: 'delivered', label: 'مسلّم' },

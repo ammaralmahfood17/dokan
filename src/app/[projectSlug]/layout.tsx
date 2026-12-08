@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+
 /**
  * Customer-facing subtree (storefront root + QR menu).
  *
@@ -11,6 +13,17 @@
  * not create a containing block and cannot break `position: fixed` children (the
  * sticky cart bar and the bottom sheets).
  */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ projectSlug: string }>;
+}): Promise<Metadata> {
+  const { projectSlug } = await params;
+  // Installing from a menu is a CUSTOMER install: start at the store, not at
+  // the staff dashboard the root manifest points to.
+  return { manifest: `/${encodeURIComponent(projectSlug)}/manifest.webmanifest` };
+}
+
 export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
   return <div className="storefront">{children}</div>;
 }

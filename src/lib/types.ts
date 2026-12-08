@@ -288,6 +288,25 @@ export interface CartLine {
   notes: string;
 }
 
+/** One line of a past order, as the customer's device sees it in «طلباتي». */
+export interface MyOrderItem {
+  product_id: string | null;
+  product_name: string;
+  quantity: number;
+  notes: string | null;
+  addons: OrderItemOption[] | null;
+}
+
+/** A past order for this device — no guest label, no table, no payment data. */
+export interface MyOrder {
+  id: string;
+  order_number: number;
+  status: OrderStatus;
+  total_amount: number;
+  created_at: string;
+  order_items: MyOrderItem[];
+}
+
 /** Dashboard onboarding checklist item */
 export interface ChecklistItem {
   id: string;
@@ -297,7 +316,7 @@ export interface ChecklistItem {
 }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'جديد',
+  pending: 'قيد الانتظار',
   preparing: 'قيد التحضير',
   ready: 'جاهز',
   delivered: 'تم التسليم',
