@@ -3,7 +3,7 @@ import {
   QrCode,
   ChefHat,
   Smartphone,
-  Store,
+  Package,
   MessageCircle,
   ArrowLeft,
   Check,
@@ -52,9 +52,9 @@ const FEATURES = [
     body: 'ثبّت دكان على جوال الكاشير أو تابلت المطبخ من المتصفح مباشرة.',
   },
   {
-    icon: Store,
-    title: 'متعدد الفروع',
-    body: 'أدر فروعك وطاولاتك ومنتجاتك من حساب واحد، مع تقارير موحّدة.',
+    icon: Package,
+    title: 'مخزون ومكوّنات',
+    body: 'كل صنف يخصم مكوّناته تلقائيًا، وتعرف شنو خلص قبل لا يخلص.',
   },
 ];
 
