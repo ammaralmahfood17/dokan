@@ -719,6 +719,8 @@ export type Database = {
           qr_reprinted_at: string | null
           slug: string
           subscription_expires_at: string
+          // Hand-added 2026-12-08 with 20261208034000_platform_suspension.sql.
+          suspended_at: string | null
         }
         Insert: {
           created_at?: string
@@ -736,6 +738,7 @@ export type Database = {
           qr_reprinted_at?: string | null
           slug: string
           subscription_expires_at?: string
+          suspended_at?: string | null
         }
         Update: {
           created_at?: string
@@ -753,6 +756,7 @@ export type Database = {
           qr_reprinted_at?: string | null
           slug?: string
           subscription_expires_at?: string
+          suspended_at?: string | null
         }
         Relationships: []
       }

@@ -55,6 +55,12 @@ export async function getCurrentProject(): Promise<ProjectContext | null> {
     redirect('/store-unavailable');
   }
 
+  // Platform suspension is not the merchant's switch: a suspended store is cut
+  // from the dashboard too (is_active stays theirs to close for vacation).
+  if (project.suspended_at) {
+    redirect('/store-unavailable');
+  }
+
   // Subscription cutoff: expired subscription → no dashboard access.
   // Deliberately keyed on subscription_expires_at, NOT is_active — the
   // owner can toggle is_active manually to close the store (vacation,

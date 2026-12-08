@@ -36,6 +36,9 @@ export interface Project {
   is_accepting_orders?: boolean;
   subscription_expires_at: string | null;
   deleted_at: string | null;
+  /** Platform suspension (super-admin). Non-null = store + dashboard are cut;
+   *  the merchant's own open/close switch is `is_active`. */
+  suspended_at?: string | null;
   created_at: string;
   /** When the merchant reprinted the table QR sheets (owner decision 1). NULL = pending. */
   qr_reprinted_at: string | null;
