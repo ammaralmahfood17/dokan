@@ -153,7 +153,7 @@ VALUES ('d2900000-0000-0000-0000-000000000001',
 
 SELECT throws_ok(
   $$SELECT public.close_table_session('f2900000-0000-0000-0000-000000000001', NULL, false)$$,
-  'check_violation',
+  '23514',
   'TABLE_HAS_OPEN_ITEMS:0:5.500',
   'an unforced close names the unpaid amount even when no order is active'
 );
