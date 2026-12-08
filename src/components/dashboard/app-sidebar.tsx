@@ -8,6 +8,7 @@ import {
   Package,
   Boxes,
   ClipboardList,
+  HandCoins,
   ChefHat,
   Monitor,
   QrCode,
@@ -42,6 +43,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard },
       { href: '/dashboard/orders', label: 'الطلبات', icon: ClipboardList },
+      { href: '/dashboard/unpaid', label: 'المستحقات', icon: HandCoins },
       { href: '/dashboard/products', label: 'المنتجات', icon: Package, roles: ['owner', 'manager'] },
       // F1 (audit 2026-11-30): the page itself already allows staff (tables/page.tsx:10) — only the
   // QR/table management controls behind it are owner/manager. Hiding the whole tab cut waiters
@@ -74,6 +76,7 @@ const NAV_BAR: NavItem[] = [
   // QR/table management controls behind it are owner/manager. Hiding the whole tab cut waiters
   // off from the session bill on their own phone, which is the screen they need most.
   { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode },
+  { href: '/dashboard/unpaid', label: 'المستحقات', icon: HandCoins },
 ];
 
 const ROLE_LABEL: Record<StaffRole, string> = {

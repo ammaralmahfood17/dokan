@@ -585,6 +585,11 @@ export function TableSessionDrawer({
                 كل الطلبات مسلّمة ومحصّلة. تقدر تضيف سببًا اختياريًا للسجل.
               </p>
             )}
+            {unpaid > 0 && (
+              <p className="mt-2 text-caption text-[var(--color-text-secondary)]">
+                المبلغ يظل مستحقًا بعد الإغلاق — تلقاه في «المستحقات» وتقدر تحصّله لاحقًا.
+              </p>
+            )}
 
             <label className="label mt-3" htmlFor="close-reason">
               سبب الإغلاق {needsReason ? '(إلزامي)' : '(اختياري)'}
