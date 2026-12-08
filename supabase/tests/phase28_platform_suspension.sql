@@ -23,13 +23,13 @@ INSERT INTO auth.users (
 ) VALUES
   ('00000000-0000-0000-0000-000000000000', 'a2800000-0000-0000-0000-000000000001',
    'authenticated', 'authenticated', 'susp-owner@example.test', '', now(),
-   '{"provider":"email","providers":["email"]}', '{}', now(), now()),
+   '{"provider":"email","providers":["email"],"provisioned_by":"dokan-admin-api"}', '{}', now(), now()),
   ('00000000-0000-0000-0000-000000000000', 'a2800000-0000-0000-0000-000000000002',
    'authenticated', 'authenticated', 'susp-staff@example.test', '', now(),
-   '{"provider":"email","providers":["email"]}', '{}', now(), now()),
+   '{"provider":"email","providers":["email"],"provisioned_by":"dokan-admin-api"}', '{}', now(), now()),
   ('00000000-0000-0000-0000-000000000000', 'a2800000-0000-0000-0000-000000000003',
    'authenticated', 'authenticated', 'susp-admin@example.test', '', now(),
-   '{"provider":"email","providers":["email"]}', '{}', now(), now());
+   '{"provider":"email","providers":["email"],"provisioned_by":"dokan-admin-api"}', '{}', now(), now());
 
 INSERT INTO public.projects (id, name, slug, currency, is_active, subscription_expires_at, created_by) VALUES
   ('d2800000-0000-0000-0000-000000000001', 'Suspension A', 'susp-a', 'BHD', true,
