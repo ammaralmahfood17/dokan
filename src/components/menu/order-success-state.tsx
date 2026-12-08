@@ -37,6 +37,7 @@ export function OrderSuccessState({
   guestTotal,
   busyAction,
   onCallService,
+  showService = true,
   onOrderMore,
   canReorder,
   onReorder,
@@ -52,6 +53,8 @@ export function OrderSuccessState({
   guestTotal?: number | null;
   busyAction: 'waiter' | 'bill' | null;
   onCallService: (kind: 'waiter' | 'bill') => void;
+  /** false on pickup: there is no table to call a waiter to. */
+  showService?: boolean;
   onOrderMore: () => void;
   /** UX-6: «كرر الطلب» — restore the same lines into the cart. */
   canReorder?: boolean;
@@ -251,9 +254,11 @@ export function OrderSuccessState({
         </div>
       )}
 
-      <p className="mt-4 text-xs text-[var(--color-text-muted)]">
-        يمكنك طلب الموظف أو الفاتورة من الأزرار أدناه
-      </p>
+      {showService && (
+        <p className="mt-4 text-xs text-[var(--color-text-muted)]">
+          يمكنك طلب الموظف أو الفاتورة من الأزرار أدناه
+        </p>
+      )}
 
       {/* The pager — the page this state cannot be: close the tab and the order
           still has somewhere to live, and the push notification has a target. */}
@@ -268,6 +273,7 @@ export function OrderSuccessState({
         </div>
       ) : null}
 
+      {showService && (
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
         <button
           type="button"
@@ -288,6 +294,8 @@ export function OrderSuccessState({
           {busyAction === 'bill' ? 'جاري…' : 'طلب الفاتورة'}
         </button>
       </div>
+
+      )}
 
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
         <Button variant="secondary" onClick={onOrderMore}>

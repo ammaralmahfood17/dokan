@@ -41,6 +41,8 @@ export async function POST(request: NextRequest) {
       /** REQUIRED since 2026-12-05 (owner decision): the name the staff calls the
        *  order by. A blank/missing one is a 400, never an anonymous ticket. */
       guestLabel?: string;
+      /** `pickup` = order ahead and collect at the counter: no table, no QR token. */
+      mode?: 'pickup';
     };
 
     // `await request.json()` returns null for the literal body `null` — valid
@@ -52,9 +54,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
 
-    const { projectSlug, tableSlug, items, notes, clientRequestId } = body;
+    const { projectSlug, tableSlug, items, notes, clientRequestId, mode } = body;
+    const isPickup = mode === 'pickup';
 
-    if (!projectSlug || !tableSlug || !Array.isArray(items) || items.length === 0) {
+    if (!projectSlug || !Array.isArray(items) || items.length === 0) {
+      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+    }
+    // A dine-in order is identified by its table; pickup has none by design.
+    if (!isPickup && !tableSlug) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
     if (!items.every((i) => i !== null && typeof i === 'object' && typeof i.productId === 'string')) {
@@ -62,7 +69,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Cap slug length — a 1MB slug would blow up the rate-limit key/query.
-    if (projectSlug.length > 100 || tableSlug.length > 100) {
+    if (projectSlug.length > 100 || (tableSlug ?? '').length > 100) {
       return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
     }
 
@@ -128,7 +135,7 @@ export async function POST(request: NextRequest) {
     // 0. Table scan token — audit T2 #1 (CRITICAL). Deliberately AFTER the rate limits so
     //    that every request is counted (a guard placed first would let an attacker hammer
     //    the endpoint with malformed tokens without ever touching a budget).
-    const tokenDecision = requireTableToken(body.tableToken);
+    const tokenDecision = isPickup ? { ok: true as const, token: '' } : requireTableToken(body.tableToken);
     if (!tokenDecision.ok) {
       return NextResponse.json({ error: tokenDecision.error }, { status: tokenDecision.status });
     }
@@ -138,7 +145,7 @@ export async function POST(request: NextRequest) {
     // accepted — the merchant's already-printed sheets have to keep working — so that window
     // carries a TIGHT budget of its own on top of the general one. The general budget is sized
     // for customers; a tokenless flood is not a customer pattern: 10/min and 60/h per project.
-    if (tableToken === '' && !isTableTokenRequired()) {
+    if (!isPickup && tableToken === '' && !isTableTokenRequired()) {
       const [tokenlessMinute, tokenlessHour] = await Promise.all([
         rateLimit(projectSlug, { limit: 10, windowMs: 60 * 1000, keyPrefix: 'public-order-notoken' }),
         rateLimit(projectSlug, {
@@ -175,10 +182,12 @@ export async function POST(request: NextRequest) {
     const [availableRes, projectRes, resolvedRes] = await Promise.all([
       supabase.rpc('is_project_publicly_available', { p_slug: projectSlug }),
       supabase.from('projects').select('id, currency, is_accepting_orders').eq('slug', projectSlug).single(),
-      supabase.rpc('resolve_table_by_token', {
-        p_project_slug: projectSlug,
-        p_table_token: tableToken,
-      }),
+      isPickup
+        ? Promise.resolve({ data: null })
+        : supabase.rpc('resolve_table_by_token', {
+            p_project_slug: projectSlug,
+            p_table_token: tableToken,
+          }),
     ]);
 
     const project = projectRes.data;
@@ -209,7 +218,7 @@ export async function POST(request: NextRequest) {
     // decoration: `/menu/table-9?k=<table 1's token>` silently ordered to table 1
     // while the customer read «طاولة 9». A printed QR always carries a matching
     // pair, so a mismatch is a hand-edited URL: 404.
-    if (resolvedTable && resolvedTable.slug !== tableSlug) {
+    if (!isPickup && resolvedTable && resolvedTable.slug !== tableSlug) {
       return NextResponse.json(
         { error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' },
         { status: 404 }
@@ -220,11 +229,11 @@ export async function POST(request: NextRequest) {
     // still accepted, so identity falls back to the slug. That lookup involves no secret at
     // all. When a token IS present the RPC above is the only path — a wrong or foreign token
     // never reaches this fallback and 404s.
-    if (tableToken === '' && !tableId) {
+    if (!isPickup && tableToken === '' && !tableId) {
       const { data: bySlug } = await supabase
         .from('tables')
         .select('id, number')
-        .eq('slug', tableSlug)
+        .eq('slug', tableSlug ?? '')
         .eq('project_id', project.id)
         .eq('is_active', true)
         .maybeSingle();
@@ -234,7 +243,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (!tableId) {
+    if (!isPickup && !tableId) {
       return NextResponse.json(
         { error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' },
         { status: 404 }
@@ -253,8 +262,8 @@ export async function POST(request: NextRequest) {
     const result = await createSecureOrder(supabase, {
       projectId: project.id,
       currency: project.currency,
-      tableId,
-      type: 'dinein',
+      tableId: isPickup ? null : tableId,
+      type: isPickup ? 'walkin' : 'dinein',
       items,
       notes: body.notes,
       clientRequestId: idempotencyKey,

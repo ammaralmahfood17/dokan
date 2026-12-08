@@ -87,12 +87,16 @@ const CART_TTL_MS = 60 * 60 * 1000;
 export function MenuClient({
   project,
   table,
+  mode = 'dinein',
   requireToken,
   categories,
   products,
 }: {
   project: Project;
-  table: Table;
+  /** null on the pickup page: order ahead, no table and no QR token. */
+  table: Table | null;
+  /** `pickup` = collect at the counter; `dinein` = the QR table flow. */
+  mode?: 'dinein' | 'pickup';
   /** Table scan token, read on the client from `#k=` (new sheets) or `?k=` (older sheets). */
   /** D3: the page no longer receives the token - it is read from the URL on the client instead. */
   requireToken: boolean;
@@ -106,6 +110,8 @@ export function MenuClient({
   categories: Category[];
   products: ProductWithOptions[];
 }) {
+  const isPickup = mode === 'pickup';
+  const tableSlug = table?.slug ?? 'pickup';
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
@@ -253,7 +259,7 @@ export function MenuClient({
   // Two independent gates: the merchant closed the shop (browsable, not
   // orderable), and this visitor has a scanned table token.
   const acceptingOrders = project.is_accepting_orders !== false;
-  const orderingEnabled = acceptingOrders && (!requireToken || Boolean(tableToken));
+  const orderingEnabled = acceptingOrders && (isPickup || !requireToken || Boolean(tableToken));
   // The server snapshot above is '' for every visitor, so `orderingEnabled` is
   // false during SSR — which baked «امسح رمز الطاولة» into the cached HTML for
   // customers who HAD scanned, until hydration replaced it. The scan banner is
@@ -387,7 +393,7 @@ export function MenuClient({
       const queued = await readPendingOrders().catch(() => []);
       if (cancelled) return;
       const mine = queued.find(
-        (q) => q.payload.projectSlug === project.slug && q.payload.tableSlug === table.slug
+        (q) => q.payload.projectSlug === project.slug && q.payload.tableSlug === tableSlug
       );
       if (!mine) return;
       orderKeyRef.current = mine.id;
@@ -402,7 +408,7 @@ export function MenuClient({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project.slug, table.slug]);
+  }, [project.slug, tableSlug]);
 
   // Ref for smooth-scrolling to products section
   const productsRef = useRef<HTMLDivElement>(null);
@@ -431,7 +437,7 @@ export function MenuClient({
   // Persist the in-progress cart (keyed per project+table) so a reload or a
   // backgrounded-tab eviction does not lose the order the customer built. The
   // server re-validates stock/prices at checkout, so a stale cart fails closed.
-  const cartStorageKey = `dokan-cart:${project.slug}:${table.slug}`;
+  const cartStorageKey = `dokan-cart:${project.slug}:${tableSlug}`;
   // The restore below is deferred one frame (so it cannot cascade a render), and
   // the persist effect runs in the SAME commit with the initial `[]` — without
   // this flag it wrote "[]" to storage BEFORE the deferred read, so the saved
@@ -688,8 +694,9 @@ export function MenuClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           projectSlug: project.slug,
-          tableSlug: table.slug,
-          tableToken,
+          tableSlug,
+          tableToken: isPickup ? undefined : tableToken,
+          mode: isPickup ? 'pickup' : undefined,
           clientRequestId: idempotencyKey,
           notes: orderNotes.trim() || undefined,
           guestId: guestId || undefined,
@@ -735,10 +742,11 @@ export function MenuClient({
       try {
         const payload: PendingOrderPayload = {
           projectSlug: project.slug,
-          tableSlug: table.slug,
+          tableSlug,
           // The queued payload is replayed verbatim by the service worker, so the token
           // has to travel with it — otherwise the replay would be rejected on enforcement.
-          tableToken,
+          tableToken: isPickup ? undefined : tableToken,
+          mode: isPickup ? 'pickup' : undefined,
           // SAME key as the attempt that just failed. The service worker
           // replays this payload verbatim, so the server recognises it as a
           // retry of one checkout and returns the original order if the
@@ -845,7 +853,7 @@ export function MenuClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           projectSlug: project.slug,
-          tableSlug: table.slug,
+          tableSlug,
           tableToken,
         }),
       });
@@ -883,6 +891,7 @@ export function MenuClient({
         guestTotal={orderDone.guestTotal}
         busyAction={busyAction}
         onCallService={callService}
+        showService={!isPickup}
         onOrderMore={() => setOrderDone(null)}
         canReorder={!!lastCart?.length}
         onReorder={() => {
@@ -953,7 +962,8 @@ export function MenuClient({
       <OfflineBanner />
       <MenuHeader
         projectName={project.name}
-        tableNumber={table.number}
+        tableNumber={table?.number ?? null}
+        showService={!isPickup}
         lang={lang}
         showLangToggle={products.some((p) => p.name_en)}
         onToggleLang={toggleLang}
@@ -1060,6 +1070,7 @@ export function MenuClient({
           onOrderNotesChange={(v) => setOrderNotes(v)}
           guestLabel={guestLabel}
           onGuestLabelChange={updateGuestLabel}
+          pickup={isPickup}
           onQty={updateQty}
           onEdit={openEdit}
           submitting={submitting}

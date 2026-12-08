@@ -17,6 +17,7 @@ export function CartSheet({
   onOrderNotesChange,
   guestLabel,
   onGuestLabelChange,
+  pickup = false,
   onQty,
   onEdit,
   submitting,
@@ -39,6 +40,8 @@ export function CartSheet({
   /** Optional guest name — shown to staff so orders on a shared table stay apart. */
   guestLabel: string;
   onGuestLabelChange: (v: string) => void;
+  /** pickup = no table; the name is called at the counter. */
+  pickup?: boolean;
   onQty: (key: string, delta: number) => void;
   /** Re-open the picker on this line (size, varieties, note, quantity). */
   onEdit: (line: CartLine) => void;
@@ -123,9 +126,13 @@ export function CartSheet({
           maxLength={40}
         />
         <p className="hint">
-          {guestLabel.trim()
-            ? 'يظهر لطاقم المطعم — ينادى به طلبك على الطاولة'
-            : 'مطلوب قبل إرسال الطلب — ينادى به طلبك على الطاولة'}
+          {pickup
+            ? guestLabel.trim()
+              ? 'يظهر لطاقم المطعم — بناديك باسمك عند الاستلام'
+              : 'مطلوب قبل إرسال الطلب — بناديك باسمك عند الاستلام'
+            : guestLabel.trim()
+              ? 'يظهر لطاقم المطعم — ينادى به طلبك على الطاولة'
+              : 'مطلوب قبل إرسال الطلب — ينادى به طلبك على الطاولة'}
         </p>
       </div>
 

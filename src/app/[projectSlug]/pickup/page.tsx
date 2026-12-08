@@ -1,0 +1,65 @@
+import type { Metadata } from 'next';
+import { getSiteUrl } from '@/lib/site-url';
+import { getCachedProject, getMenuData } from '@/lib/storefront-data';
+import { Unavailable } from '@/components/menu/unavailable';
+import type { Project } from '@/lib/types';
+import { MenuClient } from '../menu/[tableSlug]/menu-client';
+
+/**
+ * «اطلب واستلم» — the store menu with no table and no QR token. The order is
+ * created as a walk-in (`type = walkin`) through the same server-priced,
+ * idempotent public order endpoint, so the kitchen treats it like any ticket
+ * with a name; the customer collects when it is ready.
+ *
+ * No `force-static`: unlike a QR scan, this page is reached from the storefront
+ * link, and its data reads are the same cached queries the menu uses.
+ */
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ projectSlug: string }>;
+}): Promise<Metadata> {
+  const { projectSlug } = await params;
+  const project = await getCachedProject(projectSlug);
+  if (!project) {
+    return { title: 'المتجر غير متاح', robots: { index: false, follow: false } };
+  }
+  const url = `${getSiteUrl()}/${projectSlug}/pickup`;
+  const description = `اطلب من ${project.name} واستلم من المتجر.`;
+  return {
+    title: `اطلب واستلم — ${project.name}`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `اطلب واستلم — ${project.name}`,
+      description,
+      url,
+      ...(project.logo_url ? { images: [{ url: project.logo_url, alt: project.name }] } : {}),
+    },
+  };
+}
+
+export default async function PickupPage({
+  params,
+}: {
+  params: Promise<{ projectSlug: string }>;
+}) {
+  const { projectSlug } = await params;
+  const project = await getCachedProject(projectSlug);
+  if (!project) return <Unavailable kind="store" />;
+
+  const { categories, products } = await getMenuData(project.id);
+
+  return (
+    <MenuClient
+      project={project as Project}
+      table={null}
+      mode="pickup"
+      requireToken={false}
+      categories={categories}
+      products={products}
+    />
+  );
+}

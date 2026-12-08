@@ -6,7 +6,9 @@ export type PendingOrderPayload = {
   projectSlug: string;
   tableSlug: string;
   /** Table scan token (audit T2 #1) — the replayed payload must prove the scanned table. */
-  tableToken: string;
+  tableToken?: string;
+  /** `pickup` replays without a table or a token. */
+  mode?: 'pickup';
   clientRequestId: string;
   notes?: string;
   /** Device-scoped guest identity — replayed verbatim so an offline order keeps its owner. */

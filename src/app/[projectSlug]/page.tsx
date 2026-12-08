@@ -176,11 +176,14 @@ export default async function StorefrontPage({
               </ul>
             </details>
           </>
-        ) : (
-          <p className="mt-8 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-small text-[var(--color-text-secondary)]">
-            القائمة غير متاحة حاليًا — اسأل موظف المطعم للمساعدة
-          </p>
-        )}
+        ) : null}
+
+        <Link
+          href={`/${projectSlug}/pickup`}
+          className={`btn btn-lg w-full ${firstTable ? 'btn-ghost mt-2' : 'btn-primary mt-8'}`}
+        >
+          اطلب واستلم
+        </Link>
       </div>
 
       <div className="mt-auto pt-12">

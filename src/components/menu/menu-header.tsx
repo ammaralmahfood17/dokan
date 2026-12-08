@@ -15,6 +15,7 @@ import { Num } from '@/components/ui/money';
 export function MenuHeader({
   projectName,
   tableNumber,
+  showService,
   lang,
   showLangToggle,
   onToggleLang,
@@ -24,7 +25,9 @@ export function MenuHeader({
   onOpenOrders,
 }: {
   projectName: string;
-  tableNumber: number;
+  /** null on the pickup page. */
+  tableNumber: number | null;
+  showService: boolean;
   lang: 'ar' | 'en';
   showLangToggle: boolean;
   onToggleLang: () => void;
@@ -48,7 +51,7 @@ export function MenuHeader({
               {projectName}
             </h1>
             <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
-              طاولة <Num>{tableNumber}</Num>
+              {tableNumber === null ? 'استلام من المتجر' : <>طاولة <Num>{tableNumber}</Num></>}
             </p>
           </div>
 
@@ -76,13 +79,15 @@ export function MenuHeader({
                 {lang === 'ar' ? 'EN' : 'عربي'}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setServiceOpen(true)}
-              className="inline-flex h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
-            >
-              خدمة الطاولة
-            </button>
+            {showService && (
+              <button
+                type="button"
+                onClick={() => setServiceOpen(true)}
+                className="inline-flex h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+              >
+                خدمة الطاولة
+              </button>
+            )}
           </div>
         </div>
       </header>

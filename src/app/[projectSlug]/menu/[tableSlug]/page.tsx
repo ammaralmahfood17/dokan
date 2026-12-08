@@ -2,10 +2,10 @@ import { unstable_cache } from 'next/cache';
 import type { Metadata } from 'next';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { getSiteUrl } from '@/lib/site-url';
-import { getPublicProject } from '@/lib/public-project';
+import { getCachedProject, getMenuData } from '@/lib/storefront-data';
 import { MenuClient } from './menu-client';
 import { Unavailable } from '@/components/menu/unavailable';
-import type { Category, Product, ProductOptionGroup, Project, Table } from '@/lib/types';
+import type { Project, Table } from '@/lib/types';
 import { buildRestaurantJsonLd, serializeJsonLd } from '@/lib/jsonld';
 import { isTableTokenRequired } from '@/lib/public-write-guard';
 
@@ -24,20 +24,6 @@ import { isTableTokenRequired } from '@/lib/public-write-guard';
  * and "a slug nobody printed", and the page body already resolves it — but the body cannot tell
  * metadata anything. Cached under the menu tag so an added/deactivated table shows up at once.
  */
-/**
- * The project read used to be the only uncached query on this page — one PostgREST round trip
- * (~150 ms floor, see references/perf-round-trip-floor.md) on every QR scan. Cached by slug,
- * same 60 s window as the menu data it gates.
- */
-function getCachedProject(slug: string) {
-  return unstable_cache(() => getPublicProject(slug), ['menu-project', slug], {
-    revalidate: 60,
-    // H8: same tag as the storefront read — this is the entry that decides whether the menu
-    // answers 200 or the «store unavailable» page, so an archive must be able to purge it.
-    tags: [`store-${slug}`],
-  })();
-}
-
 async function getMenuTable(projectId: string, tableSlug: string) {
   return unstable_cache(
     async () => {
@@ -51,46 +37,6 @@ async function getMenuTable(projectId: string, tableSlug: string) {
       return data;
     },
     ['menu-table', projectId, tableSlug],
-    { revalidate: 60, tags: [`menu-${projectId}`] }
-  )();
-}
-
-// H8: the cache key used to include `tableId`, so every table of one store kept its own copy
-// of the SAME catalogue — N copies invalidated N times, and a menu edit purged one key. The
-// data does not depend on the table, so the id is gone from the key.
-async function getMenuData(projectId: string) {
-  return unstable_cache(
-    async () => {
-      const supabase = createAnonClient();
-      const [{ data: categories }, { data: products }] = await Promise.all([
-        supabase
-          .from('categories')
-          .select('id, name, sort_order, is_active')
-          .eq('project_id', projectId)
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true }),
-        // UX-6 (0011): sold-out items are fetched too and rendered greyed-out
-        // with a «غير متوفر» badge instead of vanishing from the menu. Order
-        // safety is server-side: createSecureOrder rejects unavailable items.
-        // Explicit columns, never `*`: `anon` holds a table-level SELECT, so a
-        // future internal column (a cost price, a supplier note) would ship to
-        // every customer the day it is added. These are the fields the menu
-        // renders — stock and is_available are required (sold-out badge, qty cap).
-        supabase
-          .from('products')
-          .select(
-            'id, project_id, category_id, name, name_en, description, price, image_url, is_available, stock, sort_order, created_at, show_new_badge, option_groups(id, product_id, name, name_en, min_select, max_select, sort_order, option_choices(id, group_id, name, name_en, price, is_available, sort_order))'
-          )
-          .eq('project_id', projectId)
-          .order('is_available', { ascending: false })
-          .order('sort_order'),
-      ]);
-      return {
-        categories: (categories ?? []) as Category[],
-        products: (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[],
-      };
-    },
-    ['menu-data', projectId],
     { revalidate: 60, tags: [`menu-${projectId}`] }
   )();
 }
