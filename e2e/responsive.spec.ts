@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { measureLayout } from './lib/layout-probe';
+import { measureLayout, headerSlack } from './lib/layout-probe';
 
 /**
  * Responsive baseline — Wave 0 (2026-10-22).
@@ -85,15 +85,27 @@ for (const vp of VIEWPORTS) {
           })
           .catch(() => {});
 
-        const m = await measureLayout(page);
+        const m = await measureLayout(page, vp.width);
 
         expect(m.direction, 'the document must be RTL').toBe('rtl');
         expect(m.bodyTextLength, 'page rendered no text').toBeGreaterThan(20);
 
         expect(
           m.scrollWidth,
-          `${route.path} scrolls horizontally at ${vp.width}px (scrollWidth ${m.scrollWidth} > ${m.clientWidth})`
+          `${route.path} scrolls horizontally at ${vp.width}px (scrollWidth ${m.scrollWidth} > ${m.clientWidth}) via ${m.overflowCulprits.join(' · ') || 'unknown box'}`
         ).toBeLessThanOrEqual(m.clientWidth + 1);
+
+        // Early warning for the marketing header: it must keep 16px of headroom,
+        // so a longer CTA fails here instead of silently scrolling at 320. The
+        // landing measured 322px of content in 288px at 320 (2026-12-09) — the
+        // document rule only speaks after the damage.
+        if (route.path === '/') {
+          const slack = await headerSlack(page);
+          expect(
+            slack,
+            `the header has ${slack}px of headroom at ${vp.width}px (16 required) — the next copy edit overflows the page`
+          ).toBeGreaterThanOrEqual(16);
+        }
 
         expect(
           m.overflowCount,

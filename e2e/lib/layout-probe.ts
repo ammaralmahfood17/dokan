@@ -23,12 +23,26 @@ export type LayoutMeasurement = {
   overflowCount: number;
   overflowSample: { tag: string; label: string; left: number; right: number }[];
   smallIconButtons: { label: string; width: number; height: number }[];
+  overflowCulprits: string[];
 };
 
-export async function measureLayout(page: Page): Promise<LayoutMeasurement> {
-  return page.evaluate((): LayoutMeasurement => {
+export async function measureLayout(
+  page: Page,
+  viewportWidth?: number
+): Promise<LayoutMeasurement> {
+  return page.evaluate((configuredWidth: number | undefined): LayoutMeasurement => {
     const doc = document.documentElement;
-    const vw = window.innerWidth;
+    // Reset the scroll offset BEFORE measuring. An RTL document that already
+    // overflows starts life auto-scrolled to its own overflow (scrollLeft -17 on
+    // the 320px landing), and every element shifts back into range — which is how
+    // the "control outside the viewport" rule stayed green on the exact page that
+    // scrolled horizontally (measured 2026-12-09).
+    const scroller = document.scrollingElement ?? doc;
+    scroller.scrollLeft = 0;
+    // window.innerWidth GROWS with the overflow (337 at a 320px viewport), so it
+    // can never see a control pushed past the edge. Use the width the test
+    // configured; the layout viewport is the fallback for other callers.
+    const vw = configuredWidth ?? doc.clientWidth;
     const isVisible = (el: Element) => {
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') return false;
@@ -110,6 +124,29 @@ export async function measureLayout(page: Page): Promise<LayoutMeasurement> {
       })
       .filter((b) => b.label.length === 0 && (b.width < 44 || b.height < 44));
 
+    // Attribution: which box actually made the page wide. Without it the failure
+    // reads "scrolls horizontally" and the next session re-measures by hand. Take
+    // the deepest boxes whose content exceeds their own box, so the answer is the
+    // header row rather than <body> chain.
+    const overflowCulprits: string[] = [];
+    if (doc.scrollWidth > doc.clientWidth + 1) {
+      const overflowing = (el: Element) => {
+        const cs = getComputedStyle(el);
+        return cs.overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1;
+      };
+      const describe = (el: Element) => {
+        const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 3).join('.') : '';
+        return `<${el.tagName.toLowerCase()}${cls ? ` class="${cls}"` : ''}> ${el.scrollWidth}>${el.clientWidth}`;
+      };
+      const leaves = Array.from(document.querySelectorAll<HTMLElement>('body *')).filter(
+        (el) =>
+          overflowing(el) &&
+          getComputedStyle(el).display !== 'none' &&
+          !Array.from(el.children).some((child) => overflowing(child))
+      );
+      overflowCulprits.push(...leaves.slice(0, 3).map(describe));
+    }
+
     return {
       viewportWidth: vw,
       scrollWidth: doc.scrollWidth,
@@ -119,6 +156,31 @@ export async function measureLayout(page: Page): Promise<LayoutMeasurement> {
       overflowCount: overflow.length,
       overflowSample: overflow.slice(0, 8),
       smallIconButtons: smallIconButtons.slice(0, 8),
+      overflowCulprits,
     };
+  }, viewportWidth);
+}
+
+/**
+ * Headroom of a page's header row, in CSS px: available inner width minus what
+ * the row needs. Positive = it has room left; negative = it overflows.
+ *
+ * WHY: the landing header sat 7px from breaking at 360px and nobody knew, so a copy
+ * edit ("اطلب فتح متجرك" → a longer CTA) would have broken 360 and 320 at once. The
+ * document-level rule only fires once the page is already broken; this one fires
+ * while there is still time to not ship it.
+ */
+export async function headerSlack(page: Page): Promise<number | null> {
+  return page.evaluate((): number | null => {
+    const header = document.querySelector('header');
+    const row = header?.firstElementChild as HTMLElement | null;
+    if (!header || !row) return null;
+    const cs = getComputedStyle(row);
+    const inner =
+      row.clientWidth - parseFloat(cs.paddingInlineStart || '0') - parseFloat(cs.paddingInlineEnd || '0');
+    const gap = parseFloat(cs.columnGap || '0') || 0;
+    const kids = Array.from(row.children) as HTMLElement[];
+    const need = kids.reduce((sum, kid) => sum + kid.getBoundingClientRect().width, 0) + gap * Math.max(kids.length - 1, 0);
+    return Math.round(inner - need);
   });
 }

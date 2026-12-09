@@ -219,7 +219,7 @@ for (const vp of VIEWPORTS) {
             })
             .catch(() => {});
 
-          const m = await measureLayout(page);
+          const m = await measureLayout(page, vp.width);
 
           expect(m.direction, 'the document must be RTL').toBe('rtl');
           expect(m.bodyTextLength, `${route.path} rendered no text at ${vp.width}px`).toBeGreaterThan(20);
