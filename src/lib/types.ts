@@ -42,6 +42,19 @@ export interface Project {
   created_at: string;
   /** When the merchant reprinted the table QR sheets (owner decision 1). NULL = pending. */
   qr_reprinted_at: string | null;
+  /** Phase 1: supplier identity printed on every invoice. All optional — a store
+   *  with no VAT number prints an ordinary receipt (spec 60 AC 3). */
+  legal_name_ar?: string | null;
+  legal_name_en?: string | null;
+  vat_number?: string | null;
+  cr_number?: string | null;
+  address_ar?: string | null;
+  address_en?: string | null;
+  receipt_footer_ar?: string | null;
+  receipt_footer_en?: string | null;
+  /** Standard VAT rate in percent. null = not VAT-registered. Prices are stored
+   *  VAT-INCLUSIVE, so the invoice extracts the tax rather than adding it. */
+  vat_rate?: number | null;
 }
 
 export interface Table {

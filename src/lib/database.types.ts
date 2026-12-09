@@ -499,6 +499,48 @@ export type Database = {
         }
         Relationships: []
       }
+      // Hand-added 2026-12-09 with the pending 20261209200000_phase1_vat_invoice.sql.
+      // Immutable snapshot: written by issue_invoice(), readable by members, never
+      // edited or deleted (10-year retention, spec 60).
+      invoices: {
+        Row: {
+          external_id: string | null
+          fiscal_title: string
+          hash: string
+          id: string
+          issued_at: string
+          number: string
+          order_id: string
+          payload: Json
+          project_id: string
+          status: string
+        }
+        Insert: {
+          external_id?: string | null
+          fiscal_title: string
+          hash: string
+          id?: string
+          issued_at?: string
+          number: string
+          order_id: string
+          payload: Json
+          project_id: string
+          status?: string
+        }
+        Update: {
+          external_id?: string | null
+          fiscal_title?: string
+          hash?: string
+          id?: string
+          issued_at?: string
+          number?: string
+          order_id?: string
+          payload?: Json
+          project_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           // Hand-added 2026-12-07 with 20261207190000_business_day_end_hour.sql:
@@ -519,6 +561,12 @@ export type Database = {
           amount_paid: number
           amount_change: number
           rounding_delta: number
+          // Hand-added 2026-12-09 with the pending VAT-invoice migration.
+          net_amount: number | null
+          vat_amount: number | null
+          customer_name: string | null
+          customer_vat: string | null
+          customer_address: string | null
           type: Database["public"]["Enums"]["order_type"]
           session_id: string | null
           paid_at: string | null
@@ -805,6 +853,17 @@ export type Database = {
           subscription_expires_at: string
           // Hand-added 2026-12-08 with 20261208034000_platform_suspension.sql.
           suspended_at: string | null
+          // Hand-added 2026-12-09 with the pending 20261209200000_phase1_vat_invoice.sql:
+          // supplier identity printed on every invoice, and the rate it is issued at.
+          legal_name_ar: string | null
+          legal_name_en: string | null
+          vat_number: string | null
+          cr_number: string | null
+          address_ar: string | null
+          address_en: string | null
+          receipt_footer_ar: string | null
+          receipt_footer_en: string | null
+          vat_rate: number | null
         }
         Insert: {
           created_at?: string
@@ -840,6 +899,15 @@ export type Database = {
           qr_reprinted_at?: string | null
           slug?: string
           subscription_expires_at?: string
+          legal_name_ar?: string | null
+          legal_name_en?: string | null
+          vat_number?: string | null
+          cr_number?: string | null
+          address_ar?: string | null
+          address_en?: string | null
+          receipt_footer_ar?: string | null
+          receipt_footer_en?: string | null
+          vat_rate?: number | null
           suspended_at?: string | null
         }
         Relationships: []
@@ -1357,6 +1425,11 @@ export type Database = {
       mark_order_paid: {
         Args: { p_order_id: string; p_payment_method?: string | null }
         Returns: Json
+      }
+      // Hand-added 2026-12-09 with the pending VAT-invoice migration.
+      issue_invoice: {
+        Args: { p_order_id: string }
+        Returns: string
       }
       // Hand-added 2026-12-09 with the PENDING 20261209150000_phase0_split_tender.sql:
       // regenerate with `supabase gen types` once it is applied to production.
