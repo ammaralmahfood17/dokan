@@ -180,7 +180,19 @@ export async function headerSlack(page: Page): Promise<number | null> {
       row.clientWidth - parseFloat(cs.paddingInlineStart || '0') - parseFloat(cs.paddingInlineEnd || '0');
     const gap = parseFloat(cs.columnGap || '0') || 0;
     const kids = Array.from(row.children) as HTMLElement[];
-    const need = kids.reduce((sum, kid) => sum + kid.getBoundingClientRect().width, 0) + gap * Math.max(kids.length - 1, 0);
+    // Flex consumes the MARGIN box, not the border box: a 48px tap target pulled
+    // back with -m-2 costs the row 32px, and counting 48 would invent an overflow
+    // that does not exist (measured on the landing brand link, 2026-12-09).
+    const need =
+      kids.reduce((sum, kid) => {
+        const k = getComputedStyle(kid);
+        return (
+          sum +
+          kid.getBoundingClientRect().width +
+          (parseFloat(k.marginInlineStart || '0') || 0) +
+          (parseFloat(k.marginInlineEnd || '0') || 0)
+        );
+      }, 0) + gap * Math.max(kids.length - 1, 0);
     return Math.round(inner - need);
   });
 }
