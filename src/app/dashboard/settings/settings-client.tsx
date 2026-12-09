@@ -18,6 +18,9 @@ type FieldErrors = {
   name?: string;
   color?: string;
   iban?: string;
+  /** Phase 1: the fiscal identity is printed, so its shape is checked like the IBAN. */
+  vatNumber?: string;
+  vatRate?: string;
 };
 
 /** Option labels for «وقت انتهاء اليوم»: a 12-hour clock, because the merchant
@@ -168,6 +171,19 @@ export function SettingsClient({
     rounding?.mode === 'up' ? 'up' : 'half_up'
   );
   const [roundingOnlyCash, setRoundingOnlyCash] = useState<boolean>(rounding?.onlyCash ?? true);
+  // Phase 1: the supplier identity every invoice prints. Empty means "not set",
+  // never a guessed value — a wrong VAT number on a receipt is worse than none.
+  const [legalNameAr, setLegalNameAr] = useState(project.legal_name_ar ?? '');
+  const [legalNameEn, setLegalNameEn] = useState(project.legal_name_en ?? '');
+  const [vatNumber, setVatNumber] = useState(project.vat_number ?? '');
+  const [crNumber, setCrNumber] = useState(project.cr_number ?? '');
+  const [addressAr, setAddressAr] = useState(project.address_ar ?? '');
+  const [addressEn, setAddressEn] = useState(project.address_en ?? '');
+  const [footerAr, setFooterAr] = useState(project.receipt_footer_ar ?? '');
+  const [footerEn, setFooterEn] = useState(project.receipt_footer_en ?? '');
+  const [vatRate, setVatRate] = useState(
+    project.vat_rate === null || project.vat_rate === undefined ? '' : String(project.vat_rate)
+  );
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   // Guards the store-disable toggle — turning the store off instantly closes
@@ -182,6 +198,16 @@ export function SettingsClient({
     // merchant's money to a stranger, so the IBAN is checked here, not at the QR.
     if (nextIban && !isValidIban(nextIban)) {
       errs.iban = 'IBAN غير صحيح — 22 خانة تبدأ بـ BH، تحقق من الأرقام';
+    }
+    // Bahrain VAT numbers are 9 digits; a number that is not one is not printed
+    // (and the invoice falls back to the non-fiscal receipt).
+    const nextVat = vatNumber.replace(/\s/g, '');
+    if (nextVat && !/^\d{9}$/.test(nextVat)) {
+      errs.vatNumber = 'الرقم الضريبي في البحرين 9 أرقام';
+    }
+    const nextRate = vatRate.trim() === '' ? null : Number(vatRate);
+    if (nextRate !== null && (!Number.isFinite(nextRate) || nextRate < 0 || nextRate > 100)) {
+      errs.vatRate = 'النسبة بين 0 و 100';
     }
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -199,6 +225,15 @@ export function SettingsClient({
           is_accepting_orders: isAcceptingOrders,
           iban: nextIban || null,
           day_end_hour: dayEndHour,
+          legal_name_ar: legalNameAr.trim() || null,
+          legal_name_en: legalNameEn.trim() || null,
+          vat_number: nextVat || null,
+          cr_number: crNumber.trim() || null,
+          address_ar: addressAr.trim() || null,
+          address_en: addressEn.trim() || null,
+          receipt_footer_ar: footerAr.trim() || null,
+          receipt_footer_en: footerEn.trim() || null,
+          vat_rate: nextRate,
         })
         .eq('id', project.id);
       if (error) {
@@ -383,6 +418,124 @@ export function SettingsClient({
               {errors.iban}
             </p>
           )}
+        </div>
+
+        {/* Phase 1: what a VAT invoice must carry. Printed only when a VAT number
+            is present — an unregistered merchant keeps an ordinary receipt (spec 60
+            AC 3), so leaving these blank is a valid, non-breaking state. */}
+        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+          <h2 className="mb-1 text-sm font-bold">البيانات الضريبية</h2>
+          <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
+            تطبع على الفاتورة. اتركها فارغة إذا لم يكن المتجر مسجلاً في ضريبة القيمة المضافة —
+            حينها يطبع إيصال عادي بدون عنوان ضريبي.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="field">
+              <label className="label" htmlFor="legal-name-ar">الاسم النظامي (عربي)</label>
+              <input
+                id="legal-name-ar"
+                className="input"
+                value={legalNameAr}
+                onChange={(e) => setLegalNameAr(e.target.value)}
+                placeholder="مؤسسة ..."
+                maxLength={120}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="legal-name-en">الاسم النظامي (إنجليزي)</label>
+              <input
+                id="legal-name-en"
+                className="input"
+                dir="ltr"
+                value={legalNameEn}
+                onChange={(e) => setLegalNameEn(e.target.value)}
+                placeholder="Company W.L.L."
+                maxLength={120}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="vat-number">الرقم الضريبي (VAT)</label>
+              <input
+                id="vat-number"
+                className="input tabular-nums"
+                dir="ltr"
+                inputMode="numeric"
+                value={vatNumber}
+                onChange={(e) => {
+                  setVatNumber(e.target.value);
+                  if (errors.vatNumber) setErrors((prev) => ({ ...prev, vatNumber: undefined }));
+                }}
+                placeholder="200012345"
+                aria-invalid={!!errors.vatNumber}
+              />
+              {errors.vatNumber && (
+                <p className="error-text" role="alert">
+                  {errors.vatNumber}
+                </p>
+              )}
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="vat-rate">نسبة الضريبة %</label>
+              <input
+                id="vat-rate"
+                className="input tabular-nums"
+                dir="ltr"
+                inputMode="decimal"
+                value={vatRate}
+                onChange={(e) => setVatRate(e.target.value.replace(/[^0-9.]/g, ''))}
+                placeholder="10"
+                aria-invalid={!!errors.vatRate}
+              />
+              {errors.vatRate && (
+                <p className="error-text" role="alert">
+                  {errors.vatRate}
+                </p>
+              )}
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="cr-number">السجل التجاري</label>
+              <input
+                id="cr-number"
+                className="input tabular-nums"
+                dir="ltr"
+                value={crNumber}
+                onChange={(e) => setCrNumber(e.target.value)}
+                maxLength={40}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="address-ar">العنوان (عربي)</label>
+              <input
+                id="address-ar"
+                className="input"
+                value={addressAr}
+                onChange={(e) => setAddressAr(e.target.value)}
+                maxLength={200}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="address-en">العنوان (إنجليزي)</label>
+              <input
+                id="address-en"
+                className="input"
+                dir="ltr"
+                value={addressEn}
+                onChange={(e) => setAddressEn(e.target.value)}
+                maxLength={200}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="footer-ar">تذييل الفاتورة (عربي)</label>
+              <input
+                id="footer-ar"
+                className="input"
+                value={footerAr}
+                onChange={(e) => setFooterAr(e.target.value)}
+                placeholder="شكراً لزيارتكم"
+                maxLength={160}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Where the trading day ends. The Z-report, the order numbering and the

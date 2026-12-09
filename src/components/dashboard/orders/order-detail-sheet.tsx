@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
+import { FileText, Minus, Plus, X } from 'lucide-react';
 import { Num, Money } from '@/components/ui/money';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -325,6 +325,23 @@ export function OrderDetailSheet({
             <div className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2">
               <p className="text-caption font-bold text-[var(--color-text-secondary)]">ملاحظات الطلب</p>
               <p className="text-small text-[var(--color-text)]">{order.notes}</p>
+            </div>
+          )}
+
+          {/* Phase 1: the VAT invoice snapshot is issued when the sale is settled,
+              so only a paid order has one to show. Opened in its own tab because
+              the receipt page is the printable document, not a dashboard screen. */}
+          {paid && (
+            <div className="mt-3">
+              <a
+                href={`/receipt/${order.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm w-full"
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                عرض الفاتورة / الإيصال
+              </a>
             </div>
           )}
 
