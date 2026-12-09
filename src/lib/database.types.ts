@@ -514,6 +514,10 @@ export type Database = {
           payload: Json
           project_id: string
           status: string
+          // Hand-added 2026-12-09 with the pending 20261209220000_phase1b_credit_notes.sql.
+          kind: string
+          original_invoice_id: string | null
+          reason: string | null
         }
         Insert: {
           external_id?: string | null
@@ -526,6 +530,9 @@ export type Database = {
           payload: Json
           project_id: string
           status?: string
+          kind?: string
+          original_invoice_id?: string | null
+          reason?: string | null
         }
         Update: {
           external_id?: string | null
@@ -537,6 +544,56 @@ export type Database = {
           order_id?: string
           payload?: Json
           project_id?: string
+          status?: string
+          kind?: string
+          original_invoice_id?: string | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      // Hand-added 2026-12-09 with the pending credit-note migration: where a future
+      // NBR transmitter records each attempt. Read-only to members.
+      fiscal_exports: {
+        Row: {
+          attempts: number
+          created_at: string
+          error: string | null
+          external_id: string | null
+          id: string
+          invoice_id: string
+          last_attempt_at: string | null
+          project_id: string
+          provider: string
+          request: Json | null
+          response: Json | null
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          external_id?: string | null
+          id?: string
+          invoice_id: string
+          last_attempt_at?: string | null
+          project_id: string
+          provider?: string
+          request?: Json | null
+          response?: Json | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          external_id?: string | null
+          id?: string
+          invoice_id?: string
+          last_attempt_at?: string | null
+          project_id?: string
+          provider?: string
+          request?: Json | null
+          response?: Json | null
           status?: string
         }
         Relationships: []
@@ -1429,6 +1486,10 @@ export type Database = {
       // Hand-added 2026-12-09 with the pending VAT-invoice migration.
       issue_invoice: {
         Args: { p_order_id: string }
+        Returns: string
+      }
+      issue_credit_note: {
+        Args: { p_order_id: string; p_reason?: string | null }
         Returns: string
       }
       // Hand-added 2026-12-09 with the PENDING 20261209150000_phase0_split_tender.sql:

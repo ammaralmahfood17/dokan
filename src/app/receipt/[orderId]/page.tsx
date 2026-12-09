@@ -7,7 +7,10 @@ import { PrintButton } from './print-button';
 export const dynamic = 'force-dynamic';
 
 type Payload = {
+  kind?: 'invoice' | 'credit_note';
   fiscal_title: 'simplified' | 'full' | 'none';
+  corrects?: { invoice_id: string; invoice_number: string; invoice_issued_at: string };
+  reason?: string | null;
   invoice: { number: string; order_number: number; business_day: string; issued_at: string; currency: string };
   seller: {
     name_ar: string | null;
@@ -58,8 +61,15 @@ function money(value: number, currency: string, decimals = 3) {
   return `${value.toFixed(decimals)} ${currency}`;
 }
 
-export default async function ReceiptPage({ params }: { params: Promise<{ orderId: string }> }) {
+export default async function ReceiptPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orderId: string }>;
+  searchParams: Promise<{ doc?: string }>;
+}) {
   const { orderId } = await params;
+  const { doc } = await searchParams;
   // A receipt names the customer's money: owner, manager and staff may print it.
   const ctx = await requireCurrentProjectRole(['owner', 'manager', 'staff']);
   const supabase = await createClient();
@@ -75,19 +85,26 @@ export default async function ReceiptPage({ params }: { params: Promise<{ orderI
   // Idempotent: an existing snapshot is returned untouched, so reprinting can
   // never rewrite what the customer was handed (10-year retention, spec 60).
   const { data: invoiceId } = await supabase.rpc('issue_invoice', { p_order_id: orderId });
-  const { data: invoice } = invoiceId
-    ? await supabase
-        .from('invoices')
-        .select('number, issued_at, fiscal_title, payload, hash')
-        .eq('id', invoiceId)
-        .maybeSingle()
-    : { data: null };
+  const { data: documents } = await supabase
+    .from('invoices')
+    .select('id, number, issued_at, fiscal_title, payload, hash, kind')
+    .eq('order_id', orderId);
 
-  if (!invoice) notFound();
+  const invoice = documents?.find((d) => d.kind === 'invoice') ?? null;
+  const creditNote = documents?.find((d) => d.kind === 'credit_note') ?? null;
+  if (!invoice && !creditNote) notFound();
 
-  const payload = invoice.payload as unknown as Payload;
+  // A refunded sale has TWO documents. `?doc=credit` prints the correction; the
+  // default stays the invoice, so an old link never changes what it shows.
+  const isCredit = doc === 'credit' && Boolean(creditNote);
+  const current = isCredit ? creditNote : (invoice ?? creditNote);
+  if (!current) notFound();
+
+  const payload = current.payload as unknown as Payload;
   const { seller, buyer, lines, totals, invoice: meta } = payload;
-  const title = TITLES[payload.fiscal_title] ?? TITLES.none;
+  const title = isCredit
+    ? { ar: 'إشعار دائن ضريبي', en: 'Tax Credit Note' }
+    : (TITLES[payload.fiscal_title] ?? TITLES.none);
   const currency = meta.currency || ctx.project.currency;
   const issued = new Date(meta.issued_at);
 
@@ -129,7 +146,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ orderI
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 border-b border-dashed border-[var(--color-border)] py-3 text-caption">
             <dt className="text-[var(--color-text-secondary)]">رقم الفاتورة</dt>
             <dd className="text-end font-semibold tabular-nums" dir="ltr">
-              {invoice.number}
+              {current.number}
             </dd>
             <dt className="text-[var(--color-text-secondary)]">رقم الطلب</dt>
             <dd className="text-end font-semibold tabular-nums" dir="ltr">
@@ -155,6 +172,36 @@ export default async function ReceiptPage({ params }: { params: Promise<{ orderI
               </>
             )}
           </dl>
+
+          {/* A credit note is only valid as a correction of a named document. */}
+          {isCredit && payload.corrects && (
+            <section className="border-b border-dashed border-[var(--color-border)] py-3 text-caption">
+              <p>
+                تُصحّح الفاتورة رقم{' '}
+                <span className="font-semibold tabular-nums" dir="ltr">
+                  {payload.corrects.invoice_number}
+                </span>
+              </p>
+              {payload.reason && <p className="mt-1 text-[var(--color-text-secondary)]">السبب: {payload.reason}</p>}
+              <a
+                href={`/receipt/${orderId}`}
+                className="mt-2 inline-block font-semibold text-[var(--color-primary)] print:hidden"
+              >
+                عرض الفاتورة الأصلية ↗
+              </a>
+            </section>
+          )}
+
+          {!isCredit && creditNote && (
+            <p className="border-b border-dashed border-[var(--color-border)] py-2 text-caption">
+              <a
+                href={`/receipt/${orderId}?doc=credit`}
+                className="font-semibold text-[var(--color-primary)] print:hidden"
+              >
+                يوجد إشعار دائن لهذه الفاتورة ↗
+              </a>
+            </p>
+          )}
 
           {buyer && (
             <section className="border-b border-dashed border-[var(--color-border)] py-3 text-caption">
@@ -227,7 +274,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ orderI
                 {money(totals.gross, currency)}
               </dd>
             </div>
-            {totals.amount_paid > 0 && (
+            {!isCredit && totals.amount_paid > 0 && (
               <div className="flex justify-between">
                 <dt className="text-[var(--color-text-secondary)]">المدفوع</dt>
                 <dd className="tabular-nums" dir="ltr">
@@ -235,7 +282,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ orderI
                 </dd>
               </div>
             )}
-            {totals.change > 0 && (
+            {!isCredit && totals.change > 0 && (
               <div className="flex justify-between">
                 <dt className="text-[var(--color-text-secondary)]">الباقي</dt>
                 <dd className="tabular-nums" dir="ltr">
@@ -256,7 +303,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ orderI
             {/* The stored snapshot's hash: what makes a reprint verifiable
                 against the original document without re-deriving it. */}
             <p className="mt-2 break-all font-mono text-caption tabular-nums" dir="ltr">
-              sha256:{String((invoice as { hash?: string }).hash ?? '').slice(0, 32)}
+              sha256:{String((current as { hash?: string }).hash ?? '').slice(0, 32)}
             </p>
           </footer>
         </article>
