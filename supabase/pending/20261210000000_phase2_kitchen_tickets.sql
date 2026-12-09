@@ -63,6 +63,14 @@ create table if not exists public.kitchen_ticket_items (
 create index if not exists kitchen_ticket_items_ticket_idx
   on public.kitchen_ticket_items (ticket_id, state);
 
+-- Both foreign keys need a plain covering index; the partial unique above does not
+-- count (it excludes voided lines), and without these phase20's "every FK has a
+-- covering index" gate fails on a fresh database.
+create index if not exists kitchen_ticket_items_order_item_idx
+  on public.kitchen_ticket_items (order_item_id);
+create index if not exists kitchen_ticket_items_project_idx
+  on public.kitchen_ticket_items (project_id);
+
 -- A live order line sits on at most one ticket line. Without this, a double-tap on
 -- "fire" or two cooks on two devices would print the same dish twice.
 create unique index if not exists kitchen_ticket_items_live_line_uq
