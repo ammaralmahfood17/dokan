@@ -5,6 +5,7 @@ import { KitchenClient } from './kitchen-client';
 import type { Order, OrderItem } from '@/lib/types';
 import type { ServiceRequestRow } from '@/components/dashboard/kitchen/use-kitchen-service-requests';
 import type { TicketWithItems } from '@/components/dashboard/kitchen/use-kitchen-rounds';
+import { summarizePrep } from '@/lib/kitchen-stats';
 
 export default async function KitchenPage() {
   const ctx = await getCurrentProject();
@@ -78,6 +79,39 @@ export default async function KitchenPage() {
     .order('fired_at', { ascending: true });
 
   let initialTickets: TicketWithItems[] = [];
+
+  // Prep-time numbers for the current business day, computed from the rounds
+  // themselves: no counters to drift, no second source of truth. The window is the
+  // Bahrain calendar day the kitchen is actually working in.
+  // Asia/Bahrain is UTC+3 with no DST, so the day boundary is exact once the date is
+  // read in that zone — `new Date(localeString)` would depend on the server's locale.
+  const ymd = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bahrain',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const dayStart = new Date(`${ymd}T00:00:00+03:00`);
+
+  const { data: servedToday } = await supabase
+    .from('kitchen_tickets')
+    .select('id, fired_at, served_at')
+    .eq('project_id', ctx.project.id)
+    .eq('status', 'served')
+    .gte('fired_at', dayStart.toISOString());
+
+  const { data: servedItems } = servedToday && servedToday.length > 0
+    ? await supabase
+        .from('kitchen_ticket_items')
+        .select('name, done_at, ticket_id')
+        .in('ticket_id', servedToday.map((t) => t.id))
+        .eq('state', 'done')
+    : { data: [] as { name: string; done_at: string | null; ticket_id: string }[] };
+
+  const prepStats = summarizePrep(
+    (servedToday ?? []) as { id: string; fired_at: string; served_at: string | null }[],
+    (servedItems ?? []) as { name: string; done_at: string | null; ticket_id: string }[]
+  );
   if (ticketRows && ticketRows.length > 0) {
     const { data: itemRows } = await supabase
       .from('kitchen_ticket_items')
@@ -109,6 +143,7 @@ export default async function KitchenPage() {
       initialServiceRequests={(serviceRequests ?? []) as unknown as ServiceRequestRow[]}
       notificationState={notificationState}
       initialTickets={initialTickets}
+      prepStats={prepStats}
     />
   );
 }
