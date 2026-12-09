@@ -103,7 +103,7 @@ export default async function TicketDocketPage({
            so the layout is the only thing deciding line breaks. */
         @page { size: 80mm auto; margin: 0; }
         @media print {
-          html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+          html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
           .docket { width: 72mm !important; padding: 3mm !important; }
           .no-print { display: none !important; }
         }
@@ -156,8 +156,8 @@ export default async function TicketDocketPage({
                 + {l.addons.map((a) => a.name).filter(Boolean).join(' · ')}
               </p>
             )}
-            {l.notes && <p className="mt-0.5 text-body font-bold">✎ {l.notes}</p>}
-            {l.state === 'done' && <p className="text-caption font-bold">✓ خرج</p>}
+            {l.notes && <p className="mt-0.5 text-body font-bold">ملاحظة: {l.notes}</p>}
+            {l.state === 'done' && <p className="text-caption font-bold">خرج</p>}
           </li>
         ))}
       </ul>
