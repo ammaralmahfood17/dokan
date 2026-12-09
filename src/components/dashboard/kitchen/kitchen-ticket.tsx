@@ -242,6 +242,15 @@ export function KitchenTicket({
                     {t.status === 'served' ? (
                       <span className="font-normal text-[var(--color-success)]">· خرجت</span>
                     ) : null}
+                    <a
+                      href={`/ticket/${t.id}?print=1`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ms-auto inline-flex min-h-8 items-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-2 text-caption font-bold"
+                      aria-label={`طباعة تذكرة الدورة ${t.round}`}
+                    >
+                      طباعة
+                    </a>
                   </p>
                   <ul className="list-none space-y-1 p-0">
                     {t.items.map((it) => {

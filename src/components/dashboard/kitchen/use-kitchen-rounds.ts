@@ -111,17 +111,19 @@ export function useKitchenRounds({
     return true;
   };
 
+  /** Returns the ticket to print, or null when nothing could be fired. */
   const fire = useCallback(
-    async (orderId: string) => {
-      if (!guard(`fire:${orderId}`)) return;
+    async (orderId: string): Promise<string | null> => {
+      if (!guard(`fire:${orderId}`)) return null;
       try {
         const supabase = createClient();
-        const { error } = await supabase.rpc('fire_kitchen_ticket', { p_order_id: orderId });
+        const { data, error } = await supabase.rpc('fire_kitchen_ticket', { p_order_id: orderId });
         if (error) {
           toast.error(humanError(error.message, 'فشل إرسال التذكرة للمطبخ'));
-          return;
+          return null;
         }
         await load();
+        return (data as string | null) ?? null;
       } finally {
         busy.current.delete(`fire:${orderId}`);
       }

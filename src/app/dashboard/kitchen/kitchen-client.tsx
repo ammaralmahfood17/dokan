@@ -56,6 +56,7 @@ export function KitchenClient({
   initialServiceRequests = [],
   notificationState,
   initialTickets = [],
+  prepStats,
 }: {
   projectId: string;
   projectName: string;
@@ -67,6 +68,13 @@ export function KitchenClient({
   notificationState?: { telegramLinked: boolean; pushDevices: number };
   /** Phase 2: this shift's prep rounds, seeded by the server render. */
   initialTickets?: TicketWithItems[];
+  /** Today's kitchen numbers, computed from the rounds themselves. */
+  prepStats?: {
+    tickets: number;
+    avg: number | null;
+    p90: number | null;
+    slowest: { name: string; avg: number; n: number } | null;
+  };
 }) {
   const [soundOn, setSoundOn] = useState(true);
   const [newOrderCount, setNewOrderCount] = useState(0);
@@ -237,6 +245,22 @@ export function KitchenClient({
     initialTickets,
   });
 
+  // The docket opens in its own tab, synchronously — a window opened AFTER an await
+  // is blocked as a popup by every browser. So: blank tab now, real URL when the RPC
+  // answers, and close it if nothing was fired.
+  const fireAndPrint = useCallback(
+    async (orderId: string) => {
+      const win = window.open('', '_blank');
+      const ticketId = await fire(orderId);
+      if (!ticketId) {
+        win?.close();
+        return;
+      }
+      if (win) win.location.href = `/ticket/${ticketId}?print=1`;
+    },
+    [fire]
+  );
+
   // ---------- Derived view ----------
   // Perf: memoised on [orders, tab]. The board also re-renders once a minute on
   // the clock tick (the «متأخر» badge needs minute granularity), and rebuilding
@@ -322,6 +346,32 @@ export function KitchenClient({
               />
               {isOnline ? 'متصل مباشر' : 'غير متصل — الطلبات ما توصل'}
             </span>
+            {/* Today's numbers, from the rounds themselves — a kitchen that is fast
+                and a kitchen that feels fast are different claims, and only the first
+                is measurable from here. */}
+            {prepStats && prepStats.tickets > 0 && prepStats.avg !== null && (
+              <span className="hidden text-caption text-[var(--color-text-secondary)] sm:inline">
+                اليوم{' '}
+                <span className="font-mono font-bold tabular-nums" dir="ltr">
+                  {prepStats.tickets}
+                </span>{' '}
+                تذكرة · متوسط{' '}
+                <span className="font-mono font-bold tabular-nums" dir="ltr">
+                  {Math.round(prepStats.avg)}
+                </span>{' '}
+                د
+                {prepStats.slowest && prepStats.slowest.n >= 2 ? (
+                  <>
+                    {' '}
+                    · أبطأ طبق{' '}
+                    <span className="font-semibold">{prepStats.slowest.name}</span>{' '}
+                    <span className="font-mono tabular-nums" dir="ltr">
+                      {Math.round(prepStats.slowest.avg)} د
+                    </span>
+                  </>
+                ) : null}
+              </span>
+            )}
             {lastSync !== null && (
               <span className="hidden text-caption text-[var(--color-text-muted)] sm:inline">
                 آخر تحديث{' '}
@@ -592,7 +642,7 @@ export function KitchenClient({
                   now={now}
                   onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
                   rounds={byOrder.get(t.order.id) ?? []}
-                  onFire={() => fire(t.order.id)}
+                  onFire={() => fireAndPrint(t.order.id)}
                   onBump={bump}
                   onUnbump={unbump}
                   onVoidItem={voidItem}
