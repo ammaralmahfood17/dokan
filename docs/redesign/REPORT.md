@@ -20,7 +20,7 @@ Spec: `docs/redesign/IMPLEMENTATION-RULES.md` + the owner's execution prompt.
 
 ## W0 — Baseline & audit
 
-- `docs/redesign/BASELINE.md`, images in `docs/redesign/baseline/`.
+- `docs/redesign/BASELINE.md` (its screenshots are no longer versioned; re-capture with `scripts/redesign-baseline.mjs`).
 - Public routes: 0px horizontal overflow, 0 console errors at 390/768/1024/1440.
 - Authed surfaces could not be seeded (no local Docker, production is the only DB);
   blocker and workaround recorded in BASELINE.md. W0 extra findings N-23…N-25.

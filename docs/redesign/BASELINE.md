@@ -1,8 +1,9 @@
 # Baseline — Dokan UI audit (W0)
 
 Captured **2026-11-01** against a local dev server (`next dev`) reading the live
-Supabase project, at 390 / 768 / 1024 / 1440 (RTL, `ar-BH`). Images live in
-`docs/redesign/baseline/`.
+Supabase project, at 390 / 768 / 1024 / 1440 (RTL, `ar-BH`). The screenshots lived in
+`docs/redesign/baseline/` and are no longer versioned (they remain in git history);
+`scripts/redesign-baseline.mjs` re-captures them.
 
 ## Scope achieved
 
