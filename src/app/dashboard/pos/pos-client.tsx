@@ -38,7 +38,7 @@ import { PosOrderConfirmed } from '@/components/pos/pos-order-confirmed';
 import { PosPaymentSheet } from '@/components/pos/pos-payment-sheet';
 
 import { ProductCard } from '@/components/pos/product-card';
-import type { PaymentMethod, PosLine } from '@/components/pos/types';
+import type { PaymentMethod, PaymentTender, PosLine } from '@/components/pos/types';
 import { toast } from 'sonner';
 import { isSoldOut } from '@/lib/product-stock';
 import { postPosOrder } from '@/lib/pos-submit';
@@ -477,7 +477,7 @@ export function PosClient({
     }
   }
 
-  async function submit(method: PaymentMethod, cashTendered?: number) {
+  async function submit(method: PaymentMethod, cashTendered?: number, payments?: PaymentTender[]) {
     // Re-entrancy guard: a double-tap on a touchscreen used to mint two
     // clientRequestIds (so the server correctly created TWO sales) because the
     // sheet's buttons stayed enabled until the response landed.
@@ -497,7 +497,9 @@ export function PosClient({
       type,
       tableId: type === 'dinein' ? tableId : null,
       notes: notes.trim() || undefined,
-      paymentMethod: method,
+      // A split sale names its tenders instead of one method: `paymentMethod` would
+      // claim a single way of paying for money that arrived two ways.
+      ...(payments && payments.length > 1 ? { payments } : { paymentMethod: method }),
       items: lines.map((l) => ({
         productId: l.productId,
         quantity: l.quantity,
@@ -549,10 +551,14 @@ export function PosClient({
         orderId: result.order.id,
         orderNumber: result.order.orderNumber,
         totalAmount: result.order.totalAmount,
+        // The server reports the change it actually recorded (it knows the rounding
+        // profile); the local figure is only the fallback for an older response.
         cashChange:
-          method === 'cash' && typeof cashTendered === 'number'
-            ? cashTendered - result.order.totalAmount
-            : undefined,
+          typeof result.order.change === 'number'
+            ? result.order.change
+            : method === 'cash' && typeof cashTendered === 'number'
+              ? cashTendered - result.order.totalAmount
+              : undefined,
       });
       // The table just became busy (or its total grew): refresh the picker so
       // the next sale sees the truth instead of the page-load snapshot.
@@ -789,7 +795,7 @@ export function PosClient({
           total={total}
           currency={currency}
           busy={submitting}
-          onSelect={(method, tendered) => void submit(method, tendered)}
+          onSelect={(method, tendered, payments) => void submit(method, tendered, payments)}
           onClose={() => setPaymentOpen(false)}
         />
       )}

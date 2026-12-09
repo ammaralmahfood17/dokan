@@ -19,3 +19,10 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cash: 'نقدي',
   benefitpay: 'BenefitPay',
 };
+
+/**
+ * One line of a split payment. The POS collects these, the server re-checks the sum
+ * against its own priced total (`settle_order_payments`), so the amounts here are a
+ * request, never a fact.
+ */
+export type PaymentTender = { method: PaymentMethod; amount: number };
