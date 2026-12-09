@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      // Hand-added 2026-12-09 with 20261209120000_phase0_money_core.sql.
+      cash_rounding_profiles: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          mode: string
+          name: string
+          only_cash: boolean
+          precision: number
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mode?: string
+          name?: string
+          only_cash?: boolean
+          precision: number
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mode?: string
+          name?: string
+          only_cash?: boolean
+          precision?: number
+          project_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -420,6 +454,51 @@ export type Database = {
           },
         ]
       }
+      // Hand-added 2026-12-09 with 20261209120000_phase0_money_core.sql.
+      // Append-only tender ledger: no UPDATE/DELETE policy exists, so read it and
+      // insert it, never rewrite it.
+      order_payments: {
+        Row: {
+          amount: number
+          change: number
+          created_at: string
+          created_by: string | null
+          id: string
+          is_change: boolean
+          method: string
+          order_id: string
+          project_id: string
+          provider_ref: string | null
+          tendered: number | null
+        }
+        Insert: {
+          amount: number
+          change?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_change?: boolean
+          method: string
+          order_id: string
+          project_id: string
+          provider_ref?: string | null
+          tendered?: number | null
+        }
+        Update: {
+          amount?: number
+          change?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_change?: boolean
+          method?: string
+          order_id?: string
+          project_id?: string
+          provider_ref?: string | null
+          tendered?: number | null
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           // Hand-added 2026-12-07 with 20261207190000_business_day_end_hour.sql:
@@ -435,6 +514,11 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           table_id: string | null
           total_amount: number
+          // Hand-added 2026-12-09 with 20261209120000_phase0_money_core.sql:
+          // total_amount stays the priced truth; these are what the till took.
+          amount_paid: number
+          amount_change: number
+          rounding_delta: number
           type: Database["public"]["Enums"]["order_type"]
           session_id: string | null
           paid_at: string | null
@@ -1272,6 +1356,12 @@ export type Database = {
       }
       mark_order_paid: {
         Args: { p_order_id: string; p_payment_method?: string | null }
+        Returns: Json
+      }
+      // Hand-added 2026-12-09 with the PENDING 20261209150000_phase0_split_tender.sql:
+      // regenerate with `supabase gen types` once it is applied to production.
+      settle_order_payments: {
+        Args: { p_order_id: string; p_payments: Json; p_rounding_delta?: number }
         Returns: Json
       }
       ensure_table_session: {
