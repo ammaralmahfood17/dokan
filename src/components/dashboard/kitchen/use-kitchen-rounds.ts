@@ -1,0 +1,200 @@
+'use client';
+
+// Phase 2 — the kitchen board's own record: prep rounds, per-dish ticks, voids.
+//
+// The order card still shows the stage (جديد / تحضير / جاهز) and the existing
+// actions still advance it. What is NEW here is that each dish has its own state on
+// a ticket, with its own clock, and that a dish added after the first fire opens a
+// SECOND round instead of quietly rewriting the first. Nothing in this hook writes
+// tables directly: every mutation is a SECURITY DEFINER RPC that checks membership,
+// so the log cannot be rewritten from a browser console.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { toast } from 'sonner';
+
+export type TicketItemState = 'queued' | 'done' | 'void';
+
+export type KitchenTicketItem = {
+  id: string;
+  ticket_id: string;
+  order_item_id: string | null;
+  name: string;
+  quantity: number;
+  addons: { name?: string; price?: number }[] | null;
+  notes: string | null;
+  state: TicketItemState;
+  done_at: string | null;
+  voided_at: string | null;
+  void_reason: string | null;
+};
+
+export type KitchenTicket = {
+  id: string;
+  order_id: string;
+  round: number;
+  status: 'open' | 'served' | 'cancelled';
+  fired_at: string;
+  served_at: string | null;
+  note: string | null;
+};
+
+export type TicketWithItems = KitchenTicket & { items: KitchenTicketItem[] };
+
+export const VOID_REASONS = ['الزبون غيّر رأيه', 'نقص مكوّن', 'خطأ إدخال'] as const;
+
+export function useKitchenRounds({
+  projectId,
+  initialTickets,
+}: {
+  projectId: string;
+  initialTickets: TicketWithItems[];
+}) {
+  const [tickets, setTickets] = useState<TicketWithItems[]>(initialTickets);
+  const busy = useRef<Set<string>>(new Set());
+
+  const byOrder = useMemo(() => {
+    const m = new Map<string, TicketWithItems[]>();
+    for (const t of tickets) {
+      const arr = m.get(t.order_id) ?? [];
+      arr.push(t);
+      m.set(t.order_id, arr);
+    }
+    for (const arr of m.values()) arr.sort((a, b) => a.round - b.round);
+    return m;
+  }, [tickets]);
+
+  const load = useCallback(async () => {
+    const supabase = createClient();
+    const { data: rows } = await supabase
+      .from('kitchen_tickets')
+      .select('id, order_id, round, status, fired_at, served_at, note')
+      .eq('project_id', projectId)
+      .neq('status', 'cancelled')
+      .order('fired_at', { ascending: true });
+    const ids = (rows ?? []).map((r) => r.id);
+    if (ids.length === 0) {
+      setTickets([]);
+      return;
+    }
+    const { data: items } = await supabase
+      .from('kitchen_ticket_items')
+      .select('id, ticket_id, order_item_id, name, quantity, addons, notes, state, done_at, voided_at, void_reason')
+      .in('ticket_id', ids);
+    const grouped = new Map<string, KitchenTicketItem[]>();
+    for (const it of (items ?? []) as KitchenTicketItem[]) {
+      const arr = grouped.get(it.ticket_id) ?? [];
+      arr.push(it);
+      grouped.set(it.ticket_id, arr);
+    }
+    setTickets((rows ?? []).map((r) => ({ ...(r as KitchenTicket), items: grouped.get(r.id) ?? [] })));
+  }, [projectId]);
+
+  // Realtime: a second cook's tick must land here without a refresh. Both tables are
+  // subscribed; the payload is ignored and the board re-reads, because a ticket and
+  // its lines change together and a partial patch would show a dish twice.
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`kitchen-rounds-${projectId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'kitchen_tickets', filter: `project_id=eq.${projectId}` }, () => void load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'kitchen_ticket_items', filter: `project_id=eq.${projectId}` }, () => void load())
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [projectId, load]);
+
+  const guard = (key: string) => {
+    if (busy.current.has(key)) return false;
+    busy.current.add(key);
+    return true;
+  };
+
+  const fire = useCallback(
+    async (orderId: string) => {
+      if (!guard(`fire:${orderId}`)) return;
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.rpc('fire_kitchen_ticket', { p_order_id: orderId });
+        if (error) {
+          toast.error(humanError(error.message, 'فشل إرسال التذكرة للمطبخ'));
+          return;
+        }
+        await load();
+      } finally {
+        busy.current.delete(`fire:${orderId}`);
+      }
+    },
+    [load]
+  );
+
+  const bump = useCallback(
+    async (itemId: string) => {
+      if (!guard(`item:${itemId}`)) return;
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.rpc('bump_kitchen_ticket_item', { p_ticket_item_id: itemId });
+        if (error) {
+          toast.error(humanError(error.message, 'فشل تعليم الطبق'));
+          return;
+        }
+        await load();
+      } finally {
+        busy.current.delete(`item:${itemId}`);
+      }
+    },
+    [load]
+  );
+
+  const unbump = useCallback(
+    async (itemId: string) => {
+      if (!guard(`item:${itemId}`)) return;
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.rpc('unbump_kitchen_ticket_item', { p_ticket_item_id: itemId });
+        if (error) {
+          toast.error(humanError(error.message, 'لا يمكن التراجع الآن'));
+          return;
+        }
+        await load();
+      } finally {
+        busy.current.delete(`item:${itemId}`);
+      }
+    },
+    [load]
+  );
+
+  const voidItem = useCallback(
+    async (itemId: string, reason: string) => {
+      if (!guard(`item:${itemId}`)) return;
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.rpc('void_kitchen_ticket_item', {
+          p_ticket_item_id: itemId,
+          p_reason: reason,
+        });
+        if (error) {
+          toast.error(humanError(error.message, 'فشل إلغاء الطبق'));
+          return;
+        }
+        await load();
+      } finally {
+        busy.current.delete(`item:${itemId}`);
+      }
+    },
+    [load]
+  );
+
+  return { tickets, byOrder, fire, bump, unbump, voidItem, refresh: load };
+}
+
+/** RPC errors are codes, not sentences: say what the cook can act on. */
+function humanError(message: string, fallback: string): string {
+  if (message.includes('ORDER_PAID')) return 'الطلب مدفوع — الإلغاء هنا استرجاع من شاشة الطلبات';
+  if (message.includes('ORDER_ALREADY_SERVED')) return 'الطلب خرج من المطبخ — لا يمكن التراجع';
+  if (message.includes('ITEM_VOIDED') || message.includes('ITEM_ALREADY_VOID')) return 'هذا الطبق ملغى';
+  if (message.includes('not authorized')) return 'لا تملك صلاحية هذه العملية';
+  if (message.includes('ORDER_NOT_OPEN')) return 'الطلب مغلق';
+  return fallback;
+}

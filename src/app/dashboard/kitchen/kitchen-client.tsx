@@ -32,6 +32,7 @@ import { useKitchenAudio } from '@/components/dashboard/kitchen/use-kitchen-audi
 import { useOnline } from '@/components/ui/use-online';
 // FIX-C-002: بطاقة الطلب مستخرجة
 import { KitchenTicket } from '@/components/dashboard/kitchen/kitchen-ticket';
+import { useKitchenRounds, type TicketWithItems } from '@/components/dashboard/kitchen/use-kitchen-rounds';
 import { KitchenTablesStrip } from '@/components/dashboard/kitchen/kitchen-tables-strip';
 import { CancelOrderDialog } from '@/components/dashboard/orders/cancel-order-dialog';
 // FIX-C-003 (audit 2.4): العنوان الوامض + لوحة الطلبات/Realtime + الأوامر
@@ -54,6 +55,7 @@ export function KitchenClient({
   initialOrders,
   initialServiceRequests = [],
   notificationState,
+  initialTickets = [],
 }: {
   projectId: string;
   projectName: string;
@@ -63,6 +65,8 @@ export function KitchenClient({
   initialServiceRequests?: ServiceRequestRow[];
   /** Server-read alert wiring, shown as a prompt on the screen where a missed order costs money. */
   notificationState?: { telegramLinked: boolean; pushDevices: number };
+  /** Phase 2: this shift's prep rounds, seeded by the server render. */
+  initialTickets?: TicketWithItems[];
 }) {
   const [soundOn, setSoundOn] = useState(true);
   const [newOrderCount, setNewOrderCount] = useState(0);
@@ -223,6 +227,14 @@ export function KitchenClient({
     orders,
     setOrders,
     fullRefresh,
+  });
+
+  // Phase 2: rounds, per-dish ticks and voids. Kept beside the stage actions rather
+  // than replacing them — a cook who ticks every dish should not also have to press
+  // «جاهز», and a cook on the old board still can.
+  const { byOrder, fire, bump, unbump, voidItem } = useKitchenRounds({
+    projectId,
+    initialTickets,
   });
 
   // ---------- Derived view ----------
@@ -579,6 +591,11 @@ export function KitchenClient({
                   ticket={t}
                   now={now}
                   onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
+                  rounds={byOrder.get(t.order.id) ?? []}
+                  onFire={() => fire(t.order.id)}
+                  onBump={bump}
+                  onUnbump={unbump}
+                  onVoidItem={voidItem}
                   onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
                   onDeliver={() => deliverOrder(t.order.id)}
                   onCancel={() => setCancelTarget({ id: t.order.id, number: t.order.order_number })}
