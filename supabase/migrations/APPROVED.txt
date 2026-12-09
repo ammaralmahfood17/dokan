@@ -94,3 +94,4 @@
 20261209120000_phase0_money_core.sql 2026-12-09
 20261209150000_phase0_split_tender.sql 2026-12-09
 20261209180000_z_report_from_ledger.sql 2026-12-09
+20261209200000_phase1_vat_invoice.sql 2026-12-09
