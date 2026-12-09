@@ -247,12 +247,16 @@ export async function POST(request: NextRequest) {
     // board (table_session_board) and blocked closing its table (TABLE_HAS_OPEN_ITEMS), and a
     // cashier had to collect the same money twice. It runs on a replay too: a retry of a sale
     // whose first attempt lost this write must repair it.
+    //
+    // Phase 0: the paid flip and the tender ledger row are now ONE statement inside
+    // `mark_order_paid`, because a ledger write that fails after the flip leaves a paid
+    // order with no tender recorded and no way to repair it on retry. The function is
+    // idempotent — a replay adds no second row — and returns the ledger count it wrote.
     if (paymentMethod) {
-      const { error: payErr } = await supabase
-        .from('orders')
-        .update({ payment_method: paymentMethod, paid_at: new Date().toISOString() })
-        .eq('id', orderId)
-        .is('paid_at', null);
+      const { error: payErr } = await supabase.rpc('mark_order_paid', {
+        p_order_id: orderId,
+        p_payment_method: paymentMethod,
+      });
       if (payErr) {
         console.warn('[POS] Failed to record payment', payErr);
         Sentry.captureException(payErr, { tags: { area: 'pos-payment' } });
