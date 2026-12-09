@@ -119,14 +119,19 @@ export default function LandingPage() {
   return (
     <div className="storefront min-h-dvh bg-[var(--color-bg)]">
       <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
-        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-6 px-4">
+        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-2 px-4 sm:gap-6">
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-[var(--radius-md)]"
             aria-label="دكان — الرئيسية"
           >
             <DokanMark className="h-8 w-8" />
-            <span className="text-h3 font-bold">دكان</span>
+            {/* Below 380px there is no room for the mark AND the wordmark AND the
+                two actions: 32 + 47 + 219 needs 322px in a 288px row at 320, and
+                only 7px of slack remained at 360 (measured 2026-12-09). The
+                function (login + signup) keeps its place; the wordmark returns as
+                soon as it fits, and the link keeps its accessible name either way. */}
+            <span className="hidden text-h3 font-bold min-[380px]:inline">دكان</span>
           </Link>
           <nav aria-label="روابط الترويسة" className="flex items-center gap-1">
             <Link href="/login" className="btn btn-ghost">
