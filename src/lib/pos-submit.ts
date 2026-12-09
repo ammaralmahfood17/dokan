@@ -17,11 +17,27 @@ export type PosSubmitPayload = {
   notes?: string;
   /** How the cashier collected the money (recorded on the order's payment_method). */
   paymentMethod?: 'cash' | 'benefitpay';
+  /**
+   * Phase 0 split tender. When present the server settles the sale from these and
+   * ignores `paymentMethod`; the sum is checked against ITS priced total.
+   */
+  payments?: Array<{ method: 'cash' | 'benefitpay'; amount: number }>;
   items: Array<{ productId: string; quantity: number; optionIds: string[] }>;
 };
 
 export type PosSubmitResult =
-  | { ok: true; order: { id: string; totalAmount: number; orderNumber: number } }
+  | {
+      ok: true;
+      order: {
+        id: string;
+        totalAmount: number;
+        orderNumber: number;
+        /** Present when this request settled the sale. */
+        amountPaid?: number;
+        change?: number;
+        roundingDelta?: number;
+      };
+    }
   | { ok: false; status: number | null; error: string; outcome: SubmitOutcome };
 
 export async function postPosOrder(

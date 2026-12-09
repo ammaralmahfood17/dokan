@@ -30,6 +30,8 @@ export type PosQueuePayload = {
   notes?: string;
   /** How the cashier collected the money (recorded on the order's payment_method). */
   paymentMethod?: 'cash' | 'benefitpay';
+  /** Phase 0 split tender — must stay in sync with PosSubmitPayload.payments. */
+  payments?: Array<{ method: 'cash' | 'benefitpay'; amount: number }>;
   items: Array<{ productId: string; quantity: number; optionIds: string[] }>;
 };
 
