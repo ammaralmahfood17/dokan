@@ -86,14 +86,61 @@ function SubscriptionCard({
   );
 }
 
+
+/**
+ * Phase 0: write the project's rounding policy.
+ *
+ * One ACTIVE row per project (a partial unique index enforces it), so "save" is an
+ * update when a policy exists and an insert otherwise, and "turn off" deactivates
+ * the row rather than deleting what the merchant configured. Returns the error, if
+ * any, so the caller can say which half of the form failed.
+ */
+async function saveRoundingPolicy(
+  supabase: ReturnType<typeof createClient>,
+  projectId: string,
+  next: { enabled: boolean; precision: number; mode: 'half_up' | 'up'; onlyCash: boolean }
+) {
+  const { data: existing } = await supabase
+    .from('cash_rounding_profiles')
+    .select('id')
+    .eq('project_id', projectId)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (!next.enabled) {
+    if (!existing) return null;
+    const { error } = await supabase
+      .from('cash_rounding_profiles')
+      .update({ is_active: false })
+      .eq('id', existing.id);
+    return error;
+  }
+
+  const values = {
+    precision: next.precision,
+    mode: next.mode,
+    only_cash: next.onlyCash,
+    is_active: true,
+  };
+  if (existing) {
+    const { error } = await supabase.from('cash_rounding_profiles').update(values).eq('id', existing.id);
+    return error;
+  }
+  const { error } = await supabase.from('cash_rounding_profiles').insert({ project_id: projectId, ...values });
+  return error;
+}
+
 export function SettingsClient({
   project,
   projectId,
   expiryDaysLeft,
+  rounding,
 }: {
   project: Project;
   projectId: string;
   expiryDaysLeft: number | null;
+  /** Phase 0: the active cash-rounding policy, or null when rounding is off. */
+  rounding: { id: string; precision: number; mode: string; onlyCash: boolean } | null;
 }) {
   const router = useRouter();
   const [name, setName] = useState(project.name);
@@ -113,6 +160,14 @@ export function SettingsClient({
   // The hour the trading day rolls over (0 = midnight). Stored per project because
   // a cart that closes at 01:30 must keep one shift in one report.
   const [dayEndHour, setDayEndHour] = useState<number>(project.day_end_hour ?? 0);
+  // Phase 0: cash rounding. Off by default — a store that never enables it behaves
+  // exactly as before, and the POS reads this policy at settlement, not from here.
+  const [roundingEnabled, setRoundingEnabled] = useState(Boolean(rounding));
+  const [roundingPrecision, setRoundingPrecision] = useState<number>(rounding?.precision ?? 0.05);
+  const [roundingMode, setRoundingMode] = useState<'half_up' | 'up'>(
+    rounding?.mode === 'up' ? 'up' : 'half_up'
+  );
+  const [roundingOnlyCash, setRoundingOnlyCash] = useState<boolean>(rounding?.onlyCash ?? true);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   // Guards the store-disable toggle — turning the store off instantly closes
@@ -148,6 +203,19 @@ export function SettingsClient({
         .eq('id', project.id);
       if (error) {
         toast.error('ما قدرت نحفظ الإعدادات — حاول مرة ثانية');
+        return;
+      }
+      // The rounding policy lives in its own table (one active row per project), so
+      // it is written after the project row: turning it OFF deactivates the row
+      // instead of deleting the history of what was configured.
+      const roundingErr = await saveRoundingPolicy(supabase, project.id, {
+        enabled: roundingEnabled,
+        precision: roundingPrecision,
+        mode: roundingMode,
+        onlyCash: roundingOnlyCash,
+      });
+      if (roundingErr) {
+        toast.error('حُفظت الإعدادات، لكن سياسة التقريب لم تُحفظ — حاول مرة ثانية');
         return;
       }
       // H8 (audit 2026-11-30): the public menu is served from a tagged cache — name, currency,
@@ -342,6 +410,68 @@ export function SettingsClient({
             بعد آخر طلب ممكن — عربة تسكّر 1:30 تختار 3 صباحاً، فيبقى الشيفت كله في تقرير
             واحد.
           </p>
+        </div>
+
+        {/* Phase 0: cash rounding. BHD's smallest coin is 5 fils, so a 0.333 bill
+            is collected as 0.335 or 0.330 — the delta is stored per order and shown
+            on the Z-report as its own line, never absorbed into revenue. */}
+        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <label htmlFor="store-rounding" className="text-sm font-semibold">
+                تقريب النقد
+              </label>
+              <p className="text-caption text-[var(--color-text-secondary)]">
+                يقرب إجمالي الفاتورة إلى أقرب خطوة نقدية. الفرق يُسجَّل على الطلب ويظهر سطراً في
+                تقرير نهاية اليوم — لا يدخل الإيراد.
+              </p>
+            </div>
+            <Toggle id="store-rounding" checked={roundingEnabled} onChange={setRoundingEnabled} />
+          </div>
+
+          {roundingEnabled && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="field">
+                <label className="label" htmlFor="rounding-precision">
+                  الخطوة
+                </label>
+                <select
+                  id="rounding-precision"
+                  className="input"
+                  value={roundingPrecision}
+                  onChange={(e) => setRoundingPrecision(Number(e.target.value))}
+                >
+                  <option value={0.005}>0.005 (نصف فلس)</option>
+                  <option value={0.01}>0.010 (فلس)</option>
+                  <option value={0.05}>0.050 (خمسة فلوس)</option>
+                  <option value={0.1}>0.100 (مئة فلس)</option>
+                </select>
+              </div>
+              <div className="field">
+                <label className="label" htmlFor="rounding-mode">
+                  الاتجاه
+                </label>
+                <select
+                  id="rounding-mode"
+                  className="input"
+                  value={roundingMode}
+                  onChange={(e) => setRoundingMode(e.target.value === 'up' ? 'up' : 'half_up')}
+                >
+                  <option value="half_up">أقرب خطوة (نصف لأعلى)</option>
+                  <option value="up">لأعلى دائماً</option>
+                </select>
+              </div>
+              <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={roundingOnlyCash}
+                  onChange={(e) => setRoundingOnlyCash(e.target.checked)}
+                  className="h-5 w-5"
+                />
+                على الدفع النقدي فقط — البطاقة تُخصم بالمبلغ بالضبط
+              </label>
+            </div>
+          )}
         </div>
 
         {/* The state the merchant actually uses at closing time: menu stays up,
