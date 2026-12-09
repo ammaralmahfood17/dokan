@@ -9,7 +9,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
-SELECT plan(7);
+SELECT plan(8);
 
 SELECT has_table('public', 'invoices', 'the invoice snapshot table exists');
 
@@ -46,6 +46,17 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'orders_issue_invoice_trg' AND NOT tgisinternal),
   'settling a sale issues the snapshot without the caller asking'
+);
+
+-- 8. The trigger function is not callable by the world. Postgres grants PUBLIC
+--    EXECUTE on every new function; phase7 fails on any undocumented PUBLIC entry,
+--    and a trigger needs none.
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1 FROM pg_proc p, aclexplode(coalesce(p.proacl, '{}'::aclitem[])) a
+     WHERE p.proname = 'orders_issue_invoice' AND a.grantee = 0
+  ),
+  'the invoice trigger function carries no PUBLIC EXECUTE'
 );
 
 SELECT * FROM finish();

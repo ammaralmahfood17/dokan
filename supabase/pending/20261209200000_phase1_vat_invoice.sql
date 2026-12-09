@@ -298,6 +298,11 @@ begin
 end;
 $function$;
 
+-- A trigger function needs no EXECUTE grant (the trigger machinery calls it as the
+-- table owner), and Postgres grants PUBLIC by default: revoke it, or the
+-- pre-auth EXECUTE gate in phase7 flags a function nobody can reach anyway.
+revoke all on function public.orders_issue_invoice() from public, anon;
+
 drop trigger if exists orders_issue_invoice_trg on public.orders;
 create trigger orders_issue_invoice_trg
   after update of paid_at on public.orders
