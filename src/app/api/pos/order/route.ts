@@ -4,6 +4,8 @@ import * as Sentry from '@sentry/nextjs';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createSecureOrder } from '@/lib/order-pricing';
+import { checkTenders, type Tender } from '@/lib/tender-split';
+import type { RoundingMode, RoundingPrecision, TenderMethod } from '@/lib/cash-rounding';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import type { OrderType, PublicOrderItemInput } from '@/lib/types';
 
@@ -52,6 +54,12 @@ export async function POST(request: NextRequest) {
       tableId?: string;
       /** Optional: how the cashier collected the money. */
       paymentMethod?: string;
+      /**
+       * Phase 0 split tender: one entry per method used. Takes precedence over
+       * `paymentMethod` when present; the server re-checks the sum against its own
+       * priced total, so an offline queue that guessed cannot settle a short bill.
+       */
+      payments?: { method?: string; amount?: number; tendered?: number }[];
     };
 
     // Wave 3: the offline queue retries with the SAME id, and the RPC is
@@ -99,6 +107,33 @@ export async function POST(request: NextRequest) {
     }
     const paymentMethod: 'cash' | 'benefitpay' | null =
       body.paymentMethod === 'cash' || body.paymentMethod === 'benefitpay' ? body.paymentMethod : null;
+
+    // Split tender: shape-checked here, SUM-checked later against the server's own
+    // priced total (a client that guessed the total cannot settle a short bill).
+    const TENDER_METHODS = new Set<TenderMethod>(['cash', 'benefitpay', 'link', 'other']);
+    let tenders: Tender[] | null = null;
+    if (body.payments !== undefined) {
+      if (!Array.isArray(body.payments) || body.payments.length === 0 || body.payments.length > 6) {
+        return NextResponse.json({ error: 'بيانات دفع غير صالحة' }, { status: 400 });
+      }
+      const parsed: Tender[] = [];
+      for (const p of body.payments) {
+        if (!p || typeof p !== 'object') {
+          return NextResponse.json({ error: 'بيانات دفع غير صالحة' }, { status: 400 });
+        }
+        if (typeof p.method !== 'string' || !TENDER_METHODS.has(p.method as TenderMethod)) {
+          return NextResponse.json({ error: 'طريقة دفع غير صالحة' }, { status: 400 });
+        }
+        if (typeof p.amount !== 'number' || !Number.isFinite(p.amount)) {
+          return NextResponse.json({ error: 'مبلغ دفعة غير صالح' }, { status: 400 });
+        }
+        if (p.tendered !== undefined && (typeof p.tendered !== 'number' || !Number.isFinite(p.tendered))) {
+          return NextResponse.json({ error: 'مبلغ دفعة غير صالح' }, { status: 400 });
+        }
+        parsed.push({ method: p.method as TenderMethod, amount: p.amount, tendered: p.tendered });
+      }
+      tenders = parsed;
+    }
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: 'السلة فارغة' }, { status: 400 });
@@ -249,21 +284,78 @@ export async function POST(request: NextRequest) {
     // whose first attempt lost this write must repair it.
     //
     // Phase 0: the paid flip and the tender ledger row are now ONE statement inside
-    // `mark_order_paid`, because a ledger write that fails after the flip leaves a paid
-    // order with no tender recorded and no way to repair it on retry. The function is
-    // idempotent — a replay adds no second row — and returns the ledger count it wrote.
-    if (paymentMethod) {
-      const { error: payErr } = await supabase.rpc('mark_order_paid', {
-        p_order_id: orderId,
-        p_payment_method: paymentMethod,
-      });
-      if (payErr) {
-        console.warn('[POS] Failed to record payment', payErr);
-        Sentry.captureException(payErr, { tags: { area: 'pos-payment' } });
-        return NextResponse.json(
-          { error: 'تم إنشاء الطلب لكن تعذّر تسجيل الدفع — أعد المحاولة' },
-          { status: 500 }
-        );
+    // `mark_order_paid` (single method) or `settle_order_payments` (split), because a
+    // ledger write that fails after the flip leaves a paid order with no tender
+    // recorded and no way to repair it on retry. Both are idempotent — a replay adds
+    // no second row.
+    let settled: { amountPaid: number; change: number; roundingDelta: number } | null = null;
+    if (tenders || paymentMethod) {
+      if (tenders) {
+        // Rounding is a project policy, so read it server-side; the same profile the
+        // receipt and the Z-report will read.
+        const { data: profileRow } = await supabase
+          .from('cash_rounding_profiles')
+          .select('precision, mode, only_cash')
+          .eq('project_id', membership.project_id)
+          .eq('is_active', true)
+          .maybeSingle();
+        const precision = profileRow ? (Number(profileRow.precision) as RoundingPrecision) : null;
+        const profile =
+          profileRow && precision !== null && [0.005, 0.01, 0.05, 0.1].includes(precision)
+            ? { precision, mode: profileRow.mode as RoundingMode, onlyCash: Boolean(profileRow.only_cash) }
+            : null;
+
+        const check = checkTenders(totalAmount, tenders, profile);
+        if (!check.ok) {
+          const shortfall = (check.shortfall ?? 0).toFixed(3);
+          const message =
+            check.code === 'EMPTY'
+              ? 'لا توجد دفعة مسجّلة'
+              : check.code === 'BAD_AMOUNT'
+                ? 'مبلغ دفعة غير صالح'
+                : check.code === 'SHORT'
+                  ? `المبلغ المدفوع أقل من الإجمالي — المتبقي ${shortfall}`
+                  : check.code === 'OVERPAY_WITHOUT_CASH'
+                    ? 'الدفع الزائد ممكن نقداً فقط'
+                    : 'الباقي أكبر من المبلغ النقدي المستلم';
+          // The order stays unpaid on purpose: it is saved, priced, and the cashier
+          // can settle it from the unpaid screen with the right amount.
+          return NextResponse.json({ error: message, orderId, totalAmount }, { status: 400 });
+        }
+
+        const { error: settleErr } = await supabase.rpc('settle_order_payments', {
+          p_order_id: orderId,
+          // Plain objects: the interface is a TS shape, and PostgREST takes JSON.
+          p_payments: tenders.map((t) =>
+            t.tendered === undefined
+              ? { method: t.method, amount: t.amount }
+              : { method: t.method, amount: t.amount, tendered: t.tendered }
+          ),
+          p_rounding_delta: check.delta,
+        });
+        if (settleErr) {
+          console.warn('[POS] Failed to settle order payments', settleErr);
+          Sentry.captureException(settleErr, { tags: { area: 'pos-settlement' } });
+          return NextResponse.json(
+            { error: 'تم إنشاء الطلب لكن تعذّر تسجيل الدفعة — أعد المحاولة', orderId },
+            { status: 500 }
+          );
+        }
+        settled = { amountPaid: check.paid, change: check.change, roundingDelta: check.delta };
+      } else if (paymentMethod) {
+        const { error: payErr } = await supabase.rpc('mark_order_paid', {
+          p_order_id: orderId,
+          p_payment_method: paymentMethod,
+        });
+        if (payErr) {
+          console.warn('[POS] Failed to record payment', payErr);
+          Sentry.captureException(payErr, { tags: { area: 'pos-payment' } });
+          return NextResponse.json(
+            { error: 'تم إنشاء الطلب لكن تعذّر تسجيل الدفع — أعد المحاولة' },
+            { status: 500 }
+          );
+        }
+        settled = { amountPaid: totalAmount, change: 0, roundingDelta: 0 };
       }
     }
 
@@ -309,6 +401,16 @@ export async function POST(request: NextRequest) {
         status: orderStatus,
         totalAmount,
         orderNumber,
+        // What the counter actually took, when this call settled the sale. `totalAmount`
+        // stays the priced truth — a rounded sale reports its delta here instead of
+        // silently changing the bill.
+        ...(settled
+          ? {
+              amountPaid: settled.amountPaid,
+              change: settled.change,
+              roundingDelta: settled.roundingDelta,
+            }
+          : {}),
       },
     });
   } catch (err) {
