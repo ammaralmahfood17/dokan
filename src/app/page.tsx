@@ -120,17 +120,18 @@ export default function LandingPage() {
     <div className="storefront min-h-dvh bg-[var(--color-bg)]">
       <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
         <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-2 px-4 sm:gap-6">
+          {/* Below 380px there is no room for the mark AND the wordmark AND the two
+              actions: 32 + 47 + 219 needs 322px in a 288px row at 320, and only 7px
+              of slack remained at 360 (measured 2026-12-09). The function keeps its
+              place, the wordmark returns as soon as it fits, and the link keeps its
+              accessible name either way. p-2/-m-2 gives the mark a 48px tap target
+              without moving the 32px row: under 380 this link IS icon-only. */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-[var(--radius-md)]"
+            className="-m-2 flex items-center gap-2.5 rounded-[var(--radius-md)] p-2"
             aria-label="دكان — الرئيسية"
           >
             <DokanMark className="h-8 w-8" />
-            {/* Below 380px there is no room for the mark AND the wordmark AND the
-                two actions: 32 + 47 + 219 needs 322px in a 288px row at 320, and
-                only 7px of slack remained at 360 (measured 2026-12-09). The
-                function (login + signup) keeps its place; the wordmark returns as
-                soon as it fits, and the link keeps its accessible name either way. */}
             <span className="hidden text-h3 font-bold min-[380px]:inline">دكان</span>
           </Link>
           <nav aria-label="روابط الترويسة" className="flex items-center gap-1">
