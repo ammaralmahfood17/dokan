@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { KitchenClient } from './kitchen-client';
 import type { Order, OrderItem } from '@/lib/types';
 import type { ServiceRequestRow } from '@/components/dashboard/kitchen/use-kitchen-service-requests';
+import type { TicketWithItems } from '@/components/dashboard/kitchen/use-kitchen-rounds';
 
 export default async function KitchenPage() {
   const ctx = await getCurrentProject();
@@ -65,6 +66,35 @@ export default async function KitchenPage() {
   ]);
   const serviceRequests = serviceRequestsResult.data;
 
+  // Phase 2: this shift's rounds with their lines. Read in one pair of queries
+  // (tickets, then their items) rather than per order — a board of 40 tickets costs
+  // two round trips, not 40. Served rounds stay on the card for the current board
+  // only; history is the orders screen's job.
+  const { data: ticketRows } = await supabase
+    .from('kitchen_tickets')
+    .select('id, order_id, round, status, fired_at, served_at, note')
+    .eq('project_id', ctx.project.id)
+    .neq('status', 'cancelled')
+    .order('fired_at', { ascending: true });
+
+  let initialTickets: TicketWithItems[] = [];
+  if (ticketRows && ticketRows.length > 0) {
+    const { data: itemRows } = await supabase
+      .from('kitchen_ticket_items')
+      .select('id, ticket_id, order_item_id, name, quantity, addons, notes, state, done_at, voided_at, void_reason')
+      .in('ticket_id', ticketRows.map((t) => t.id));
+    const grouped = new Map<string, NonNullable<typeof itemRows>>();
+    for (const it of itemRows ?? []) {
+      const arr = grouped.get(it.ticket_id) ?? [];
+      arr.push(it);
+      grouped.set(it.ticket_id, arr);
+    }
+    initialTickets = ticketRows.map((t) => ({
+      ...(t as unknown as Omit<TicketWithItems, 'items'>),
+      items: (grouped.get(t.id) ?? []) as unknown as TicketWithItems['items'],
+    }));
+  }
+
   return (
     <KitchenClient
       projectId={ctx.project.id}
@@ -78,6 +108,7 @@ export default async function KitchenPage() {
       }
       initialServiceRequests={(serviceRequests ?? []) as unknown as ServiceRequestRow[]}
       notificationState={notificationState}
+      initialTickets={initialTickets}
     />
   );
 }

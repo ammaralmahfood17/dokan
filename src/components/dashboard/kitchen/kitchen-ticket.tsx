@@ -5,7 +5,8 @@
 // 2px danger border + red timer + "متأخر" badge when overdue (the 3-layer
 // overdue rule), timing badge (warn ≥5min), qty boxes, stage actions.
 import { ORDER_TYPE_LABELS, type OrderStatus, type OrderType } from '@/lib/types';
-import { Clock } from 'lucide-react';
+import { Ban, Check, Clock, RotateCcw, Send } from 'lucide-react';
+import { VOID_REASONS, type TicketWithItems } from './use-kitchen-rounds';
 import { Num } from '@/components/ui/money';
 
 // FIX-C-002: أنواع محلية مستقلة (بنية التذكرة كما تصل من الـ parent)
@@ -43,6 +44,11 @@ export function KitchenTicket({
   onDeliver,
   onCancel,
   disabled = false,
+  rounds,
+  onFire,
+  onBump,
+  onUnbump,
+  onVoidItem,
 }: {
   ticket: KitchenTicketData;
   /**
@@ -57,6 +63,12 @@ export function KitchenTicket({
   onReady: () => void;
   onDeliver: () => void;
   onCancel: () => void;
+  /** Phase 2: the kitchen's own rounds for this order (oldest first). */
+  rounds?: TicketWithItems[];
+  onFire?: () => void;
+  onBump?: (itemId: string) => void;
+  onUnbump?: (itemId: string) => void;
+  onVoidItem?: (itemId: string, reason: string) => void;
   /** Offline: a stage change cannot reach the server, so the action is refused
    *  instead of failing silently and leaving the board and the DB disagreeing. */
   disabled?: boolean;
@@ -197,6 +209,118 @@ export function KitchenTicket({
             )}
           </li>
         ))}
+        {/* Phase 2 — the prep record. A dish added after the first fire arrives as
+            round 2 below, not as a silent edit to round 1; a cancelled dish stays
+            visible, struck through, with its reason. */}
+        {rounds && rounds.length === 0 && order.status === 'pending' && onFire ? (
+          <li className="pt-1">
+            <button
+              type="button"
+              onClick={onFire}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-[var(--color-on-primary)]"
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              إرسال للمطبخ
+            </button>
+          </li>
+        ) : null}
+        {rounds && rounds.length > 0 ? (
+          <li className="border-t border-dashed border-[var(--color-border)] pt-2">
+            {rounds.map((t) => {
+              const live = t.items.filter((i) => i.state !== 'void');
+              const done = live.filter((i) => i.state === 'done').length;
+              return (
+                <div key={t.id} className="mb-1.5 last:mb-0">
+                  <p className="mb-1 flex items-center gap-1.5 text-label font-bold text-[var(--color-text-secondary)]">
+                    <span className="rounded-full bg-[var(--color-bg)] px-2 py-0.5 tabular-nums" dir="ltr">
+                      {`#${t.round}`}
+                    </span>
+                    {t.round === 1 ? 'الدورة الأولى' : `دورة إضافية ${t.round}`}
+                    <span className="font-normal text-[var(--color-text-tertiary)] tabular-nums" dir="ltr">
+                      {`${done}/${live.length}`}
+                    </span>
+                    {t.status === 'served' ? (
+                      <span className="font-normal text-[var(--color-success)]">· خرجت</span>
+                    ) : null}
+                  </p>
+                  <ul className="list-none space-y-1 p-0">
+                    {t.items.map((it) => {
+                      const isDone = it.state === 'done';
+                      const isVoid = it.state === 'void';
+                      return (
+                        <li key={it.id} className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isVoid || disabled}
+                            onClick={() => (isDone ? onUnbump?.(it.id) : onBump?.(it.id))}
+                            aria-label={
+                              isVoid
+                                ? `${it.name} ملغى`
+                                : isDone
+                                  ? `التراجع عن ${it.name}`
+                                  : `تعليم ${it.name} جاهزاً`
+                            }
+                            className={`flex min-h-8 min-w-8 items-center justify-center rounded-[var(--radius-sm)] border ${
+                              isDone
+                                ? 'border-[var(--color-success)] bg-[var(--color-success-tint)] text-[var(--color-success)]'
+                                : 'border-[var(--color-border-strong)] text-[var(--color-text-tertiary)]'
+                            }`}
+                          >
+                            {isDone ? (
+                              <Check className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                              <RotateCcw className="h-3.5 w-3.5 opacity-0" aria-hidden="true" />
+                            )}
+                          </button>
+                          <span
+                            className={`text-label font-semibold ${
+                              isVoid
+                                ? 'text-[var(--color-text-tertiary)] line-through'
+                                : isDone
+                                  ? 'text-[var(--color-text-secondary)] line-through'
+                                  : 'text-[var(--color-text)]'
+                            }`}
+                          >
+                            <span className="tabular-nums" dir="ltr">
+                              {it.quantity}×
+                            </span>{' '}
+                            {it.name}
+                          </span>
+                          {isVoid ? (
+                            <span className="truncate text-caption text-[var(--color-danger)]">
+                              ملغى{it.void_reason ? ` — ${it.void_reason}` : ''}
+                            </span>
+                          ) : (
+                            onVoidItem && !isDone && !disabled ? (
+                              <details className="ms-auto shrink-0">
+                                <summary className="flex min-h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-sm)] px-1.5 text-caption text-[var(--color-text-tertiary)]">
+                                  <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                                  إلغاء
+                                </summary>
+                                <div className="flex flex-wrap gap-1 pt-1">
+                                  {VOID_REASONS.map((r) => (
+                                    <button
+                                      key={r}
+                                      type="button"
+                                      onClick={() => onVoidItem(it.id, r)}
+                                      className="rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2 py-1 text-caption"
+                                    >
+                                      {r}
+                                    </button>
+                                  ))}
+                                </div>
+                              </details>
+                            ) : null
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </li>
+        ) : null}
         {order.notes && (
           <li className="mt-1.5 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-2 py-1.5 text-label text-[var(--color-danger)]">
             {order.notes}

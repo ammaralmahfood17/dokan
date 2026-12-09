@@ -598,6 +598,100 @@ export type Database = {
         }
         Relationships: []
       }
+      // Hand-added 2026-12-10 with the pending 20261210000000_phase2_kitchen_tickets.sql.
+      kitchen_tickets: {
+        Row: {
+          fired_at: string
+          fired_by: string | null
+          id: string
+          note: string | null
+          order_id: string
+          project_id: string
+          round: number
+          served_at: string | null
+          station: string | null
+          status: string
+        }
+        Insert: {
+          fired_at?: string
+          fired_by?: string | null
+          id?: string
+          note?: string | null
+          order_id: string
+          project_id: string
+          round: number
+          served_at?: string | null
+          station?: string | null
+          status?: string
+        }
+        Update: {
+          fired_at?: string
+          fired_by?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string
+          project_id?: string
+          round?: number
+          served_at?: string | null
+          station?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      kitchen_ticket_items: {
+        Row: {
+          addons: Json
+          created_at: string
+          done_at: string | null
+          done_by: string | null
+          id: string
+          name: string
+          notes: string | null
+          order_item_id: string | null
+          project_id: string
+          quantity: number
+          state: string
+          ticket_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          addons?: Json
+          created_at?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          order_item_id?: string | null
+          project_id: string
+          quantity: number
+          state?: string
+          ticket_id: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          addons?: Json
+          created_at?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          order_item_id?: string | null
+          project_id?: string
+          quantity?: number
+          state?: string
+          ticket_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           // Hand-added 2026-12-07 with 20261207190000_business_day_end_hour.sql:
@@ -1490,6 +1584,22 @@ export type Database = {
       }
       issue_credit_note: {
         Args: { p_order_id: string; p_reason?: string | null }
+        Returns: string
+      }
+      fire_kitchen_ticket: {
+        Args: { p_order_id: string; p_note?: string | null }
+        Returns: string
+      }
+      bump_kitchen_ticket_item: {
+        Args: { p_ticket_item_id: string }
+        Returns: string
+      }
+      unbump_kitchen_ticket_item: {
+        Args: { p_ticket_item_id: string }
+        Returns: string
+      }
+      void_kitchen_ticket_item: {
+        Args: { p_ticket_item_id: string; p_reason?: string | null }
         Returns: string
       }
       // Hand-added 2026-12-09 with the PENDING 20261209150000_phase0_split_tender.sql:
