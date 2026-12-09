@@ -92,3 +92,4 @@
 20261208034000_platform_suspension.sql 2026-12-08
 20261208043000_z_report_net_and_close_error.sql 2026-12-08
 20261209120000_phase0_money_core.sql 2026-12-09
+20261209150000_phase0_split_tender.sql 2026-12-09
