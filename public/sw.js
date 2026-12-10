@@ -1,7 +1,7 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v16';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
@@ -109,6 +109,11 @@ self.addEventListener('push', (event) => {
   // missed ticket is a missed sale. Guest «طلبك جاهز» alerts keep the default
   // behaviour (they are a courtesy, not an obligation).
   const isNewOrder = typeof tag === 'string' && tag.startsWith('order-');
+  // The customer's «جاهز» is the one alert they may be holding the phone in a pocket
+  // for, so it behaves like a pager: it stays on the lock screen until dismissed and
+  // rings a longer pattern. It still needs the page to have been visited once and the
+  // PWA installed on iOS — that is the platform's rule, not ours.
+  const isGuestReady = typeof tag === 'string' && tag.startsWith('ready-');
 
   const options = {
     body: body || '',
@@ -122,7 +127,9 @@ self.addEventListener('push', (event) => {
     timestamp: Date.now(),
     ...(isNewOrder
       ? { requireInteraction: true, actions: [{ action: 'open', title: 'فتح' }] }
-      : {}),
+      : isGuestReady
+        ? { requireInteraction: true, vibrate: [500, 200, 500, 200, 500, 200, 800] }
+        : {}),
   };
 
   event.waitUntil(

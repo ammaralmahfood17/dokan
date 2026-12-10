@@ -276,6 +276,34 @@ export function KitchenClient({
     initialTickets,
   });
 
+  // Phase 2b follow-up — the rounds path owns «جاهز» now, so it must ring the customer's
+  // phone too; only the manual stage button used to. The route is called when this tick
+  // is the LAST queued dish of the order (the RPC flips the order to ready in that same
+  // transaction) and it re-checks the status itself, so a mis-guess costs a 409 and
+  // never a false «طلبك جاهز». No extra guard is needed: once that dish is ticked there
+  // is no second «last queued dish», and only an explicit unbump can create one again —
+  // which is a real «ready» transition and deserves its own alert.
+  const onBumpItem = useCallback(
+    async (orderId: string, itemId: string) => {
+      const queued = (byOrder.get(orderId) ?? [])
+        .filter((r) => r.status === 'open')
+        .flatMap((r) => r.items)
+        .filter((i) => i.state === 'queued');
+      const lastDish = queued.length === 1 && queued[0].id === itemId;
+
+      await bump(itemId);
+
+      if (!lastDish) return;
+      void fetch('/api/staff/order-ready', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ orderId }),
+        keepalive: true,
+      }).catch(() => {});
+    },
+    [bump, byOrder]
+  );
+
   // The docket opens in its own tab, synchronously — a window opened AFTER an await
   // is blocked as a popup by every browser. So: blank tab now, real URL when the RPC
   // answers, and close it if nothing was fired.
@@ -762,7 +790,7 @@ export function KitchenClient({
                   rounds={roundsFor(t.order.id)}
                   stationMode={activeStation !== 'all'}
                   onFire={() => fireAndPrint(t.order.id)}
-                  onBump={bump}
+                  onBump={(itemId) => void onBumpItem(t.order.id, itemId)}
                   onUnbump={unbump}
                   onVoidItem={voidItem}
                   onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
