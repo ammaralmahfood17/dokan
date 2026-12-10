@@ -205,7 +205,7 @@ export function AnalyticsClient({
                 <div key={d.key} className="group relative flex h-full flex-1 flex-col items-center gap-1" title={`${d.label} — ${formatMoney(d.revenue, currency)}`}>
                   {/* Value: only on the top bar (always) or on hover (desktop) */}
                   <span
-                    className={`whitespace-nowrap text-caption font-semibold text-[var(--color-text-muted)] ${
+                    className={`whitespace-nowrap text-caption font-bold text-[var(--color-text-muted)] ${
                       d.revenue === maxDayRevenue
                         ? 'opacity-100'
                         : 'opacity-0 transition-opacity group-hover:opacity-100'
@@ -278,7 +278,7 @@ export function AnalyticsClient({
                   {topProducts.map((p) => (
                     <li key={p.name}>
                       <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-semibold">{p.name}</span>
+                        <span className="truncate font-bold">{p.name}</span>
                         <span className="shrink-0 font-bold text-[var(--color-text-secondary)]">
                           {p.quantity} · <span dir="ltr">{formatMoney(p.revenue, currency)}</span>
                         </span>
@@ -304,7 +304,7 @@ export function AnalyticsClient({
                 {byType.map((t) => (
                   <li key={t.type}>
                     <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="font-semibold">{t.type}</span>
+                      <span className="font-bold">{t.type}</span>
                       <span className="text-[var(--color-text-secondary)]">{t.count}</span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]">

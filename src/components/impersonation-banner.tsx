@@ -80,7 +80,7 @@ export function ImpersonationBanner({
               <span className="underline underline-offset-2" dir="ltr">
                 {targetEmail}
               </span>
-              <span className="ms-2 font-medium opacity-90">
+              <span className="ms-2 font-normal opacity-90">
                 ({minsLeft > 0 ? `متبقي ${minsLeft} دقيقة` : 'تنتهي الآن'})
               </span>
             </>

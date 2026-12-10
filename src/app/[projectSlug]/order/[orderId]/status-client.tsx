@@ -363,7 +363,7 @@ export function OrderStatusClient({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 px-5 py-10">
       <header className="text-center">
-        <p className="text-caption font-semibold text-[var(--color-text-secondary)]">{storeName}</p>
+        <p className="text-caption font-bold text-[var(--color-text-secondary)]">{storeName}</p>
         <h1 className="mt-1 text-xl font-bold">
           {orderNumber !== null ? `طلب رقم ${orderNumber}` : 'طلبك'}
         </h1>
@@ -407,7 +407,7 @@ export function OrderStatusClient({
         ) : null}
 
         {cancelled && cancelReason ? (
-          <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-danger-tint)] px-4 py-2.5 text-sm font-semibold text-[var(--color-danger)]">
+          <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-danger-tint)] px-4 py-2.5 text-sm font-bold text-[var(--color-danger)]">
             السبب: {cancelReason}
           </p>
         ) : null}
@@ -431,7 +431,7 @@ export function OrderStatusClient({
                     {done ? <Check className="h-3.5 w-3.5" /> : index + 1}
                   </span>
                   <span
-                    className={`text-caption font-semibold ${
+                    className={`text-caption font-bold ${
                       active ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'
                     }`}
                   >
@@ -450,7 +450,7 @@ export function OrderStatusClient({
         ) : null}
 
         {ready ? (
-          <p className="mt-4 text-small font-semibold text-[var(--color-text)]">
+          <p className="mt-4 text-small font-bold text-[var(--color-text)]">
             تفضّل استلمه من الكاونتر.
           </p>
         ) : null}
@@ -498,7 +498,7 @@ export function OrderStatusClient({
       ) : null}
 
       {banner === 'done' ? (
-        <p className="rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-primary)]">
+        <p className="rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-3 text-center text-sm font-bold text-[var(--color-primary)]">
           تم — بنناديك على تلفونك.
         </p>
       ) : null}

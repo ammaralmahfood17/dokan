@@ -75,7 +75,7 @@ export function StatusBoard({ slug, name }: { slug: string; name: string }) {
         <span
           role="status"
           aria-live="polite"
-          className={`flex items-center gap-2 text-caption font-semibold ${
+          className={`flex items-center gap-2 text-caption font-bold ${
             stale ? 'text-[var(--color-warn)]' : 'text-[var(--color-text-tertiary)]'
           }`}
         >
@@ -100,14 +100,14 @@ export function StatusBoard({ slug, name }: { slug: string; name: string }) {
             aria-label="جاهز للاستلام"
             className="flex min-h-0 flex-col rounded-[var(--radius-lg)] border-2 border-[var(--color-success)] bg-[var(--color-success-tint)] p-4"
           >
-            <h2 className="mb-3 flex items-baseline gap-2 text-h2 font-black text-[var(--color-success)]">
+            <h2 className="mb-3 flex items-baseline gap-2 text-h2 font-bold text-[var(--color-success)]">
               جاهز للاستلام
-              <span className="text-caption font-semibold text-[var(--color-text-secondary)]">
+              <span className="text-caption font-bold text-[var(--color-text-secondary)]">
                 Ready
               </span>
             </h2>
             {ready.length === 0 ? (
-              <p className="flex flex-1 items-center justify-center text-label font-semibold text-[var(--color-text-secondary)]">
+              <p className="flex flex-1 items-center justify-center text-label font-bold text-[var(--color-text-secondary)]">
                 لا توجد طلبات جاهزة بعد
               </p>
             ) : (
@@ -116,7 +116,7 @@ export function StatusBoard({ slug, name }: { slug: string; name: string }) {
                   <li
                     key={n}
                     dir="ltr"
-                    className={`flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] py-2 font-mono font-black tabular-nums text-[var(--color-text)] transition-colors duration-500 ${
+                    className={`flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] py-2 font-mono font-bold tabular-nums text-[var(--color-text)] transition-colors duration-500 ${
                       flash.has(n) ? 'ring-4 ring-[var(--color-success)]' : ''
                     }`}
                     style={{ fontSize: 'clamp(2.5rem, 8vw, 7rem)', lineHeight: 1.1 }}
@@ -135,7 +135,7 @@ export function StatusBoard({ slug, name }: { slug: string; name: string }) {
           >
             <h2 className="mb-3 flex items-baseline gap-2 text-h3 font-bold text-[var(--color-text-secondary)]">
               قيد التحضير
-              <span className="text-caption font-semibold text-[var(--color-text-tertiary)]">
+              <span className="text-caption font-bold text-[var(--color-text-tertiary)]">
                 Preparing
               </span>
             </h2>

@@ -183,7 +183,7 @@ export function AppSidebar({
         onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-label font-semibold transition-colors duration-[var(--motion-fast)]',
+          'flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-label font-bold transition-colors duration-[var(--motion-fast)]',
           active
             ? 'bg-[var(--color-primary-tint)] text-[var(--color-text)]'
             : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]'
@@ -207,7 +207,7 @@ export function AppSidebar({
           return (
             <div key={group.title ?? `group-${index}`} className="flex flex-col gap-0.5">
               {group.title && (
-                <p className="px-3 pb-1 text-caption font-semibold text-[var(--color-text-secondary)]">
+                <p className="px-3 pb-1 text-caption font-bold text-[var(--color-text-secondary)]">
                   {group.title}
                 </p>
               )}
@@ -257,7 +257,7 @@ export function AppSidebar({
                 {role === 'owner' && (
                   <Link
                     href="/dashboard/settings"
-                    className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                    className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-label font-bold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
                   >
                     <Settings className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
                     إعدادات المتجر
@@ -266,7 +266,7 @@ export function AppSidebar({
                 <button
                   type="button"
                   onClick={logout}
-                  className="flex min-h-11 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-start text-label font-bold text-[var(--color-text)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
                 >
                   <LogOut className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
                   تسجيل الخروج
@@ -288,7 +288,7 @@ export function AppSidebar({
               {initial}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-label font-semibold text-[var(--color-text)]">
+              <span className="block truncate text-label font-bold text-[var(--color-text)]">
                 {projectName}
               </span>
               <span className="block text-caption text-[var(--color-text-secondary)]">
@@ -356,7 +356,7 @@ export function AppSidebar({
               <button
                 type="button"
                 onClick={logout}
-                className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-start text-label font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+                className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-start text-label font-bold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 تسجيل الخروج
@@ -383,7 +383,7 @@ export function AppSidebar({
                   prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-semibold transition-colors duration-[var(--motion-fast)]',
+                    'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-bold transition-colors duration-[var(--motion-fast)]',
                     active
                       ? 'text-[var(--color-text)]'
                       : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'

@@ -52,7 +52,7 @@ export function LegalPage({
       </header>
 
       <main className="legal-prose mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-2xl font-extrabold text-[var(--color-text)]">{title}</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{title}</h1>
         <p className="mt-2 text-sm text-[var(--color-text-tertiary)]">آخر تحديث: {updatedAt}</p>
 
         <div className="card card-body mt-6 space-y-6">

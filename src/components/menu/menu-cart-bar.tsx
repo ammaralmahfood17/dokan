@@ -37,7 +37,7 @@ export function MenuCartBar({
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/15 px-1.5 text-caption font-bold">
               <Num>{itemCount}</Num>
             </span>
-            <span className="text-small font-semibold text-white/80">السلة</span>
+            <span className="text-small font-bold text-white/80">السلة</span>
           </span>
           <span className="flex items-center gap-3">
             <Money amount={total} currency={currency} className="text-small font-bold text-white" />

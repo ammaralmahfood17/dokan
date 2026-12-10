@@ -360,7 +360,7 @@ export function ProductFormModal({
             onChange={setIsAvailable}
             aria-label="المنتج متاح للطلب"
           />
-          <label htmlFor="product-available" className="cursor-pointer text-sm font-semibold">
+          <label htmlFor="product-available" className="cursor-pointer text-sm font-bold">
             المنتج متاح للطلب
           </label>
         </div>
@@ -373,7 +373,7 @@ export function ProductFormModal({
             onChange={setShowNewBadge}
             aria-label="إظهار وسم «جديد» في المنيو"
           />
-          <label htmlFor="product-new-badge" className="cursor-pointer text-sm font-semibold">
+          <label htmlFor="product-new-badge" className="cursor-pointer text-sm font-bold">
             وسم «جديد» في المنيو
             <span className="block text-caption font-normal text-[var(--color-text-secondary)]">
               يظهر تلقائياً لأول 48 ساعة من إضافة المنتج — أوقفه لإخفائه الآن

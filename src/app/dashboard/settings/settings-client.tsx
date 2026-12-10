@@ -70,11 +70,11 @@ function SubscriptionCard({
       {expiry ? (
         <p className="mb-1 text-sm text-[var(--color-text-secondary)]">
           ينتهي الاشتراك في{' '}
-          <span className="font-semibold text-[var(--color-text)]">
+          <span className="font-bold text-[var(--color-text)]">
             {expiryFmt.format(expiry)}
           </span>
           {daysLeft <= 7 && (
-            <span className="mt-1 block text-xs font-medium text-[var(--color-danger)]">
+            <span className="mt-1 block text-xs font-normal text-[var(--color-danger)]">
               {daysLeft <= 0 ? 'الاشتراك منتهٍ' : daysLeft === 1 ? 'ينتهي غدًا' : `متبقي ${daysLeft} أيام`}
             </span>
           )}
@@ -385,7 +385,7 @@ export function SettingsClient({
         </div>
 
         <div className="mb-4 flex items-center justify-between gap-3">
-          <label htmlFor="store-active" className="text-sm font-semibold">
+          <label htmlFor="store-active" className="text-sm font-bold">
             المتجر مفتوح — القائمة تظهر للزبائن
           </label>
           <Toggle
@@ -641,7 +641,7 @@ export function SettingsClient({
         <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <label htmlFor="store-rounding" className="text-sm font-semibold">
+              <label htmlFor="store-rounding" className="text-sm font-bold">
                 تقريب النقد
               </label>
               <p className="text-caption text-[var(--color-text-secondary)]">
@@ -701,7 +701,7 @@ export function SettingsClient({
             ordering stops. Replaces turning off 41 products by hand (F1). */}
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <label htmlFor="store-accepting" className="text-sm font-semibold">
+            <label htmlFor="store-accepting" className="text-sm font-bold">
               استقبال الطلبات
             </label>
             <p className="text-caption text-[var(--color-text-secondary)]">

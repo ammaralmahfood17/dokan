@@ -29,7 +29,7 @@ export function OfflineBanner({
       aria-live="polite"
       className={`fixed inset-x-0 ${
         isTop ? 'top-0' : bottomClass
-      } z-[var(--z-toast)] flex items-center justify-center gap-2 border-[var(--color-warn)]/25 bg-[var(--color-warn-tint)] px-4 py-2.5 text-caption font-semibold text-[var(--color-warn)] ${
+      } z-[var(--z-toast)] flex items-center justify-center gap-2 border-[var(--color-warn)]/25 bg-[var(--color-warn-tint)] px-4 py-2.5 text-caption font-bold text-[var(--color-warn)] ${
         isTop ? 'border-b' : 'border-t'
       }`}
     >

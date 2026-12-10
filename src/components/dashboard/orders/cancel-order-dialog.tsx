@@ -72,7 +72,7 @@ export function CancelOrderDialog({
             key={r}
             type="button"
             onClick={() => setReason(r)}
-            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-bold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
           >
             {r}
           </button>
@@ -89,7 +89,7 @@ export function CancelOrderDialog({
       />
       {needsRefund && (
         <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
-          <p className="mb-2 text-small font-semibold">الطلب مدفوع — كيف ترجع المبلغ؟</p>
+          <p className="mb-2 text-small font-bold">الطلب مدفوع — كيف ترجع المبلغ؟</p>
           <div className="flex gap-2">
             {([
               ['cash', 'نقدي'],

@@ -16,10 +16,10 @@ export function RecentOrdersTable({
   return (
     <section className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
-        <h2 className="text-h3 font-semibold text-[var(--color-text)]">آخر الطلبات</h2>
+        <h2 className="text-h3 font-bold text-[var(--color-text)]">آخر الطلبات</h2>
         <Link
           href="/dashboard/orders"
-          className="inline-flex min-h-11 items-center text-caption font-semibold text-[var(--color-accent)]"
+          className="inline-flex min-h-11 items-center text-caption font-bold text-[var(--color-accent)]"
         >
           عرض الكل
         </Link>
@@ -32,7 +32,7 @@ export function RecentOrdersTable({
           </p>
           <Link
             href="/dashboard/pos"
-            className="mt-2 inline-flex min-h-11 items-center text-label font-semibold text-[var(--color-accent)]"
+            className="mt-2 inline-flex min-h-11 items-center text-label font-bold text-[var(--color-accent)]"
           >
             افتح نقطة البيع
           </Link>
@@ -45,7 +45,7 @@ export function RecentOrdersTable({
               className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3 last:border-b-0"
             >
               <div className="min-w-0">
-                <p className="truncate text-label font-semibold text-[var(--color-text)]">
+                <p className="truncate text-label font-bold text-[var(--color-text)]">
                   <Num>#{String(o.order_number).padStart(3, '0')}</Num>
                   <span className="text-[var(--color-text-secondary)]"> · </span>
                   {tableLabel(o)}

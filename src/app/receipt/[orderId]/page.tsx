@@ -112,7 +112,7 @@ export default async function ReceiptPage({
     <div className="min-h-dvh bg-[var(--color-surface-sunken)] print:bg-white">
       <div className="mx-auto max-w-[440px] p-4 print:max-w-none print:p-0">
         <div className="mb-3 flex items-center justify-between print:hidden">
-          <Link href="/dashboard/orders" className="text-small font-semibold text-[var(--color-text-secondary)]">
+          <Link href="/dashboard/orders" className="text-small font-bold text-[var(--color-text-secondary)]">
             ← الطلبات
           </Link>
           <PrintButton />
@@ -145,15 +145,15 @@ export default async function ReceiptPage({
 
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 border-b border-dashed border-[var(--color-border)] py-3 text-caption">
             <dt className="text-[var(--color-text-secondary)]">رقم الفاتورة</dt>
-            <dd className="text-end font-semibold tabular-nums" dir="ltr">
+            <dd className="text-end font-bold tabular-nums" dir="ltr">
               {current.number}
             </dd>
             <dt className="text-[var(--color-text-secondary)]">رقم الطلب</dt>
-            <dd className="text-end font-semibold tabular-nums" dir="ltr">
+            <dd className="text-end font-bold tabular-nums" dir="ltr">
               {meta.order_number}
             </dd>
             <dt className="text-[var(--color-text-secondary)]">التاريخ</dt>
-            <dd className="text-end font-semibold tabular-nums" dir="ltr">
+            <dd className="text-end font-bold tabular-nums" dir="ltr">
               {issued.toLocaleString('en-GB', {
                 timeZone: 'Asia/Bahrain',
                 dateStyle: 'short',
@@ -163,7 +163,7 @@ export default async function ReceiptPage({
             {totals.payment_methods && (
               <>
                 <dt className="text-[var(--color-text-secondary)]">طريقة الدفع</dt>
-                <dd className="text-end font-semibold">
+                <dd className="text-end font-bold">
                   {totals.payment_methods
                     .split('/')
                     .map((m) => METHOD_LABELS[m] ?? m)
@@ -178,14 +178,14 @@ export default async function ReceiptPage({
             <section className="border-b border-dashed border-[var(--color-border)] py-3 text-caption">
               <p>
                 تُصحّح الفاتورة رقم{' '}
-                <span className="font-semibold tabular-nums" dir="ltr">
+                <span className="font-bold tabular-nums" dir="ltr">
                   {payload.corrects.invoice_number}
                 </span>
               </p>
               {payload.reason && <p className="mt-1 text-[var(--color-text-secondary)]">السبب: {payload.reason}</p>}
               <a
                 href={`/receipt/${orderId}`}
-                className="mt-2 inline-block font-semibold text-[var(--color-primary)] print:hidden"
+                className="mt-2 inline-block font-bold text-[var(--color-primary)] print:hidden"
               >
                 عرض الفاتورة الأصلية ↗
               </a>
@@ -196,7 +196,7 @@ export default async function ReceiptPage({
             <p className="border-b border-dashed border-[var(--color-border)] py-2 text-caption">
               <a
                 href={`/receipt/${orderId}?doc=credit`}
-                className="font-semibold text-[var(--color-primary)] print:hidden"
+                className="font-bold text-[var(--color-primary)] print:hidden"
               >
                 يوجد إشعار دائن لهذه الفاتورة ↗
               </a>
@@ -219,10 +219,10 @@ export default async function ReceiptPage({
           <table className="w-full border-b border-dashed border-[var(--color-border)] py-2 text-caption">
             <thead>
               <tr className="text-[var(--color-text-secondary)]">
-                <th className="py-2 text-start font-semibold">الصنف</th>
-                <th className="py-2 text-center font-semibold">الكمية</th>
-                <th className="py-2 text-end font-semibold">قبل الضريبة</th>
-                <th className="py-2 text-end font-semibold">الإجمالي</th>
+                <th className="py-2 text-start font-bold">الصنف</th>
+                <th className="py-2 text-center font-bold">الكمية</th>
+                <th className="py-2 text-end font-bold">قبل الضريبة</th>
+                <th className="py-2 text-end font-bold">الإجمالي</th>
               </tr>
             </thead>
             <tbody>

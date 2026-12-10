@@ -77,7 +77,7 @@ export function PullToRefresh({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center justify-center gap-2 py-2 text-caption font-semibold text-[var(--color-text-secondary)]"
+          className="flex items-center justify-center gap-2 py-2 text-caption font-bold text-[var(--color-text-secondary)]"
         >
           {refreshing ? (
             <>

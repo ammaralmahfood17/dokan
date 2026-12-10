@@ -174,7 +174,7 @@ export function ImageUploader({
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface)]">
             <ImageIcon className="h-6 w-6 text-[var(--color-text-secondary)]" />
           </div>
-          <p className="text-sm font-semibold text-[var(--color-text-secondary)]">
+          <p className="text-sm font-bold text-[var(--color-text-secondary)]">
             اسحب الصورة هنا أو اضغط للاختيار
           </p>
           <p className="mt-0.5 text-caption text-[var(--color-text-muted)]">

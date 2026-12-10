@@ -64,7 +64,7 @@ export function PosMobileCart({
               : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]'
           }`}
         >
-          <span className="flex items-center gap-2 text-sm font-semibold">
+          <span className="flex items-center gap-2 text-sm font-bold">
             <ShoppingBag className="h-4 w-4" />
             {itemCount > 0 ? `${itemCount} قطعة` : 'السلة فارغة'}
           </span>

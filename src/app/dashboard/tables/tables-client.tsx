@@ -602,7 +602,7 @@ export function TablesClient({
                       <bdi dir="ltr" className="inline-flex items-center gap-2">
                         <span>{t.slug}</span>
                         {(boardByTable.get(t.id)?.total_amount ?? 0) > 0 ? (
-                          <span className="font-semibold text-[var(--color-text)]">
+                          <span className="font-bold text-[var(--color-text)]">
                             {formatMoney(boardByTable.get(t.id)!.total_amount, currency)}
                           </span>
                         ) : null}
@@ -795,7 +795,7 @@ export function TablesClient({
             <div className="field">
               <div className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2.5">
                 <div className="pe-3">
-                  <p className="text-sm font-semibold">الطاولة مفعّلة</p>
+                  <p className="text-sm font-bold">الطاولة مفعّلة</p>
                   <p className="text-caption text-[var(--color-text-secondary)]">
                     {editActive ? 'تظهر للعملاء ويقدرون يطلبون منها' : 'موقوفة — لا تظهر في قائمة العملاء'}
                   </p>

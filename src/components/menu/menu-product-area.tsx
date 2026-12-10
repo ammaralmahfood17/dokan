@@ -53,21 +53,21 @@ export function MenuProductArea({
       {!filtered.length ? (
         query.trim() ? (
           <div className="flex flex-col items-center gap-2 px-8 py-14 text-center">
-            <p className="text-body font-semibold">ما حصلنا شي يطابق بحثك</p>
+            <p className="text-body font-bold">ما حصلنا شي يطابق بحثك</p>
             <p className="max-w-[260px] text-small text-[var(--color-text-secondary)]">
               جرّب كلمة ثانية، أو تصفّح الأقسام من الأعلى
             </p>
             <button
               type="button"
               onClick={() => onQueryChange('')}
-              className="mt-2 inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 text-small font-semibold text-[var(--color-accent)] hover:bg-[var(--color-hover)]"
+              className="mt-2 inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 text-small font-bold text-[var(--color-accent)] hover:bg-[var(--color-hover)]"
             >
               مسح البحث
             </button>
           </div>
         ) : (
           <div className="py-14 text-center">
-            <h3 className="text-h3 font-semibold">القائمة فارغة</h3>
+            <h3 className="text-h3 font-bold">القائمة فارغة</h3>
             <p className="mt-1 text-small text-[var(--color-text-secondary)]">
               لا توجد منتجات متاحة حاليًا.
             </p>
@@ -90,7 +90,7 @@ export function MenuProductArea({
                     className="mb-8 [contain-intrinsic-size:auto_520px] [content-visibility:auto]"
                   >
                     <div className="mb-1 flex items-baseline justify-between gap-2">
-                      <h2 className="text-h3 font-semibold">{cat.name}</h2>
+                      <h2 className="text-h3 font-bold">{cat.name}</h2>
                       <p className="text-caption text-[var(--color-text-secondary)]">
                         <Num>{catProducts.length}</Num>{' '}
                         {catProducts.length === 1 ? 'صنف' : 'أصناف'}
@@ -105,7 +105,7 @@ export function MenuProductArea({
               {uncategorized.length > 0 && (
                 <section className="mb-8 [contain-intrinsic-size:auto_520px] [content-visibility:auto]">
                   <div className="mb-1 flex items-baseline justify-between gap-2">
-                    <h2 className="text-h3 font-semibold">بدون تصنيف</h2>
+                    <h2 className="text-h3 font-bold">بدون تصنيف</h2>
                     <p className="text-caption text-[var(--color-text-secondary)]">
                       <Num>{uncategorized.length}</Num>{' '}
                       {uncategorized.length === 1 ? 'صنف' : 'أصناف'}

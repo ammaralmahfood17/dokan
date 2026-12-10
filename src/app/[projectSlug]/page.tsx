@@ -156,7 +156,7 @@ export default async function StorefrontPage({
             </Link>
 
             <details className="mt-3 w-full text-start">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1 rounded-[var(--radius-md)] text-small font-semibold text-[var(--color-accent)]">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1 rounded-[var(--radius-md)] text-small font-bold text-[var(--color-accent)]">
                 أنا جالس على طاولة
               </summary>
               <ul className="mt-2 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)]">

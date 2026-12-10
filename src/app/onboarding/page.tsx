@@ -207,7 +207,7 @@ export default function OnboardingPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-center text-caption font-semibold" style={{ color: primaryColor }}>
+                  <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-center text-caption font-bold" style={{ color: primaryColor }}>
                     معاينة حية — القائمة العامة
                   </div>
                 </div>
@@ -267,7 +267,7 @@ export default function OnboardingPage() {
                           key={s}
                           type="button"
                           onClick={() => { setSlug(s); setSlugTouched(true); }}
-                          className="min-h-9 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-text)]"
+                          className="min-h-9 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-bold text-[var(--color-text-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-text)]"
                           dir="ltr"
                         >
                           {s}

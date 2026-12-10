@@ -100,11 +100,11 @@ export default async function SuperAdminAuditPage({
       </div>
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2 text-sm">
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-xs font-bold">
           المنفّذ (إيميل)
           <input name="actor" defaultValue={sp.actor ?? ''} className="input h-9 w-52" placeholder="owner@…" maxLength={120} />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-xs font-bold">
           الإجراء
           <select name="action" defaultValue={sp.action ?? ''} className="select h-9 w-44">
             <option value="">الكل</option>
@@ -115,11 +115,11 @@ export default async function SuperAdminAuditPage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-xs font-bold">
           من
           <input type="date" name="from" defaultValue={sp.from ?? ''} className="input h-9" />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-xs font-bold">
           إلى
           <input type="date" name="to" defaultValue={sp.to ?? ''} className="input h-9" />
         </label>
@@ -137,11 +137,11 @@ export default async function SuperAdminAuditPage({
         <table className="w-full min-w-[720px] text-start text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
-              <th className="px-3 py-2.5 font-semibold">الوقت</th>
-              <th className="px-3 py-2.5 font-semibold">المنفّذ</th>
-              <th className="px-3 py-2.5 font-semibold">الإجراء</th>
-              <th className="px-3 py-2.5 font-semibold">المشروع</th>
-              <th className="px-3 py-2.5 font-semibold">تفاصيل</th>
+              <th className="px-3 py-2.5 font-bold">الوقت</th>
+              <th className="px-3 py-2.5 font-bold">المنفّذ</th>
+              <th className="px-3 py-2.5 font-bold">الإجراء</th>
+              <th className="px-3 py-2.5 font-bold">المشروع</th>
+              <th className="px-3 py-2.5 font-bold">تفاصيل</th>
             </tr>
           </thead>
           <tbody>

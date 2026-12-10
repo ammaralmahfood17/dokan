@@ -71,7 +71,7 @@ export function CartSheet({
               {l.notes && (
                 <p className="text-xs text-[var(--color-text-secondary)]">{l.notes}</p>
               )}
-              <p className="mt-0.5 text-small font-semibold">
+              <p className="mt-0.5 text-small font-bold">
                 <Money amount={l.unitPrice} currency={currency} />
               </p>
               <button
@@ -154,7 +154,7 @@ export function CartSheet({
       </div>
 
       <div className="mb-4 flex items-center justify-between">
-        <span className="font-semibold">الإجمالي</span>
+        <span className="font-bold">الإجمالي</span>
         <Money amount={total} currency={currency} className="text-h3 font-bold" />
       </div>
 
@@ -192,7 +192,7 @@ export function CartSheet({
           role="alert"
           className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3 text-center"
         >
-          <p className="mb-2 text-caption font-semibold text-[var(--color-danger)]">
+          <p className="mb-2 text-caption font-bold text-[var(--color-danger)]">
             {orderError}
           </p>
           <Button block size="sm" variant="danger" disabled={submitting} onClick={onRetry}>

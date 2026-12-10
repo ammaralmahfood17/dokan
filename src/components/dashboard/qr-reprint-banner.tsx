@@ -27,7 +27,7 @@ export function QrReprintBanner({ onDismiss }: { onDismiss: () => void }) {
       >
         !
       </span>
-      <p className="min-w-0 flex-1 text-label font-semibold leading-6 text-[var(--color-warn)]">
+      <p className="min-w-0 flex-1 text-label font-bold leading-6 text-[var(--color-warn)]">
         أعد طباعة رموز QR، الرموز القديمة لن تسمح بالطلب قريباً
       </p>
       <button

@@ -52,7 +52,7 @@ export function CartLineItem({
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-small font-semibold text-[var(--color-text)]">
+            <p className="truncate text-small font-bold text-[var(--color-text)]">
               {line.productName}
             </p>
             {line.addonLabels.length > 0 && (
@@ -64,7 +64,7 @@ export function CartLineItem({
           <Money
             amount={line.unitPrice * line.quantity}
             currency={currency}
-            className="shrink-0 text-small font-semibold text-[var(--color-text)]"
+            className="shrink-0 text-small font-bold text-[var(--color-text)]"
           />
         </div>
 

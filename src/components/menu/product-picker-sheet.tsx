@@ -95,7 +95,7 @@ export function ProductPickerSheet({
                           onClick={() => onToggleOption(group, choice.id)}
                           className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2.5 text-sm transition-colors ${
                             on
-                              ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] font-semibold'
+                              ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] font-bold'
                               : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
                           }`}
                         >
@@ -149,7 +149,7 @@ export function ProductPickerSheet({
         <p className="hint">{notes.length}/200</p>
       </div>
       <div className="mb-3 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5">
-        <span className="text-sm font-semibold">الكمية</span>
+        <span className="text-sm font-bold">الكمية</span>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -178,7 +178,7 @@ export function ProductPickerSheet({
         أضف إلى السلة
       </Button>
       {violation && (
-        <p role="alert" className="mt-2 text-center text-caption font-semibold text-[var(--color-danger)]">
+        <p role="alert" className="mt-2 text-center text-caption font-bold text-[var(--color-danger)]">
           {violation.message}
         </p>
       )}

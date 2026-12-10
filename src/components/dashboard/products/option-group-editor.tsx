@@ -101,7 +101,7 @@ export function OptionGroupEditor({
             </label>
           </div>
 
-          <p className="mb-1.5 text-caption font-semibold text-[var(--color-text-secondary)]">الأنواع</p>
+          <p className="mb-1.5 text-caption font-bold text-[var(--color-text-secondary)]">الأنواع</p>
           {group.choices.map((choice) => (
             <div key={choice.key} className="mb-2 flex items-center gap-2">
               <input

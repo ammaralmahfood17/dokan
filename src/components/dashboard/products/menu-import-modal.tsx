@@ -115,12 +115,12 @@ export function MenuImportModal({
     <Modal title="استيراد المنيو" onClose={onClose}>
       <div className="flex flex-col gap-4">
         <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-          الصق قائمة الأكل من الواتساب أو ملف الوورد. كل سطر: <span className="font-semibold">الاسم ثم السعر</span>.
-          التصنيفات مثل <span className="font-semibold">[مشروبات]</span> تصير أقسام.
+          الصق قائمة الأكل من الواتساب أو ملف الوورد. كل سطر: <span className="font-bold">الاسم ثم السعر</span>.
+          التصنيفات مثل <span className="font-bold">[مشروبات]</span> تصير أقسام.
         </p>
 
         <label className="flex flex-col gap-2">
-          <span className="text-sm font-semibold">المنيو</span>
+          <span className="text-sm font-bold">المنيو</span>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -140,7 +140,7 @@ export function MenuImportModal({
             </span>
           ) : (
             <div className="flex flex-col gap-2">
-              <span className="flex items-center gap-2 font-semibold">
+              <span className="flex items-center gap-2 font-bold">
                 <Sparkles className="h-4 w-4 shrink-0" />
                 {fresh.length} منتج جاهز للإضافة
                 {newCategories.length > 0 && ` · ${newCategories.length} تصنيف جديد`}
@@ -168,7 +168,7 @@ export function MenuImportModal({
 
         {parsed.errors.length > 0 && (
           <div className="rounded-[var(--radius-md)] border border-[var(--color-warn)] bg-[var(--color-warn-tint)] p-3 text-sm">
-            <span className="flex items-center gap-2 font-semibold">
+            <span className="flex items-center gap-2 font-bold">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {parsed.errors.length} سطر ما قدرنا نقرأه
             </span>

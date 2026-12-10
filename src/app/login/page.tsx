@@ -25,7 +25,7 @@ function RegisteredNotice() {
   return (
     <p
       role="status"
-      className="mb-4 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-3 py-2 text-center text-small font-semibold text-[var(--color-success)]"
+      className="mb-4 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-3 py-2 text-center text-small font-bold text-[var(--color-success)]"
     >
       تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.
     </p>
@@ -190,7 +190,7 @@ function LoginForm() {
       <div className="flex justify-end">
         <Link
           href="/reset-password"
-          className="inline-flex min-h-11 items-center text-small font-semibold text-[var(--color-accent)] hover:underline"
+          className="inline-flex min-h-11 items-center text-small font-bold text-[var(--color-accent)] hover:underline"
         >
           نسيت كلمة المرور؟
         </Link>
@@ -223,7 +223,7 @@ export default function LoginPage() {
       footer={
         <>
           ليس لديك حساب؟{' '}
-          <Link href="/register" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
+          <Link href="/register" className="inline-flex min-h-11 items-center font-bold text-[var(--color-accent)] hover:underline">
             إنشاء حساب
           </Link>
         </>

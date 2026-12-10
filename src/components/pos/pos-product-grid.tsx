@@ -74,7 +74,7 @@ export function PosProductGrid({
             aria-pressed={type === value}
             onClick={() => onTypeChange(value)}
             disabled={submitting}
-            className={`min-h-11 flex-1 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${
+            className={`min-h-11 flex-1 rounded-[var(--radius-sm)] text-sm font-bold transition-colors ${
               type === value
                 ? 'bg-[var(--color-surface)] text-[var(--color-text)]'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'

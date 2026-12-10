@@ -106,7 +106,7 @@ export default async function BatchDocketPage({
       `}</style>
 
       <div className="no-print mb-3 flex items-center justify-between gap-2 text-label">
-        <Link href="/dashboard/kitchen" className="font-semibold text-[var(--color-primary)]">
+        <Link href="/dashboard/kitchen" className="font-bold text-[var(--color-primary)]">
           ← رجوع للشاشة
         </Link>
         <span className="text-[var(--color-text-secondary)]">

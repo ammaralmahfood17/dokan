@@ -20,7 +20,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center rounded-full px-2.5 text-caption font-semibold whitespace-nowrap',
+        'inline-flex h-6 items-center rounded-full px-2.5 text-caption font-bold whitespace-nowrap',
         tones[tone],
         className
       )}

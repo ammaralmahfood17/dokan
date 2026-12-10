@@ -14,12 +14,12 @@ export function TopProducts({
   return (
     <section className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
-        <h2 className="text-h3 font-semibold text-[var(--color-text)]">
+        <h2 className="text-h3 font-bold text-[var(--color-text)]">
           الأكثر مبيعًا هذا الأسبوع
         </h2>
         <Link
           href="/dashboard/analytics"
-          className="inline-flex min-h-11 items-center text-caption font-semibold text-[var(--color-accent)]"
+          className="inline-flex min-h-11 items-center text-caption font-bold text-[var(--color-accent)]"
         >
           التفاصيل
         </Link>
@@ -39,7 +39,7 @@ export function TopProducts({
                 >
                   <Num>{idx + 1}</Num>
                 </span>
-                <span className="min-w-0 flex-1 truncate text-label font-semibold text-[var(--color-text)]">
+                <span className="min-w-0 flex-1 truncate text-label font-bold text-[var(--color-text)]">
                   {name}
                 </span>
                 <span className="shrink-0 text-caption text-[var(--color-text-secondary)]">

@@ -148,7 +148,7 @@ export function PosPaymentSheet({
         {mode === 'cash' && (
           <div className="space-y-3">
             <div>
-              <label htmlFor="cash-tendered" className="mb-1 block text-caption font-semibold text-[var(--color-text-secondary)]">
+              <label htmlFor="cash-tendered" className="mb-1 block text-caption font-bold text-[var(--color-text-secondary)]">
                 المبلغ المستلم من الزبون
               </label>
               <input
@@ -170,7 +170,7 @@ export function PosPaymentSheet({
                   key={d}
                   type="button"
                   onClick={() => setCashTender(d.toFixed(decimals))}
-                  className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-semibold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                  className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-bold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
                   dir="ltr"
                 >
                   {d % 1 === 0 ? d : d.toFixed(decimals)}
@@ -179,14 +179,14 @@ export function PosPaymentSheet({
               <button
                 type="button"
                 onClick={() => setCashTender(total.toFixed(decimals))}
-                className="min-h-11 rounded-full border border-[var(--color-primary)] px-3 text-label font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                className="min-h-11 rounded-full border border-[var(--color-primary)] px-3 text-label font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
               >
                 مطابق تمامًا
               </button>
             </div>
 
             <div className="flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2.5">
-              <span className="text-caption font-semibold text-[var(--color-text-secondary)]">الباقي للزبون</span>
+              <span className="text-caption font-bold text-[var(--color-text-secondary)]">الباقي للزبون</span>
               <span
                 className={`text-body font-bold tabular-nums ${change !== null && change < 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-success)]'}`}
                 dir="ltr"
@@ -220,7 +220,7 @@ export function PosPaymentSheet({
                         prev.map((r, j) => (j === i ? { ...r, method: r.method === 'cash' ? 'benefitpay' : 'cash' } : r))
                       )
                     }
-                    className="flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2 text-label font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)]"
+                    className="flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2 text-label font-bold text-[var(--color-text)] hover:border-[var(--color-primary)]"
                     aria-label={`تغيير طريقة الدفعة ${i + 1} — الآن ${PAYMENT_METHOD_LABELS[row.method]}`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -259,7 +259,7 @@ export function PosPaymentSheet({
               <button
                 type="button"
                 onClick={() => setRows((prev) => [...prev, { method: 'benefitpay', amount: '' }])}
-                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] text-label font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] text-label font-bold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
               >
                 <Plus className="h-4 w-4" />
                 إضافة دفعة
@@ -267,7 +267,7 @@ export function PosPaymentSheet({
             )}
 
             <div className="flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2.5">
-              <span className="text-caption font-semibold text-[var(--color-text-secondary)]">
+              <span className="text-caption font-bold text-[var(--color-text-secondary)]">
                 {remaining > 0 ? 'المتبقي على الزبون' : 'الباقي للزبون'}
               </span>
               <span
@@ -296,7 +296,7 @@ export function PosPaymentSheet({
             <button
               type="button"
               onClick={() => setMode('choose')}
-              className="min-h-11 w-full text-caption font-semibold text-[var(--color-text-secondary)]"
+              className="min-h-11 w-full text-caption font-bold text-[var(--color-text-secondary)]"
             >
               رجوع
             </button>

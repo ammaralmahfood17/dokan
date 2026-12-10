@@ -83,7 +83,7 @@ export default function RegisterForm() {
       >
         <p className="text-small leading-7 text-[var(--color-text-secondary)]">
           أرسلنا رابط تأكيد إلى{' '}
-          <span dir="ltr" className="font-semibold text-[var(--color-text)]">
+          <span dir="ltr" className="font-bold text-[var(--color-text)]">
             {email.trim()}
           </span>
           . افتح الرابط لتأكيد حسابك، بعدها سجّل الدخول وابدأ بإعداد متجرك.
@@ -105,7 +105,7 @@ export default function RegisterForm() {
       footer={
         <>
           لديك حساب؟{' '}
-          <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
+          <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-[var(--color-accent)] hover:underline">
             دخول
           </Link>
         </>

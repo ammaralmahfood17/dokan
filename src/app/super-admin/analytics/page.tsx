@@ -162,19 +162,19 @@ export default async function SuperAdminAnalyticsPage({
       {/* Aggregate cards */}
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">إيرادات اليوم</div>
+          <div className="text-xs font-bold text-[var(--color-text-secondary)]">إيرادات اليوم</div>
           <div className="mt-1 text-lg font-bold">{formatMoney(revenueToday)}</div>
         </div>
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">آخر 7 أيام</div>
+          <div className="text-xs font-bold text-[var(--color-text-secondary)]">آخر 7 أيام</div>
           <div className="mt-1 text-lg font-bold">{formatMoney(revenueWeek)}</div>
         </div>
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">آخر 30 يوم</div>
+          <div className="text-xs font-bold text-[var(--color-text-secondary)]">آخر 30 يوم</div>
           <div className="mt-1 text-lg font-bold">{formatMoney(revenueMonth)}</div>
         </div>
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">مشاريع نشطة</div>
+          <div className="text-xs font-bold text-[var(--color-text-secondary)]">مشاريع نشطة</div>
           <div className="mt-1 text-lg font-bold">{numFmt.format(activeCount)} / {numFmt.format(projRows.length)}</div>
         </div>
       </div>
@@ -209,23 +209,23 @@ export default async function SuperAdminAnalyticsPage({
         <table className="w-full min-w-[680px] text-start text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
-              <th className="px-3 py-2.5 font-semibold">المتجر</th>
-              <th className="px-3 py-2.5 font-semibold">
+              <th className="px-3 py-2.5 font-bold">المتجر</th>
+              <th className="px-3 py-2.5 font-bold">
                 <a href={sortHref('revenue')} className="hover:text-[var(--color-text)]">
                   الإيرادات {sortBy === 'revenue' && (dir === 'desc' ? '↓' : '↑')}
                 </a>
               </th>
-              <th className="px-3 py-2.5 font-semibold">
+              <th className="px-3 py-2.5 font-bold">
                 <a href={sortHref('orders')} className="hover:text-[var(--color-text)]">
                   الطلبات {sortBy === 'orders' && (dir === 'desc' ? '↓' : '↑')}
                 </a>
               </th>
-              <th className="px-3 py-2.5 font-semibold">
+              <th className="px-3 py-2.5 font-bold">
                 <a href={sortHref('aov')} className="hover:text-[var(--color-text)]">
                   متوسط الطلب {sortBy === 'aov' && (dir === 'desc' ? '↓' : '↑')}
                 </a>
               </th>
-              <th className="px-3 py-2.5 font-semibold">
+              <th className="px-3 py-2.5 font-bold">
                 <a href={sortHref('lastActive')} className="hover:text-[var(--color-text)]">
                   آخر نشاط {sortBy === 'lastActive' && (dir === 'desc' ? '↓' : '↑')}
                 </a>
@@ -261,7 +261,7 @@ export default async function SuperAdminAnalyticsPage({
       {ordersCapped && (
         <div
           role="alert"
-          className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-3 py-2 text-caption font-semibold text-[var(--color-warn)]"
+          className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-3 py-2 text-caption font-bold text-[var(--color-warn)]"
         >
           تنبيه: وصل الاستعلام إلى سقف 5000 طلب — الأرقام أدناه ناقصة. مطلوب جدول تجميع (rollup) الآن.
         </div>

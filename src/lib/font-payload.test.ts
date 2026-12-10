@@ -2,30 +2,31 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The typeface is Almarai (SIL OFL 1.1) since 2026-12-10 — Salla's own first fallback for
- * their licensed "Ping AR + LT", which makes it the closest legal match to the identity.
+ * The typeface is Almarai (SIL OFL 1.1) — the licensed stand-in for Salla's proprietary
+ * "Ping AR + LT" until that licence is confirmed. It ships TWO weights, 400 and 700, because
+ * the design system declares exactly those two: every other value is banned by the
+ * font-weight rule in scripts/check-design-gates.mjs. The 300 and 800 instances that used to
+ * ship were bytes no page could paint — dropping them took the payload from 200,404 B to
+ * 99,444 B, inside the ORIGINAL 100 KB budget with no subsetting and no licence question.
  *
- * It ships as FOUR static weights (300 Light / 400 Regular / 700 Bold / 800 ExtraBold) —
- * Almarai has no variable axis — each split into an Arabic and a Latin unicode range. The
- * 200KB on disk is not what a page pays: unicode-range means one Arabic face plus one Latin
- * face per weight in use, i.e. ~48KB for the common case (400 body + 700 bold).
+ * Each weight is split by unicode-range, so an Arabic-only page never downloads the Latin face.
  *
  * These assertions stop a regression back to an inlined blob, an unsubsetted file, a
  * third-party host, a weight the files cannot serve, or a blocking font-display.
  */
-const WEIGHTS = ['300', '400', '700', '800'];
+const WEIGHTS = ['400', '700'] as const;
 const HASH = {
-  arabic: { '300': '1b7794f8', '400': '530903c9', '700': '006fba6f', '800': '7acac6ae' },
-  latin: { '300': '8c793a28', '400': '6f289856', '700': '53706a39', '800': '7f9acc49' },
+  arabic: { '400': '530903c9', '700': '006fba6f' },
+  latin: { '400': '6f289856', '700': '53706a39' },
 } as const;
 const CSS = readFileSync('src/app/globals.css', 'utf8');
 const LAYOUT = readFileSync('src/app/layout.tsx', 'utf8');
 
-const file = (range: 'arabic' | 'latin', w: string) =>
-  `public/fonts/almarai-${range}-${w}-${HASH[range][w as '300']}.woff2`;
+const file = (range: 'arabic' | 'latin', w: (typeof WEIGHTS)[number]) =>
+  `public/fonts/almarai-${range}-${w}-${HASH[range][w]}.woff2`;
 
 describe('typeface payload', () => {
-  it('ships one file per weight per unicode range', () => {
+  it('ships exactly one file per shipped weight per unicode range', () => {
     for (const w of WEIGHTS) {
       for (const range of ['arabic', 'latin'] as const) {
         expect(existsSync(file(range, w)), file(range, w)).toBe(true);
@@ -33,15 +34,13 @@ describe('typeface payload', () => {
     }
   });
 
-  it('keeps every face small enough and the whole set under 210KB', () => {
+  it('keeps the whole set under the 100KB budget', () => {
     const total = WEIGHTS.flatMap((w) => [file('arabic', w), file('latin', w)]).reduce(
       (sum, f) => sum + statSync(f).size,
       0
     );
-    // 200,404 bytes measured. The previous Noto pair was 91,976 — but that pair served every
-    // weight from one variable axis. Four static Arabic faces are the price of the real
-    // weight set; unicode-range still keeps a page's cost (~48KB) below the old total.
-    expect(total).toBeLessThan(210_000);
+    // 99,444 bytes measured: 31,672 + 32,912 (Arabic) + 17,468 + 17,392 (Latin).
+    expect(total).toBeLessThan(100_000);
   });
 
   it('preloads only the Arabic Regular face, because the LCP element is a heading', () => {
@@ -51,15 +50,15 @@ describe('typeface payload', () => {
     expect(LAYOUT.match(/rel="preload"/g)?.length).toBe(1);
   });
 
-  it('declares exactly the four shipped weights, never a range no file can serve', () => {
-    // The old failure this guards is the mirror image: instancing files to 400/700 while the
-    // UI keeps setting font-semibold, so 143 call sites silently render bold. Almarai is
-    // static, so every @font-face must name a weight that exists on disk.
+  it('declares exactly the two shipped weights, never a face that is not there', () => {
+    // The failure this guards is the mirror image: instancing files to 400/700 while the UI
+    // keeps setting font-semibold, so 234 call sites silently render bold. Almarai is static,
+    // so every @font-face must name a weight that exists on disk — and only those.
     const faces = CSS.match(/@font-face \{[^}]*\}/g) ?? [];
-    expect(faces.length).toBe(8);
+    expect(faces.length).toBe(4);
     for (const face of faces) {
       const weight = face.match(/font-weight:\s*(\d+)/)?.[1];
-      expect(WEIGHTS, face.slice(0, 60)).toContain(weight);
+      expect(WEIGHTS as readonly string[], face.slice(0, 60)).toContain(weight);
     }
   });
 

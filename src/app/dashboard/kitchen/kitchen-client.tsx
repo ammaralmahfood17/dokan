@@ -432,7 +432,7 @@ export function KitchenClient({
             <span
               role="status"
               aria-live="polite"
-              className={`flex items-center gap-1.5 text-caption font-semibold ${
+              className={`flex items-center gap-1.5 text-caption font-bold ${
                 isOnline ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-danger)]'
               }`}
             >
@@ -462,7 +462,7 @@ export function KitchenClient({
                   <>
                     {' '}
                     · أبطأ طبق{' '}
-                    <span className="font-semibold">{prepStats.slowest.name}</span>{' '}
+                    <span className="font-bold">{prepStats.slowest.name}</span>{' '}
                     <span className="font-mono tabular-nums" dir="ltr">
                       {Math.round(prepStats.slowest.avg)} د
                     </span>
@@ -497,7 +497,7 @@ export function KitchenClient({
               type="button"
               onClick={() => setTab(t)}
               aria-pressed={tab === t}
-              className={`relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold transition-colors ${
+              className={`relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-bold transition-colors ${
                 tab === t
                   ? 'text-[var(--color-text)]'
                   : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
@@ -590,7 +590,7 @@ export function KitchenClient({
             }}
             aria-label={soundOn ? 'كتم الصوت' : 'تفعيل الصوت'}
             aria-pressed={soundOn}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
           >
             {soundOn ? (
               <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -608,7 +608,7 @@ export function KitchenClient({
             }}
             title="اختبار الصوت"
             aria-label="اختبار الصوت"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
           >
             <BellRing className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -652,7 +652,7 @@ export function KitchenClient({
           arrives silently. Ask for the one tap that unlocks it, and disappear
           the moment the context is running (or the cook muted the board). */}
       {soundOn && !audioReady && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-4 py-2 text-caption font-semibold text-[var(--color-warn)] lg:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-4 py-2 text-caption font-bold text-[var(--color-warn)] lg:px-6">
           <span>صوت الطلبات معطّل حتى أول لمسة — الطلب الأول ممكن يوصلك صامت.</span>
           <button
             type="button"
@@ -694,7 +694,7 @@ export function KitchenClient({
                   <p className="text-label font-bold text-[var(--color-text)]">
                     {r.type === 'waiter' ? 'طلب موظف' : 'طلب فاتورة'}
                   </p>
-                  <p className="text-caption font-semibold text-[var(--color-text-secondary)]">
+                  <p className="text-caption font-bold text-[var(--color-text-secondary)]">
                     طاولة{' '}
                     <span dir="ltr" className="tabular-nums">
                       {String(r.tables?.number ?? '—').padStart(2, '0')}

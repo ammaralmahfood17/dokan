@@ -456,7 +456,7 @@ export function FloorPlan({
                     <span dir="ltr">{sub}</span>
                   </span>
                 ) : (
-                  <span className="text-caption font-semibold text-[var(--color-text-secondary)]" dir="ltr">
+                  <span className="text-caption font-bold text-[var(--color-text-secondary)]" dir="ltr">
                     {sub}
                   </span>
                 )

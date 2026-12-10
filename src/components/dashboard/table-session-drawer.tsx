@@ -480,7 +480,7 @@ export function TableSessionDrawer({
                         <div className="min-w-0">
                           <p className="truncate text-label font-bold">{bill.label}</p>
                           <p
-                            className={`text-caption font-semibold ${
+                            className={`text-caption font-bold ${
                               bill.unpaid > 0
                                 ? 'text-[var(--color-warn)]'
                                 : 'text-[var(--color-success)]'
@@ -509,7 +509,7 @@ export function TableSessionDrawer({
                                   amount: bill.unpaid,
                                 })
                               }
-                              className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-50"
+                              className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-bold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-50"
                             >
                               تحصيل
                             </button>
@@ -542,7 +542,7 @@ export function TableSessionDrawer({
                         <StatusChip status={o.status} />
                         {o.guest_label?.trim() ? (
                           <span
-                            className="max-w-[9rem] truncate rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-semibold text-[var(--color-text-secondary)]"
+                            className="max-w-[9rem] truncate rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]"
                             title={o.guest_label}
                           >
                             {o.guest_label}
@@ -551,7 +551,7 @@ export function TableSessionDrawer({
                       </div>
                       <div className="flex items-center gap-2">
                         {o.paid_at ? (
-                          <span className="text-caption font-semibold text-[var(--color-success)]">مدفوع</span>
+                          <span className="text-caption font-bold text-[var(--color-success)]">مدفوع</span>
                         ) : o.status !== 'cancelled' ? (
                           <button
                             type="button"
@@ -559,12 +559,12 @@ export function TableSessionDrawer({
                               setCollectFor({ kind: 'order', orderId: o.id, amount: o.total_amount })
                             }
                             disabled={busy}
-                            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
+                            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-bold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
                           >
                             تحصيل
                           </button>
                         ) : null}
-                        <span className="text-sm font-semibold tabular-nums" dir="ltr">
+                        <span className="text-sm font-bold tabular-nums" dir="ltr">
                           {formatMoney(o.total_amount, currency)}
                         </span>
                       </div>

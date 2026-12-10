@@ -106,7 +106,7 @@ export function NotificationPrefs({ projectId }: { projectId: string }) {
           <div className="flex items-center gap-3">
             <Send className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" />
             <div>
-              <p className="text-sm font-semibold">إشعارات تيليجرام</p>
+              <p className="text-sm font-bold">إشعارات تيليجرام</p>
               <p className="text-xs text-[var(--color-text-secondary)]">
                 تصل لمحادثاتك المربوطة بالبوت
               </p>

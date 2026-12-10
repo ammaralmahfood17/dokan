@@ -149,7 +149,7 @@ export function LoyaltyClient({
             boxes is a card the customer recognises from the paper version. */}
         {balance !== null && (
           <div className="mt-4 border-t border-[var(--color-border)] pt-3">
-            <p className="mb-2 text-caption font-semibold text-[var(--color-text-secondary)]">
+            <p className="mb-2 text-caption font-bold text-[var(--color-text-secondary)]">
               رصيد هذا الرقم: {balance} ختم
               {progress.ready ? ' — المكافأة جاهزة' : ` — باقي ${progress.remaining}`}
             </p>
@@ -182,7 +182,7 @@ export function LoyaltyClient({
             {initialEvents.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <p className="text-label font-semibold text-[var(--color-text)]">
+                  <p className="text-label font-bold text-[var(--color-text)]">
                     {e.customers?.name || 'زبون'}{' '}
                     <span className="font-mono text-caption text-[var(--color-text-secondary)]" dir="ltr">
                       {e.customers?.phone ?? ''}

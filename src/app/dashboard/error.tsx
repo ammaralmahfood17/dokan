@@ -87,11 +87,11 @@ export default function DashboardError({
 
         {/* User-friendly message */}
         <div className="mb-4 space-y-2 rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-4">
-          <p className="text-xs font-semibold leading-relaxed text-[var(--color-text)]">
+          <p className="text-xs font-bold leading-relaxed text-[var(--color-text)]">
             {details.userMessage}
           </p>
           <p className="text-caption leading-relaxed text-[var(--color-text-secondary)]">
-            <span className="font-semibold">توجيه:</span> {details.recommendation}
+            <span className="font-bold">توجيه:</span> {details.recommendation}
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export default function DashboardError({
             onClick={() => setShowDetails((s) => !s)}
             aria-expanded={showDetails}
             aria-controls="error-details"
-            className="flex w-full items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]/60 hover:text-[var(--color-text)]"
+            className="flex w-full items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-xs font-bold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]/60 hover:text-[var(--color-text)]"
           >
             <span className="flex items-center gap-1.5">
               <Bug className="h-3.5 w-3.5" />
@@ -135,7 +135,7 @@ export default function DashboardError({
                   <span>{copied ? 'تم النسخ' : 'نسخ السجل'}</span>
                 </button>
               </div>
-              <p className="break-all font-semibold text-[var(--color-danger)]">
+              <p className="break-all font-bold text-[var(--color-danger)]">
                 {error.message || 'لا توجد رسالة نصية للخطأ'}
               </p>
               {error.stack && (

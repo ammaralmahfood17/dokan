@@ -14,7 +14,7 @@ export function Stepper({
 }) {
   return (
     <div className={cn('space-y-2', className)}>
-      <p className="text-caption font-semibold text-[var(--color-text-secondary)]">
+      <p className="text-caption font-bold text-[var(--color-text-secondary)]">
         {label ?? (
           <>
             الخطوة <Num>{step}</Num> من <Num>{total}</Num>

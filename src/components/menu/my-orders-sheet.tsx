@@ -74,7 +74,7 @@ export function MyOrdersSheet({
                 setOrders(null);
                 setReloadKey((k) => k + 1);
               }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-small font-semibold"
+              className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-small font-bold"
             >
               إعادة المحاولة
             </button>
@@ -97,7 +97,7 @@ export function MyOrdersSheet({
                 <p className="text-small font-bold">
                   طلب #{order.order_number}
                 </p>
-                <span className="text-caption font-semibold text-[var(--color-text-secondary)]">
+                <span className="text-caption font-bold text-[var(--color-text-secondary)]">
                   {ORDER_STATUS_LABELS[order.status]}
                 </span>
               </div>

@@ -118,7 +118,7 @@ export default function UpdatePasswordPage() {
       title="تعيين كلمة مرور جديدة"
       subtitle="أدخل كلمة المرور الجديدة"
       footer={
-        <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
+        <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-[var(--color-accent)] hover:underline">
           العودة لتسجيل الدخول
         </Link>
       }

@@ -72,7 +72,7 @@ typography:
   label:
     fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.45
   caption:
     fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
@@ -236,21 +236,21 @@ The product has three audiences with the same vocabulary:
 ## Typography
 
 One family for the entire product: **Almarai** (SIL OFL 1.1, four static weights
-300/400/700/800, Arabic + Latin subsets). Almarai is Salla's own first fallback for
+400 and 700, Arabic + Latin subsets). Almarai is Salla's own first fallback for
 their licensed «Ping AR + LT», which makes it the closest legal match to the
-identity. Declare only those four weights: `500` resolves to `400` and `600` to
-`700` by the browser's font-matching rules. No negative letter-spacing on Arabic —
+identity. Declare ONLY 400 and 700: the font-weight gate fails 300/500/600/800/900,
+because the browser silently rounds them and the hierarchy lies. No negative letter-spacing on Arabic —
 the script connects, and tracking breaks it.
 
 - **Display** 60px/1.2 (32px on phones) — landing hero only.
 - **H1** 48/1.2 (26 on phones) · **H2** 36/1.2 (25) · **H3** 20/1.4 — screen,
   section, card titles.
-- **Stat** 36/800 — the big numbers (Salla's Heavy), never bold 700.
+- **Stat** 36/700 — the big numbers, same face as the headings.
 - **Body** 16/1.5 — all prose. Customer surfaces never go below 16px.
 - **Small** 14/1.45 — secondary description, table cells.
 - **Caption** 12/1.45 — badges, hints. This is the absolute floor; `check:design`
   fails any smaller text in the dashboard.
-- **Label** 14/600 — form labels and navigation (renders 700 in Almarai).
+- **Label** 14/700 — form labels and navigation.
 
 Numeric values use `tabular-nums` and are wrapped in `<Num>` / `<Money>`, which
 isolate the direction. Money is formatted once by `formatMoney` — never by
@@ -341,7 +341,7 @@ Source of truth: `src/components/ui`.
 - Don't use gradients, gradient text, emoji as icons, or decorative coloured icon tiles.
 - Don't use `ml/mr/pl/pr/left/right/text-left/rounded-l`.
 - Don't use negative letter-spacing or text below 12px.
-- Don't request a weight Almarai does not ship (500, 600, 900).
+- Don't request a weight Almarai does not ship (300, 500, 600, 800, 900) — `check:design` fails it.
 - Don't show a raw slug to a customer.
 - Don't mix English UI labels into the Arabic interface (`TODAY`, `TABLE-01`, bare `EN`).
 - Don't hard-code a hex outside `globals.css` (documented exceptions: Telegram brand
@@ -376,7 +376,7 @@ When asked to build a Dokan screen, start from these facts:
 
 - Canvas `#f8f8f8`, surface `#FFFFFF`, teal `#004d5b` for text and primary actions,
   mint `#CFF7EE` for highlight surfaces only, accent `#00697A` only for focus.
-- Font: Almarai; body 16/1.5, H1 48/700, H2 36/700, stats 36/800, caption floor 12px.
+- Font: Almarai; body 16/1.5, H1 48/700, H2 36/700, stats 36/700, caption floor 12px.
 - Buttons: 46px tall, 8px radius; one teal primary per screen.
 - Cards: 20px radius, 1px hairline border, no shadow.
 - Every status has a word; every amount uses `formatMoney`.

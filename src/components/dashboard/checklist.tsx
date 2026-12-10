@@ -20,7 +20,7 @@ export function ChecklistSection({
     return (
       <section className="mb-6 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-6 text-center">
         <Check className="mx-auto h-5 w-5 text-[var(--color-success)]" aria-hidden="true" />
-        <h2 className="mt-2 text-h3 font-semibold text-[var(--color-text)]">
+        <h2 className="mt-2 text-h3 font-bold text-[var(--color-text)]">
           متجرك جاهز لاستقبال الطلبات
         </h2>
         <p className="mt-1 text-small text-[var(--color-text-secondary)]">
@@ -36,7 +36,7 @@ export function ChecklistSection({
   return (
     <section className="mb-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="border-b border-[var(--color-border)] px-5 py-4">
-        <h2 className="text-h3 font-semibold text-[var(--color-text)]">قائمة الإعداد</h2>
+        <h2 className="text-h3 font-bold text-[var(--color-text)]">قائمة الإعداد</h2>
         <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
           خطوات قصيرة حتى يصير متجرك جاهز للطلبات.
         </p>
@@ -66,7 +66,7 @@ export function ChecklistSection({
                 className={`flex-1 text-label ${
                   item.done
                     ? 'text-[var(--color-text-secondary)]'
-                    : 'font-semibold text-[var(--color-text)]'
+                    : 'font-bold text-[var(--color-text)]'
                 }`}
               >
                 {item.label}

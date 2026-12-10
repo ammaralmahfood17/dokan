@@ -84,7 +84,7 @@ function MenuProductRowBase({
           aria-disabled={soldOut}
           className={`min-h-11 text-start ${soldOut ? 'cursor-default' : ''}`}
         >
-          <h3 lang={langOfText(displayName)} className="text-body font-semibold leading-[1.4]">
+          <h3 lang={langOfText(displayName)} className="text-body font-bold leading-[1.4]">
             {displayName}
           </h3>
           {product.description && (
@@ -122,7 +122,7 @@ function MenuProductRowBase({
           <Money
             amount={Number(product.price)}
             currency={currency}
-            className="text-small font-semibold text-[var(--color-text)]"
+            className="text-small font-bold text-[var(--color-text)]"
           />
           {/* «جديد» — added in the last 48h and not switched off by the merchant.
               It marks the product, never the price, so it cannot be mistaken for
@@ -133,7 +133,7 @@ function MenuProductRowBase({
             </span>
           )}
           {soldOut && (
-            <span className="rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-semibold text-[var(--color-text-secondary)]">
+            <span className="rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]">
               غير متوفر
             </span>
           )}
@@ -176,7 +176,7 @@ function MenuProductRowBase({
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </button>
-            <Num className="min-w-5 text-center text-small font-semibold">{quantity}</Num>
+            <Num className="min-w-5 text-center text-small font-bold">{quantity}</Num>
             <button
               type="button"
               onClick={() => onQuickAdd(product)}

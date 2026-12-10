@@ -176,7 +176,7 @@ export function OrderSuccessState({
       </div>
       <h1 className="text-xl font-bold">{cancelled ? 'تم إلغاء الطلب' : 'تم استلام طلبك'}</h1>
       {cancelled && cancelReason ? (
-        <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-danger-tint)] px-4 py-2.5 text-sm font-semibold text-[var(--color-danger)]">
+        <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-danger-tint)] px-4 py-2.5 text-sm font-bold text-[var(--color-danger)]">
           السبب: {cancelReason}
         </p>
       ) : null}
@@ -234,7 +234,7 @@ export function OrderSuccessState({
                   >
                     {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
                   </div>
-                  <span className={`text-caption font-semibold ${active ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'}`}>
+                  <span className={`text-caption font-bold ${active ? 'text-[var(--color-text)]' : 'text-[var(--color-text-muted)]'}`}>
                     {s.label}
                   </span>
                 </div>

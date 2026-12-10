@@ -139,6 +139,16 @@ const rules = [
     why: 'negative letter-spacing',
   },
   {
+    id: 'font-weight',
+    // Almarai ships exactly two faces: 400 and 700. Any other weight is silently rounded by the
+    // browser (600→700, 500→400), so a class that asks for it is a lie the design system pays for.
+    // This rule exists so the next font-weight-600 never ships unnoticed.
+    test: (_, line) =>
+      /\bfont-(thin|extralight|light|medium|semibold|extrabold|black)\b/.test(line) ||
+      /font-weight:\s*(100|200|300|500|600|800|900)\b/.test(line),
+    why: 'weight Almarai does not ship (400 / 700 only)',
+  },
+  {
     id: 'english-leak',
     test: (_, line) => /\bTODAY\b|TABLE-/.test(line),
     why: 'English label leaked into the UI',

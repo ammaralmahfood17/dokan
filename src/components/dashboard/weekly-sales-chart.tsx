@@ -16,7 +16,7 @@ export function WeeklySalesChart({
   return (
     <section className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="border-b border-[var(--color-border)] px-5 py-4">
-        <h2 className="text-h3 font-semibold text-[var(--color-text)]">مبيعات آخر 7 أيام</h2>
+        <h2 className="text-h3 font-bold text-[var(--color-text)]">مبيعات آخر 7 أيام</h2>
       </div>
       <div className="px-5 py-5">
         {byDay7.every((d) => d.revenue === 0) ? (

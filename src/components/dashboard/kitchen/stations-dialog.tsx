@@ -155,7 +155,7 @@ export function StationsDialog({
               className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2"
             >
               <span
-                className={`min-w-0 flex-1 truncate text-label font-semibold ${
+                className={`min-w-0 flex-1 truncate text-label font-bold ${
                   row.is_active ? 'text-[var(--color-text)]' : 'text-[var(--color-text-tertiary)] line-through'
                 }`}
               >
@@ -164,7 +164,7 @@ export function StationsDialog({
               <button
                 type="button"
                 onClick={() => void toggle(row)}
-                className="flex min-h-11 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2 text-caption font-semibold text-[var(--color-text-secondary)]"
+                className="flex min-h-11 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2 text-caption font-bold text-[var(--color-text-secondary)]"
                 aria-pressed={!row.is_active}
                 title={row.is_active ? 'إيقاف المحطة مؤقتاً' : 'إعادة تشغيل المحطة'}
               >

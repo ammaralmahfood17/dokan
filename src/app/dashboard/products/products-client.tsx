@@ -264,7 +264,7 @@ export function ProductsClient({
               <button
                 type="button"
                 onClick={bulk.toggleSelectAllVisible}
-                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)]"
+                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-3 text-sm font-bold text-[var(--color-text-secondary)]"
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded border-2 ${

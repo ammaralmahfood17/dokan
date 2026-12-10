@@ -609,7 +609,7 @@ export function PosClient({
           alternates between all night had no direct link. */}
       <Link
         href="/dashboard/kitchen"
-        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
       >
         <ChefHat className="h-4 w-4" />
         شاشة المطبخ
@@ -624,7 +624,7 @@ export function PosClient({
           setCloseYesterday(false);
           setCloseDayOpen(true);
         }}
-        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
       >
         إغلاق اليوم
       </button>
@@ -639,7 +639,7 @@ export function PosClient({
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <p className="section-title mb-0">الطاولة</p>
             {tableId && boardByTable.get(tableId)?.session_id ? (
-              <span className="text-caption font-semibold text-[var(--color-primary)]">
+              <span className="text-caption font-bold text-[var(--color-primary)]">
                 مفتوحة — الإجمالي {formatMoney(boardByTable.get(tableId)!.total_amount, currency)}
               </span>
             ) : tableId ? (
@@ -671,7 +671,7 @@ export function PosClient({
                 >
                   <span dir="ltr">{String(t.number).padStart(2, '0')}</span>
                   {busy && row ? (
-                    <span className="text-caption font-semibold" dir="ltr">
+                    <span className="text-caption font-bold" dir="ltr">
                       {formatMoney(row.total_amount, currency)}
                     </span>
                   ) : null}
@@ -688,7 +688,7 @@ export function PosClient({
         <div
           role="status"
           aria-live="polite"
-          className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-warn)_35%,transparent)] bg-[var(--color-warn-tint)] px-3 py-2 text-label font-semibold text-[var(--color-warn)]"
+          className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-warn)_35%,transparent)] bg-[var(--color-warn-tint)] px-3 py-2 text-label font-bold text-[var(--color-warn)]"
         >
           <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>

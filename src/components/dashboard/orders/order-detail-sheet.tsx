@@ -266,7 +266,7 @@ export function OrderDetailSheet({
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-caption font-semibold text-[var(--color-text-secondary)]">
+              <p className="mt-1.5 text-caption font-bold text-[var(--color-text-secondary)]">
                 {ORDER_STATUS_LABELS[order.status]}
               </p>
             </div>
@@ -279,7 +279,7 @@ export function OrderDetailSheet({
           {/* M10 (audit 2026-11-30): payment_method was stored on every POS sale but never
               rendered anywhere, so the merchant could not reconcile cash against BenefitPay. */}
           {order.payment_method ? (
-            <p className="mt-3 flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption font-semibold">
+            <p className="mt-3 flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption font-bold">
               <span className="text-[var(--color-text-secondary)]">طريقة الدفع</span>
               <span className="text-[var(--color-text)]">
                 {(PAYMENT_METHOD_LABELS as Record<string, string>)[order.payment_method] ?? order.payment_method}
@@ -292,7 +292,7 @@ export function OrderDetailSheet({
               {order.order_items.map((item) => (
                 <li key={item.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="text-small font-semibold text-[var(--color-text)]">
+                    <p className="text-small font-bold text-[var(--color-text)]">
                       {editing ? (
                         <span className="inline-flex items-center gap-2">
                           <button
@@ -354,7 +354,7 @@ export function OrderDetailSheet({
                 const q = splitQty[item.id] ?? 0;
                 return (
                   <div key={item.id} className="flex items-center justify-between gap-2 py-1">
-                    <span className="min-w-0 truncate text-small font-semibold">
+                    <span className="min-w-0 truncate text-small font-bold">
                       {item.product_name}
                       <span className="ms-1 text-caption text-[var(--color-text-tertiary)]">
                         من {item.quantity}

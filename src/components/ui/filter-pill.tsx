@@ -26,7 +26,7 @@ export function FilterPill({
       type="button"
       aria-pressed={active}
       className={cn(
-        'min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-label font-semibold transition-colors',
+        'min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-label font-bold transition-colors',
         active
           ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
           : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-text-tertiary)] hover:text-[var(--color-text)]',

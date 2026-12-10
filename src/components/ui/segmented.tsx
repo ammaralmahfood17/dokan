@@ -34,7 +34,7 @@ export function Segmented<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'h-11 flex-1 rounded-[var(--radius-sm)] text-small font-semibold transition-colors',
+              'h-11 flex-1 rounded-[var(--radius-sm)] text-small font-bold transition-colors',
               selected
                 ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-[var(--shadow-xs)]'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'

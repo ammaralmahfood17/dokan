@@ -70,7 +70,7 @@ export function OrdersClient({
         {feed.realtimeOffline && (
           <div
             role="status"
-            className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-danger)_25%,transparent)] bg-[var(--color-danger-tint)] px-3 py-2 text-small font-semibold text-[var(--color-danger)]"
+            className="mb-4 flex items-center gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-danger)_25%,transparent)] bg-[var(--color-danger-tint)] px-3 py-2 text-small font-bold text-[var(--color-danger)]"
           >
             <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
             انقطع الاتصال المباشر — تحديث تلقائي كل 15 ثانية

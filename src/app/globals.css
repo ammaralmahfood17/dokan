@@ -156,7 +156,7 @@
   --text-small--line-height: 1.45;
   --text-label: 0.875rem;
   --text-label--line-height: 1.45;
-  --text-label--font-weight: 600;
+  --text-label--font-weight: 700;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.45;
 
@@ -332,7 +332,7 @@
   /* The 12px Arabic floor, from the token — this class shipped 11.5px, which the JSX-only
      guard could not see (audit X-13). */
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-secondary);
   transition: color var(--motion-fast), border-color var(--motion-fast);
 }
@@ -529,7 +529,7 @@
 .textarea { min-height: 80px; height: auto; resize: vertical; padding-block: 0.625rem; }
 
 .label {
-  display: block; font-size: 0.8125rem; font-weight: 500;
+  display: block; font-size: 0.8125rem; font-weight: 400;
   color: var(--color-text-secondary); margin-bottom: 0.375rem;
 }
 .field { margin-bottom: 1rem; }
@@ -581,7 +581,7 @@
   display: inline-flex; align-items: center; gap: 0.25rem;
   height: 22px; padding: 0 0.5rem;
   border-radius: var(--radius-full);
-  font-size: 0.75rem; font-weight: 600; line-height: 1;
+  font-size: 0.75rem; font-weight: 700; line-height: 1;
   white-space: nowrap;
 }
 .badge-pending { background: var(--color-surface-mint); color: var(--color-primary); }
@@ -597,7 +597,7 @@
    ========================================================================== */
 .section-title {
   font-size: var(--text-caption); line-height: var(--text-caption--line-height);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-secondary); margin-bottom: 0.75rem;
 }
 
@@ -863,7 +863,7 @@
   display: flex; gap: 0; border-bottom: 2px solid var(--color-border);
 }
 .tab {
-  padding: 0.625rem 1rem; font-size: 0.8125rem; font-weight: 600;
+  padding: 0.625rem 1rem; font-size: 0.8125rem; font-weight: 700;
   color: var(--color-text-secondary);
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
@@ -921,30 +921,18 @@
 }
 
 
-/* Almarai (SIL OFL 1.1, public/fonts/OFL.txt) — four static weights, each split
-   by unicode-range so an Arabic-only page never downloads a Latin face.
+/* Almarai (SIL OFL 1.1, public/fonts/OFL.txt) — TWO weights, the only two this
+   design system uses: Regular 400 and Bold 700. Each is split by unicode-range so
+   an Arabic-only page never downloads the Latin face.
 
-   Why four files and not a variable axis: Almarai ships as static instances
-   (300 Light / 400 Regular / 700 Bold / 800 ExtraBold) on Google Fonts — there
-   is no variable version. These four ARE Salla's weight set, so the design
-   system's roles resolve to faces that actually exist: 500 renders as 400 and
-   600 as 700 by the CSS font-matching rules, by design.
+   Why only two: the type scale declares 400 and 700 and nothing else (the
+   font-weight gate fails any other value), so the 300 and 800 instances that used
+   to ship were bytes no page could ever paint. Dropping them took the payload
+   from 200,404 B to 99,450 B — under the 100 KB budget with no subsetting and no
+   licence question.
 
-   Payload: ~200KB on disk, but ~48KB per page (one arabic + one latin face per
-   weight in use), which is BELOW the 92KB the previous pair cost.
-
-   font-display: optional — the LCP lever that actually worked. A first visit
-   that misses the ~100ms block window paints in the system Arabic face and does
-   not swap; the brand face is cached from the second visit. */
-@font-face {
-  font-family: "Almarai";
-  font-style: normal;
-  font-weight: 300;
-  font-display: optional;
-  src: url("/fonts/almarai-arabic-300-1b7794f8.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F,
-    U+2010-2015, U+2018-201D, U+2026, U+FB50-FDFF, U+FE70-FEFF;
-}
+   font-display: optional — a first visit that misses the block window paints in
+   the system Arabic face and does not swap; the brand face is cached after that. */
 @font-face {
   font-family: "Almarai";
   font-style: normal;
@@ -966,23 +954,6 @@
 @font-face {
   font-family: "Almarai";
   font-style: normal;
-  font-weight: 800;
-  font-display: optional;
-  src: url("/fonts/almarai-arabic-800-7acac6ae.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F,
-    U+2010-2015, U+2018-201D, U+2026, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Almarai";
-  font-style: normal;
-  font-weight: 300;
-  font-display: optional;
-  src: url("/fonts/almarai-latin-300-8c793a28.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+20AC;
-}
-@font-face {
-  font-family: "Almarai";
-  font-style: normal;
   font-weight: 400;
   font-display: optional;
   src: url("/fonts/almarai-latin-400-6f289856.woff2") format("woff2");
@@ -996,12 +967,3 @@
   src: url("/fonts/almarai-latin-700-53706a39.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+20AC;
 }
-@font-face {
-  font-family: "Almarai";
-  font-style: normal;
-  font-weight: 800;
-  font-display: optional;
-  src: url("/fonts/almarai-latin-800-7f9acc49.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+20AC;
-}
-

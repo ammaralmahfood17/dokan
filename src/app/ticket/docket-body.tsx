@@ -68,8 +68,8 @@ export function DocketBody({
   return (
     <>
       <header className="border-b-2 border-black pb-2 text-center">
-        <p className="text-body font-extrabold">{projectName}</p>
-        <p className="mt-0.5 text-h1 font-black leading-none tabular-nums" dir="ltr">
+        <p className="text-body font-bold">{projectName}</p>
+        <p className="mt-0.5 text-h1 font-bold leading-none tabular-nums" dir="ltr">
           #{String(ticket.orders?.order_number ?? 0).padStart(3, '0')}
         </p>
         <p className="mt-1 text-label font-bold">
@@ -88,13 +88,13 @@ export function DocketBody({
       </header>
 
       {/* An extra round must say so, or the cook plates it as if round 1 never went. */}
-      <p className="mt-2 border-2 border-black py-1 text-center text-body font-black">
+      <p className="mt-2 border-2 border-black py-1 text-center text-body font-bold">
         {ticket.round === 1 ? 'تذكرة التحضير' : `إضافة — دورة ${ticket.round}`}
       </p>
 
       {/* The station is the one line that decides who picks this paper up. */}
       {station && (
-        <p className="mt-1 text-center text-h3 font-black" data-station>
+        <p className="mt-1 text-center text-h3 font-bold" data-station>
           {station}
         </p>
       )}
@@ -103,10 +103,10 @@ export function DocketBody({
         {live.map((l) => (
           <li key={l.id} className="border-b border-dashed border-black pb-1.5 last:border-0">
             <div className="flex items-baseline gap-1.5 text-h1 leading-tight">
-              <span className="font-black tabular-nums" dir="ltr">
+              <span className="font-bold tabular-nums" dir="ltr">
                 {l.quantity}×
               </span>
-              <span className="font-extrabold">{l.name}</span>
+              <span className="font-bold">{l.name}</span>
             </div>
             {l.addons && l.addons.length > 0 && (
               <p className="mt-0.5 text-body font-bold">
@@ -121,7 +121,7 @@ export function DocketBody({
 
       {lines.some((l) => l.state === 'void') && (
         <div className="mt-2 border-t-2 border-black pt-1.5">
-          <p className="text-caption font-black">ملغى — لا يُحضّر:</p>
+          <p className="text-caption font-bold">ملغى — لا يُحضّر:</p>
           {lines
             .filter((l) => l.state === 'void')
             .map((l) => (

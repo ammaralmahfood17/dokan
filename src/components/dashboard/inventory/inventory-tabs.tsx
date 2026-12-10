@@ -64,7 +64,7 @@ export function IngredientsTab({
               <div className="flex items-center gap-2">
                 <span className="font-bold">{ingredient.name}</span>
                 {low && (
-                  <span className="rounded-full bg-[var(--color-danger-tint)] px-2 py-0.5 text-caption font-semibold text-[var(--color-danger)]">
+                  <span className="rounded-full bg-[var(--color-danger-tint)] px-2 py-0.5 text-caption font-bold text-[var(--color-danger)]">
                     إعادة الطلب
                   </span>
                 )}
@@ -82,7 +82,7 @@ export function IngredientsTab({
             </div>
             <div className="min-w-28">
               <div className="text-xs text-[var(--color-text-secondary)]">نقطة الطلب</div>
-              <div className="font-semibold" dir="ltr">
+              <div className="font-bold" dir="ltr">
                 {quantity(ingredient.reorder_point)} {UNIT_LABELS[ingredient.unit]}
               </div>
             </div>
@@ -210,7 +210,7 @@ export function MovementsHistoryTab({
                   <ArrowUpFromLine className="h-4 w-4 text-[var(--color-danger)]" />
                 )}
                 <div>
-                  <div className="font-semibold">{ingredient?.name ?? 'مكوّن'}</div>
+                  <div className="font-bold">{ingredient?.name ?? 'مكوّن'}</div>
                   <div className="text-xs text-[var(--color-text-secondary)]">
                     {MOVEMENT_LABELS[movement.movement_type]}
                     {movement.notes ? ` · ${movement.notes}` : ''}

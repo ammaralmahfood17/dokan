@@ -96,7 +96,7 @@ export function LightToaster() {
       {list.map((item) => (
         <div
           key={item.id}
-          className={`max-w-[min(92vw,26rem)] rounded-[var(--radius-md)] px-4 py-2.5 text-center text-small font-semibold text-white ${
+          className={`max-w-[min(92vw,26rem)] rounded-[var(--radius-md)] px-4 py-2.5 text-center text-small font-bold text-white ${
             item.kind === 'error' ? 'bg-[var(--color-danger)]' : 'bg-[var(--color-primary)]'
           }`}
         >

@@ -110,7 +110,7 @@ export function ProductCard({
           {p.option_groups.slice(0, 2).map((g) => (
             <span
               key={g.id}
-              className="rounded-full bg-[var(--color-bg)] px-2 py-0.5 text-caption font-semibold text-[var(--color-text-secondary)]"
+              className="rounded-full bg-[var(--color-bg)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]"
             >
               {g.name} · {(g.option_choices ?? []).length}
             </span>

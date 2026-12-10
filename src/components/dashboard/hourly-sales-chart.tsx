@@ -19,7 +19,7 @@ export function HourlySalesChart({
   return (
     <section className="chart-container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
-        <h2 className="text-h3 font-semibold text-[var(--color-text)]">المبيعات بالساعة</h2>
+        <h2 className="text-h3 font-bold text-[var(--color-text)]">المبيعات بالساعة</h2>
         <span className="text-caption text-[var(--color-text-secondary)]">آخر 7 ساعات</span>
       </div>
       <div className="px-5 py-5">

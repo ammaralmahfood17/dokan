@@ -119,9 +119,9 @@ export default function RootLayout({
     >
       <head>
         {/* Arabic 400 face, preloaded: the LCP element on every screen is a heading set in
-            it, and Regular is the body weight every page paints first. The other three
-            weights (300/700/800) and both Latin ranges arrive through unicode-range only
-            when a glyph needs them, so a page pays ~48KB rather than the 200KB on disk.
+            it, and Regular is the body weight every page paints first. The 700 face and both
+            Latin ranges arrive through unicode-range only when a glyph needs them, so a page
+            pays ~48KB of the 99,444 B on disk.
             crossOrigin is required: fonts are always fetched in CORS mode. */}
         <link
           rel="preload"

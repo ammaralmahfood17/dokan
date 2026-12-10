@@ -174,7 +174,7 @@ export default function LandingPage() {
               </a>
               <Link
                 href={DEMO_MENU}
-                className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 text-small font-bold text-[var(--color-accent)] underline-offset-4 hover:underline"
               >
                 شاهد قائمة حقيقية
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -203,7 +203,7 @@ export default function LandingPage() {
           {/* The kitchen board is the product: real tickets, real statuses, in the app's own colours. */}
           <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <p className="text-small font-semibold">المطبخ — فرع السيف</p>
+              <p className="text-small font-bold">المطبخ — فرع السيف</p>
               <p className="flex items-center gap-1.5 text-caption text-[var(--color-success)]">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-success)]" />
                 متصل
@@ -241,7 +241,7 @@ export default function LandingPage() {
                   className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-small font-semibold">
+                    <p className="text-small font-bold">
                       #<Num>{ticket.no}</Num>
                     </p>
                     <Badge tone={ticket.tone}>{ticket.label}</Badge>
@@ -251,7 +251,7 @@ export default function LandingPage() {
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
-                  <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-small font-semibold">
+                  <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-small font-bold">
                     <span>طاولة {ticket.table}</span>
                     <span className="tabular-nums">{ticket.total} د.ب</span>
                   </div>
@@ -260,13 +260,13 @@ export default function LandingPage() {
             </div>
             <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2 border-t border-[var(--color-border)] pt-4 text-caption text-[var(--color-text-secondary)]">
               <span>
-                طلبات اليوم <b className="font-semibold text-[var(--color-text)]"><Num>38</Num></b>
+                طلبات اليوم <b className="font-bold text-[var(--color-text)]"><Num>38</Num></b>
               </span>
               <span>
-                متوسط التحضير <b className="font-semibold text-[var(--color-text)]"><Num>6</Num> دقائق</b>
+                متوسط التحضير <b className="font-bold text-[var(--color-text)]"><Num>6</Num> دقائق</b>
               </span>
               <span>
-                المبيعات <b className="font-semibold text-[var(--color-text)]"><Num>412.500</Num> د.ب</b>
+                المبيعات <b className="font-bold text-[var(--color-text)]"><Num>412.500</Num> د.ب</b>
               </span>
             </div>
           </div>
@@ -283,10 +283,10 @@ export default function LandingPage() {
                   key={step.title}
                   className="border-t border-[var(--color-border-strong)] pt-4"
                 >
-                  <span className="block text-caption font-semibold text-[var(--color-text-muted)]">
+                  <span className="block text-caption font-bold text-[var(--color-text-muted)]">
                     <Num>{String(index + 1).padStart(2, '0')}</Num>
                   </span>
-                  <h3 className="mt-2 text-h3 font-semibold">{step.title}</h3>
+                  <h3 className="mt-2 text-h3 font-bold">{step.title}</h3>
                   <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{step.body}</p>
                 </li>
               ))}
@@ -356,7 +356,7 @@ export default function LandingPage() {
                     className="rounded-[var(--radius-lg)] border border-[var(--color-border)] p-6"
                   >
                     <Icon className="h-6 w-6 text-[var(--color-text)]" aria-hidden="true" />
-                    <h3 className="mt-4 text-h3 font-semibold">{feature.title}</h3>
+                    <h3 className="mt-4 text-h3 font-bold">{feature.title}</h3>
                     <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{feature.body}</p>
                   </li>
                 );
@@ -374,12 +374,12 @@ export default function LandingPage() {
             </p>
             <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr] lg:gap-16">
               <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-8">
-                <p className="text-small font-semibold text-[var(--color-text-secondary)]">اشتراك شهري</p>
+                <p className="text-small font-bold text-[var(--color-text-secondary)]">اشتراك شهري</p>
                 <p className="mt-2 flex items-baseline gap-2">
                   <span className="text-display font-bold leading-none">
                     <Num>7</Num>
                   </span>
-                  <span className="text-body font-semibold text-[var(--color-text-secondary)]">
+                  <span className="text-body font-bold text-[var(--color-text-secondary)]">
                     د.ب / شهريًا
                   </span>
                 </p>
@@ -413,7 +413,7 @@ export default function LandingPage() {
                 <div className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
                   {FAQ.map((item) => (
                     <details key={item.q} className="group">
-                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-bold">
                         {item.q}
                         <span
                           aria-hidden="true"

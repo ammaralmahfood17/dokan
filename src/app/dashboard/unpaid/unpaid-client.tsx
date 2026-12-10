@@ -128,7 +128,7 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
               </div>
 
               <details className="border-t border-[var(--color-border)]">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-4 text-caption font-semibold text-[var(--color-accent)]">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-4 text-caption font-bold text-[var(--color-accent)]">
                   <ReceiptText className="h-3.5 w-3.5" aria-hidden="true" />
                   تفاصيل الطلبات
                 </summary>
@@ -175,7 +175,7 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
         <Modal title={`تحصيل — ${target.label}`} onClose={() => (busy ? null : setTarget(null))}>
           <p className="text-small text-[var(--color-text-secondary)]">المبلغ المستحق</p>
           <p className="mt-1 text-h2 font-bold tabular-nums">{formatMoney(target.total, currency)}</p>
-          <p className="mt-4 text-small font-semibold">كيف دفع الزبون؟</p>
+          <p className="mt-4 text-small font-bold">كيف دفع الزبون؟</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Button disabled={busy} onClick={() => void collect('cash')}>
               نقدي

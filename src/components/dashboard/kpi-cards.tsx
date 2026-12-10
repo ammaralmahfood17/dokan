@@ -49,7 +49,7 @@ export function KpiCards({
             <>
               {salesDelta !== null ? (
                 <span
-                  className={`block font-semibold ${
+                  className={`block font-bold ${
                     salesDelta >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
                   }`}
                 >
@@ -79,7 +79,7 @@ export function KpiCards({
           hint={
             ordersDelta !== 0 ? (
               <span
-                className={`block font-semibold ${
+                className={`block font-bold ${
                   ordersDelta > 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'
                 }`}
               >

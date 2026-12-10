@@ -41,7 +41,7 @@ export function SuperAdminHeader() {
         </div>
 
         {/* Nav — wraps on narrow screens instead of overflowing */}
-        <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
+        <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-xs font-bold">
           <Link
             href="/super-admin/subscriptions"
             className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"

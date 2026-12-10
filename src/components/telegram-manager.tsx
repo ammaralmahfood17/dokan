@@ -115,7 +115,7 @@ export function TelegramManager({ projectId }: { projectId: string }) {
             >
               <span className="flex min-w-0 items-center gap-2 text-sm">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-success)]" />
-                <span className="truncate font-semibold" dir="auto">
+                <span className="truncate font-bold" dir="auto">
                   {l.label || (l.kind === 'group' ? 'مجموعة' : 'حساب تيليجرام')}
                 </span>
                 <span className="shrink-0 rounded-full bg-[var(--color-bg)] px-2 py-0.5 text-caption text-[var(--color-text-secondary)]">

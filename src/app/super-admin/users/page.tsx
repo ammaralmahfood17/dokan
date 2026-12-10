@@ -64,7 +64,7 @@ export default async function SuperAdminUsersPage() {
               className="card card-body flex flex-wrap items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p dir="ltr" className="truncate text-sm font-semibold">
+                <p dir="ltr" className="truncate text-sm font-bold">
                   {u.email ?? '—'}
                 </p>
                 <p className="text-caption text-[var(--color-text-tertiary)]">

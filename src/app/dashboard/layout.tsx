@@ -74,7 +74,7 @@ export default async function DashboardLayout({
       )}
 
       {expiryWarn && (
-        <div className="border-b border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-4 py-2.5 text-center text-caption font-semibold text-[var(--color-danger)]">
+        <div className="border-b border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-4 py-2.5 text-center text-caption font-bold text-[var(--color-danger)]">
           {expiryWarn}
         </div>
       )}

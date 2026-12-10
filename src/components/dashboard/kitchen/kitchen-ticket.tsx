@@ -141,12 +141,12 @@ export function KitchenTicket({
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <p
-            className="text-xl font-extrabold tabular-nums text-[var(--color-text)]"
+            className="text-xl font-bold tabular-nums text-[var(--color-text)]"
             dir="ltr"
           >
             #<Num>{String(order.order_number).padStart(3, '0')}</Num>
           </p>
-          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-h3 font-semibold text-[var(--color-text-secondary)]">
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-h3 font-bold text-[var(--color-text-secondary)]">
             <span>
               {typeLabel}{' '}
               <span className="font-mono tabular-nums" dir="ltr">
@@ -167,7 +167,7 @@ export function KitchenTicket({
           </p>
         </div>
         <p
-          className={`rounded-full px-2 py-0.5 font-mono text-body font-extrabold tabular-nums ${
+          className={`rounded-full px-2 py-0.5 font-mono text-body font-bold tabular-nums ${
             overdue
               ? 'bg-[var(--color-danger-tint)] text-[var(--color-danger)]'
               : mins >= 10
@@ -200,10 +200,10 @@ export function KitchenTicket({
         {lines.map((l) => (
           <li key={l.key} className="text-h3 leading-7">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] text-caption font-extrabold text-[var(--color-text)]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] text-caption font-bold text-[var(--color-text)]">
                 <Num>{l.quantity}×</Num>
               </span>
-              <span className="font-semibold">{l.productName}</span>
+              <span className="font-bold">{l.productName}</span>
             </div>
             {l.addons.length > 0 && (
               <p className="ms-[30px] mt-0.5 text-label text-[var(--color-text-tertiary)]">
@@ -290,7 +290,7 @@ export function KitchenTicket({
                             )}
                           </button>
                           <span
-                            className={`text-label font-semibold ${
+                            className={`text-label font-bold ${
                               isVoid
                                 ? 'text-[var(--color-text-tertiary)] line-through'
                                 : isDone
