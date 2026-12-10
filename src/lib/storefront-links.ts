@@ -42,3 +42,25 @@ export function normalizeStoreLink(
 export function normalizeMapLink(raw: string | null | undefined): string | null {
   return normalizeStoreLink(raw);
 }
+
+/**
+ * Delivery-app links the shop already has (Wave 2). Keys are stable slugs so the
+ * settings screen and the menu agree; the label is what the customer reads.
+ */
+export const DELIVERY_APPS = [
+  { key: 'jahez', label: 'جاهز' },
+  { key: 'keeta', label: 'كيتا' },
+  { key: 'hungerstation', label: 'هنقرستيشن' },
+  { key: 'talabat', label: 'طلبات' },
+] as const;
+
+/** Only http(s) links survive — the same rule as the socials. */
+export function deliveryLinks(
+  raw: Record<string, string> | null | undefined,
+): { key: string; label: string; href: string }[] {
+  if (!raw) return [];
+  return DELIVERY_APPS.flatMap(({ key, label }) => {
+    const href = normalizeStoreLink(raw[key]);
+    return href ? [{ key, label, href }] : [];
+  });
+}

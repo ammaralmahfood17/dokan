@@ -11,6 +11,7 @@ import {
   HandCoins,
   ChefHat,
   Gift,
+  Users,
   Monitor,
   QrCode,
   BarChart3,
@@ -60,6 +61,8 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/dashboard/inventory', label: 'المخزون', icon: Boxes, roles: ['owner', 'manager'] },
       // Phase 6: any signed-in staff can stamp a card at the counter.
       { href: '/dashboard/loyalty', label: 'الولاء', icon: Gift },
+      // Phase 8: the queue the customer joins from a link.
+      { href: '/dashboard/waitlist', label: 'قائمة الانتظار', icon: Users },
       { href: '/dashboard/analytics', label: 'الإحصائيات', icon: BarChart3, roles: ['owner', 'manager'] },
       { href: '/dashboard/settings', label: 'الإعدادات', icon: Settings, roles: ['owner'] },
     ],

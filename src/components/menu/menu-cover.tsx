@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { Clock, Ghost, Instagram, MapPin, Music2 } from 'lucide-react';
+import { deliveryLinks } from '@/lib/storefront-links';
 
 /**
  * The shop's cover at the top of the public menu (Wave 0).
@@ -26,6 +27,7 @@ export function MenuCover({
   instagramUrl,
   snapchatUrl,
   tiktokUrl,
+  deliveryApps,
 }: {
   name: string;
   logoUrl: string | null;
@@ -35,6 +37,8 @@ export function MenuCover({
   instagramUrl: string | null;
   snapchatUrl: string | null;
   tiktokUrl: string | null;
+  /** Wave 2 — the apps this shop already sells through. */
+  deliveryApps?: Record<string, string> | null;
 }) {
   const socials = [
     { href: instagramUrl, label: 'إنستقرام', Icon: Instagram },
@@ -43,9 +47,10 @@ export function MenuCover({
   ].filter((s): s is { href: string; label: string; Icon: typeof Instagram } =>
     Boolean(s.href && /^https?:\/\//i.test(s.href))
   );
-  const hasMeta = Boolean(openingHours || mapUrl || socials.length > 0);
+  const hasMeta = Boolean(openingHours || mapUrl || socials.length > 0 || deliveryLinks(deliveryApps).length > 0);
   // Nothing to say beyond the name: the sticky header already says it.
   if (!tagline && !hasMeta) return null;
+  const apps = deliveryLinks(deliveryApps);
 
   return (
     <section className="menu-shell px-4 pt-3" aria-label={`عن ${name}`}>
@@ -88,6 +93,17 @@ export function MenuCover({
                 الموقع
               </a>
             )}
+            {apps.map((a) => (
+              <a
+                key={a.key}
+                href={a.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-8 items-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] px-2.5 text-caption font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint-strong)]"
+              >
+                اطلب من {a.label}
+              </a>
+            ))}
             {socials.map(({ href, label, Icon }) => (
               <a
                 key={label}

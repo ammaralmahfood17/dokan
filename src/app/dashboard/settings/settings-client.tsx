@@ -12,7 +12,7 @@ import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
 import { revalidateMenuCache } from '@/lib/products-utils';
 import { isValidIban, normaliseIban } from '@/lib/benefitpay';
-import { normalizeMapLink, normalizeStoreLink } from '@/lib/storefront-links';
+import { DELIVERY_APPS, normalizeMapLink, normalizeStoreLink } from '@/lib/storefront-links';
 import { useRouter } from 'next/navigation';
 
 type FieldErrors = {
@@ -197,6 +197,10 @@ export function SettingsClient({
   const [instagramUrl, setInstagramUrl] = useState(project.instagram_url ?? '');
   const [snapchatUrl, setSnapchatUrl] = useState(project.snapchat_url ?? '');
   const [tiktokUrl, setTiktokUrl] = useState(project.tiktok_url ?? '');
+  // Wave 2: the delivery apps this shop already sells through, keyed by app.
+  const [deliveryApps, setDeliveryApps] = useState<Record<string, string>>(
+    (project.delivery_apps as Record<string, string> | null) ?? {}
+  );
   // Guards the store-disable toggle — turning the store off instantly closes
   // the customer menu (menu route filters is_active = true), so confirm first.
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
@@ -255,6 +259,12 @@ export function SettingsClient({
           instagram_url: normalizeStoreLink(instagramUrl, 'instagram'),
           snapchat_url: normalizeStoreLink(snapchatUrl, 'snapchat'),
           tiktok_url: normalizeStoreLink(tiktokUrl, 'tiktok'),
+          delivery_apps: Object.fromEntries(
+            DELIVERY_APPS.flatMap(({ key }) => {
+              const href = normalizeStoreLink(deliveryApps[key]);
+              return href ? [[key, href]] : [];
+            })
+          ),
         })
         .eq('id', project.id);
       if (error) {
@@ -527,6 +537,51 @@ export function SettingsClient({
                 value={tiktokUrl}
                 onChange={(e) => setTiktokUrl(e.target.value)}
                 placeholder="@shop أو رابط الحساب"
+                maxLength={300}
+              />
+            </div>
+            <div className="field" key="app-jahez">
+              <label className="label" htmlFor="store-app-jahez">جاهز</label>
+              <input
+                id="store-app-jahez"
+                className="input"
+                dir="ltr"
+                value={deliveryApps.jahez ?? ''}
+                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, jahez: e.target.value }))}
+                placeholder="https://..."
+                maxLength={300}
+              />
+            </div>            <div className="field" key="app-keeta">
+              <label className="label" htmlFor="store-app-keeta">كيتا</label>
+              <input
+                id="store-app-keeta"
+                className="input"
+                dir="ltr"
+                value={deliveryApps.keeta ?? ''}
+                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, keeta: e.target.value }))}
+                placeholder="https://..."
+                maxLength={300}
+              />
+            </div>            <div className="field" key="app-hungerstation">
+              <label className="label" htmlFor="store-app-hungerstation">هنقرستيشن</label>
+              <input
+                id="store-app-hungerstation"
+                className="input"
+                dir="ltr"
+                value={deliveryApps.hungerstation ?? ''}
+                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, hungerstation: e.target.value }))}
+                placeholder="https://..."
+                maxLength={300}
+              />
+            </div>            <div className="field" key="app-talabat">
+              <label className="label" htmlFor="store-app-talabat">طلبات</label>
+              <input
+                id="store-app-talabat"
+                className="input"
+                dir="ltr"
+                value={deliveryApps.talabat ?? ''}
+                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, talabat: e.target.value }))}
+                placeholder="https://..."
                 maxLength={300}
               />
             </div>

@@ -1130,6 +1130,49 @@ export type Database = {
         }
         Relationships: []
       }
+      // Hand-added 2026-12-10 with the pending 20261210220000_phase8_waitlist.sql.
+      waitlist_entries: {
+        Row: {
+          called_at: string | null
+          closed_by: string | null
+          created_at: string
+          id: string
+          name: string | null
+          party_size: number
+          phone: string
+          project_id: string
+          seated_at: string | null
+          status: string
+          token: string
+        }
+        Insert: {
+          called_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          name?: string | null
+          party_size?: number
+          phone: string
+          project_id: string
+          seated_at?: string | null
+          status?: string
+          token: string
+        }
+        Update: {
+          called_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          name?: string | null
+          party_size?: number
+          phone?: string
+          project_id?: string
+          seated_at?: string | null
+          status?: string
+          token?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string | null
@@ -1258,6 +1301,7 @@ export type Database = {
           snapchat_url: string | null
           tagline: string | null
           tiktok_url: string | null
+          delivery_apps: Json
         }
         Insert: {
           created_at?: string
@@ -1285,6 +1329,7 @@ export type Database = {
           snapchat_url?: string | null
           tagline?: string | null
           tiktok_url?: string | null
+          delivery_apps?: Json
         }
         Update: {
           created_at?: string
@@ -1321,6 +1366,7 @@ export type Database = {
           snapchat_url?: string | null
           tagline?: string | null
           tiktok_url?: string | null
+          delivery_apps?: Json
         }
         Relationships: []
       }
@@ -1866,6 +1912,23 @@ export type Database = {
           p_phone: string
           p_project_id: string
         }
+        Returns: Json
+      }
+      // Hand-added 2026-12-10 with the pending 20261210220000_phase8_waitlist.sql.
+      waitlist_join: {
+        Args: { p_name?: string | null; p_party_size?: number; p_phone: string; p_slug: string }
+        Returns: Json
+      }
+      waitlist_status: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      waitlist_leave: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      waitlist_advance: {
+        Args: { p_action: string; p_caller_user_id?: string | null; p_entry_id: string }
         Returns: Json
       }
       loyalty_redeem: {

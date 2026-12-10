@@ -65,6 +65,8 @@ export interface Project {
   instagram_url?: string | null;
   snapchat_url?: string | null;
   tiktok_url?: string | null;
+  /** Wave 2 — delivery-app links keyed by app name; {} = none. */
+  delivery_apps?: Record<string, string> | null;
 }
 
 export interface Table {

@@ -998,6 +998,7 @@ export function MenuClient({
           instagramUrl={project.instagram_url ?? null}
           snapchatUrl={project.snapchat_url ?? null}
           tiktokUrl={project.tiktok_url ?? null}
+          deliveryApps={(project.delivery_apps as Record<string, string> | null) ?? null}
         />
       )}
 
