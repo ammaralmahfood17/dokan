@@ -271,7 +271,7 @@ describe('service worker pending-order sync', () => {
 });
 
 describe('service worker push notifications', () => {
-  it('keeps a new-order alert on screen, and leaves guest alerts dismissible', async () => {
+  it('keeps the new-order alert and the guest «جاهز» on screen', async () => {
     const { handlers, showNotification } = loadServiceWorker(vi.fn());
     const push = handlers.get('push') as ((event: unknown) => void) | undefined;
     if (!push) throw new Error('push handler was not registered');
@@ -296,8 +296,13 @@ describe('service worker push notifications', () => {
       expect.objectContaining({ requireInteraction: true, tag: 'order-abc' })
     );
 
+    // 2026-12-10 (owner request, after watching a competitor's pager): the customer's
+    // «جاهز» is the alert they may be waiting for with the phone in a pocket, so it now
+    // stays on the lock screen and rings a longer pattern. A guest alert that slides
+    // away after five seconds is a pop-up, not a pager.
     await fire({ title: 'طلبك جاهز', body: 'استلم طلبك', tag: 'ready-abc' });
     const options = showNotification.mock.calls.at(-1)?.[1] as Record<string, unknown>;
-    expect(options.requireInteraction).toBeUndefined();
+    expect(options.requireInteraction).toBe(true);
+    expect(options.vibrate).toEqual([500, 200, 500, 200, 500, 200, 800]);
   });
 });
