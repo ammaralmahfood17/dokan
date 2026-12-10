@@ -269,6 +269,16 @@ export function SettingsClient({
     }
   }
 
+  // Phase 3 — the board's address. The absolute URL is built from the browser at click
+  // time: the server has no business guessing the host, and it keeps SSR/CSR identical.
+  function copyBoardUrl() {
+    const url = `${window.location.origin}/${project.slug}/board`;
+    navigator.clipboard.writeText(url).then(
+      () => toast.success('تم نسخ رابط شاشة الاستلام'),
+      () => toast.error('ما قدرنا ننسخ — انسخه يدوياً')
+    );
+  }
+
   return (
     <div className="page">
       <div className="page-header">
@@ -592,6 +602,36 @@ export function SettingsClient({
           <p id="store-ready-ttl-hint" className="hint">
             بعد هذه المدة يختفي رقم الطلب من شاشة الاستلام وحدها — الطلب يبقى في سجلات
             المتجر. عربة طعام 5 دقائق، ومطعم صالة 20.
+          </p>
+        </div>
+
+        {/* Phase 3 — the board's address. A public page nobody can find is a page that
+            does not exist; the merchant needs the link to put it on the pickup TV. */}
+        <div className="field mb-4">
+          <span className="label">شاشة الاستلام (للتلفزيون)</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              className="input flex-1"
+              dir="ltr"
+              readOnly
+              value={`/${project.slug}/board`}
+              aria-label="رابط شاشة الاستلام"
+            />
+            <Button variant="secondary" size="sm" onClick={copyBoardUrl} type="button">
+              نسخ الرابط
+            </Button>
+            <a
+              href={`/${project.slug}/board`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              فتح
+            </a>
+          </div>
+          <p className="hint">
+            افتحه على تلفزيون أو تابلت في منطقة الاستلام — بلا تسجيل دخول، أرقام الطلبات
+            فقط، ويحدّث نفسه كل ثوانٍ.
           </p>
         </div>
 
