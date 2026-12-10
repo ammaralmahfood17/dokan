@@ -101,7 +101,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // FIX-R-001: تفعيل safe areas على iPhone مع notch (env(safe-area-inset-*))
   viewportFit: 'cover',
-  themeColor: '#FAF9F6',
+  themeColor: '#F7FBFA',
 };
 
 export default function RootLayout({

@@ -1,9 +1,10 @@
 # Dokan Design System — v2
 
-> Status: **shipped** (2026-10-29). The two token values in §4 were applied in commits
-> `e1782ab` + `ac23227` and are live on production. This document is the *spec* behind the
-> shipped palette; the token reference and the contrast/type guards live in `DESIGN_SYSTEM.md`
-> (repo root) and `src/lib/*.test.ts`.
+> Status: **SUPERSEDED (2026-12-10)** by the Salla identity — see `DESIGN_SYSTEM.md` v3.0 and
+> `DESIGN.md`. The palette below (ink `#1F2320` + violet `#4F46E5`), the Noto type scale and the
+> warm canvas `#FAF9F6` are retired; what survives from this document is the reasoning (the two-
+> audience split, the flat elevation, the status-carrying-a-word rule), not the values.
+> Kept for history: it was shipped 2026-10-29 in `e1782ab` + `ac23227`.
 
 ---
 

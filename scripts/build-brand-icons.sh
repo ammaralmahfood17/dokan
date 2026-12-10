@@ -3,15 +3,16 @@
 #
 #   bash scripts/build-brand-icons.sh
 #
-# Source of truth is assets/brand/dokan-mark.svg (the three overlapping shapes:
-# violet #7047EB → purple #A244FF, coral #FF9B53 → pink #FF698F, overlap #E23B7B).
+# Source of truth is assets/brand/dokan-mark.svg (the three overlapping shapes in
+# the Salla palette: teal #004956 → deep teal #00697A, mid teal #378E9E → mint
+# #73E7CB, overlap #002F39).
 # The mark is PORTRAIT — 52 wide x 63 tall — and fills its viewBox edge to edge,
 # so every icon has to place it on a square canvas by hand. There is no padding in
 # the artwork to lean on; the percentages below ARE the padding.
 #
 # Backgrounds are opaque white on purpose. A launcher draws 'any' icons on
 # whatever it likes and a transparent mark over a dark wallpaper loses the
-# violet; white also matches what iOS does to apple-touch-icon anyway (it fills
+# teal; white also matches what iOS does to apple-touch-icon anyway (it fills
 # transparency with black, which would kill this mark).
 set -euo pipefail
 cd "$(dirname "$0")/.."

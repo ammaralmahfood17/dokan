@@ -99,3 +99,22 @@ for the byte reduction, not as an LCP fix.
 
 Until one of those happens, delivery tuning is exhausted: three experiments, three reverts, all
 measured.
+
+---
+
+## Update 2026-12-10 — the face changed, the delivery rules did not
+
+The owner adopted the Salla identity, so the UI typeface is now **Almarai** (SIL OFL 1.1) — Salla's
+own first fallback for their licensed «Ping AR + LT», which makes it the closest legal match to the
+brand. What this ADR decided still governs, unchanged:
+
+- **Self-hosted, committed, never fetched at build time.** Eight `.woff2` files under
+  `public/fonts/` (300/400/700/800 × Arabic/Latin), served from our origin.
+- **`font-display: optional`** on every face; the Arabic Regular is preloaded because the LCP
+  element is a heading.
+- **`unicode-range` split** so an Arabic-only page never downloads a Latin face.
+
+What changed: Almarai has no variable axis, so the weight set is four static instances. That costs
+200 KB on disk but ~48 KB per page (one Arabic + one Latin face per weight in use) — below the
+91,976 B the variable pair cost before. `500` resolves to `400` and `600` to `700` by font
+matching, which the design system now states explicitly instead of pretending the axis exists.

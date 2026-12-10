@@ -99,16 +99,18 @@ second visit.
 
 D1 (subset the licensed face) ran, proved the win, and was then superseded: the licence forbids
 subsetting, so keeping it meant shipping a violation. The owner chose the clean route instead —
-**replace the UI typeface with Noto Sans Arabic (SIL OFL 1.1)**.
+**replace the UI typeface with Noto Sans Arabic (SIL OFL 1.1)**, and then, on 2026-12-10, with
+**Almarai** for the Salla identity: four static weights (300/400/700/800) × Arabic/Latin, 200 KB
+on disk but ~48 KB per page (one face per range in use) — still well under the pair it replaced.
 
-| | Thmanyah (before) | Noto Sans Arabic (now) |
-|---|---|---|
-| Payload | 158 KB inline base64 in a 212 KB sheet | **91,976 B** in two `.woff2` files |
-| Weights | 2 ranges (400–600, 700–800) | **100–900**, one variable axis |
-| Delivery | print-media sheet, flipped by JS, uncacheable | `preload` + browser cache, no JS |
-| Licence | no subsetting, no hosting | OFL: both allowed, `OFL.txt` ships alongside |
-| LCP (cold) | 2.4–3.0 s | **1.37–2.58 s** (median ≈ 2.1 s) |
-| LCP (warm) | ~2.7 s (the sheet is not cache-friendly) | **~1.0–1.1 s** (font is cached) |
+| | Thmanyah (before) | Noto Sans Arabic (2026-10 → 12) | Almarai (now) |
+|---|---|---|---|
+| Payload | 158 KB inline base64 in a 212 KB sheet | 91,976 B in two `.woff2` files | 200,404 B in eight (4 weights × 2 ranges) — **~48 KB per page** |
+| Weights | 2 ranges (400–600, 700–800) | 100–900, one variable axis | 300 / 400 / 700 / 800, static — Salla's set |
+| Delivery | print-media sheet, flipped by JS, uncacheable | `preload` + browser cache, no JS | `preload` (Regular) + one face per unicode-range + cache |
+| Licence | no subsetting, no hosting | OFL: both allowed, `OFL.txt` ships alongside | OFL 1.1, `public/fonts/OFL.txt` |
+| LCP (cold) | 2.4–3.0 s | **1.37–2.58 s** (median ≈ 2.1 s) | not re-measured; the Regular face is preloaded at High priority |
+| LCP (warm) | ~2.7 s (the sheet is not cache-friendly) | **~1.0–1.1 s** (font is cached) | ~1.0–1.1 s (same caching behaviour) |
 
 **Correction, because an earlier line in this file claimed ~1.1 s flat:** the 1093–1271 ms runs
 measured during the subset experiment were warm-cache artefacts — LHCI reuses the browser profile
