@@ -951,6 +951,67 @@ export type Database = {
           },
         ]
       }
+      // Hand-added 2026-12-10 with the pending phase-6 loyalty migration.
+      customers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string | null
+          phone: string
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone: string
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone?: string
+          project_id?: string
+        }
+        Relationships: []
+      }
+      loyalty_events: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          customer_id: string
+          id: string
+          kind: string
+          note: string | null
+          order_id: string | null
+          project_id: string
+          stamps: number
+        }
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          kind: string
+          note?: string | null
+          order_id?: string | null
+          project_id: string
+          stamps: number
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          order_id?: string | null
+          project_id?: string
+          stamps?: number
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string | null
@@ -1602,6 +1663,15 @@ export type Database = {
         }
       }
       // Hand-added 2026-12-10 with the pending phase-4b split migration.
+      // Hand-added 2026-12-10 with the pending phase-6 loyalty migration.
+      loyalty_add_stamp: {
+        Args: { p_project_id: string; p_phone: string; p_name?: string | null; p_caller_user_id?: string | null }
+        Returns: Json
+      }
+      loyalty_redeem: {
+        Args: { p_project_id: string; p_phone: string; p_note?: string | null; p_caller_user_id?: string | null }
+        Returns: Json
+      }
       split_order: {
         Args: { p_order_id: string; p_items: Json; p_caller_user_id?: string | null }
         Returns: Json

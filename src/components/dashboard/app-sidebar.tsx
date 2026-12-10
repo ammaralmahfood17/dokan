@@ -10,6 +10,7 @@ import {
   ClipboardList,
   HandCoins,
   ChefHat,
+  Gift,
   Monitor,
   QrCode,
   BarChart3,
@@ -57,6 +58,8 @@ const NAV_GROUPS: NavGroup[] = [
     title: 'الإدارة',
     items: [
       { href: '/dashboard/inventory', label: 'المخزون', icon: Boxes, roles: ['owner', 'manager'] },
+      // Phase 6: any signed-in staff can stamp a card at the counter.
+      { href: '/dashboard/loyalty', label: 'الولاء', icon: Gift },
       { href: '/dashboard/analytics', label: 'الإحصائيات', icon: BarChart3, roles: ['owner', 'manager'] },
       { href: '/dashboard/settings', label: 'الإعدادات', icon: Settings, roles: ['owner'] },
     ],
