@@ -1028,6 +1028,12 @@ export type Database = {
           show_new_badge: boolean
           sort_order: number
           stock: number | null
+          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
+          // What the public dish card shows: EN description, a note, calories, allergens.
+          allergens: string[]
+          calories: number | null
+          description_en: string | null
+          extra_info: string | null
         }
         Insert: {
           category_id?: string | null
@@ -1044,6 +1050,12 @@ export type Database = {
           show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
+          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
+          // What the public dish card shows: EN description, a note, calories, allergens.
+          allergens?: string[]
+          calories?: number | null
+          description_en?: string | null
+          extra_info?: string | null
         }
         Update: {
           category_id?: string | null
@@ -1060,6 +1072,12 @@ export type Database = {
           show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
+          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
+          // What the public dish card shows: EN description, a note, calories, allergens.
+          allergens?: string[]
+          calories?: number | null
+          description_en?: string | null
+          extra_info?: string | null
         }
         Relationships: [
           {
@@ -1114,6 +1132,14 @@ export type Database = {
           receipt_footer_ar: string | null
           receipt_footer_en: string | null
           vat_rate: number | null
+          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
+          // The shop's cover on the public menu: tagline, hours, map, socials.
+          instagram_url: string | null
+          map_url: string | null
+          opening_hours: string | null
+          snapchat_url: string | null
+          tagline: string | null
+          tiktok_url: string | null
         }
         Insert: {
           created_at?: string
@@ -1133,6 +1159,14 @@ export type Database = {
           slug: string
           subscription_expires_at?: string
           suspended_at?: string | null
+          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
+          // The shop's cover on the public menu: tagline, hours, map, socials.
+          instagram_url?: string | null
+          map_url?: string | null
+          opening_hours?: string | null
+          snapchat_url?: string | null
+          tagline?: string | null
+          tiktok_url?: string | null
         }
         Update: {
           created_at?: string
@@ -1161,6 +1195,14 @@ export type Database = {
           receipt_footer_en?: string | null
           vat_rate?: number | null
           suspended_at?: string | null
+          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
+          // The shop's cover on the public menu: tagline, hours, map, socials.
+          instagram_url?: string | null
+          map_url?: string | null
+          opening_hours?: string | null
+          snapchat_url?: string | null
+          tagline?: string | null
+          tiktok_url?: string | null
         }
         Relationships: []
       }
@@ -1997,8 +2039,7 @@ export type TablesUpdate<
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+  schema: keyof DatabaseWithoutInternals}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
