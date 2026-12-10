@@ -29,10 +29,10 @@ const markBlack = readFileSync('assets/brand/dokan-logo-black.svg', 'utf8');
 const markWhite = readFileSync('assets/brand/dokan-logo-white.svg', 'utf8');
 
 // Tokens copied from globals.css — keep them in step if the palette moves.
-const BG = '#F7FBFA'; // --color-bg, the mint-whisper canvas
-const INK = '#004956'; // --color-text
+const BG = '#f8f8f8'; // --color-bg, Salla's plain canvas
+const INK = '#004d5b'; // --color-text
 const SECONDARY = '#40606A'; // --color-text-secondary
-const PRIMARY = '#004956'; // --color-primary
+const PRIMARY = '#004d5b'; // --color-primary
 
 const page = (logo, { bg, size, logoW, extraBg = '', text = '' }) => `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -62,8 +62,8 @@ const og = page(markBlack, {
   size: [1024, 576],
   logoW: 425,
   extraBg:
-    'background: radial-gradient(60% 70% at 50% 8%, rgba(0,73,86,0.13), rgba(0,73,86,0) 70%),' +
-    ' radial-gradient(45% 55% at 88% 96%, rgba(115,231,203,0.22), rgba(115,231,203,0) 70%);',
+    'background: radial-gradient(60% 70% at 50% 8%, rgba(0,77,91,0.13), rgba(0,77,91,0) 70%),' +
+    ' radial-gradient(45% 55% at 88% 96%, rgba(115,252,215,0.28), rgba(115,252,215,0) 70%);',
   text: `
   <div class="text" style="margin-top:26px; font-size:29px; font-weight:600; letter-spacing:-0.2px;">
     من التسجيل إلى أول طلب في أقل من ٧ دقائق

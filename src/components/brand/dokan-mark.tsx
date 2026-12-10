@@ -1,8 +1,8 @@
 import { useId } from 'react';
 
 /**
- * علامة دكان — the three overlapping shapes in the Salla palette: teal #004956 →
- * deep teal #00697A, mid teal #378E9E → mint #73E7CB, deepest #002F39 where they cross.
+ * علامة دكان — the three overlapping shapes: violet #7047EB → purple #A244FF,
+ * coral #FF9B53 → pink #FF698F, deep pink #E23B7B where they cross.
  *
  * Inlined rather than served through <img>/next/image on purpose:
  *   - next/image refuses SVG unless dangerouslyAllowSVG is switched on, and turning
@@ -46,7 +46,7 @@ export function DokanMark({ className, label }: { className?: string; label?: st
         />
         <path
           d="M22.3706 57.187C31.8294 52.0703 36.4077 40.9185 36.4508 30.1603C36.4508 28.9795 36.4077 27.7987 36.2781 26.6179C35.803 21.1951 34.1185 15.816 31.1384 11.3553C29.4971 8.86255 27.4672 6.80713 25.178 5.10156C24.4438 5.75755 23.7528 6.6322 23.1913 7.72551C23.1913 7.76924 1.37992 48.353 1.37992 48.353C-0.045378 50.9769 -0.131768 53.2948 0.602476 55.3065C0.602476 55.3502 0.64567 55.3939 0.64567 55.4377C0.68886 55.5251 0.732046 55.6563 0.775237 55.7438C0.818427 55.8313 0.818433 55.875 0.861624 55.9624C0.861624 56.0062 0.904817 56.0499 0.904817 56.0499C4.31689 62.6973 16.6695 60.2482 22.3706 57.187Z"
-          fill="#002F39"
+          fill="#E23B7B"
         />
       </g>
       <defs>
@@ -58,8 +58,8 @@ export function DokanMark({ className, label }: { className?: string; label?: st
           y2="36.7233"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#004956" />
-          <stop offset="1" stopColor="#00697A" />
+          <stop stopColor="#7047EB" />
+          <stop offset="1" stopColor="#A244FF" />
         </linearGradient>
         <linearGradient
           id={coral}
@@ -69,8 +69,8 @@ export function DokanMark({ className, label }: { className?: string; label?: st
           y2="59.8191"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#378E9E" />
-          <stop offset="1" stopColor="#73E7CB" />
+          <stop stopColor="#FF9B53" />
+          <stop offset="1" stopColor="#FF698F" />
         </linearGradient>
       </defs>
     </svg>
