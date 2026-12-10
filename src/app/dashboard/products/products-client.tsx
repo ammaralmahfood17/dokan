@@ -47,11 +47,14 @@ export function ProductsClient({
   currency,
   initialCategories,
   initialProducts,
+  initialStations = [],
 }: {
   projectId: string;
   currency: string;
   initialCategories: Category[];
   initialProducts: ProductWithOptions[];
+  /** Phase 2b: active stations, empty when the shop has none. */
+  initialStations?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [categories, setCategories] = useState(initialCategories);
@@ -314,6 +317,7 @@ export function ProductsClient({
           currency={currency}
           categories={categories}
           products={products}
+          stations={initialStations}
           editing={editing}
           onClose={() => setShowProductForm(false)}
           onSaved={(product, editingId) => {

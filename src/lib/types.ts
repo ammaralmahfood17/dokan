@@ -101,6 +101,9 @@ export interface Product {
   /** «جديد» badge switch (owner decision 2026-12-05). Absent/true = show it for
    *  48h after creation; false = never show it, whatever the clock says. */
   show_new_badge?: boolean;
+  /** Phase 2b — the kitchen station that cooks this dish. NULL = the default
+   *  route (the first active station), or the single board when none exist. */
+  kitchen_station_id?: string | null;
 }
 
 export type IngredientUnit = 'g' | 'ml' | 'each';
