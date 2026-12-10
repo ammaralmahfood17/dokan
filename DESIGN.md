@@ -3,35 +3,38 @@ version: alpha
 name: Dokan
 description: >-
   The design language of Dokan — a QR-ordering and POS product for tea carts,
-  food trucks and small cafés in Bahrain. Built on the Salla identity: two
-  colours only — deep teal for every action and line of text, mint for every
-  surface that needs emphasis — with Almarai, Salla's own fallback for their
-  licensed Ping AR. Arabic-first and RTL-native, built for one-handed use on
+  food trucks and small cafés in Bahrain.  Built on the Salla identity (verified tokens from
+  docs.salla.dev): teal #004d5b for every action and line of text, mint #73fcd7
+  for every surface that needs emphasis, on a plain #f8f8f8 canvas — with
+  Almarai, the licensed stand-in for Salla's proprietary Ping AR + LT. Arabic-first and RTL-native, built for one-handed use on
   low-end phones.
 
 colors:
-  primary: "#004956"
-  primary-hover: "#003D48"
-  primary-tint: "rgba(0, 73, 86, 0.06)"
-  accent: "#00697A"
-  accent-tint: "#E3F5F1"
-  canvas: "#F7FBFA"
+  primary: "#004d5b"
+  primary-hover: "#00414d"
+  primary-tint: "rgba(0, 77, 91, 0.06)"
+  accent: "#004d5b"
+  accent-tint: "#e7fdf7"
+  canvas: "#f8f8f8"
   surface: "#FFFFFF"
-  surface-sunken: "#EAF4F2"
-  surface-mint: "#CFF7EE"
-  ink: "#004956"
-  text: "#004956"
+  surface-sunken: "#f1f3f4"
+  surface-mint: "#73fcd7"
+  secondary: "#73fcd7"
+  ink: "#004d5b"
+  text: "#004d5b"
   text-secondary: "#40606A"
   text-muted: "#4F6B70"
-  border: "rgba(0, 73, 86, 0.10)"
-  border-strong: "rgba(0, 73, 86, 0.20)"
+  border: "rgba(0, 77, 91, 0.10)"
+  border-strong: "rgba(0, 77, 91, 0.20)"
   border-control: "#527A80"
-  success: "#1F7A4D"
-  success-tint: "#E8F3EC"
+  success: "#0B6B3A"
+  success-fill: "#00b259"
+  success-tint: "#E6F8EF"
   warn: "#8A5A12"
   warn-tint: "#FAF1DF"
-  danger: "#C2362B"
-  danger-tint: "#FBEAE8"
+  danger: "#B3202A"
+  danger-fill: "#f5434a"
+  danger-tint: "#FDECEC"
   info: "#0369A1"
   info-tint: "#F0F9FF"
 
@@ -196,12 +199,12 @@ This file is the agent-readable spec. The canonical Arabic document is
 
 Dokan is used behind a counter, on a phone, often on a weak connection and in a
 hurry. The interface is therefore dense with information but quiet in presentation:
-a mint-whisper canvas (`#F7FBFA`), white surfaces, hairline borders tinted with the
+a plain grey canvas (`#f8f8f8`), white surfaces, hairline borders tinted with the
 brand teal, and deep-teal text. The only other hues are functional — success green,
 warning amber, danger red, info blue.
 
 The brand's most important rule is restraint: **teal is the action colour**. Mint
-(`#CFF7EE`) is a surface, never an ink: it measures ~1.1:1 on white, so it may fill
+(`#73fcd7`) is a surface, never an ink: it measures 1.26:1 on white, so it may fill
 hero panels, selected rows and the «جديد» badge, and it may never carry text on a
 white background. A second filled button on one screen is a bug, not a style choice.
 
@@ -213,16 +216,16 @@ The product has three audiences with the same vocabulary:
 
 ## Colors
 
-- **Teal — `#004956`:** the primary button, the store mark, active navigation, and
+- **Teal — `#004d5b`:** the primary button, the store mark, active navigation, and
   all body text. It is the only colour that may fill a large area. Contrast 10.06:1
   on white, 9.28:1 on the canvas, 8.72:1 on mint.
-- **Mint — `#CFF7EE`:** the brand surface. Hero panels, highlight cards, the «جديد»
+- **Mint — `#73fcd7`:** the brand surface. Hero panels, highlight cards, the «جديد»
   badge fill. Never text, never a button fill.
-- **Canvas — `#F7FBFA`:** a whisper of mint on white. Never pure white.
+- **Canvas — `#f8f8f8`:** Salla's plain page grey. Never pure white for a full-page surface.
 - **Surface — `#FFFFFF`:** cards, sheets, inputs. A card is a white rectangle on the
   canvas, separated by a 1px hairline — not by a shadow.
-- **Surface sunken — `#EAF4F2`:** header bars, secondary zones, pressed rows.
-- **Accent — `#00697A`:** focus ring, links, selection. Never a filled primary
+- **Surface sunken — `#f1f3f4`:** header bars, secondary zones, pressed rows.
+- **Accent — `#004d5b`:** the same teal; the indigo role was retired into it. Focus ring, links, selection. Never a filled primary
   button, never a background wash.
 - **Semantic:** success `#1F7A4D` (ready, paid), warn `#8A5A12` (preparing, expiring),
   danger `#C2362B` (cancelled, error), info `#0369A1` (neutral notices).
@@ -322,7 +325,7 @@ Source of truth: `src/components/ui`.
 
 **Do**
 
-- Use teal for the primary action and keep the accent `#00697A` for focus, links and
+- Use teal for the primary action and keep the same `#004d5b` for focus, links and
   selection.
 - Use mint as a surface only, and always with teal text on it.
 - Pair every status colour with its Arabic word.
@@ -371,7 +374,7 @@ Source of truth: `src/components/ui`.
 
 When asked to build a Dokan screen, start from these facts:
 
-- Canvas `#F7FBFA`, surface `#FFFFFF`, teal `#004956` for text and primary actions,
+- Canvas `#f8f8f8`, surface `#FFFFFF`, teal `#004d5b` for text and primary actions,
   mint `#CFF7EE` for highlight surfaces only, accent `#00697A` only for focus.
 - Font: Almarai; body 16/1.5, H1 48/700, H2 36/700, stats 36/800, caption floor 12px.
 - Buttons: 46px tall, 8px radius; one teal primary per screen.

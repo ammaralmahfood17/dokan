@@ -66,49 +66,56 @@
 }
 
 @theme {
-  /* Design System v3.0 (2026-12-10) — هوية سلة.
-     A two-colour brand: deep teal #004956 carries every action, heading and
-     body line; mint #CFF7EE is the only surface tint. The old near-black ink
-     and the indigo accent are gone — `--color-primary*` and `--color-accent*`
-     keep their names so the 300+ call sites repaint without touching classes.
-     Contrast (measured): text 10.06:1 on white, 9.28:1 on --color-bg,
-     8.72:1 on mint; secondary 6.78:1; muted 5.72:1/5.10:1 on surface/sunken. */
-  --color-ink: #004956;
-  --color-ink-hover: #003D48;
-  --color-accent: #00697A; /* focus ring, links, selection — 6.36:1 on white */
-  --color-accent-tint: #E3F5F1;
+  /* Design System v3.0 «هوية سلة» (2026-12-11) — VERIFIED tokens.
+     Source: docs.salla.dev/embedded-sdk/design-guidelines, not the marketing site.
+     primary #004d5b · secondary/mint #73fcd7 · success #00b259 · danger #f5434a ·
+     bg #f8f8f8. Mint is 1.26:1 on white: a surface only, never text, border or a
+     lone indicator. Teal on mint is 7.52:1, so mint always carries teal.
+     Legacy token names (--color-primary*, --color-accent*) keep their meaning so
+     the 300+ call sites repaint without touching a single class. */
+  --color-ink: #004d5b; /* Salla primary */
+  --color-ink-hover: #00414d;
+  --color-accent: #004d5b; /* focus ring, links, selection — the indigo role, retired into teal */
+  --color-accent-tint: #e7fdf7; /* mint at 10% on white — a surface, never an ink */
 
-  --color-primary: #004956;
-  --color-primary-hover: #003D48;
-  --color-primary-active: #00333C;
-  --color-primary-tint: rgba(0, 73, 86, 0.06); /* selected nav / chips */
-  --color-primary-tint-strong: rgba(0, 73, 86, 0.12);
+  --color-primary: #004d5b;
+  --color-primary-hover: #00414d;
+  --color-primary-active: #00363f;
+  --color-primary-tint: rgba(0, 77, 91, 0.06); /* selected nav / chips */
+  --color-primary-tint-strong: rgba(0, 77, 91, 0.12);
+  --color-secondary: #73fcd7; /* Salla secondary — brand mint */
 
-  /* Neutral — mint-tinted, never grey (Salla's palette has no neutral ramp) */
-  --color-bg: #F7FBFA; /* page wash, a whisper of mint on white */
+  /* Neutral — Salla's is a plain grey canvas, not a warm paper */
+  --color-bg: #f8f8f8;
   --color-surface: #FFFFFF;
-  --color-surface-sunken: #EAF4F2; /* recessed bands, table headers */
-  --color-surface-mint: #CFF7EE; /* the brand surface: hero, highlight panels */
-  --color-border: rgba(0, 73, 86, 0.10);
-  --color-border-strong: rgba(0, 73, 86, 0.20);
-  --color-hover: rgba(0, 73, 86, 0.05);
+  --color-surface-sunken: #f1f3f4; /* neutralized: was warm #F5F3EA */
+  --color-surface-mint: #73fcd7; /* the brand surface: hero, highlight panels */
+  --color-border: rgba(0, 77, 91, 0.10);
+  --color-border-strong: rgba(0, 77, 91, 0.20);
+  --color-hover: rgba(0, 77, 91, 0.05);
   /* audit T1 #2 (WCAG 1.4.11): a decorative hairline is right for a DIVIDER and a
      failure as a CONTROL boundary, so controls get their own token. #527A80
-     clears 3:1 on surface (4.71), bg (4.52) and sunken (4.20). */
+     clears 3:1 on surface (4.71), bg #f8f8f8 (4.44) and sunken (4.24). */
   --color-border-control: #527A80;
-  --color-text: #004956;
-  --color-text-secondary: #40606A; /* 6.78:1 on white */
-  --color-text-muted: #4F6B70; /* 5.72:1 on white, 5.10:1 on sunken */
+  --color-text: #004d5b;
+  --color-text-secondary: #40606A; /* 6.38:1 on the canvas */
+  --color-text-muted: #4F6B70; /* 5.39:1 on the canvas */
   --color-text-disabled: #A9C3C4;
-  --color-text-tertiary: #40606A;
+  --color-text-tertiary: #40606A; /* a11y: 6.38:1 on the canvas (WCAG AA) */
 
-  /* Semantic — functional only, always paired with a text label */
-  --color-success: #1F7A4D;
-  --color-success-tint: #E8F3EC;
+  /* Semantic — functional only, always paired with a text label.
+     Salla's own hues (success #00b259 = 2.80:1, danger #f5434a = 3.63:1 on white)
+     FAIL AA as text, so each semantic gets TWO roles: `-fill` is the Salla hue for
+     fills, bars and dots; the bare token is the darker TEXT-safe value
+     (success 6.61:1, danger 6.65:1 on white). Never print the fill hue. */
+  --color-success: #0B6B3A;
+  --color-success-fill: #00b259;
+  --color-success-tint: #E6F8EF;
   --color-warn: #8A5A12;
   --color-warn-tint: #FAF1DF;
-  --color-danger: #C2362B;
-  --color-danger-tint: #FBEAE8;
+  --color-danger: #B3202A;
+  --color-danger-fill: #f5434a;
+  --color-danger-tint: #FDECEC;
   --color-info: #0369A1;
   --color-info-tint: #F0F9FF;
 
@@ -183,18 +190,16 @@
   --z-toast: 800;
   --z-skip-link: 900;
 
-  /* Shadow — border-first; shadow only for layering (dropdown/modal/popover).
-     Salla's measured pair: rgba(0,0,0,.08) 0 5px 24px and a 4px 20px at .10 —
-     soft and wide, never a hard drop. Tinted with the brand teal instead of
-     black so it reads as depth in the mint palette, not as dirt. */
-  --shadow-xs: 0 1px 2px rgba(0, 73, 86, 0.04);
-  --shadow-lg: 0 5px 24px rgba(0, 73, 86, 0.08);
+  /* Shadow — measured on salla.com: one soft, wide pair, black at 8–10% on the
+     floating layers only (cards stay border-first). */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 5px 24px rgba(0, 0, 0, 0.08);
   /* audit T1 #1 + F-12: the band supports the outline, and it is drawn from the SHIPPED brand
      token — 4px everywhere, so a form control and a button carry the same indicator geometry. */
   --shadow-focus: 0 0 0 4px color-mix(in srgb, var(--color-primary) 28%, transparent);
   /* v1.1 Calm Surface: THE only shadow — floating elements only
      (cart bar, modal, dropdown). Cards are border-first. */
-  --shadow-float: 0 8px 28px rgba(0, 73, 86, 0.10), 0 1px 3px rgba(0, 73, 86, 0.06);
+  --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 /* ==========================================================================
@@ -579,7 +584,7 @@
   font-size: 0.75rem; font-weight: 600; line-height: 1;
   white-space: nowrap;
 }
-.badge-pending { background: var(--color-accent-tint); color: var(--color-accent); }
+.badge-pending { background: var(--color-surface-mint); color: var(--color-primary); }
 .badge-preparing { background: var(--color-warn-tint); color: var(--color-warn); }
 .badge-ready { background: var(--color-success-tint); color: var(--color-success); }
 /* delivered = text-secondary, NOT text-muted: muted on the sunken surface is 4.34:1,

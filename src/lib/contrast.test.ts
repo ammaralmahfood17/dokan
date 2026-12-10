@@ -13,7 +13,7 @@ import {
  * The numbers below are the ones that were MEASURED on the live tenants before the fix:
  *   #FFFFFF on #F4A4C0 = 1.92:1   (fofo's store name — axe SERIOUS)
  *   #FCE4EC on #F5ADC6 = 1.52:1   (its closed-store line)
- *   #FFFFFF on #7047EB = 5.54:1   (the platform's own brand fill, already fine)
+ *   #FFFFFF on #004d5b = 9.49:1   (the platform's own brand fill, Salla teal)
  * A regression here is a customer unable to read a store's name, so the assertions name the
  * tenant colours explicitly rather than only testing synthetic greys.
  */
@@ -29,23 +29,22 @@ describe('contrast maths', () => {
   it('matches the WCAG reference values', () => {
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21, 1);
     expect(contrastRatio('#FFFFFF', '#FFFFFF')).toBeCloseTo(1, 5);
-    // measured live on the platform brand fill
-    expect(contrastRatio('#FFFFFF', '#7047EB')).toBeCloseTo(5.54, 1);
+    // the shipped brand fill (Salla primary) — 9.49:1 with white ink
+    expect(contrastRatio('#FFFFFF', '#004d5b')).toBeCloseTo(9.49, 1);
   });
 
   it('composites an alpha colour over its backdrop before comparing', () => {
-    // white at 70% over the brand violet is the exact pair axe flagged at 3.54:1 on the landing hero
-    const blended = compositeOver('#FFFFFF', 0.7, '#7047EB');
-    expect(contrastRatio(blended, '#7047EB')).toBeLessThan(4.5);
-    // 90% is the first passing step — the whole reason the hero uses /90
-    expect(contrastRatio(compositeOver('#FFFFFF', 0.9, '#7047EB'), '#7047EB')).toBeGreaterThanOrEqual(4.5);
+    // On the teal brand the old 70% veil is no longer a defect (5.53:1), but a light one is:
+    // white at 40% over #004d5b measures 2.84:1, and that is the pair this test exists for.
+    expect(contrastRatio(compositeOver('#FFFFFF', 0.4, '#004d5b'), '#004d5b')).toBeLessThan(4.5);
+    expect(contrastRatio(compositeOver('#FFFFFF', 0.7, '#004d5b'), '#004d5b')).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe('resolveLegibleFill', () => {
   it('leaves the platform brand fill alone and keeps white ink', () => {
-    const r = resolveLegibleFill('#7047EB');
-    expect(r.fill).toBe('#7047EB');
+    const r = resolveLegibleFill('#004d5b');
+    expect(r.fill).toBe('#004d5b');
     expect(r.ink).toBe('#FFFFFF');
     expect(r.deepened).toBe(0);
     expect(r.ratio).toBeGreaterThanOrEqual(4.5);

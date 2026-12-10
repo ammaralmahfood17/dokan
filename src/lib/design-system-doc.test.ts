@@ -84,6 +84,7 @@ describe('DESIGN_SYSTEM.md — the documented palette is the shipped palette', (
     for (const retired of [
       '#7047EB', '#6034DC', '#4E27BC', '#F1ECFE', '#E6DBFE', '#4338CA', '#3730A3', '#F8FAFC', '#0F172A', '#475569',
       '#1F2320', '#3A403C', '#4F46E5', '#EEEDFC', '#FAF9F6', '#F5F3EA', '#6B6F68', '#6E6B5F', '#767B74',
+      '#004956', '#00697A', '#CFF7EE', '#F7FBFA', '#EAF4F2', '#E3F5F1',
     ]) {
       expect(doc.toUpperCase()).not.toContain(retired);
     }
