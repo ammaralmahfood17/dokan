@@ -8,6 +8,7 @@ import { getSiteUrl } from '@/lib/site-url';
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { Unavailable } from '@/components/menu/unavailable';
+import { deliveryLinks, normalizeMapLink, normalizeStoreLink } from '@/lib/storefront-links';
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
@@ -184,11 +185,85 @@ export default async function StorefrontPage({
         >
           اطلب واستلم
         </Link>
+
+        {/* Wave 2 — «كل روابطك في صفحة وحدة»: the storefront link a merchant shares
+            is the one place a customer lands from Instagram or a business card, so the
+            shop's hours, map, socials and delivery apps belong here, not only on the
+            menu cover a table-bound customer sees. Every link is re-validated at render
+            (not just on write): a url that is not http(s) is dropped, not linked. */}
+        <ShopLinks project={project} />
+
       </div>
 
       <div className="mt-auto pt-12">
         <DokanCredit />
       </div>
     </main>
+  );
+}
+
+function ShopLinks({
+  project,
+}: {
+  project: {
+    tagline?: string | null;
+    opening_hours?: string | null;
+    map_url?: string | null;
+    instagram_url?: string | null;
+    snapchat_url?: string | null;
+    tiktok_url?: string | null;
+    delivery_apps?: Record<string, string> | null;
+  };
+}) {
+  const rows: { key: string; label: string; href?: string; text?: string }[] = [];
+  if (project.opening_hours) rows.push({ key: 'hours', label: 'ساعات العمل', text: project.opening_hours });
+  const map = normalizeMapLink(project.map_url);
+  if (map) rows.push({ key: 'map', label: 'موقعنا على الخريطة', href: map });
+  const ig = normalizeStoreLink(project.instagram_url);
+  if (ig) rows.push({ key: 'ig', label: 'إنستقرام', href: ig });
+  const snap = normalizeStoreLink(project.snapchat_url);
+  if (snap) rows.push({ key: 'snap', label: 'سناب شات', href: snap });
+  const tt = normalizeStoreLink(project.tiktok_url);
+  if (tt) rows.push({ key: 'tt', label: 'تيك توك', href: tt });
+  for (const app of deliveryLinks(project.delivery_apps)) {
+    rows.push({ key: `app-${app.key}`, label: `اطلب من ${app.label}`, href: app.href });
+  }
+
+  if (!project.tagline && rows.length === 0) return null;
+
+  return (
+    <div className="mt-8 w-full">
+      {project.tagline && (
+        <p className="mb-4 text-small leading-[1.7] text-[var(--color-text-secondary)]">
+          {project.tagline}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <ul className="list-none space-y-2 p-0">
+          {rows.map((row) => (
+            <li key={row.key}>
+              {row.href ? (
+                <a
+                  href={row.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                >
+                  <span>{row.label}</span>
+                  <span aria-hidden="true" className="text-[var(--color-text-secondary)]">
+                    ←
+                  </span>
+                </a>
+              ) : (
+                <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-caption text-[var(--color-text-secondary)]">
+                  <span className="font-semibold text-[var(--color-text)]">{row.label}: </span>
+                  {row.text}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
