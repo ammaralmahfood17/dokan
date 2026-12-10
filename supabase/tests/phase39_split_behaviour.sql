@@ -15,11 +15,12 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 SELECT plan(10);
 
--- The caller is the cashier. Overriding auth.uid() inside the test transaction is the
--- repo's established trick (see the kitchen-station validation) and it rolls back with
--- everything else, so the real function is untouched.
-CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
-LANGUAGE sql STABLE AS $$ SELECT '99999999-9999-4999-8999-999999999999'::uuid $$;
+-- The caller is the cashier. The test runs with the service-role CLAIM set and passes the
+-- subject explicitly (the path the POS route uses) — the auth schema is owned by
+-- supabase_auth_admin and is not writable from a test, so stubbing auth.uid() is refused
+-- in CI even though it works on a local superuser.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 INSERT INTO auth.users (id) VALUES ('99999999-9999-4999-8999-999999999999') ON CONFLICT DO NOTHING;
 
@@ -55,7 +56,8 @@ INSERT INTO split_result (r)
 SELECT public.split_order(
   'e5000000-0000-4000-8000-000000000001',
   '[{"order_item_id":"f5000000-0000-4000-8000-000000000001","quantity":1},
-    {"order_item_id":"f5000000-0000-4000-8000-000000000002","quantity":1}]'::jsonb
+    {"order_item_id":"f5000000-0000-4000-8000-000000000002","quantity":1}]'::jsonb,
+  '99999999-9999-4999-8999-999999999999'
 );
 
 SELECT is((SELECT (r->>'total_amount')::numeric FROM split_result), 2.000::numeric,
@@ -76,14 +78,16 @@ SELECT is(
 
 SELECT throws_ok(
   'SELECT public.split_order(''e5000000-0000-4000-8000-000000000001'',
-     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000001","quantity":5}]''::jsonb)',
+     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000001","quantity":5}]''::jsonb,
+     ''99999999-9999-4999-8999-999999999999'')',
   '22023', 'QUANTITY_TOO_LARGE',
   'a quantity larger than the line is refused'
 );
 
 SELECT throws_ok(
   'SELECT public.split_order(''e5000000-0000-4000-8000-000000000001'',
-     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000001","quantity":1}]''::jsonb)',
+     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000001","quantity":1}]''::jsonb,
+     ''99999999-9999-4999-8999-999999999999'')',
   '22023', 'ORDER_EMPTY',
   'the source cannot be left with no lines'
 );
@@ -98,7 +102,8 @@ SELECT id, '55555555-5555-4555-8555-555555555555',
 
 SELECT throws_ok(
   'SELECT public.split_order(''e5000000-0000-4000-8000-000000000002'',
-     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000003","quantity":1}]''::jsonb)',
+     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000003","quantity":1}]''::jsonb,
+     ''99999999-9999-4999-8999-999999999999'')',
   '22023', 'ITEM_ALREADY_FIRED',
   'a dish the kitchen already has cannot move to another check'
 );
@@ -109,7 +114,8 @@ UPDATE public.orders
 
 SELECT throws_ok(
   'SELECT public.split_order(''e5000000-0000-4000-8000-000000000002'',
-     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000004","quantity":1}]''::jsonb)',
+     ''[{"order_item_id":"f5000000-0000-4000-8000-000000000004","quantity":1}]''::jsonb,
+     ''99999999-9999-4999-8999-999999999999'')',
   '22023', 'PAID_ORDER_NOT_EDITABLE',
   'a paid order is not splittable — the money would have no owner'
 );
