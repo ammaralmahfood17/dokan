@@ -1878,6 +1878,11 @@ export type Database = {
         Args: { p_caller_user_id?: string; p_project_id: string }
         Returns: boolean
       }
+      // Hand-added 2026-12-10 with the pending 20261210250000_phase13_activate_project.sql.
+      super_admin_activate_project: {
+        Args: { p_caller_user_id?: string | null; p_project_id: string }
+        Returns: boolean
+      }
       super_admin_hard_delete_project: {
         Args: {
           p_caller_user_id?: string

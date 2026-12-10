@@ -67,7 +67,7 @@ src/
 
 **القاعدة بعد الموجة 4:** كل **قاعدة** تعيش في `lib/` كدالة نقية مختبَرة، وكل **عرض** في `components/`. لا قاعدة داخل مكوّن عميل. أكبر ملف عميل اليوم ~666 سطرًا (كان 1048).
 
-## الـAPI Routes <!-- routes: 37 -->
+## الـAPI Routes <!-- routes: 38 -->
 
 <!-- الجدول محروس آليًا: scripts/check-architecture-doc.mjs -->
 
@@ -103,6 +103,7 @@ src/
 | `/api/super-admin/confirm-user` | تأكيد حساب يدويًا (بديل SMTP) | ✅ |
 | `/api/super-admin/create-project` | إنشاء متجر لصالح تاجر (بحث الإيميل بدالة مفهرسة) | ✅ |
 | `/api/super-admin/deactivate` | إيقاف فوري (إساءة/عدم دفع) | ✅ |
+| `/api/super-admin/activate` | تنشيط متجر موقوف (يُفرغ is_active و suspended_at معًا ويُبطل كاش المتجر) | ✅ |
 | `/api/super-admin/hard-delete-project` | حذف نهائي بعد 30 يومًا + تأكيد الاسم | ✅ |
 | `/api/super-admin/impersonate` | بدء وضع الدعم (جلسة 30 دقيقة) | ✅ |
 | `/api/super-admin/impersonate/end` | إنهاء وضع الدعم | |

@@ -472,8 +472,19 @@ test('E3 deactivate → public order blocked → reactivate', async ({ page, req
     data: { projectSlug: slugA, tableSlug: 'a-1', tableToken: TABLE_TOKEN, guestLabel: 'فحص آلي', items: [{ productId, quantity: 1 }] },
   });
   expect(blocked.status()).toBeGreaterThanOrEqual(400);
-  // reactivate for teardown sanity
-  await admin.from('projects').update({ is_active: true }).eq('id', projectId);
+  // Reactivate through the ROUTE, not a hand-written update (audit 2026-12-10):
+  // deactivation sets is_active=false AND suspended_at, and only the route clears
+  // both and purges the storefront cache — which is why E4 used to land on the
+  // closed-store screen right after this test.
+  const react = await page.request.post(`/api/super-admin/activate?projectId=${projectId}`, { data: {} });
+  expect(react.status(), await react.text().catch(() => '')).toBe(200);
+  const { data: restored } = await admin
+    .from('projects')
+    .select('is_active, suspended_at')
+    .eq('id', projectId)
+    .single();
+  expect(restored!.is_active, 'reactivated').toBe(true);
+  expect(restored!.suspended_at, 'suspension cleared too, not just is_active').toBeNull();
 });
 
 test('E4 impersonate → support banner → end restores admin session', async ({ page }) => {

@@ -40,6 +40,7 @@ export type SuperAdminAction =
   | 'subscription.renew'
   | 'subscription.record_payment'
   | 'project.deactivate'
+  | 'project.activate'
   | 'project.create'
   | 'project.archive'
   | 'project.hard_delete'

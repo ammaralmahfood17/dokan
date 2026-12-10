@@ -17,6 +17,7 @@ type ProjectRow = {
   name: string;
   slug: string;
   is_active: boolean;
+  suspended_at: string | null;
   subscription_expires_at: string | null;
   deleted_at: string | null;
   created_at: string;
@@ -99,7 +100,7 @@ export default async function SuperAdminSubscriptionsPage({
 
   let queryBuilder = admin
     .from('projects')
-    .select('id, name, slug, is_active, subscription_expires_at, deleted_at, created_at')
+    .select('id, name, slug, is_active, suspended_at, subscription_expires_at, deleted_at, created_at')
     .order('created_at', { ascending: false })
     .limit(300);
 
@@ -223,13 +224,25 @@ export default async function SuperAdminSubscriptionsPage({
                         </button>
                       </form>
                       <RecordPaymentButton projectId={p.id} projectName={p.name} />
-                      {p.is_active && (
+                      {p.is_active && !p.suspended_at ? (
                         <form
                           method="post"
                           action={`/api/super-admin/deactivate?projectId=${p.id}`}
                         >
                           <button type="submit" className="btn btn-ghost-danger btn-sm">
                             إيقاف
+                          </button>
+                        </form>
+                      ) : (
+                        // The missing half (audit 2026-12-10): a suspended store had no way
+                        // back. Activation clears BOTH is_active and suspended_at, and purges
+                        // the storefront cache, so the store is open the moment it returns.
+                        <form
+                          method="post"
+                          action={`/api/super-admin/activate?projectId=${p.id}`}
+                        >
+                          <button type="submit" className="btn btn-ghost btn-sm">
+                            تنشيط
                           </button>
                         </form>
                       )}
