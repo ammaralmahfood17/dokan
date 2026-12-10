@@ -36,6 +36,8 @@ const DYNAMIC_CALL_SITES: Record<string, string[]> = {
   '/api/pos/order/${order.id}': ['/api/pos/order/[orderId]'],
   // Phase 3: the pickup board polls its feed once every few seconds
   '/api/public/status-board?slug=${encodeURIComponent(slug)}': ['/api/public/status-board'],
+  // Phase 4b: split a check from the order sheet
+  '/api/pos/order/${order.id}/split': ['/api/pos/order/[orderId]/split'],
 };
 
 function walk(dir: string, out: string[] = []): string[] {

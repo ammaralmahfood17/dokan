@@ -53,6 +53,46 @@ export function OrderDetailSheet({
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, number>>({});
+  // Phase 4b: split mode. Separate from `editing` on purpose — one mode changes what
+  // the order IS, the other moves part of it onto a second check, and mixing the two
+  // steppers in one screen is how a cashier moves the wrong lines.
+  const [splitting, setSplitting] = useState(false);
+  const [splitQty, setSplitQty] = useState<Record<string, number>>({});
+  const totalQty = (order.order_items ?? []).reduce((s, i) => s + i.quantity, 0);
+  const splittable = editable && totalQty >= 2;
+
+  async function split() {
+    const items = Object.entries(splitQty)
+      .filter(([, quantity]) => quantity > 0)
+      .map(([orderItemId, quantity]) => ({ orderItemId, quantity }));
+    if (!items.length) {
+      setSplitting(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/pos/order/${order.id}/split`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { error?: string; order_number?: number }
+        | null;
+      if (!res.ok) {
+        toast.error(data?.error || 'فشل تقسيم الفاتورة');
+        return;
+      }
+      toast.success(`فاتورة جديدة رقم #${data?.order_number ?? ''}`);
+      setSplitting(false);
+      onEdited?.();
+      onClose();
+    } catch {
+      toast.error('تعذّر الاتصال');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   function enterEdit() {
     const init: Record<string, number> = {};
@@ -302,9 +342,73 @@ export function OrderDetailSheet({
             </ul>
           ) : null}
 
+          {/* Phase 4b — pick the lines that become a second check. Quantities are the
+              only choice; the RPC refuses a paid order, a fired line and an empty
+              remainder, so this panel does not re-state those rules. */}
+          {splitting && (
+            <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+              <p className="mb-2 text-caption font-bold text-[var(--color-text-secondary)]">
+                الكميات التي تنتقل إلى فاتورة جديدة
+              </p>
+              {(order.order_items ?? []).map((item) => {
+                const q = splitQty[item.id] ?? 0;
+                return (
+                  <div key={item.id} className="flex items-center justify-between gap-2 py-1">
+                    <span className="min-w-0 truncate text-small font-semibold">
+                      {item.product_name}
+                      <span className="ms-1 text-caption text-[var(--color-text-tertiary)]">
+                        من {item.quantity}
+                      </span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={`إنقاص الكمية المنقولة من ${item.product_name}`}
+                        onClick={() =>
+                          setSplitQty((d) => ({ ...d, [item.id]: Math.max(0, (d[item.id] ?? 0) - 1) }))
+                        }
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)]"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <Num className="min-w-[2ch] text-center">{q}</Num>
+                      <button
+                        type="button"
+                        aria-label={`زيادة الكمية المنقولة من ${item.product_name}`}
+                        onClick={() =>
+                          setSplitQty((d) => ({
+                            ...d,
+                            [item.id]: Math.min(item.quantity, (d[item.id] ?? 0) + 1),
+                          }))
+                        }
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)]"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {editable ? (
             <div className="mt-3 flex justify-end gap-2">
-              {editing ? (
+              {splitting ? (
+                <>
+                  <Button variant="secondary" size="sm" onClick={() => setSplitting(false)} disabled={saving}>
+                    تراجع
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => void split()}
+                    disabled={saving || !Object.values(splitQty).some((q) => q > 0)}
+                  >
+                    {saving ? 'جارٍ التقسيم…' : 'تأكيد التقسيم'}
+                  </Button>
+                </>
+              ) : editing ? (
                 <>
                   <Button variant="secondary" size="sm" onClick={() => setEditing(false)} disabled={saving}>
                     تراجع
@@ -314,9 +418,24 @@ export function OrderDetailSheet({
                   </Button>
                 </>
               ) : (
-                <Button variant="secondary" size="sm" onClick={enterEdit}>
-                  تعديل الطلب
-                </Button>
+                <>
+                  <Button variant="secondary" size="sm" onClick={enterEdit}>
+                    تعديل الطلب
+                  </Button>
+                  {splittable && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(false);
+                        setSplitQty({});
+                        setSplitting(true);
+                      }}
+                    >
+                      تقسيم الفاتورة
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           ) : null}
