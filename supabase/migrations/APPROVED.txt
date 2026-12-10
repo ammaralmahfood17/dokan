@@ -97,3 +97,4 @@
 20261209200000_phase1_vat_invoice.sql 2026-12-09
 20261209220000_phase1b_credit_notes.sql 2026-12-09
 20261210000000_phase2_kitchen_tickets.sql 2026-12-09
+20261210120000_phase2b_kitchen_stations.sql 2026-12-10

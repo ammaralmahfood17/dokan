@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildTicket,
   STAGE_RANK,
@@ -18,12 +18,14 @@ import {
   Minimize2,
   Monitor,
   Radio,
+  SlidersHorizontal,
   Volume2,
   VolumeX,
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
 import type { OrderStatus } from '@/lib/types';
+import { belongsToStation, roundsForStation } from '@/lib/kitchen-stations';
 import { arabicNewOrders } from '@/lib/arabic';
 
 /* ========== FIX-C-002: Audio System (extracted hook) ========== */
@@ -41,6 +43,7 @@ import { useTitleFlash } from '@/components/dashboard/kitchen/use-title-flash';
 import { useKitchenOrders } from '@/components/dashboard/kitchen/use-kitchen-orders';
 import { useKitchenActions } from '@/components/dashboard/kitchen/use-kitchen-actions';
 import { useWakeLock } from '@/components/dashboard/kitchen/use-wake-lock';
+import { StationsDialog, type Station } from '@/components/dashboard/kitchen/stations-dialog';
 import {
   useKitchenServiceRequests,
   type ServiceRequestRow,
@@ -56,6 +59,7 @@ export function KitchenClient({
   initialServiceRequests = [],
   notificationState,
   initialTickets = [],
+  initialStations = [],
   prepStats,
 }: {
   projectId: string;
@@ -68,6 +72,8 @@ export function KitchenClient({
   notificationState?: { telegramLinked: boolean; pushDevices: number };
   /** Phase 2: this shift's prep rounds, seeded by the server render. */
   initialTickets?: TicketWithItems[];
+  /** Phase 2b: the active stations, seeded by the server render (empty = one board). */
+  initialStations?: Station[];
   /** Today's kitchen numbers, computed from the rounds themselves. */
   prepStats?: {
     tickets: number;
@@ -96,6 +102,31 @@ export function KitchenClient({
   // the stages are now a FILTER (الكل / جديد / تحضير / جاهز), not three fixed columns that left
   // two thirds of a wide screen empty when only one stage had orders.
   const [stageFilter, setStageFilter] = useState<'all' | OrderStatus>('all');
+  /** Phase 2b: which station this screen is working ('all' = the whole board). */
+  const [station, setStation] = useState<string | 'all'>('all');
+  const [stations, setStations] = useState<Station[]>(initialStations);
+  const [stationsOpen, setStationsOpen] = useState(false);
+  // A station screen sits on one wall for a whole shift, so the choice survives a reload.
+  // The restore runs in a deferred callback (never during render or directly in an effect
+  // body): the server HTML and the first client render must agree, and only then may the
+  // saved value take over.
+  const stationKey = `dokan:kitchen-station:${projectId}`;
+  const stationRestored = useRef(false);
+  useEffect(() => {
+    const saved = window.localStorage.getItem(stationKey);
+    const id = window.setTimeout(() => {
+      if (saved) setStation(saved);
+      stationRestored.current = true;
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [stationKey]);
+  useEffect(() => {
+    if (!stationRestored.current) return;
+    window.localStorage.setItem(stationKey, station);
+  }, [station, stationKey]);
+  // A saved station that was deleted or paused must not filter the board to nothing.
+  const activeStation =
+    station !== 'all' && stations.some((s) => s.id === station) ? station : 'all';
   // A kitchen tablet runs this screen all shift; the dashboard chrome (sidebar, header) is
   // pure overhead at the counter. Fullscreen keeps one surface on the glass (UX-22).
   const [isFull, setIsFull] = useState(false);
@@ -240,7 +271,7 @@ export function KitchenClient({
   // Phase 2: rounds, per-dish ticks and voids. Kept beside the stage actions rather
   // than replacing them — a cook who ticks every dish should not also have to press
   // «جاهز», and a cook on the old board still can.
-  const { byOrder, fire, bump, unbump, voidItem } = useKitchenRounds({
+  const { tickets: roundTickets, byOrder, fire, bump, unbump, voidItem } = useKitchenRounds({
     projectId,
     initialTickets,
   });
@@ -248,17 +279,23 @@ export function KitchenClient({
   // The docket opens in its own tab, synchronously — a window opened AFTER an await
   // is blocked as a popup by every browser. So: blank tab now, real URL when the RPC
   // answers, and close it if nothing was fired.
+  //
+  // Phase 2b: firing now returns one ticket PER STATION. The batch route prints them
+  // all (a page break between dockets) and filters to the station this screen is
+  // working, so the bar's printer does not spit out the grill's paper.
   const fireAndPrint = useCallback(
     async (orderId: string) => {
       const win = window.open('', '_blank');
-      const ticketId = await fire(orderId);
-      if (!ticketId) {
+      const ticketIds = await fire(orderId);
+      if (ticketIds.length === 0) {
         win?.close();
         return;
       }
-      if (win) win.location.href = `/ticket/${ticketId}?print=1`;
+      const q = new URLSearchParams({ ids: ticketIds.slice(0, 12).join(','), print: '1' });
+      if (activeStation !== 'all') q.set('station', activeStation);
+      if (win) win.location.href = `/ticket/batch?${q.toString()}`;
     },
-    [fire]
+    [fire, activeStation]
   );
 
   // ---------- Derived view ----------
@@ -280,14 +317,47 @@ export function KitchenClient({
 
   const sorted = useMemo(() => {
     const byType = tab === 'all' ? tickets : tickets.filter((t) => (t.order.type ?? null) === tab);
-    const visible = tableFilter ? byType.filter((t) => t.order.table_id === tableFilter) : byType;
+    // Phase 2b: a station board carries the orders that station has work on, plus the
+    // orders nobody has fired yet — an unfired order is not routed, so it belongs on
+    // every station's screen until someone sends it.
+    const filterStation = activeStation === 'all' ? null : activeStation;
+    const byStation = byType.filter((t) => belongsToStation(byOrder.get(t.order.id) ?? [], filterStation));
+    const visible = tableFilter ? byStation.filter((t) => t.order.table_id === tableFilter) : byStation;
     return [...visible].sort((a, b) => {
       const ra = STAGE_RANK[a.order.status] ?? 0;
       const rb = STAGE_RANK[b.order.status] ?? 0;
       if (ra !== rb) return ra - rb;
       return a.order.created_at.localeCompare(b.order.created_at);
     });
-  }, [tickets, tab, tableFilter]);
+  }, [tickets, tab, tableFilter, activeStation, byOrder]);
+
+  /** The rounds this screen is allowed to see: one station's, or all of them. */
+  const roundsFor = useCallback(
+    (orderId: string) =>
+      roundsForStation(byOrder.get(orderId) ?? [], activeStation === 'all' ? null : activeStation),
+    [byOrder, activeStation]
+  );
+
+  /** Open tickets per station, counted from the same rows the board shows. */
+  const stationCounts = useMemo(() => {
+    const byId = new Map<string, number>();
+    let all = 0;
+    for (const t of roundTickets) {
+      if (t.status !== 'open') continue;
+      all += 1;
+      if (t.station_id) byId.set(t.station_id, (byId.get(t.station_id) ?? 0) + 1);
+    }
+    return { all, byId };
+  }, [roundTickets]);
+
+  /** The tab row: «كل المحطات» first, then the stations in their configured order. */
+  const stationTabs = useMemo(
+    (): { id: string; name: string; count: number }[] => [
+      { id: 'all', name: 'كل المحطات', count: stationCounts.all },
+      ...stations.map((s) => ({ id: s.id, name: s.name, count: stationCounts.byId.get(s.id) ?? 0 })),
+    ],
+    [stations, stationCounts]
+  );
 
   // One pass instead of a filter per stage column.
   const stageBuckets = useMemo(() => {
@@ -452,6 +522,21 @@ export function KitchenClient({
             {time ?? '--:--'}
           </span>
           {/* F7 (audit 2026-11-30): the return trip to the register, next to the shift controls. */}
+          {/* Phase 2b: stations are configured where they are felt — the kitchen screen —
+              and the button is here (not in the strip) so the FIRST station can be
+              created on a board that has none. */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setStationsOpen(true);
+            }}
+            aria-label="محطات المطبخ"
+            title="محطات المطبخ"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+          </button>
           <Link
             href="/dashboard/pos"
             aria-label="نقطة البيع"
@@ -501,6 +586,39 @@ export function KitchenClient({
           </button>
         </div>
       </header>
+
+      {/* Phase 2b — the kitchen split, and the place it is configured. Hidden entirely
+          when the shop has no stations: a café must never meet a concept it does not
+          need. The counts are OPEN tickets, derived from the same rows the board shows,
+          so the tabs cannot drift from the cards. */}
+      {stations.length > 0 && (
+        <div className="flex items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-1 lg:px-5">
+          <nav
+            aria-label="محطات المطبخ"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            {stationTabs.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setStation(s.id)}
+                aria-pressed={activeStation === s.id}
+                className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-label font-bold transition-colors ${
+                  activeStation === s.id
+                    ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
+                }`}
+              >
+                {s.name}
+                <span className="font-mono text-caption tabular-nums" dir="ltr">
+                  {s.count}
+                </span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      )}
 
       {/* A cold-booted board has a suspended AudioContext: the first order
           arrives silently. Ask for the one tap that unlocks it, and disappear
@@ -641,7 +759,8 @@ export function KitchenClient({
                   ticket={t}
                   now={now}
                   onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
-                  rounds={byOrder.get(t.order.id) ?? []}
+                  rounds={roundsFor(t.order.id)}
+                  stationMode={activeStation !== 'all'}
                   onFire={() => fireAndPrint(t.order.id)}
                   onBump={bump}
                   onUnbump={unbump}
@@ -663,6 +782,20 @@ export function KitchenClient({
           orderNumber={cancelTarget.number}
           onClose={() => setCancelTarget(null)}
           onCancelled={() => setCancelTarget(null)}
+        />
+      )}
+
+      {stationsOpen && (
+        <StationsDialog
+          projectId={projectId}
+          onClose={() => setStationsOpen(false)}
+          onChanged={(next) => {
+            setStations(next);
+            // A deleted or paused station must not leave the board filtered to nothing.
+            setStation((current) =>
+              current !== 'all' && !next.some((s) => s.id === current) ? 'all' : current
+            );
+          }}
         />
       )}
     </div>

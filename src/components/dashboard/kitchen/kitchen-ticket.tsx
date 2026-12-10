@@ -45,6 +45,7 @@ export function KitchenTicket({
   onCancel,
   disabled = false,
   rounds,
+  stationMode = false,
   onFire,
   onBump,
   onUnbump,
@@ -65,6 +66,13 @@ export function KitchenTicket({
   onCancel: () => void;
   /** Phase 2: the kitchen's own rounds for this order (oldest first). */
   rounds?: TicketWithItems[];
+  /**
+   * Phase 2b: this board is one station's. The per-dish ticks are the station's own
+   * work; the order-level «جاهز / تسليم» buttons move the WHOLE order and would let
+   * the bar declare an order ready while the grill is still cooking, so they are not
+   * offered here. The order's stage follows the rounds automatically.
+   */
+  stationMode?: boolean;
   onFire?: () => void;
   onBump?: (itemId: string) => void;
   onUnbump?: (itemId: string) => void;
@@ -337,52 +345,55 @@ export function KitchenTicket({
         )}
       </ul>
 
-      {/* Actions — one primary per stage, plus a cancel that requires a reason. */}
-      <div className="flex gap-2">
-        {status === 'pending' && (
-          <button
-            type="button"
-            onClick={onStart}
-            disabled={disabled}
-            title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-body font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            بدء التحضير
-          </button>
-        )}
-        {status === 'preparing' && (
-          <button
-            type="button"
-            onClick={onReady}
-            disabled={disabled}
-            title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-4 text-body font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            جاهز للتسليم
-          </button>
-        )}
-        {status === 'ready' && (
-          <button
-            type="button"
-            onClick={onDeliver}
-            disabled={disabled}
-            title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
-            className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-4 text-body font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            تم التسليم
-          </button>
-        )}
-        {status !== 'delivered' && status !== 'cancelled' && (
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={disabled}
-            className="flex min-h-[56px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 px-3 text-caption font-bold text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            إلغاء
-          </button>
-        )}
-      </div>
+      {/* Actions — one primary per stage, plus a cancel that requires a reason.
+          A single-station board does not show them: its tools are the per-dish ticks. */}
+      {!stationMode && (
+        <div className="flex gap-2">
+          {status === 'pending' && (
+            <button
+              type="button"
+              onClick={onStart}
+              disabled={disabled}
+              title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
+              className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-body font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              بدء التحضير
+            </button>
+          )}
+          {status === 'preparing' && (
+            <button
+              type="button"
+              onClick={onReady}
+              disabled={disabled}
+              title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
+              className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-4 text-body font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              جاهز للتسليم
+            </button>
+          )}
+          {status === 'ready' && (
+            <button
+              type="button"
+              onClick={onDeliver}
+              disabled={disabled}
+              title={disabled ? 'غير متصل — لا يمكن تحديث الحالة' : undefined}
+              className="min-h-[56px] flex-1 rounded-[var(--radius-md)] bg-[var(--color-bg)] px-4 text-body font-bold text-[var(--color-text-tertiary)] transition-colors hover:bg-[var(--color-border)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              تم التسليم
+            </button>
+          )}
+          {status !== 'delivered' && status !== 'cancelled' && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={disabled}
+              className="flex min-h-[56px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 px-3 text-caption font-bold text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              إلغاء
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

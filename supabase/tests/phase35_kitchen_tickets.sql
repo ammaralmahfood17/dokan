@@ -20,8 +20,8 @@ SELECT ok(
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_indexes
-           WHERE tablename = 'kitchen_tickets' AND indexname = 'kitchen_tickets_order_id_round_key'),
-  'one round number per order, enforced by the database'
+           WHERE tablename = 'kitchen_tickets' AND indexname = 'kitchen_tickets_order_round_station_uq'),
+  'one round number per order AND station (phase 2b added the station to the key)'
 );
 
 SELECT ok(

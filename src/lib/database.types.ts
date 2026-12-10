@@ -599,6 +599,7 @@ export type Database = {
         Relationships: []
       }
       // Hand-added 2026-12-10 with the pending 20261210000000_phase2_kitchen_tickets.sql.
+      // Phase 2b (pending 20261210120000) replaced `station` text with station_id.
       kitchen_tickets: {
         Row: {
           fired_at: string
@@ -609,7 +610,7 @@ export type Database = {
           project_id: string
           round: number
           served_at: string | null
-          station: string | null
+          station_id: string | null
           status: string
         }
         Insert: {
@@ -621,7 +622,7 @@ export type Database = {
           project_id: string
           round: number
           served_at?: string | null
-          station?: string | null
+          station_id?: string | null
           status?: string
         }
         Update: {
@@ -633,8 +634,36 @@ export type Database = {
           project_id?: string
           round?: number
           served_at?: string | null
-          station?: string | null
+          station_id?: string | null
           status?: string
+        }
+        Relationships: []
+      }
+      // Hand-added 2026-12-10 with the pending 20261210120000_phase2b_kitchen_stations.sql.
+      kitchen_stations: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          position: number
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          position?: number
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          position?: number
+          project_id?: string
         }
         Relationships: []
       }
@@ -925,6 +954,7 @@ export type Database = {
           id: string
           image_url: string | null
           is_available: boolean
+          kitchen_station_id: string | null
           name: string
           name_en: string | null
           price: number
@@ -940,6 +970,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_available?: boolean
+          kitchen_station_id?: string | null
           name: string
           name_en?: string | null
           price: number
@@ -955,6 +986,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_available?: boolean
+          kitchen_station_id?: string | null
           name?: string
           name_en?: string | null
           price?: number
@@ -1588,7 +1620,8 @@ export type Database = {
       }
       fire_kitchen_ticket: {
         Args: { p_order_id: string; p_note?: string | null }
-        Returns: string
+        // Phase 2b: one ticket per station in the round.
+        Returns: string[]
       }
       bump_kitchen_ticket_item: {
         Args: { p_ticket_item_id: string }

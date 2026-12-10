@@ -27,6 +27,7 @@ export function ProductFormModal({
   currency,
   categories,
   products,
+  stations = [],
   editing,
   onClose,
   onSaved,
@@ -36,6 +37,8 @@ export function ProductFormModal({
   currency: string;
   categories: Category[];
   products: ProductWithOptions[];
+  /** Phase 2b: the kitchen's stations, when it has any. Empty = one board, no field. */
+  stations?: { id: string; name: string }[];
   /** المنتج الجاري تعديله — null = إنشاء جديد */
   editing: ProductWithOptions | null;
   onClose: () => void;
@@ -50,6 +53,8 @@ export function ProductFormModal({
   const [description, setDescription] = useState(editing?.description ?? '');
   const [price, setPrice] = useState(editing ? String(editing.price) : '');
   const [categoryId, setCategoryId] = useState(editing?.category_id ?? categories[0]?.id ?? '');
+  // Phase 2b: '' means «no explicit route» — the dish follows the first active station.
+  const [stationId, setStationId] = useState(editing?.kitchen_station_id ?? '');
   const [isAvailable, setIsAvailable] = useState(editing?.is_available ?? true);
   // «جديد» badge switch (2026-12-05). On by default: a product the merchant just
   // added IS new; the switch exists to take the mark off early.
@@ -127,7 +132,20 @@ export function ProductFormModal({
         return;
       }
 
-      onSaved(result.product, editing?.id ?? null);
+      // Phase 2b — which station cooks this dish. Routing metadata, not money, so it is
+      // one extra guarded write after the product exists: `upsert_product_with_options`
+      // has a fixed argument list, and adding an optional one would create an OVERLOAD
+      // (a two-sided DB change this feature does not need).
+      const nextStation = stationId || null;
+      if ((editing?.kitchen_station_id ?? null) !== nextStation) {
+        const { error: stationError } = await supabase
+          .from('products')
+          .update({ kitchen_station_id: nextStation })
+          .eq('id', result.product.id);
+        if (stationError) toast.error('حُفظ المنتج، لكن ربطه بالمحطة فشل');
+      }
+
+      onSaved({ ...result.product, kitchen_station_id: nextStation }, editing?.id ?? null);
       toast.success(editing ? 'تم تحديث المنتج' : 'تمت إضافة المنتج');
       onClose();
       revalidateMenuCache(projectId);
@@ -284,6 +302,32 @@ export function ProductFormModal({
               </div>
             )}
           </div>
+
+          {/* Phase 2b — where this dish is cooked. Hidden when the shop has no stations:
+              a café should never meet the concept. */}
+          {stations.length > 0 && (
+            <div className="field">
+              <label htmlFor="product-station" className="label">
+                محطة التحضير
+              </label>
+              <select
+                id="product-station"
+                className="select w-full"
+                value={stationId}
+                onChange={(e) => setStationId(e.target.value)}
+              >
+                <option value="">المحطة الافتراضية</option>
+                {stations.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-caption text-[var(--color-text-tertiary)]">
+                الطبق يظهر في تذكرة هذه المحطة وحدها.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* ======== IMAGE UPLOAD — extracted component ======== */}
