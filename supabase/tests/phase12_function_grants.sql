@@ -73,12 +73,11 @@ SELECT ok(
 );
 
 -- ------------------------------------------------ 6. the exact anon-executable set
--- The storefront's availability check, the table-token resolver, and (phase 8,
--- 2026-12-10) the three tokenised queue doors: join / status / leave. The queue is
--- public by design — the customer has no account, and the 24-hex token is what
--- proves the row is theirs — so each of the three is documented here, not merely
--- counted. A strict equality rather than a count, so a fourth appearing fails with
--- its name in the diff.
+-- The storefront's availability check, the table-token resolver, the three
+-- tokenised queue doors (phase 8) and the two counter-link doors (phase 9). Every
+-- one of them is public BY DESIGN and carries a capability instead of a session:
+-- the table token, the 24-hex waitlist token, the 96-bit counter link. A strict
+-- equality rather than a count, so a new one fails with its name in the diff.
 SELECT is(
   (SELECT coalesce(string_agg(p.proname, ',' ORDER BY p.proname), '(none)')
      FROM pg_proc p
@@ -86,8 +85,8 @@ SELECT is(
     WHERE n.nspname = 'public'
       AND p.prorettype <> 'trigger'::regtype
       AND has_function_privilege('anon', p.oid, 'EXECUTE')),
-  'is_project_publicly_available,resolve_table_by_token,waitlist_join,waitlist_leave,waitlist_status',
-  'exactly five public functions are anon-executable (the documented set)'
+  'counter_link_resolve,counter_stamp,is_project_publicly_available,resolve_table_by_token,waitlist_join,waitlist_leave,waitlist_status',
+  'exactly seven public functions are anon-executable (the documented set)'
 );
 
 -- ------------------------------------------------ 7. the PUBLIC default grant, named exactly

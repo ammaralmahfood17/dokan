@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { CURRENCIES, DEFAULT_PRIMARY_COLOR, type Project } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -187,6 +187,12 @@ export function SettingsClient({
   const [vatRate, setVatRate] = useState(
     project.vat_rate === null || project.vat_rate === undefined ? '' : String(project.vat_rate)
   );
+  // Phase 9: counter links — a cashier with no account. The token is the capability,
+  // so this screen is where it is created, listed and revoked.
+  const [links, setLinks] = useState<{ id: string; label: string | null; expires_at: string; revoked_at: string | null; token: string }[]>([]);
+  const [linkLabel, setLinkLabel] = useState('');
+  const [linkDays, setLinkDays] = useState('30');
+  const [newLink, setNewLink] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   // Wave 0 (2026-12-10): the shop's cover on the public menu. All optional —
@@ -204,6 +210,61 @@ export function SettingsClient({
   // Guards the store-disable toggle — turning the store off instantly closes
   // the customer menu (menu route filters is_active = true), so confirm first.
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from('counter_links')
+        .select('id, label, expires_at, revoked_at, token')
+        .eq('project_id', project.id)
+        .order('created_at', { ascending: false });
+      if (!cancelled) setLinks((data ?? []) as typeof links);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id]);
+
+  async function createCounterLink() {
+    const days = Number(linkDays);
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      toast.error('المدة بين 1 و365 يومًا');
+      return;
+    }
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc('counter_link_create', {
+      p_project_id: project.id,
+      p_label: linkLabel.trim() || null,
+      p_days: days,
+    });
+    if (error) {
+      toast.error('ما قدرنا ننشئ الرابط');
+      return;
+    }
+    const token = String((data as { token?: string } | null)?.token ?? '');
+    setNewLink(`${window.location.origin}/c/${token}`);
+    setLinkLabel('');
+    const { data: rows } = await supabase
+      .from('counter_links')
+      .select('id, label, expires_at, revoked_at, token')
+      .eq('project_id', project.id)
+      .order('created_at', { ascending: false });
+    setLinks((rows ?? []) as typeof links);
+    toast.success('أُنشئ رابط الكاشير');
+  }
+
+  async function revokeCounterLink(id: string) {
+    const supabase = createClient();
+    const { error } = await supabase.rpc('counter_link_revoke', { p_link_id: id });
+    if (error) {
+      toast.error('ما قدرنا نلغي الرابط');
+      return;
+    }
+    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, revoked_at: new Date().toISOString() } : l)));
+    toast.success('أُلغي الرابط');
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -586,6 +647,69 @@ export function SettingsClient({
               />
             </div>
           </div>
+        </div>
+
+        {/* Phase 9: the counter link — small capability, revocable. */}
+        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+          <h2 className="mb-1 text-sm font-bold">رابط الكاشير</h2>
+          <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
+            رابط يفتح شاشة «ختم» فقط — بلا بريد ولا كلمة مرور، ولا يرى الأسعار ولا الطلبات.
+            ينتهي تلقائيًا، ويمكن إلغاؤه في أي لحظة.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+            <div className="field">
+              <label className="label" htmlFor="link-label">اسم الرابط</label>
+              <input
+                id="link-label"
+                className="input"
+                placeholder="كاشير 1"
+                maxLength={40}
+                value={linkLabel}
+                onChange={(e) => setLinkLabel(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="link-days">المدة (أيام)</label>
+              <input
+                id="link-days"
+                className="input w-24"
+                dir="ltr"
+                inputMode="numeric"
+                value={linkDays}
+                onChange={(e) => setLinkDays(e.target.value)}
+              />
+            </div>
+            <Button variant="secondary" onClick={() => void createCounterLink()}>
+              إنشاء رابط
+            </Button>
+          </div>
+          {newLink && (
+            <p className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption break-all" dir="ltr">
+              {newLink}
+            </p>
+          )}
+          {links.length > 0 && (
+            <ul className="mt-3 list-none divide-y divide-[var(--color-border)] p-0">
+              {links.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-label font-semibold text-[var(--color-text)]">
+                      {l.label || 'رابط كاشير'}
+                      {l.revoked_at ? ' — ملغى' : ''}
+                    </p>
+                    <p className="text-caption text-[var(--color-text-tertiary)]" dir="ltr">
+                      …{l.token.slice(-6)} · {new Date(l.expires_at).toLocaleDateString('en-GB')}
+                    </p>
+                  </div>
+                  {!l.revoked_at && (
+                    <Button variant="secondary" onClick={() => void revokeCounterLink(l.id)}>
+                      إلغاء
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Phase 1: what a VAT invoice must carry. Printed only when a VAT number

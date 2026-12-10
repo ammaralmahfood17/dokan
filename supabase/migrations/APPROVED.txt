@@ -104,3 +104,4 @@
 20261210200000_storefront_brand.sql 2026-12-10
 20261210210000_phase7_gifts_and_packages.sql 2026-12-10
 20261210220000_phase8_waitlist.sql 2026-12-10
+20261210230000_phase9_counter_links.sql 2026-12-10

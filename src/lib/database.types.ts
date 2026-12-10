@@ -1173,6 +1173,40 @@ export type Database = {
         }
         Relationships: []
       }
+      // Hand-added 2026-12-10 with the pending 20261210230000_phase9_counter_links.sql.
+      counter_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          label: string | null
+          project_id: string
+          revoked_at: string | null
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          label?: string | null
+          project_id: string
+          revoked_at?: string | null
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          label?: string | null
+          project_id?: string
+          revoked_at?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string | null
@@ -1929,6 +1963,23 @@ export type Database = {
       }
       waitlist_advance: {
         Args: { p_action: string; p_caller_user_id?: string | null; p_entry_id: string }
+        Returns: Json
+      }
+      // Hand-added 2026-12-10 with the pending 20261210230000_phase9_counter_links.sql.
+      counter_link_create: {
+        Args: { p_caller_user_id?: string | null; p_days?: number; p_label?: string | null; p_project_id: string }
+        Returns: Json
+      }
+      counter_link_revoke: {
+        Args: { p_caller_user_id?: string | null; p_link_id: string }
+        Returns: Json
+      }
+      counter_link_resolve: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      counter_stamp: {
+        Args: { p_name?: string | null; p_phone: string; p_token: string }
         Returns: Json
       }
       loyalty_redeem: {
