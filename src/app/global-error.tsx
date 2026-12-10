@@ -20,7 +20,7 @@ export default function GlobalError({
           // Brand family first, system fallback after: global-error replaces the root layout,
           // so it cannot rely on the /fonts/ files being loaded. The page must render no
           // matter what — a webfont is never worth a blank error screen.
-          fontFamily: "'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif",
+          fontFamily: "'Almarai', system-ui, -apple-system, 'Segoe UI', sans-serif",
           display: 'flex',
           minHeight: '100dvh',
           alignItems: 'center',

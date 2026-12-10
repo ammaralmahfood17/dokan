@@ -68,19 +68,23 @@ describe('DESIGN_SYSTEM.md — the documented palette is the shipped palette', (
   });
 
   it('names the shipped typeface, not the retired one', () => {
-    // The doc claimed "Cairo فقط" in four places while the product shipped thmanyah sans,
-    // and then thmanyah sans for a week after the product moved to Noto Sans Arabic.
-    // since the owner's one-family decision (2026-10-07). A doc that names a font we do not
-    // ship is the same defect class as a doc that names a palette we do not ship.
+    // The doc claimed "Cairo فقط" in four places while the product shipped thmanyah sans, then
+    // thmanyah sans for a week after the product moved to Noto Sans Arabic, then Noto for a month
+    // after the product moved to Almarai. A doc that names a font we do not ship is the same
+    // defect class as a doc that names a palette we do not ship.
     expect(doc.toLowerCase()).not.toContain('cairo');
-    expect(doc.toLowerCase()).toContain('noto sans arabic');
+    expect(doc.toLowerCase()).not.toContain('noto sans arabic');
+    expect(doc.toLowerCase()).toContain('almarai');
   });
 
   it('does not keep the retired palette in prose', () => {
-    // v2.0 retired VIOLET (the old brand fill) in favour of ink + indigo accent; a stray sentence
-    // re-introducing the old ladder or cool slate is how the drift started. #4F46E5 is now SHIPPED
-    // (the accent), so it is deliberately absent from this list.
-    for (const retired of ['#7047EB', '#6034DC', '#4E27BC', '#F1ECFE', '#E6DBFE', '#4338CA', '#3730A3', '#F8FAFC', '#0F172A', '#475569']) {
+    // Each version retires its predecessor's ladder; a stray sentence re-introducing one is how the
+    // drift started. v3.0 (هوية سلة) retired the near-black ink, the indigo accent and the warm
+    // paper neutrals, so those hexes may not appear anywhere in the doc.
+    for (const retired of [
+      '#7047EB', '#6034DC', '#4E27BC', '#F1ECFE', '#E6DBFE', '#4338CA', '#3730A3', '#F8FAFC', '#0F172A', '#475569',
+      '#1F2320', '#3A403C', '#4F46E5', '#EEEDFC', '#FAF9F6', '#F5F3EA', '#6B6F68', '#6E6B5F', '#767B74',
+    ]) {
       expect(doc.toUpperCase()).not.toContain(retired);
     }
   });

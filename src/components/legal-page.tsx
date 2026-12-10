@@ -1,5 +1,5 @@
 import Link from 'next/link';
-// Official typeface for long-form reading: Noto Sans Arabic — the same family the
+// Official typeface for long-form reading: Almarai — the same family the
 // whole app renders in. There is no separate serif CSS file to import any more, so
 // legal pages no longer download an extra ~107KB of base64.
 

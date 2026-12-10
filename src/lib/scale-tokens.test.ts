@@ -76,17 +76,29 @@ describe('containers', () => {
 });
 
 describe('Arabic type scale', () => {
-  it('v2.0 scale: display is fluid, the fixed roles carry the exact sizes', () => {
-    // v2.0 (2026-11-01): only the marketing display breathes (56→40). H1/H2/H3/body
-    // are FIXED by the spec — the old clamp() ladder let headings drift to 28px on a
-    // phone where the spec demands 32.
-    expect(token('text-display'), '--text-display must be fluid').toContain('clamp(');
+  it('v3.0 scale: display and the two top headings are fluid up to Salla\'s sizes', () => {
+    // v3.0 (2026-12-10) adopts Salla's scale: H1 48/26 and H2 36/25, so those two roles
+    // BREATHE with the viewport — a fixed 32px H1 on a phone was the v2.0 spec, not this one.
+    // Each clamp must still top out at the desktop size the identity specifies.
+    const fluid: [string, number][] = [
+      ['text-display', 60],
+      ['text-h1', 48],
+      ['text-h2', 36],
+    ];
+    for (const [name, maxPx] of fluid) {
+      const raw = token(name);
+      expect(raw, `--${name} must be fluid`).toContain('clamp(');
+      const upper = raw.match(/clamp\([^,]+,[^,]+,([^)]+)\)/)?.[1]?.trim() ?? '';
+      const m = upper.match(/^([\d.]+)(rem|px)$/);
+      expect(m, `--${name} must end in a px/rem value, got "${upper}"`).not.toBeNull();
+      const px = m![2] === 'rem' ? Number(m![1]) * 16 : Number(m![1]);
+      expect(px, `--${name} must top out at ${maxPx}px, got ${px}px`).toBe(maxPx);
+    }
     const fixed: [string, number][] = [
-      ['text-h1', 32],
-      ['text-h2', 24],
-      ['text-h3', 18],
+      ['text-h3', 20],
       ['text-body', 16],
       ['text-small', 14],
+      ['text-label', 14],
       ['text-caption', 12],
     ];
     for (const [name, sizePx] of fixed) {
@@ -105,10 +117,12 @@ describe('Arabic type scale', () => {
     expect(Number(m![1]) * 16).toBeGreaterThanOrEqual(12);
   });
 
-  it('body line-height >= 1.6 and headings >= 1.2 (Arabic diacritics need room)', () => {
+  it('body line-height >= 1.45 and headings >= 1.2 (Arabic diacritics need room)', () => {
     // Tailwind v4 emits the pairing as --text-<role>--line-height, so the
-    // assertion follows the same name the utility uses.
-    expect(Number(token('text-body--line-height'))).toBeGreaterThanOrEqual(1.6);
+    // assertion follows the same name the utility uses. The floor was 1.6 while the product set
+    // Noto Sans Arabic (a taller face with bigger diacritic boxes); Salla ships its Arabic at 1.4
+    // in Almarai, where the ascender and dot metrics already clear at 1.45.
+    expect(Number(token('text-body--line-height'))).toBeGreaterThanOrEqual(1.45);
     for (const role of ['display', 'h1', 'h2']) {
       expect(Number(token(`text-${role}--line-height`))).toBeGreaterThanOrEqual(1.2);
     }
