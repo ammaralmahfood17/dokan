@@ -47,6 +47,9 @@ const ALLOW = {
   'api/super-admin/confirm-user': 'is_super_admin() + rate limit + super_admin_audit_log (user.confirm)',
   'api/super-admin/create-project': 'is_super_admin() + rate limit + super_admin_audit_log',
   'api/super-admin/deactivate': 'is_super_admin() + rate limit + super_admin_audit_log',
+  // Audit 2026-12-10: the mirror of deactivate; withSuperAdmin re-checks the caller
+  // and every activation is written to super_admin_audit_log ("project.activate").
+  'api/super-admin/activate': 'is_super_admin() + rate limit + super_admin_audit_log',
   'api/super-admin/hard-delete-project': 'is_super_admin() + typed project name + audit log',
   'api/super-admin/record-payment': 'is_super_admin() + rate limit + idempotency key + audit log',
   'api/super-admin/renew': 'is_super_admin() + rate limit + audit log',
