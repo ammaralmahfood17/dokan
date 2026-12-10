@@ -37,6 +37,8 @@ export type KitchenTicket = {
   fired_at: string;
   served_at: string | null;
   note: string | null;
+  /** Phase 2b — which station cooks this round. NULL = the single board. */
+  station_id: string | null;
 };
 
 export type TicketWithItems = KitchenTicket & { items: KitchenTicketItem[] };
@@ -66,12 +68,23 @@ export function useKitchenRounds({
 
   const load = useCallback(async () => {
     const supabase = createClient();
-    const { data: rows } = await supabase
-      .from('kitchen_tickets')
-      .select('id, order_id, round, status, fired_at, served_at, note')
-      .eq('project_id', projectId)
-      .neq('status', 'cancelled')
-      .order('fired_at', { ascending: true });
+    // The station column arrives with the phase-2b migration, which is applied by the
+    // database applier AFTER this bundle is live. Asking for a column PostgREST does not
+    // know fails the WHOLE select, which would blank the board for the length of that
+    // window — so: ask for it, and fall back to the pre-2b shape on error.
+    const WIDE = 'id, order_id, round, status, fired_at, served_at, note, station_id';
+    const NARROW = 'id, order_id, round, status, fired_at, served_at, note';
+    const fetchRows = (columns: string) =>
+      supabase
+        .from('kitchen_tickets')
+        .select(columns)
+        .eq('project_id', projectId)
+        .neq('status', 'cancelled')
+        .order('fired_at', { ascending: true });
+
+    let { data: raw, error } = await fetchRows(WIDE);
+    if (error) ({ data: raw } = await fetchRows(NARROW));
+    const rows = (raw ?? []) as unknown as KitchenTicket[];
     const ids = (rows ?? []).map((r) => r.id);
     if (ids.length === 0) {
       setTickets([]);
@@ -87,7 +100,9 @@ export function useKitchenRounds({
       arr.push(it);
       grouped.set(it.ticket_id, arr);
     }
-    setTickets((rows ?? []).map((r) => ({ ...(r as KitchenTicket), items: grouped.get(r.id) ?? [] })));
+    setTickets(
+      rows.map((r) => ({ ...r, station_id: r.station_id ?? null, items: grouped.get(r.id) ?? [] }))
+    );
   }, [projectId]);
 
   // Realtime: a second cook's tick must land here without a refresh. Both tables are
@@ -111,19 +126,27 @@ export function useKitchenRounds({
     return true;
   };
 
-  /** Returns the ticket to print, or null when nothing could be fired. */
+  /**
+   * Fires the order's next round and returns EVERY ticket it created — one per
+   * station (phase 2b), or one stationless ticket on a café board. Empty when
+   * nothing new was fired or the caller is not allowed.
+   */
   const fire = useCallback(
-    async (orderId: string): Promise<string | null> => {
-      if (!guard(`fire:${orderId}`)) return null;
+    async (orderId: string): Promise<string[]> => {
+      if (!guard(`fire:${orderId}`)) return [];
       try {
         const supabase = createClient();
         const { data, error } = await supabase.rpc('fire_kitchen_ticket', { p_order_id: orderId });
         if (error) {
           toast.error(humanError(error.message, 'فشل إرسال التذكرة للمطبخ'));
-          return null;
+          return [];
         }
         await load();
-        return (data as string | null) ?? null;
+        // Transitional: the deployed function returns uuid until the phase-2b migration
+        // is applied, and this bundle is live before it. Normalise both shapes, so
+        // firing never breaks on the order of the two deploys.
+        const raw = data as string | string[] | null;
+        return Array.isArray(raw) ? raw : raw ? [raw] : [];
       } finally {
         busy.current.delete(`fire:${orderId}`);
       }

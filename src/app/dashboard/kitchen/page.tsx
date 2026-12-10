@@ -22,7 +22,7 @@ export default async function KitchenPage() {
   // they share one barrier. The paging loop stays sequential (page N decides
   // whether page N+1 exists), but waiting for it before asking for the service
   // requests added a whole round trip (~150ms) to every kitchen render.
-  const [allOrders, serviceRequestsResult, notificationState] = await Promise.all([
+  const [allOrders, serviceRequestsResult, notificationState, stationsResult] = await Promise.all([
     (async () => {
       const rows: unknown[] = [];
       let from = 0;
@@ -64,6 +64,16 @@ export default async function KitchenPage() {
       ]);
       return { telegramLinked: (telegram ?? 0) > 0, pushDevices: push ?? 0 };
     })(),
+    // Phase 2b: the kitchens this shop splits into. A café has none and never sees
+    // the concept; a restaurant gets one tab per station. Read as a member — the
+    // policy on kitchen_stations is is_project_member, so a stranger gets [].
+    supabase
+      .from('kitchen_stations')
+      .select('id, name, position')
+      .eq('project_id', ctx.project.id)
+      .eq('is_active', true)
+      .order('position', { ascending: true })
+      .order('name', { ascending: true }),
   ]);
   const serviceRequests = serviceRequestsResult.data;
 
@@ -71,12 +81,23 @@ export default async function KitchenPage() {
   // (tickets, then their items) rather than per order — a board of 40 tickets costs
   // two round trips, not 40. Served rounds stay on the card for the current board
   // only; history is the orders screen's job.
-  const { data: ticketRows } = await supabase
-    .from('kitchen_tickets')
-    .select('id, order_id, round, status, fired_at, served_at, note')
-    .eq('project_id', ctx.project.id)
-    .neq('status', 'cancelled')
-    .order('fired_at', { ascending: true });
+  //
+  // `station_id` arrives with the pending phase-2b migration while this code is already
+  // live, so a select that names it can fail as a whole. Fall back to the pre-2b column
+  // list rather than render a board with no rounds on it.
+  const WIDE_TICKETS = 'id, order_id, round, status, fired_at, served_at, note, station_id';
+  const NARROW_TICKETS = 'id, order_id, round, status, fired_at, served_at, note';
+  const readTickets = (columns: string) =>
+    supabase
+      .from('kitchen_tickets')
+      .select(columns)
+      .eq('project_id', ctx.project.id)
+      .neq('status', 'cancelled')
+      .order('fired_at', { ascending: true });
+
+  let { data: ticketRaw, error: ticketsError } = await readTickets(WIDE_TICKETS);
+  if (ticketsError) ({ data: ticketRaw } = await readTickets(NARROW_TICKETS));
+  const ticketRows = ticketRaw as unknown as { id: string; station_id?: string | null }[] | null;
 
   let initialTickets: TicketWithItems[] = [];
 
@@ -125,6 +146,7 @@ export default async function KitchenPage() {
     }
     initialTickets = ticketRows.map((t) => ({
       ...(t as unknown as Omit<TicketWithItems, 'items'>),
+      station_id: t.station_id ?? null,
       items: (grouped.get(t.id) ?? []) as unknown as TicketWithItems['items'],
     }));
   }
@@ -143,6 +165,7 @@ export default async function KitchenPage() {
       initialServiceRequests={(serviceRequests ?? []) as unknown as ServiceRequestRow[]}
       notificationState={notificationState}
       initialTickets={initialTickets}
+      initialStations={(stationsResult.data ?? []) as { id: string; name: string }[]}
       prepStats={prepStats}
     />
   );
