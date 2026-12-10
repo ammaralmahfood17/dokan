@@ -1012,6 +1012,124 @@ export type Database = {
         }
         Relationships: []
       }
+      // Hand-added 2026-12-10 with the pending 20261210210000_phase7_gifts_and_packages.sql.
+      loyalty_gifts: {
+        Row: {
+          actor_user_id: string | null
+          claimed_at: string | null
+          claimed_by_customer_id: string | null
+          code: string
+          created_at: string
+          expires_at: string
+          from_customer_id: string
+          id: string
+          note: string | null
+          project_id: string
+          stamps: number
+        }
+        Insert: {
+          actor_user_id?: string | null
+          claimed_at?: string | null
+          claimed_by_customer_id?: string | null
+          code: string
+          created_at?: string
+          expires_at?: string
+          from_customer_id: string
+          id?: string
+          note?: string | null
+          project_id: string
+          stamps: number
+        }
+        Update: {
+          actor_user_id?: string | null
+          claimed_at?: string | null
+          claimed_by_customer_id?: string | null
+          code?: string
+          created_at?: string
+          expires_at?: string
+          from_customer_id?: string
+          id?: string
+          note?: string | null
+          project_id?: string
+          stamps?: number
+        }
+        Relationships: []
+      }
+      prepaid_packages: {
+        Row: {
+          created_at: string
+          credits: number
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          price: number
+          project_id: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          credits: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          price: number
+          project_id: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          price?: number
+          project_id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      prepaid_events: {
+        Row: {
+          actor_user_id: string | null
+          amount_paid: number | null
+          created_at: string
+          credits: number
+          customer_id: string
+          id: string
+          kind: string
+          note: string | null
+          package_id: string
+          project_id: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          amount_paid?: number | null
+          created_at?: string
+          credits: number
+          customer_id: string
+          id?: string
+          kind: string
+          note?: string | null
+          package_id: string
+          project_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          amount_paid?: number | null
+          created_at?: string
+          credits?: number
+          customer_id?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          package_id?: string
+          project_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string | null
@@ -1710,6 +1828,46 @@ export type Database = {
         Args: { p_project_id: string; p_phone: string; p_name?: string | null; p_caller_user_id?: string | null }
         Returns: Json
       }
+      // Hand-added 2026-12-10 with the pending 20261210210000_phase7_gifts_and_packages.sql.
+      loyalty_gift_create: {
+        Args: {
+          p_caller_user_id?: string | null
+          p_note?: string | null
+          p_phone: string
+          p_project_id: string
+          p_stamps?: number
+        }
+        Returns: Json
+      }
+      loyalty_gift_claim: {
+        Args: {
+          p_caller_user_id?: string | null
+          p_code: string
+          p_phone: string
+          p_project_id: string
+        }
+        Returns: Json
+      }
+      prepaid_sell: {
+        Args: {
+          p_caller_user_id?: string | null
+          p_note?: string | null
+          p_package_id: string
+          p_phone: string
+          p_project_id: string
+        }
+        Returns: Json
+      }
+      prepaid_redeem: {
+        Args: {
+          p_caller_user_id?: string | null
+          p_note?: string | null
+          p_package_id: string
+          p_phone: string
+          p_project_id: string
+        }
+        Returns: Json
+      }
       loyalty_redeem: {
         Args: { p_project_id: string; p_phone: string; p_note?: string | null; p_caller_user_id?: string | null }
         Returns: Json
@@ -1997,8 +2155,7 @@ export type Tables<
   : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
         DefaultSchema["Views"])
     ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {        Row: infer R
       }
       ? R
       : never
