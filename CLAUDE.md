@@ -90,7 +90,8 @@ Rules that are not negotiable here:
 - **NEVER edit an existing migration**, including `0000_init.sql`. Add a new timestamped migration
   and give it a `-- ROLLBACK:` header.
 - **Keep the product's surface in Arabic and RTL**: Arabic UI strings, logical properties
-  (`ms-/me-/ps-/pe-`) instead of `left/right`, Latin digits, the warm palette. No dark mode.
+  (`ms-/me-/ps-/pe-`) instead of `left/right`, Latin digits, the Salla teal/mint palette
+  (`DESIGN_SYSTEM.md` v3.1). No dark mode.
 - **The table token (`tables.qrcode`) must never appear** in logs, Sentry events or breadcrumbs,
   analytics, or Referer headers. It is the proof-of-scan for public writes; a slug never
   authorizes anything.

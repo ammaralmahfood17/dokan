@@ -1,6 +1,6 @@
 # Dokan Design System — v2
 
-> Status: **SUPERSEDED (2026-12-10)** by the Salla identity — see `DESIGN_SYSTEM.md` v3.0 and
+> Status: **SUPERSEDED (2026-12-11)** by the Salla identity — see `DESIGN_SYSTEM.md` v3.1, ADR 0008 and
 > `DESIGN.md`. The palette below (ink `#1F2320` + violet `#4F46E5`), the Noto type scale and the
 > warm canvas `#FAF9F6` are retired; what survives from this document is the reasoning (the two-
 > audience split, the flat elevation, the status-carrying-a-word rule), not the values.

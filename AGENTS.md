@@ -94,11 +94,17 @@ toward caution over speed; for trivial tasks (typo fixes, one-liners) use judgme
 - Orders: `.is('service_type', null)` = real order (not waiter/bill). Never
   direct `supabase.update({status:'cancelled'})` — POST `/api/pos/cancel`.
 
-### Design System v2.0 (binding)
+### Design System v3.1 «هوية سلة» (binding, 2026-12-11)
 - `DESIGN_SYSTEM.md` is the contract. Tokens live ONLY in `src/app/globals.css`;
   no hex colours, sizes or shadows in components.
-- Primary action = ink (`--color-primary` = #1F2320). Indigo (`--color-accent`)
-  is reserved for focus ring, links and the selected indicator. Never a gradient.
+- Primary action, text, focus ring, links and the selected indicator are ONE teal:
+  `--color-primary` = `--color-accent` = #004d5b. Mint #73fcd7 is a SURFACE only
+  (1.26:1 on white — never text, border or a lone indicator). Canvas #f8f8f8.
+- Type: Almarai, exactly two weights — 400 and 700. `check:design` fails any other
+  font-weight class or value. Salla's own hues `--color-success-fill` #00b259 and
+  `--color-danger-fill` #f5434a are fills only; the bare semantic tokens are the
+  text-safe pair (6.61:1 / 6.65:1).
+- Never a gradient.
 - Logical direction properties only; numbers in `Num`, money in `Money`
   (`src/lib/money.ts`), never append a currency by hand.
 - Touch targets >= 44px. No emoji as icons. No English labels in Arabic UI.
@@ -106,6 +112,8 @@ toward caution over speed; for trivial tasks (typo fixes, one-liners) use judgme
 
 ### Workflow
 - Single branch (`master`), sequential commits — no feature branches.
+  EXCEPTION (2026-12-11, owner-approved): the Salla identity re-skin lives on
+  `redesign/salla-identity` for a Vercel preview; the owner merges it.
 - `git push origin master` → GitHub → Vercel auto-deploy. Manual
   `vercel --prod` only for env vars or non-master deploys.
 - Verify with `npx tsc --noEmit` + `npm run build` before committing.

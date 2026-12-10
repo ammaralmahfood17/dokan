@@ -1,6 +1,6 @@
 # ADR 0007 — How the Thmanyah faces reach the browser
 
-**Status:** accepted (2026-10-26) · **Supersedes:** the F-1 note in `src/app/layout.tsx` as the
+**Status:** accepted (2026-10-26) · **Face superseded by** [ADR 0008](./0008-salla-identity.md) (Almarai); delivery rules still binding. · **Supersedes:** the F-1 note in `src/app/layout.tsx` as the
 record of *why*, not as a rule (F-1 still governs: the sheet must never become a bundled import).
 
 ## Context
