@@ -21,8 +21,8 @@ export async function GET(
       start_url: `/${slug}`,
       scope: `/${slug}/`,
       display: 'standalone',
-      background_color: '#FAF9F6',
-      theme_color: '#1F2320',
+      background_color: '#f8f8f8',
+      theme_color: '#004d5b',
       lang: 'ar',
       dir: 'rtl',
       icons: [

@@ -65,7 +65,7 @@ export const POST = withSuperAdmin('create-project', async (request, { userId, a
 
   const { data: project, error: projErr } = await admin
     .from('projects')
-    .insert({ name, slug: finalSlug, currency: 'BHD', primary_color: '#1F2320', is_active: true })
+    .insert({ name, slug: finalSlug, currency: 'BHD', primary_color: '#004d5b', is_active: true })
     .select('id, name, slug')
     .single();
   if (projErr || !project) {

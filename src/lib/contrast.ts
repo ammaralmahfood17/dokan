@@ -16,7 +16,7 @@
  */
 
 const MIN_RATIO = 4.5; // WCAG 1.4.3, normal text
-const DARK_INK = '#1F2320'; // --color-text
+const DARK_INK = '#004d5b'; // --color-text (v3.1)
 const WHITE = '#FFFFFF';
 
 function clamp255(n: number): number {
@@ -146,7 +146,7 @@ export function resolveLegibleFill(
   options: { min?: number; fallback?: string } = {}
 ): LegibleFill {
   const min = options.min ?? MIN_RATIO;
-  const fallback = options.fallback ?? '#1F2320';
+  const fallback = options.fallback ?? '#004d5b';
   const start = parseHex(brandColor ?? '') ? (brandColor as string) : fallback;
 
   const inks = [WHITE, DARK_INK] as const;

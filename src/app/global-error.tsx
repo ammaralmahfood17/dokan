@@ -13,7 +13,7 @@ export default function GlobalError({
           a browser-chrome colour that does not match the product (audit T1 #16). */}
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#FAF9F6" />
+        <meta name="theme-color" content="#f8f8f8" />
       </head>
       <body
         style={{
@@ -25,12 +25,11 @@ export default function GlobalError({
           minHeight: '100dvh',
           alignItems: 'center',
           justifyContent: 'center',
-          // audit T1 #16: these were cool slate (#F8FAFC/#0F172A) while every token in the
-          // product is warm (#FAF9F6/#1F2320). global-error replaces the root layout, so it
-          // cannot read the tokens - the values are duplicated ON PURPOSE, and they must stay
-          // equal to the tokens in globals.css.
-          background: '#FAF9F6',
-          color: '#1F2320',
+          // global-error replaces the root layout, so it cannot read the tokens: the values
+          // are duplicated ON PURPOSE and must stay equal to globals.css (v3.1: canvas #f8f8f8,
+          // text #004d5b).
+          background: '#f8f8f8',
+          color: '#004d5b',
           padding: 16,
           textAlign: 'center',
         }}
@@ -39,19 +38,19 @@ export default function GlobalError({
           <h1 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>
             حدث خطأ غير متوقع
           </h1>
-          <p style={{ color: '#6B6F68', fontSize: 14, marginBottom: 16 }}>
+          <p style={{ color: '#40606A', fontSize: 14, marginBottom: 16 }}>
             حاول إعادة تحميل الصفحة.
           </p>
           <button
             type="button"
             onClick={reset}
             style={{
-              background: '#1F2320',
+              background: '#004d5b',
               color: '#fff',
               border: 0,
               borderRadius: 8,
               padding: '10px 16px',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: 'pointer',
             }}
           >

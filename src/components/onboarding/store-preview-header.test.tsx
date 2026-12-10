@@ -40,6 +40,7 @@ describe('StorePreviewHeader — the preview never promises an illegible header'
 
   it('flips the ink for the light tenant colour that already exists', () => {
     const html = renderToStaticMarkup(<StorePreviewHeader name="دكان" color="#F4A4C0" />);
-    expect(inks(html)[0]).toBe('#1F2320');
+    // v3.1: the platform's dark ink is the Salla teal (9.49:1 on white), not near-black.
+    expect(inks(html)[0]).toBe('#004d5b');
   });
 });

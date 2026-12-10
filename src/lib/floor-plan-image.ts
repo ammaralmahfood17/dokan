@@ -107,16 +107,18 @@ function roundedRect(
   ctx.closePath();
 }
 
+/* Canvas 2D: tokens are not resolvable here, so these mirror globals.css v3.1.
+   free = success tint/fill, busy = mint surface/teal, awaiting = warn, inactive = neutral. */
 const CHIP_FILL: Record<ExportState, string> = {
-  free: '#dcfce7',
-  busy: '#ece5ff',
+  free: '#E6F8EF',
+  busy: '#e7fdf7',
   awaiting_bill: '#fef3c7',
   inactive: '#f3f4f6',
 };
 
 const CHIP_BORDER: Record<ExportState, string> = {
-  free: '#16a34a',
-  busy: '#1F2320',
+  free: '#00b259',
+  busy: '#004d5b',
   awaiting_bill: '#b45309',
   inactive: '#9ca3af',
 };
