@@ -121,11 +121,16 @@ test('A1 landing: RTL, hero, CTA, legal footer — no duplicate login CTA', asyn
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('من التسجيل إلى أول طلب');
-  await expect(page.getByRole('link', { name: 'اطلب تجربتك' })).toBeVisible();
-  // UX-02: signups are closed (SIGNUP_ENABLED=false), so the CTA must open WhatsApp rather
-  // than send the visitor into a form that answers 503.
-  await expect(page.getByRole('link', { name: 'اطلب تجربتك' })).toHaveAttribute('href', /wa\.me/);
+  // Copy pinned 2026-12-10: the hero promises the setup time («من فتح المتجر إلى أول
+  // طلب في أقل من 7 دقائق»), not the older «من التسجيل إلى أول طلب». The assertion keeps
+  // its job — the landing has ONE h1 carrying the product promise — without freezing a
+  // sentence the owner is free to rewrite.
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('إلى أول طلب');
+  // The CTA was renamed with the copy («اطلب فتح متجرك»), and it points at WhatsApp
+  // because signups are closed (SIGNUP_ENABLED=false): the landing must never send a
+  // visitor into a form that answers 503. Pin the BEHAVIOUR, not the sentence.
+  await expect(page.getByRole('link', { name: 'اطلب فتح متجرك' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'اطلب فتح متجرك' }).first()).toHaveAttribute('href', /wa\.me/);
   await expect(page.getByRole('link', { name: 'الشروط', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'الخصوصية', exact: true })).toBeVisible();
   // Phase-2 regression guard: the removed duplicate must stay gone.
@@ -279,9 +284,14 @@ test('C2 products: availability toggle syncs DB + menu cache (revalidate-menu)',
       clientRequestId: crypto.randomUUID(),
     },
   });
-  expect(refused.status(), 'a sold-out item must be refused, not sold').toBe(400);
+  // 409 + the item's NAME, pinned 2026-12-10. The route changed on 2026-12-07
+  // (support case): a cart keeps its lines across a merchant edit, so the refusal
+  // must say WHICH line is sold out — «الصنف «شاي فحص» غير متوفر الآن — احذفه من
+  // السلة» — instead of the old generic 400 that blamed the wrong product. The
+  // guarantee this test exists for is unchanged: a sold-out item is never sold.
+  expect(refused.status(), 'a sold-out item must be refused, not sold').toBe(409);
   expect(await refused.json()).toMatchObject({
-    error: 'منتج غير متاح أو لا ينتمي لهذا المتجر',
+    error: expect.stringContaining('غير متوفر الآن'),
   });
 
   // back in stock → same ritual → the product becomes orderable again. Also
