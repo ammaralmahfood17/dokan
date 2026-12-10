@@ -22,7 +22,16 @@ SELECT plan(10);
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
-INSERT INTO auth.users (id) VALUES ('99999999-9999-4999-8999-999999999999') ON CONFLICT DO NOTHING;
+-- Same fixture shape phase28 uses: `auth_signup_requires_api_marker` refuses a direct
+-- insert unless the row carries the marker the admin provisioning route sets.
+INSERT INTO auth.users (
+  instance_id, id, aud, role, email, encrypted_password,
+  email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) VALUES (
+  '00000000-0000-0000-0000-000000000000', '99999999-9999-4999-8999-999999999999',
+  'authenticated', 'authenticated', 'split-cashier@example.test', '', now(),
+  '{"provider":"email","providers":["email"],"provisioned_by":"dokan-admin-api"}', '{}', now(), now()
+) ON CONFLICT DO NOTHING;
 
 INSERT INTO public.projects (id, name, slug, currency) VALUES
   ('55555555-5555-4555-8555-555555555555', 'Split test', 'split-test', 'BHD');
