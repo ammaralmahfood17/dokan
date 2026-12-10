@@ -1012,201 +1012,6 @@ export type Database = {
         }
         Relationships: []
       }
-      // Hand-added 2026-12-10 with the pending 20261210210000_phase7_gifts_and_packages.sql.
-      loyalty_gifts: {
-        Row: {
-          actor_user_id: string | null
-          claimed_at: string | null
-          claimed_by_customer_id: string | null
-          code: string
-          created_at: string
-          expires_at: string
-          from_customer_id: string
-          id: string
-          note: string | null
-          project_id: string
-          stamps: number
-        }
-        Insert: {
-          actor_user_id?: string | null
-          claimed_at?: string | null
-          claimed_by_customer_id?: string | null
-          code: string
-          created_at?: string
-          expires_at?: string
-          from_customer_id: string
-          id?: string
-          note?: string | null
-          project_id: string
-          stamps: number
-        }
-        Update: {
-          actor_user_id?: string | null
-          claimed_at?: string | null
-          claimed_by_customer_id?: string | null
-          code?: string
-          created_at?: string
-          expires_at?: string
-          from_customer_id?: string
-          id?: string
-          note?: string | null
-          project_id?: string
-          stamps?: number
-        }
-        Relationships: []
-      }
-      prepaid_packages: {
-        Row: {
-          created_at: string
-          credits: number
-          description: string | null
-          id: string
-          is_active: boolean
-          name: string
-          price: number
-          project_id: string
-          sort_order: number
-        }
-        Insert: {
-          created_at?: string
-          credits: number
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          name: string
-          price: number
-          project_id: string
-          sort_order?: number
-        }
-        Update: {
-          created_at?: string
-          credits?: number
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          name?: string
-          price?: number
-          project_id?: string
-          sort_order?: number
-        }
-        Relationships: []
-      }
-      prepaid_events: {
-        Row: {
-          actor_user_id: string | null
-          amount_paid: number | null
-          created_at: string
-          credits: number
-          customer_id: string
-          id: string
-          kind: string
-          note: string | null
-          package_id: string
-          project_id: string
-        }
-        Insert: {
-          actor_user_id?: string | null
-          amount_paid?: number | null
-          created_at?: string
-          credits: number
-          customer_id: string
-          id?: string
-          kind: string
-          note?: string | null
-          package_id: string
-          project_id: string
-        }
-        Update: {
-          actor_user_id?: string | null
-          amount_paid?: number | null
-          created_at?: string
-          credits?: number
-          customer_id?: string
-          id?: string
-          kind?: string
-          note?: string | null
-          package_id?: string
-          project_id?: string
-        }
-        Relationships: []
-      }
-      // Hand-added 2026-12-10 with the pending 20261210220000_phase8_waitlist.sql.
-      waitlist_entries: {
-        Row: {
-          called_at: string | null
-          closed_by: string | null
-          created_at: string
-          id: string
-          name: string | null
-          party_size: number
-          phone: string
-          project_id: string
-          seated_at: string | null
-          status: string
-          token: string
-        }
-        Insert: {
-          called_at?: string | null
-          closed_by?: string | null
-          created_at?: string
-          id?: string
-          name?: string | null
-          party_size?: number
-          phone: string
-          project_id: string
-          seated_at?: string | null
-          status?: string
-          token: string
-        }
-        Update: {
-          called_at?: string | null
-          closed_by?: string | null
-          created_at?: string
-          id?: string
-          name?: string | null
-          party_size?: number
-          phone?: string
-          project_id?: string
-          seated_at?: string | null
-          status?: string
-          token?: string
-        }
-        Relationships: []
-      }
-      // Hand-added 2026-12-10 with the pending 20261210230000_phase9_counter_links.sql.
-      counter_links: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          expires_at: string
-          id: string
-          label: string | null
-          project_id: string
-          revoked_at: string | null
-          token: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          expires_at?: string
-          id?: string
-          label?: string | null
-          project_id: string
-          revoked_at?: string | null
-          token: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          expires_at?: string
-          id?: string
-          label?: string | null
-          project_id?: string
-          revoked_at?: string | null
-          token?: string
-        }
-        Relationships: []
-      }
       products: {
         Row: {
           category_id: string | null
@@ -1223,12 +1028,6 @@ export type Database = {
           show_new_badge: boolean
           sort_order: number
           stock: number | null
-          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
-          // What the public dish card shows: EN description, a note, calories, allergens.
-          allergens: string[]
-          calories: number | null
-          description_en: string | null
-          extra_info: string | null
         }
         Insert: {
           category_id?: string | null
@@ -1245,12 +1044,6 @@ export type Database = {
           show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
-          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
-          // What the public dish card shows: EN description, a note, calories, allergens.
-          allergens?: string[]
-          calories?: number | null
-          description_en?: string | null
-          extra_info?: string | null
         }
         Update: {
           category_id?: string | null
@@ -1267,12 +1060,6 @@ export type Database = {
           show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
-          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
-          // What the public dish card shows: EN description, a note, calories, allergens.
-          allergens?: string[]
-          calories?: number | null
-          description_en?: string | null
-          extra_info?: string | null
         }
         Relationships: [
           {
@@ -1327,15 +1114,6 @@ export type Database = {
           receipt_footer_ar: string | null
           receipt_footer_en: string | null
           vat_rate: number | null
-          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
-          // The shop's cover on the public menu: tagline, hours, map, socials.
-          instagram_url: string | null
-          map_url: string | null
-          opening_hours: string | null
-          snapchat_url: string | null
-          tagline: string | null
-          tiktok_url: string | null
-          delivery_apps: Json
         }
         Insert: {
           created_at?: string
@@ -1355,15 +1133,6 @@ export type Database = {
           slug: string
           subscription_expires_at?: string
           suspended_at?: string | null
-          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
-          // The shop's cover on the public menu: tagline, hours, map, socials.
-          instagram_url?: string | null
-          map_url?: string | null
-          opening_hours?: string | null
-          snapchat_url?: string | null
-          tagline?: string | null
-          tiktok_url?: string | null
-          delivery_apps?: Json
         }
         Update: {
           created_at?: string
@@ -1392,15 +1161,6 @@ export type Database = {
           receipt_footer_en?: string | null
           vat_rate?: number | null
           suspended_at?: string | null
-          // Hand-added 2026-12-10 with the pending 20261210200000_storefront_brand.sql.
-          // The shop's cover on the public menu: tagline, hours, map, socials.
-          instagram_url?: string | null
-          map_url?: string | null
-          opening_hours?: string | null
-          snapchat_url?: string | null
-          tagline?: string | null
-          tiktok_url?: string | null
-          delivery_apps?: Json
         }
         Relationships: []
       }
@@ -1908,80 +1668,6 @@ export type Database = {
         Args: { p_project_id: string; p_phone: string; p_name?: string | null; p_caller_user_id?: string | null }
         Returns: Json
       }
-      // Hand-added 2026-12-10 with the pending 20261210210000_phase7_gifts_and_packages.sql.
-      loyalty_gift_create: {
-        Args: {
-          p_caller_user_id?: string | null
-          p_note?: string | null
-          p_phone: string
-          p_project_id: string
-          p_stamps?: number
-        }
-        Returns: Json
-      }
-      loyalty_gift_claim: {
-        Args: {
-          p_caller_user_id?: string | null
-          p_code: string
-          p_phone: string
-          p_project_id: string
-        }
-        Returns: Json
-      }
-      prepaid_sell: {
-        Args: {
-          p_caller_user_id?: string | null
-          p_note?: string | null
-          p_package_id: string
-          p_phone: string
-          p_project_id: string
-        }
-        Returns: Json
-      }
-      prepaid_redeem: {
-        Args: {
-          p_caller_user_id?: string | null
-          p_note?: string | null
-          p_package_id: string
-          p_phone: string
-          p_project_id: string
-        }
-        Returns: Json
-      }
-      // Hand-added 2026-12-10 with the pending 20261210220000_phase8_waitlist.sql.
-      waitlist_join: {
-        Args: { p_name?: string | null; p_party_size?: number; p_phone: string; p_slug: string }
-        Returns: Json
-      }
-      waitlist_status: {
-        Args: { p_token: string }
-        Returns: Json
-      }
-      waitlist_leave: {
-        Args: { p_token: string }
-        Returns: Json
-      }
-      waitlist_advance: {
-        Args: { p_action: string; p_caller_user_id?: string | null; p_entry_id: string }
-        Returns: Json
-      }
-      // Hand-added 2026-12-10 with the pending 20261210230000_phase9_counter_links.sql.
-      counter_link_create: {
-        Args: { p_caller_user_id?: string | null; p_days?: number; p_label?: string | null; p_project_id: string }
-        Returns: Json
-      }
-      counter_link_revoke: {
-        Args: { p_caller_user_id?: string | null; p_link_id: string }
-        Returns: Json
-      }
-      counter_link_resolve: {
-        Args: { p_token: string }
-        Returns: Json
-      }
-      counter_stamp: {
-        Args: { p_name?: string | null; p_phone: string; p_token: string }
-        Returns: Json
-      }
       loyalty_redeem: {
         Args: { p_project_id: string; p_phone: string; p_note?: string | null; p_caller_user_id?: string | null }
         Returns: Json
@@ -2269,7 +1955,8 @@ export type Tables<
   : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
         DefaultSchema["Views"])
     ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {        Row: infer R
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
       }
       ? R
       : never
@@ -2310,7 +1997,8 @@ export type TablesUpdate<
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals}
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }

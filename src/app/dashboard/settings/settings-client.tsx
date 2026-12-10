@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { CURRENCIES, DEFAULT_PRIMARY_COLOR, type Project } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,6 @@ import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
 import { revalidateMenuCache } from '@/lib/products-utils';
 import { isValidIban, normaliseIban } from '@/lib/benefitpay';
-import { DELIVERY_APPS, normalizeMapLink, normalizeStoreLink } from '@/lib/storefront-links';
 import { useRouter } from 'next/navigation';
 
 type FieldErrors = {
@@ -187,84 +186,11 @@ export function SettingsClient({
   const [vatRate, setVatRate] = useState(
     project.vat_rate === null || project.vat_rate === undefined ? '' : String(project.vat_rate)
   );
-  // Phase 9: counter links — a cashier with no account. The token is the capability,
-  // so this screen is where it is created, listed and revoked.
-  const [links, setLinks] = useState<{ id: string; label: string | null; expires_at: string; revoked_at: string | null; token: string }[]>([]);
-  const [linkLabel, setLinkLabel] = useState('');
-  const [linkDays, setLinkDays] = useState('30');
-  const [newLink, setNewLink] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  // Wave 0 (2026-12-10): the shop's cover on the public menu. All optional —
-  // leaving them blank renders the same menu the store had before.
-  const [tagline, setTagline] = useState(project.tagline ?? '');
-  const [openingHours, setOpeningHours] = useState(project.opening_hours ?? '');
-  const [mapUrl, setMapUrl] = useState(project.map_url ?? '');
-  const [instagramUrl, setInstagramUrl] = useState(project.instagram_url ?? '');
-  const [snapchatUrl, setSnapchatUrl] = useState(project.snapchat_url ?? '');
-  const [tiktokUrl, setTiktokUrl] = useState(project.tiktok_url ?? '');
-  // Wave 2: the delivery apps this shop already sells through, keyed by app.
-  const [deliveryApps, setDeliveryApps] = useState<Record<string, string>>(
-    (project.delivery_apps as Record<string, string> | null) ?? {}
-  );
   // Guards the store-disable toggle — turning the store off instantly closes
   // the customer menu (menu route filters is_active = true), so confirm first.
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const supabase = createClient();
-      const { data } = await supabase
-        .from('counter_links')
-        .select('id, label, expires_at, revoked_at, token')
-        .eq('project_id', project.id)
-        .order('created_at', { ascending: false });
-      if (!cancelled) setLinks((data ?? []) as typeof links);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [project.id]);
-
-  async function createCounterLink() {
-    const days = Number(linkDays);
-    if (!Number.isInteger(days) || days < 1 || days > 365) {
-      toast.error('المدة بين 1 و365 يومًا');
-      return;
-    }
-    const supabase = createClient();
-    const { data, error } = await supabase.rpc('counter_link_create', {
-      p_project_id: project.id,
-      p_label: linkLabel.trim() || null,
-      p_days: days,
-    });
-    if (error) {
-      toast.error('ما قدرنا ننشئ الرابط');
-      return;
-    }
-    const token = String((data as { token?: string } | null)?.token ?? '');
-    setNewLink(`${window.location.origin}/c/${token}`);
-    setLinkLabel('');
-    const { data: rows } = await supabase
-      .from('counter_links')
-      .select('id, label, expires_at, revoked_at, token')
-      .eq('project_id', project.id)
-      .order('created_at', { ascending: false });
-    setLinks((rows ?? []) as typeof links);
-    toast.success('أُنشئ رابط الكاشير');
-  }
-
-  async function revokeCounterLink(id: string) {
-    const supabase = createClient();
-    const { error } = await supabase.rpc('counter_link_revoke', { p_link_id: id });
-    if (error) {
-      toast.error('ما قدرنا نلغي الرابط');
-      return;
-    }
-    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, revoked_at: new Date().toISOString() } : l)));
-    toast.success('أُلغي الرابط');
-  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -311,21 +237,6 @@ export function SettingsClient({
           receipt_footer_ar: footerAr.trim() || null,
           receipt_footer_en: footerEn.trim() || null,
           vat_rate: nextRate,
-          // Wave 0: the public cover. normalizeStoreLink turns «@shop» or a bare
-          // domain into an https URL and drops anything that is not http(s), so a
-          // pasted «javascript:» can never reach an href on the public menu.
-          tagline: tagline.trim() || null,
-          opening_hours: openingHours.trim() || null,
-          map_url: normalizeMapLink(mapUrl),
-          instagram_url: normalizeStoreLink(instagramUrl, 'instagram'),
-          snapchat_url: normalizeStoreLink(snapchatUrl, 'snapchat'),
-          tiktok_url: normalizeStoreLink(tiktokUrl, 'tiktok'),
-          delivery_apps: Object.fromEntries(
-            DELIVERY_APPS.flatMap(({ key }) => {
-              const href = normalizeStoreLink(deliveryApps[key]);
-              return href ? [[key, href]] : [];
-            })
-          ),
         })
         .eq('id', project.id);
       if (error) {
@@ -519,196 +430,6 @@ export function SettingsClient({
             <p className="error-text" role="alert">
               {errors.iban}
             </p>
-          )}
-        </div>
-
-        {/* Wave 0 (2026-12-10): the shop's cover on the public menu. Every field is
-            optional; the menu renders the header it had before when they are empty. */}
-        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
-          <h2 className="mb-1 text-sm font-bold">غلاف المنيو</h2>
-          <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
-            يظهر أعلى منيو العميل: سطر عن المحل، ساعات العمل، رابط الموقع، وحساباتك. اتركه فارغًا
-            إذا ما تبغى الغلاف.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="field sm:col-span-2">
-              <label className="label" htmlFor="store-tagline">سطر عن المحل</label>
-              <input
-                id="store-tagline"
-                className="input"
-                value={tagline}
-                onChange={(e) => setTagline(e.target.value)}
-                placeholder="قهوة مختصة تُحمّص في المحل"
-                maxLength={80}
-              />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="store-hours">ساعات العمل</label>
-              <input
-                id="store-hours"
-                className="input"
-                value={openingHours}
-                onChange={(e) => setOpeningHours(e.target.value)}
-                placeholder="السبت - الخميس، 7 ص - 11 م"
-                maxLength={80}
-              />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="store-map">رابط الموقع</label>
-              <input
-                id="store-map"
-                className="input"
-                dir="ltr"
-                value={mapUrl}
-                onChange={(e) => setMapUrl(e.target.value)}
-                placeholder="maps.app.goo.gl/..."
-                maxLength={300}
-              />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="store-instagram">إنستقرام</label>
-              <input
-                id="store-instagram"
-                className="input"
-                dir="ltr"
-                value={instagramUrl}
-                onChange={(e) => setInstagramUrl(e.target.value)}
-                placeholder="@shop أو رابط الحساب"
-                maxLength={300}
-              />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="store-snapchat">سناب شات</label>
-              <input
-                id="store-snapchat"
-                className="input"
-                dir="ltr"
-                value={snapchatUrl}
-                onChange={(e) => setSnapchatUrl(e.target.value)}
-                placeholder="@shop أو رابط الحساب"
-                maxLength={300}
-              />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="store-tiktok">تيك توك</label>
-              <input
-                id="store-tiktok"
-                className="input"
-                dir="ltr"
-                value={tiktokUrl}
-                onChange={(e) => setTiktokUrl(e.target.value)}
-                placeholder="@shop أو رابط الحساب"
-                maxLength={300}
-              />
-            </div>
-            <div className="field" key="app-jahez">
-              <label className="label" htmlFor="store-app-jahez">جاهز</label>
-              <input
-                id="store-app-jahez"
-                className="input"
-                dir="ltr"
-                value={deliveryApps.jahez ?? ''}
-                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, jahez: e.target.value }))}
-                placeholder="https://..."
-                maxLength={300}
-              />
-            </div>            <div className="field" key="app-keeta">
-              <label className="label" htmlFor="store-app-keeta">كيتا</label>
-              <input
-                id="store-app-keeta"
-                className="input"
-                dir="ltr"
-                value={deliveryApps.keeta ?? ''}
-                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, keeta: e.target.value }))}
-                placeholder="https://..."
-                maxLength={300}
-              />
-            </div>            <div className="field" key="app-hungerstation">
-              <label className="label" htmlFor="store-app-hungerstation">هنقرستيشن</label>
-              <input
-                id="store-app-hungerstation"
-                className="input"
-                dir="ltr"
-                value={deliveryApps.hungerstation ?? ''}
-                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, hungerstation: e.target.value }))}
-                placeholder="https://..."
-                maxLength={300}
-              />
-            </div>            <div className="field" key="app-talabat">
-              <label className="label" htmlFor="store-app-talabat">طلبات</label>
-              <input
-                id="store-app-talabat"
-                className="input"
-                dir="ltr"
-                value={deliveryApps.talabat ?? ''}
-                onChange={(e) => setDeliveryApps((prev) => ({ ...prev, talabat: e.target.value }))}
-                placeholder="https://..."
-                maxLength={300}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Phase 9: the counter link — small capability, revocable. */}
-        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
-          <h2 className="mb-1 text-sm font-bold">رابط الكاشير</h2>
-          <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
-            رابط يفتح شاشة «ختم» فقط — بلا بريد ولا كلمة مرور، ولا يرى الأسعار ولا الطلبات.
-            ينتهي تلقائيًا، ويمكن إلغاؤه في أي لحظة.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-            <div className="field">
-              <label className="label" htmlFor="link-label">اسم الرابط</label>
-              <input
-                id="link-label"
-                className="input"
-                placeholder="كاشير 1"
-                maxLength={40}
-                value={linkLabel}
-                onChange={(e) => setLinkLabel(e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label className="label" htmlFor="link-days">المدة (أيام)</label>
-              <input
-                id="link-days"
-                className="input w-24"
-                dir="ltr"
-                inputMode="numeric"
-                value={linkDays}
-                onChange={(e) => setLinkDays(e.target.value)}
-              />
-            </div>
-            <Button variant="secondary" onClick={() => void createCounterLink()}>
-              إنشاء رابط
-            </Button>
-          </div>
-          {newLink && (
-            <p className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption break-all" dir="ltr">
-              {newLink}
-            </p>
-          )}
-          {links.length > 0 && (
-            <ul className="mt-3 list-none divide-y divide-[var(--color-border)] p-0">
-              {links.map((l) => (
-                <li key={l.id} className="flex items-center justify-between gap-3 py-2">
-                  <div className="min-w-0">
-                    <p className="text-label font-semibold text-[var(--color-text)]">
-                      {l.label || 'رابط كاشير'}
-                      {l.revoked_at ? ' — ملغى' : ''}
-                    </p>
-                    <p className="text-caption text-[var(--color-text-tertiary)]" dir="ltr">
-                      …{l.token.slice(-6)} · {new Date(l.expires_at).toLocaleDateString('en-GB')}
-                    </p>
-                  </div>
-                  {!l.revoked_at && (
-                    <Button variant="secondary" onClick={() => void revokeCounterLink(l.id)}>
-                      إلغاء
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
           )}
         </div>
 

@@ -42,37 +42,3 @@ export function rewardProgress(balance: number): Progress {
     ready: safe >= LOYALTY_TARGET,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Phase 7 — gifts and prepaid packages (Wave 1). Same discipline as above: the
-// rules that the RPC enforces are mirrored here so the button and the refusal
-// cannot disagree.
-// ---------------------------------------------------------------------------
-
-/** One gift moves at most ten stamps — the same ceiling the CHECK holds. */
-export const GIFT_MAX_STAMPS = 10;
-
-/** A gift code is six digits: it is read aloud at a counter. */
-export function isValidGiftCode(raw: string): boolean {
-  return /^[0-9]{6}$/.test(raw.trim());
-}
-
-/** 1..10, whole. Returns the value to send or null when the field is not usable. */
-export function parseGiftStamps(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!/^[0-9]{1,2}$/.test(trimmed)) return null;
-  const value = Number(trimmed);
-  if (value < 1 || value > GIFT_MAX_STAMPS) return null;
-  return value;
-}
-
-/** The gift is worth showing only while it is unclaimed and inside its window. */
-export type GiftState = 'open' | 'claimed' | 'expired';
-
-export function giftState(
-  gift: { claimed_at: string | null; expires_at: string },
-  now: number = Date.now(),
-): GiftState {
-  if (gift.claimed_at) return 'claimed';
-  return new Date(gift.expires_at).getTime() < now ? 'expired' : 'open';
-}

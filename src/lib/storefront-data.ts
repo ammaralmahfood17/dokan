@@ -37,7 +37,7 @@ export async function getMenuData(projectId: string) {
         supabase
           .from('products')
           .select(
-            'id, project_id, category_id, name, name_en, description, description_en, extra_info, calories, allergens, price, image_url, is_available, stock, sort_order, created_at, show_new_badge, option_groups(id, product_id, name, name_en, min_select, max_select, sort_order, option_choices(id, group_id, name, name_en, price, is_available, sort_order))'
+            'id, project_id, category_id, name, name_en, description, price, image_url, is_available, stock, sort_order, created_at, show_new_badge, option_groups(id, product_id, name, name_en, min_select, max_select, sort_order, option_choices(id, group_id, name, name_en, price, is_available, sort_order))'
           )
           .eq('project_id', projectId)
           .order('is_available', { ascending: false })

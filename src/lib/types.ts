@@ -57,16 +57,6 @@ export interface Project {
   /** Standard VAT rate in percent. null = not VAT-registered. Prices are stored
    *  VAT-INCLUSIVE, so the invoice extracts the tax rather than adding it. */
   vat_rate?: number | null;
-  /** Wave 0 storefront brand — the shop's cover on the public menu. All optional:
-   *  a store that fills none of them renders the same menu it rendered before. */
-  tagline?: string | null;
-  opening_hours?: string | null;
-  map_url?: string | null;
-  instagram_url?: string | null;
-  snapchat_url?: string | null;
-  tiktok_url?: string | null;
-  /** Wave 2 — delivery-app links keyed by app name; {} = none. */
-  delivery_apps?: Record<string, string> | null;
 }
 
 export interface Table {
@@ -116,14 +106,6 @@ export interface Product {
   /** Phase 2b — the kitchen station that cooks this dish. NULL = the default
    *  route (the first active station), or the single board when none exist. */
   kitchen_station_id?: string | null;
-  /** Wave 0 storefront brand — what the customer reads on the dish card.
-   *  description_en: the EN toggle's description (NULL = show the Arabic).
-   *  calories: per serving; NULL = not shown, 0 is a real value.
-   *  allergens: free text chips, empty = none declared. */
-  description_en?: string | null;
-  extra_info?: string | null;
-  calories?: number | null;
-  allergens?: string[] | null;
 }
 
 export type IngredientUnit = 'g' | 'ml' | 'each';

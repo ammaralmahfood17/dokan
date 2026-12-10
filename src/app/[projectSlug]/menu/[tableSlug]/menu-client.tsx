@@ -58,7 +58,6 @@ const MyOrdersSheet = dynamic(
 );
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { MenuHeader } from '@/components/menu/menu-header';
-import { MenuCover } from '@/components/menu/menu-cover';
 import { MenuCategoryPills } from '@/components/menu/menu-category-pills';
 import { MenuProductArea } from '@/components/menu/menu-product-area';
 import { MenuCartBar } from '@/components/menu/menu-cart-bar';
@@ -270,23 +269,10 @@ export function MenuClient({
     () => true,
     () => false
   );
-  // Wave 0 (2026-12-10): the scan banner is in the server HTML by default and only
-  // removed once hydration proves this visitor carries a table token. Before, it was
-  // inserted BY hydration, which made it the LCP element at ~3.0s.
-  const showScanBanner = acceptingOrders && !(clientReady && orderingEnabled);
 
   const displayName = useCallback(
     (p: ProductWithOptions) =>
       lang === 'en' && p.name_en ? p.name_en : p.name,
-    [lang]
-  );
-
-  // Wave 0: the description follows the same toggle as the name. A dish with no
-  // English description shows the Arabic one rather than an empty line — half a
-  // translated menu is worse than none.
-  const displayDescription = useCallback(
-    (p: ProductWithOptions) =>
-      lang === 'en' && p.description_en ? p.description_en : p.description,
     [lang]
   );
 
@@ -961,7 +947,6 @@ export function MenuClient({
         lastAdded={lastAddedKey === p.id}
         quantity={cartQtyByProduct.get(p.id) ?? 0}
         displayName={displayName(p)}
-        descriptionText={displayDescription(p)}
         onQuickAdd={quickAdd}
         onAddWithChoice={addWithChoice}
         onDecrement={decrementProduct}
@@ -988,34 +973,13 @@ export function MenuClient({
         onOpenOrders={() => setOrdersOpen(true)}
       />
 
-      {!isPickup && (
-        <MenuCover
-          name={project.name}
-          logoUrl={project.logo_url}
-          tagline={project.tagline ?? null}
-          openingHours={project.opening_hours ?? null}
-          mapUrl={project.map_url ?? null}
-          instagramUrl={project.instagram_url ?? null}
-          snapchatUrl={project.snapchat_url ?? null}
-          tiktokUrl={project.tiktok_url ?? null}
-          deliveryApps={(project.delivery_apps as Record<string, string> | null) ?? null}
-        />
-      )}
-
       {!acceptingOrders ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
             المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.
           </p>
         </div>
-      ) : showScanBanner ? (
-        // Wave 0 LCP fix (2026-12-10): this banner used to be client-only
-        // (`clientReady && !orderingEnabled`), so the LARGEST contentful element did
-        // not exist in the server HTML and LCP sat at 3.0s — TTFB 0.9s plus 2.1s of
-        // render delay waiting for hydration to insert it. It is the correct message
-        // for the first paint of every visitor (the token is only known on the
-        // client), so it is rendered in the HTML now and removed the moment hydration
-        // proves the visitor did scan: a ≤1-frame flash instead of a 1.5s LCP.
+      ) : clientReady && !orderingEnabled ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
             للطلب، امسح رمز الطاولة (QR) الموجود على طاولتك.

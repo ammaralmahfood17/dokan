@@ -15,7 +15,6 @@ import { toast } from 'sonner';
 import { validateProduct, revalidateMenuCache, type FieldErrors } from '@/lib/products-utils';
 import { ImageUploader } from '@/components/dashboard/products/image-uploader';
 import { saveProduct, validateStockInput } from '@/lib/product-form';
-import { calorieError, formatAllergens, parseAllergens, parseCalories } from '@/lib/product-meta';
 import { useOptionGroupEditor } from '@/components/dashboard/products/use-option-group-editor';
 import { OptionGroupEditor } from '@/components/dashboard/products/option-group-editor';
 
@@ -52,17 +51,6 @@ export function ProductFormModal({
   const [name, setName] = useState(editing?.name ?? '');
   const [nameEn, setNameEn] = useState(editing?.name_en ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
-  // Wave 0 (2026-12-10): what the customer reads on the dish card. The English
-  // description is what the EN toggle shows; calories and allergens are the two
-  // chips. All optional — an untouched form sends nulls and the card renders
-  // exactly as it did before.
-  const [descriptionEn, setDescriptionEn] = useState(editing?.description_en ?? '');
-  const [extraInfo, setExtraInfo] = useState(editing?.extra_info ?? '');
-  const [calories, setCalories] = useState(
-    typeof editing?.calories === 'number' ? String(editing.calories) : ''
-  );
-  const [allergensText, setAllergensText] = useState(formatAllergens(editing?.allergens));
-  const [caloriesError, setCaloriesError] = useState<string | null>(null);
   const [price, setPrice] = useState(editing ? String(editing.price) : '');
   const [categoryId, setCategoryId] = useState(editing?.category_id ?? categories[0]?.id ?? '');
   // Phase 2b: '' means «no explicit route» — the dish follows the first active station.
@@ -127,11 +115,6 @@ export function ProductFormModal({
       return;
     }
 
-    // Wave 0: calories are optional but must be whole and non-negative when typed.
-    const kcalErr = calorieError(calories);
-    setCaloriesError(kcalErr);
-    if (kcalErr) return;
-
     setLoading(true);
     const supabase = createClient();
     try {
@@ -153,25 +136,16 @@ export function ProductFormModal({
       // one extra guarded write after the product exists: `upsert_product_with_options`
       // has a fixed argument list, and adding an optional one would create an OVERLOAD
       // (a two-sided DB change this feature does not need).
-      //
-      // Wave 0 (2026-12-10) rides the SAME write for the same reason: the card's
-      // metadata is not part of the money path and the RPC signature stays untouched.
-      // The columns are additive (migration 20261210200000_storefront_brand), so an
-      // empty form writes nulls/«{}» and the card renders as it did before.
       const nextStation = stationId || null;
-      const metaPatch = {
-        description_en: descriptionEn.trim() || null,
-        extra_info: extraInfo.trim() || null,
-        calories: parseCalories(calories),
-        allergens: parseAllergens(allergensText),
-      };
-      const { error: metaError } = await supabase
-        .from('products')
-        .update({ kitchen_station_id: nextStation, ...metaPatch })
-        .eq('id', result.product.id);
-      if (metaError) toast.error('حُفظ المنتج، لكن بيانات البطاقة (المحطة/السعرات) فشلت');
+      if ((editing?.kitchen_station_id ?? null) !== nextStation) {
+        const { error: stationError } = await supabase
+          .from('products')
+          .update({ kitchen_station_id: nextStation })
+          .eq('id', result.product.id);
+        if (stationError) toast.error('حُفظ المنتج، لكن ربطه بالمحطة فشل');
+      }
 
-      onSaved({ ...result.product, kitchen_station_id: nextStation, ...metaPatch }, editing?.id ?? null);
+      onSaved({ ...result.product, kitchen_station_id: nextStation }, editing?.id ?? null);
       toast.success(editing ? 'تم تحديث المنتج' : 'تمت إضافة المنتج');
       onClose();
       revalidateMenuCache(projectId);
@@ -235,72 +209,6 @@ export function ProductFormModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="وصف مختصر للمنتج يظهر للعملاء في القائمة"
-          />
-        </div>
-
-        {/* Wave 0 (2026-12-10): what the customer reads on the dish card.
-            Legal but optional: a dish with none of these renders as before. */}
-        <div className="field">
-          <label htmlFor="product-description-en" className="label">الوصف بالإنجليزي</label>
-          <textarea
-            id="product-description-en"
-            className="textarea"
-            dir="ltr"
-            rows={2}
-            maxLength={500}
-            value={descriptionEn}
-            onChange={(e) => setDescriptionEn(e.target.value)}
-            placeholder="Shown when the customer switches the menu to EN"
-          />
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="field">
-            <label htmlFor="product-calories" className="label">السعرات</label>
-            <input
-              id="product-calories"
-              className={`input ${caloriesError ? 'input-error' : ''}`}
-              aria-invalid={!!caloriesError}
-              aria-describedby={caloriesError ? 'product-calories-error' : undefined}
-              inputMode="numeric"
-              dir="ltr"
-              value={calories}
-              onChange={(e) => {
-                setCalories(e.target.value);
-                if (caloriesError) setCaloriesError(null);
-              }}
-              placeholder="240 — اتركه فارغًا إذا ما تعرفه"
-            />
-            {caloriesError && (
-              <p id="product-calories-error" className="error-text" role="alert">{caloriesError}</p>
-            )}
-          </div>
-          <div className="field">
-            <label htmlFor="product-allergens" className="label">مسببات الحساسية</label>
-            <input
-              id="product-allergens"
-              className="input"
-              value={allergensText}
-              onChange={(e) => setAllergensText(e.target.value)}
-              placeholder="جلوتين، مكسرات"
-              aria-describedby="product-allergens-hint"
-              maxLength={200}
-            />
-            <p id="product-allergens-hint" className="hint">
-              افصل بينها بفاصلة. تظهر شريحة صغيرة على كرت الصنف.
-            </p>
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor="product-extra-info" className="label">ملاحظة قصيرة</label>
-          <input
-            id="product-extra-info"
-            className="input"
-            value={extraInfo}
-            onChange={(e) => setExtraInfo(e.target.value)}
-            placeholder="مثال: يقدم مع خبز طازج"
-            maxLength={120}
           />
         </div>
 
