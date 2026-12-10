@@ -8,11 +8,11 @@
 /* ==========================================================================
    دكان Design System — v3.0 «هوية سلة» (2026-12-10)
    Gulf hospitality multi-tenant restaurant SaaS.
-   Two colours only: deep teal #004956 for action, heading and body; mint
-   #CFF7EE as the brand surface. Almarai (Salla's own first fallback for their
-   licensed Ping AR + LT) at weights 300/400/700/800. LIGHT MODE ONLY.
-   strict 8px spacing grid, border-first elevation, tabular Latin numerals,
-   44px touch minimum. Mint is never text and never a button fill (1.1:1).
+   Two colours only: teal #004d5b for action, heading and body; mint #73fcd7
+   as the brand surface on a #f8f8f8 canvas. Almarai (licensed stand-in for
+   Salla's Ping AR + LT) at TWO weights, 400 and 700. LIGHT MODE ONLY.
+   strict 4px spacing grid, border-first elevation, tabular Latin numerals,
+   44px touch minimum. Mint is never text, border or a lone indicator (1.26:1).
    Source of truth: DESIGN_SYSTEM.md (v3.0) · DESIGN.md (agent-readable).
    ========================================================================== */
 
