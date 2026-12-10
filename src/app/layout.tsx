@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-// TYPE — Noto Sans Arabic (SIL OFL 1.1). Owner decision 2026-10-26, replacing the Thmanyah
-// faces. Why that change happened, in one line: the Thmanyah licence forbids subsetting AND
-// hosting, so the face had to ship as 158KB of base64 inside a deferred sheet — and that face
-// IS the LCP element's font, which put LCP at 2.4-3.0s on a phone. OFL allows both, so the
-// typeface is now two subset .woff2 files in public/fonts/ (91,976 bytes, weights 100-900 from
-// one variable axis), preloaded below and cached by the browser. History and numbers:
+// TYPE — Almarai (SIL OFL 1.1), the identity's face since 2026-12-10: it is Salla's own
+// first fallback for their licensed "Ping AR + LT", so it is the closest legal match to the
+// brand. Four static weights (300/400/700/800) x two unicode ranges, committed under
+// public/fonts/ and served from there. History and numbers:
 // docs/performance.md, docs/adr/0007-font-delivery.md.
 //
 // Two rules survived all of it and still apply:
@@ -120,14 +118,14 @@ export default function RootLayout({
          from /fonts/ (see the @font-face block in globals.css), so no variable class is needed. */
     >
       <head>
-        {/* Arabic face, preloaded: the LCP element on every screen is a heading set in it.
-            One variable file carries every weight the design system uses (100-900), so no
-            weight in the CSS resolves to a face that does not exist. The Latin range is not
-            preloaded; unicode-range fetches it only when a Latin glyph is used.
+        {/* Arabic 400 face, preloaded: the LCP element on every screen is a heading set in
+            it, and Regular is the body weight every page paints first. The other three
+            weights (300/700/800) and both Latin ranges arrive through unicode-range only
+            when a glyph needs them, so a page pays ~48KB rather than the 200KB on disk.
             crossOrigin is required: fonts are always fetched in CORS mode. */}
         <link
           rel="preload"
-          href="/fonts/noto-sans-arabic-arabic-30c151ad.woff2"
+          href="/fonts/almarai-arabic-400-530903c9.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

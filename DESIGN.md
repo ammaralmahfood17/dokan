@@ -3,26 +3,29 @@ version: alpha
 name: Dokan
 description: >-
   The design language of Dokan — a QR-ordering and POS product for tea carts,
-  food trucks and small cafés in Bahrain. Calm warm-paper surfaces, one near-black
-  ink for every action, and a single indigo reserved for focus, links and selection.
-  Arabic-first and RTL-native, built for one-handed use on low-end phones.
+  food trucks and small cafés in Bahrain. Built on the Salla identity: two
+  colours only — deep teal for every action and line of text, mint for every
+  surface that needs emphasis — with Almarai, Salla's own fallback for their
+  licensed Ping AR. Arabic-first and RTL-native, built for one-handed use on
+  low-end phones.
 
 colors:
-  primary: "#1F2320"
-  primary-hover: "#3A403C"
-  primary-tint: "rgba(20, 20, 15, 0.06)"
-  accent: "#4F46E5"
-  accent-tint: "#EEEDFC"
-  canvas: "#FAF9F6"
+  primary: "#004956"
+  primary-hover: "#003D48"
+  primary-tint: "rgba(0, 73, 86, 0.06)"
+  accent: "#00697A"
+  accent-tint: "#E3F5F1"
+  canvas: "#F7FBFA"
   surface: "#FFFFFF"
-  surface-sunken: "#F5F3EA"
-  ink: "#1F2320"
-  text: "#1F2320"
-  text-secondary: "#6B6F68"
-  text-muted: "#6E6B5F"
-  border: "rgba(20, 20, 15, 0.08)"
-  border-strong: "rgba(20, 20, 15, 0.16)"
-  border-control: "#767B74"
+  surface-sunken: "#EAF4F2"
+  surface-mint: "#CFF7EE"
+  ink: "#004956"
+  text: "#004956"
+  text-secondary: "#40606A"
+  text-muted: "#4F6B70"
+  border: "rgba(0, 73, 86, 0.10)"
+  border-strong: "rgba(0, 73, 86, 0.20)"
+  border-control: "#527A80"
   success: "#1F7A4D"
   success-tint: "#E8F3EC"
   warn: "#8A5A12"
@@ -34,52 +37,52 @@ colors:
 
 typography:
   display:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 56px
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontSize: 60px
     fontWeight: 700
-    lineHeight: 1.25
+    lineHeight: 1.2
   h1:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 32px
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontSize: 48px
     fontWeight: 700
-    lineHeight: 1.3
+    lineHeight: 1.2
   h2:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 24px
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontSize: 36px
     fontWeight: 700
-    lineHeight: 1.35
+    lineHeight: 1.2
   h3:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 18px
-    fontWeight: 600
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontSize: 20px
+    fontWeight: 700
     lineHeight: 1.4
   body:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.7
+    lineHeight: 1.5
   small:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.45
   label:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 600
-    lineHeight: 1.5
+    lineHeight: 1.45
   caption:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 12px
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.45
 
 rounded:
   xs: 4px
-  sm: 6px
-  md: 10px
-  lg: 14px
-  xl: 20px
+  sm: 8px
+  md: 12px
+  lg: 20px
+  xl: 24px
 
 spacing:
   "2xs": 4px
@@ -96,27 +99,27 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "#FFFFFF"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: 12px
-    height: 44px
+    height: 46px
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
     textColor: "#FFFFFF"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: 12px
-    height: 44px
+    height: 46px
   button-ghost:
     textColor: "{colors.primary}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: 12px
-    height: 44px
+    height: 46px
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: 12px
     height: 44px
   card:
@@ -130,8 +133,8 @@ components:
     rounded: "{rounded.xl}"
     padding: 24px
   badge-new:
-    backgroundColor: "{colors.accent-tint}"
-    textColor: "{colors.accent}"
+    backgroundColor: "{colors.surface-mint}"
+    textColor: "{colors.primary}"
     rounded: "{rounded.sm}"
     padding: 4px
   badge-preparing:
@@ -181,8 +184,9 @@ components:
 
 # Dokan
 
-**The idea in one line:** a calm interface, ink for action, and one violet for focus only.
-Every element either answers a question or performs an action.
+**The idea in one line:** the Salla identity — two colours, teal for action and
+mint for surface — applied to a counter-side product. Every element either answers
+a question or performs an action.
 
 This file is the agent-readable spec. The canonical Arabic document is
 [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md); the token values below are read from
@@ -192,12 +196,14 @@ This file is the agent-readable spec. The canonical Arabic document is
 
 Dokan is used behind a counter, on a phone, often on a weak connection and in a
 hurry. The interface is therefore dense with information but quiet in presentation:
-warm paper (`#FAF9F6`), white surfaces, hairline borders, and near-black text. The
-only strong colour is functional — success green, warning amber, danger red, info blue.
+a mint-whisper canvas (`#F7FBFA`), white surfaces, hairline borders tinted with the
+brand teal, and deep-teal text. The only other hues are functional — success green,
+warning amber, danger red, info blue.
 
-The brand's most important rule is restraint: **ink is the action colour**. Violet
-is not a brand fill; it appears only on focus rings, links and text selection. A
-second filled button on one screen is a bug, not a style choice.
+The brand's most important rule is restraint: **teal is the action colour**. Mint
+(`#CFF7EE`) is a surface, never an ink: it measures ~1.1:1 on white, so it may fill
+hero panels, selected rows and the «جديد» badge, and it may never carry text on a
+white background. A second filled button on one screen is a bug, not a style choice.
 
 The product has three audiences with the same vocabulary:
 
@@ -207,33 +213,41 @@ The product has three audiences with the same vocabulary:
 
 ## Colors
 
-- **Ink — `#1F2320`:** the primary button, the store mark, active navigation, and
-  all body text. It is the only colour that may fill a large area.
-- **Canvas — `#FAF9F6`:** the warm off-white page background. Never pure white.
-- **Surface — `#FFFFFF`:** cards, sheets, inputs. A card is a white rectangle on
-  warm paper, separated by a 1px hairline — not by a shadow.
-- **Surface sunken — `#F5F3EA`:** header bars, secondary zones, pressed rows.
-- **Violet — `#4F46E5`:** focus ring, links, selection, the «جديد» badge. Never a
-  filled primary button, never a background wash.
+- **Teal — `#004956`:** the primary button, the store mark, active navigation, and
+  all body text. It is the only colour that may fill a large area. Contrast 10.06:1
+  on white, 9.28:1 on the canvas, 8.72:1 on mint.
+- **Mint — `#CFF7EE`:** the brand surface. Hero panels, highlight cards, the «جديد»
+  badge fill. Never text, never a button fill.
+- **Canvas — `#F7FBFA`:** a whisper of mint on white. Never pure white.
+- **Surface — `#FFFFFF`:** cards, sheets, inputs. A card is a white rectangle on the
+  canvas, separated by a 1px hairline — not by a shadow.
+- **Surface sunken — `#EAF4F2`:** header bars, secondary zones, pressed rows.
+- **Accent — `#00697A`:** focus ring, links, selection. Never a filled primary
+  button, never a background wash.
 - **Semantic:** success `#1F7A4D` (ready, paid), warn `#8A5A12` (preparing, expiring),
   danger `#C2362B` (cancelled, error), info `#0369A1` (neutral notices).
   Every semantic colour ships with a text label; colour alone never carries meaning.
-- **Borders:** `rgba(20,20,15,0.08)` is a divider; `rgba(20,20,15,0.16)` is a strong
-  boundary; form controls use `#767B74` to clear the 3:1 non-text contrast floor.
+- **Borders:** `rgba(0,73,86,0.10)` is a divider; `rgba(0,73,86,0.20)` is a strong
+  boundary; form controls use `#527A80` to clear the 3:1 non-text contrast floor.
 
 ## Typography
 
-One family for the entire product: **Noto Sans Arabic** (SIL OFL 1.1, variable
-100–900, Arabic + Latin subsets). Weights are limited to **400 / 600 / 700**.
-No negative letter-spacing on Arabic — the script connects, and tracking breaks it.
+One family for the entire product: **Almarai** (SIL OFL 1.1, four static weights
+300/400/700/800, Arabic + Latin subsets). Almarai is Salla's own first fallback for
+their licensed «Ping AR + LT», which makes it the closest legal match to the
+identity. Declare only those four weights: `500` resolves to `400` and `600` to
+`700` by the browser's font-matching rules. No negative letter-spacing on Arabic —
+the script connects, and tracking breaks it.
 
-- **Display** 56px/1.25 (40px on phones) — landing hero only.
-- **H1** 32/1.3 · **H2** 24/1.35 · **H3** 18/1.4 — screen, section, card titles.
-- **Body** 16/1.7 — all prose. Customer surfaces never go below 16px.
-- **Small** 14/1.6 — secondary description, table cells.
-- **Caption** 12/1.5 — badges, hints. This is the absolute floor; `check:design`
+- **Display** 60px/1.2 (32px on phones) — landing hero only.
+- **H1** 48/1.2 (26 on phones) · **H2** 36/1.2 (25) · **H3** 20/1.4 — screen,
+  section, card titles.
+- **Stat** 36/800 — the big numbers (Salla's Heavy), never bold 700.
+- **Body** 16/1.5 — all prose. Customer surfaces never go below 16px.
+- **Small** 14/1.45 — secondary description, table cells.
+- **Caption** 12/1.45 — badges, hints. This is the absolute floor; `check:design`
   fails any smaller text in the dashboard.
-- **Label** 14/600 — form labels and navigation.
+- **Label** 14/600 — form labels and navigation (renders 700 in Almarai).
 
 Numeric values use `tabular-nums` and are wrapped in `<Num>` / `<Money>`, which
 isolate the direction. Money is formatted once by `formatMoney` — never by
@@ -256,7 +270,9 @@ appending a currency code by hand. BHD always shows three decimals (`1.500 BHD`)
 
 Depth is almost flat. Cards have a 1px border and **no shadow**. A shadow is
 allowed only on things that float above the page: sheets, modals, dropdowns and
-the update banner. The elevation ladder is:
+the update banner. Shadows are tinted with the brand teal (`0 5px 24px
+rgba(0,73,86,.08)`) rather than black, so depth reads as part of the palette. The
+elevation ladder is:
 
 1. Canvas (no border).
 2. Card / surface (hairline border, no shadow).
@@ -269,9 +285,9 @@ the Dokan logomark SVG.
 
 ## Shapes
 
-- **Radius scale:** 4px badges · 6px small controls · 10px buttons and inputs ·
-  14px cards and panels · 20px sheets and modals · full for pills and chips.
-- Nothing off-scale. A 12px radius is not a token.
+- **Radius scale:** 4px badges · 8px buttons and inputs · 12px chips and small
+  cards · 20px cards and panels · 24px sheets and modals · full for pills.
+- Nothing off-scale. A 10px or 14px radius is not a token any more.
 - Pressed buttons scale to `0.98`; nothing else moves on tap.
 - Motion is 150–250ms, `ease-out` only, and animates background, border or opacity.
   No bounce, no scroll-reveal. `prefers-reduced-motion` disables it all.
@@ -280,20 +296,21 @@ the Dokan logomark SVG.
 
 Source of truth: `src/components/ui`.
 
-- **Button / ButtonLink** — `primary` (ink), `secondary` (border), `ghost`.
-  Sizes 36/44/52. Loading shows a spinner with `aria-busy` and disables the button.
+- **Button / ButtonLink** — `primary` (teal), `secondary` (border), `ghost`.
+  Sizes 36/46/52. Loading shows a spinner with `aria-busy` and disables the button.
   One primary button per screen.
-- **Input** — label above, 44px tall, strong border, 2px violet focus ring with a
+- **Input** — label above, 44px tall, strong border, 2px accent focus ring with a
   2px offset. `hint` and `error` are wired to `aria-describedby`; errors set
   `aria-invalid`. Latin-only fields get `dir="ltr"`.
 - **SearchInput** — 18px `Search` icon in a `padding-inline-start: 44px` lane; the
   icon never overlaps the text in RTL.
-- **Card / StatCard** — 14px radius, 24px padding, label / value / hint.
-- **Badge / StatusBadge** — pill; the word is always present. New = violet,
-  preparing = warn, ready = success, delivered = neutral, cancelled = danger.
-- **FilterChip** — 44px pill; selected is filled ink, with the count inside `Num`.
+- **Card / StatCard** — 20px radius, 24px padding, label / value / hint.
+- **Badge / StatusBadge** — pill; the word is always present. New = mint fill with
+  teal text, preparing = warn, ready = success, delivered = neutral, cancelled =
+  danger.
+- **FilterChip** — 44px pill; selected is filled teal, with the count inside `Num`.
 - **Segmented** — `role="radiogroup"`, used for the POS order type.
-- **Switch** — `role="switch"`, 48×28, ink when on, thumb positioned logically.
+- **Switch** — `role="switch"`, 48×28, teal when on, thumb positioned logically.
 - **Stepper** — «الخطوة n من m» plus a segmented bar.
 - **Modal / Sheet** — focus trap, ESC, `aria-modal`, scroll lock, bottom sheet on
   phones and centred dialog on desktop.
@@ -305,7 +322,9 @@ Source of truth: `src/components/ui`.
 
 **Do**
 
-- Use ink for the primary action and keep violet for focus, links and selection.
+- Use teal for the primary action and keep the accent `#00697A` for focus, links and
+  selection.
+- Use mint as a surface only, and always with teal text on it.
 - Pair every status colour with its Arabic word.
 - Use logical properties and test the mirrored layout.
 - Keep every interactive target at least 44px.
@@ -314,11 +333,12 @@ Source of truth: `src/components/ui`.
 
 **Don't**
 
-- Don't fill a button or background with violet.
+- Don't set mint as a text colour or a button fill.
 - Don't add a shadow to a static card.
 - Don't use gradients, gradient text, emoji as icons, or decorative coloured icon tiles.
 - Don't use `ml/mr/pl/pr/left/right/text-left/rounded-l`.
 - Don't use negative letter-spacing or text below 12px.
+- Don't request a weight Almarai does not ship (500, 600, 900).
 - Don't show a raw slug to a customer.
 - Don't mix English UI labels into the Arabic interface (`TODAY`, `TABLE-01`, bare `EN`).
 - Don't hard-code a hex outside `globals.css` (documented exceptions: Telegram brand
@@ -344,24 +364,26 @@ Source of truth: `src/components/ui`.
   the value with a non-breaking space.
 - **Wording:** Bahraini dialect for customers and staff («شنو تبي؟»، «هالحين»،
   «تم الطلب»), never stiff MSA («يرجى التكرم»). Errors are friendly but exact.
-- **Line length:** under 80 characters; body line-height 1.7 because Arabic
-  diacritics and ascenders need the room.
+- **Line length:** under 80 characters; body line-height 1.5 — Almarai's ascenders
+  and dots sit inside that without clipping, and Salla's own Arabic uses 1.4.
 
 ## Agent Prompt Guide
 
 When asked to build a Dokan screen, start from these facts:
 
-- Canvas `#FAF9F6`, surface `#FFFFFF`, ink `#1F2320`, violet `#4F46E5` only for focus.
-- Font: Noto Sans Arabic; body 16/1.7, H1 32/700, caption floor 12px.
-- Buttons: 44px tall, 10px radius; one ink primary per screen.
-- Cards: 14px radius, 1px hairline border, no shadow.
+- Canvas `#F7FBFA`, surface `#FFFFFF`, teal `#004956` for text and primary actions,
+  mint `#CFF7EE` for highlight surfaces only, accent `#00697A` only for focus.
+- Font: Almarai; body 16/1.5, H1 48/700, H2 36/700, stats 36/800, caption floor 12px.
+- Buttons: 46px tall, 8px radius; one teal primary per screen.
+- Cards: 20px radius, 1px hairline border, no shadow.
 - Every status has a word; every amount uses `formatMoney`.
 - Build RTL-first: `ms/me/ps/pe`, never `ml/mr/left/right`.
 - Phone-first: 44px targets, bottom sheets, sticky action bars.
 
 A ready prompt:
 
-> Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, Noto Sans
-> Arabic, warm canvas #FAF9F6, white cards with hairline borders and no shadows.
-> One ink primary button; violet only for focus. 44px touch targets, 16px body,
-> money via `formatMoney`. Use logical properties and keep every status labelled.
+> Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, Almarai,
+> canvas #F7FBFA, white cards with teal-tinted hairline borders and no shadows.
+> One teal #004956 primary button; mint #CFF7EE only as a surface; accent #00697A
+> only for focus. 44px touch targets, 16px body, money via `formatMoney`. Use
+> logical properties and keep every status labelled.
