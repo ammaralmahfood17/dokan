@@ -25,6 +25,8 @@ const ALLOW = {
   'api/public/my-orders': 'device guest uuid (v4, project-scoped) + per-guest/per-IP limits; read-only last 10 orders, no name, table or payment fields',
   'api/public/push/subscribe': 'order uuid as the only credential + 12h freshness + active store; 20/h per IP + 6/h per order; push-provider allow-list; writes a delivery address, reads nothing back',
   'api/public/service-request-status': 'unforgeable request uuid (handed only to the caller) + project slug join + is_active; read-only boolean, no writes and no PII',
+  // Phase 3: the pickup board. Public by design (a TV on a wall), numbers only.
+  'api/public/status-board': 'project slug + public store; returns daily order NUMBERS and their state only (no name, phone, item or amount); per-IP + per-slug limits; same-day scope; read-only',
   'api/auth/signup': 'unauthenticated by design; Turnstile (fail-closed in prod) + 3/min per email + 10/h per IP',
   'api/vitals': 'unauthenticated by design; 60/min per IP, clamped value',
   'api/telegram/webhook': 'x-telegram-bot-api-secret-token header + per-chat limit',
