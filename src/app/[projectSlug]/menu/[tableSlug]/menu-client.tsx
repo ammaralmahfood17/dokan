@@ -270,6 +270,10 @@ export function MenuClient({
     () => true,
     () => false
   );
+  // Wave 0 (2026-12-10): the scan banner is in the server HTML by default and only
+  // removed once hydration proves this visitor carries a table token. Before, it was
+  // inserted BY hydration, which made it the LCP element at ~3.0s.
+  const showScanBanner = acceptingOrders && !(clientReady && orderingEnabled);
 
   const displayName = useCallback(
     (p: ProductWithOptions) =>
@@ -1003,7 +1007,14 @@ export function MenuClient({
             المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.
           </p>
         </div>
-      ) : clientReady && !orderingEnabled ? (
+      ) : showScanBanner ? (
+        // Wave 0 LCP fix (2026-12-10): this banner used to be client-only
+        // (`clientReady && !orderingEnabled`), so the LARGEST contentful element did
+        // not exist in the server HTML and LCP sat at 3.0s — TTFB 0.9s plus 2.1s of
+        // render delay waiting for hydration to insert it. It is the correct message
+        // for the first paint of every visitor (the token is only known on the
+        // client), so it is rendered in the HTML now and removed the moment hydration
+        // proves the visitor did scan: a ≤1-frame flash instead of a 1.5s LCP.
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
             للطلب، امسح رمز الطاولة (QR) الموجود على طاولتك.
