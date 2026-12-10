@@ -1601,6 +1601,11 @@ export type Database = {
           net_collected?: number
         }
       }
+      // Hand-added 2026-12-10 with the pending phase-4b split migration.
+      split_order: {
+        Args: { p_order_id: string; p_items: Json; p_caller_user_id?: string | null }
+        Returns: Json
+      }
       modify_order_items: {
         Args: { p_order_id: string; p_items: Json; p_caller_user_id?: string }
         Returns: { id: string; total_amount: number; old_total: number; payment_owed: number }

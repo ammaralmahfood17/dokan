@@ -37,6 +37,7 @@ const ALLOW = {
   // getUser + membership + 10/hour limit that guards the session path, and the endpoint must
   // pass the push-provider allow-list (C2) before it is written.
   'api/push/subscribe': 'getUser() + project membership + 10/hour per user + push-provider allow-list',
+  'api/pos/order/[orderId]/split': 'getUser() + staff membership + active store + 20/min; one split_order transaction (lines, totals, ledger, audit)',
   'api/pos/order/[orderId]': 'getUser() + membership + subscription/archive + 60/min; modify_order_items RPC locks the order',
   'api/pos/cancel': 'getUser() + project membership; single status-transition RPC',
   'api/staff/order-ready': 'getUser() + staff_members membership of the order project (non-members get the same 404 as an unknown id) + the order must already be ready; 60/min per user; fans out to that order\'s guest subscriptions only',

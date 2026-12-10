@@ -67,7 +67,7 @@ src/
 
 **القاعدة بعد الموجة 4:** كل **قاعدة** تعيش في `lib/` كدالة نقية مختبَرة، وكل **عرض** في `components/`. لا قاعدة داخل مكوّن عميل. أكبر ملف عميل اليوم ~666 سطرًا (كان 1048).
 
-## الـAPI Routes <!-- routes: 36 -->
+## الـAPI Routes <!-- routes: 37 -->
 
 <!-- الجدول محروس آليًا: scripts/check-architecture-doc.mjs -->
 
@@ -91,6 +91,7 @@ src/
 | `/api/staff/order-ready` | إشعار الزبون أن طلبه جاهز (من المطبخ) | ✅ |
 | `/api/pos/close-day` | إغلاق الكاشير نهاية اليوم (Z-Report) | |
 | `/api/pos/order/[orderId]` | تعديل كميات طلب (PATCH) | |
+| `/api/pos/order/[orderId]/split` | تقسيم الفاتورة: نقل أصناف إلى طلب جديد غير مدفوع (معاملة واحدة) | ✅ |
 | `/api/staff/notification-prefs` | تفضيلات إشعارات الموظف | |
 | `/api/revalidate-menu` | إبطال كاش القائمة بعد تعديل المنتجات | |
 | `/api/push/subscribe` | تسجيل اشتراك إشعارات | ✅ |
