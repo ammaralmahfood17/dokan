@@ -12,6 +12,7 @@ import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
 import { revalidateMenuCache } from '@/lib/products-utils';
 import { isValidIban, normaliseIban } from '@/lib/benefitpay';
+import { normalizeMapLink, normalizeStoreLink } from '@/lib/storefront-links';
 import { useRouter } from 'next/navigation';
 
 type FieldErrors = {
@@ -188,6 +189,14 @@ export function SettingsClient({
   );
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
+  // Wave 0 (2026-12-10): the shop's cover on the public menu. All optional —
+  // leaving them blank renders the same menu the store had before.
+  const [tagline, setTagline] = useState(project.tagline ?? '');
+  const [openingHours, setOpeningHours] = useState(project.opening_hours ?? '');
+  const [mapUrl, setMapUrl] = useState(project.map_url ?? '');
+  const [instagramUrl, setInstagramUrl] = useState(project.instagram_url ?? '');
+  const [snapchatUrl, setSnapchatUrl] = useState(project.snapchat_url ?? '');
+  const [tiktokUrl, setTiktokUrl] = useState(project.tiktok_url ?? '');
   // Guards the store-disable toggle — turning the store off instantly closes
   // the customer menu (menu route filters is_active = true), so confirm first.
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
@@ -237,6 +246,15 @@ export function SettingsClient({
           receipt_footer_ar: footerAr.trim() || null,
           receipt_footer_en: footerEn.trim() || null,
           vat_rate: nextRate,
+          // Wave 0: the public cover. normalizeStoreLink turns «@shop» or a bare
+          // domain into an https URL and drops anything that is not http(s), so a
+          // pasted «javascript:» can never reach an href on the public menu.
+          tagline: tagline.trim() || null,
+          opening_hours: openingHours.trim() || null,
+          map_url: normalizeMapLink(mapUrl),
+          instagram_url: normalizeStoreLink(instagramUrl, 'instagram'),
+          snapchat_url: normalizeStoreLink(snapchatUrl, 'snapchat'),
+          tiktok_url: normalizeStoreLink(tiktokUrl, 'tiktok'),
         })
         .eq('id', project.id);
       if (error) {
@@ -431,6 +449,88 @@ export function SettingsClient({
               {errors.iban}
             </p>
           )}
+        </div>
+
+        {/* Wave 0 (2026-12-10): the shop's cover on the public menu. Every field is
+            optional; the menu renders the header it had before when they are empty. */}
+        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+          <h2 className="mb-1 text-sm font-bold">غلاف المنيو</h2>
+          <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
+            يظهر أعلى منيو العميل: سطر عن المحل، ساعات العمل، رابط الموقع، وحساباتك. اتركه فارغًا
+            إذا ما تبغى الغلاف.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="field sm:col-span-2">
+              <label className="label" htmlFor="store-tagline">سطر عن المحل</label>
+              <input
+                id="store-tagline"
+                className="input"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                placeholder="قهوة مختصة تُحمّص في المحل"
+                maxLength={80}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="store-hours">ساعات العمل</label>
+              <input
+                id="store-hours"
+                className="input"
+                value={openingHours}
+                onChange={(e) => setOpeningHours(e.target.value)}
+                placeholder="السبت - الخميس، 7 ص - 11 م"
+                maxLength={80}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="store-map">رابط الموقع</label>
+              <input
+                id="store-map"
+                className="input"
+                dir="ltr"
+                value={mapUrl}
+                onChange={(e) => setMapUrl(e.target.value)}
+                placeholder="maps.app.goo.gl/..."
+                maxLength={300}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="store-instagram">إنستقرام</label>
+              <input
+                id="store-instagram"
+                className="input"
+                dir="ltr"
+                value={instagramUrl}
+                onChange={(e) => setInstagramUrl(e.target.value)}
+                placeholder="@shop أو رابط الحساب"
+                maxLength={300}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="store-snapchat">سناب شات</label>
+              <input
+                id="store-snapchat"
+                className="input"
+                dir="ltr"
+                value={snapchatUrl}
+                onChange={(e) => setSnapchatUrl(e.target.value)}
+                placeholder="@shop أو رابط الحساب"
+                maxLength={300}
+              />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="store-tiktok">تيك توك</label>
+              <input
+                id="store-tiktok"
+                className="input"
+                dir="ltr"
+                value={tiktokUrl}
+                onChange={(e) => setTiktokUrl(e.target.value)}
+                placeholder="@shop أو رابط الحساب"
+                maxLength={300}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Phase 1: what a VAT invoice must carry. Printed only when a VAT number

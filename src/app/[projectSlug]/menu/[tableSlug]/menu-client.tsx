@@ -58,6 +58,7 @@ const MyOrdersSheet = dynamic(
 );
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { MenuHeader } from '@/components/menu/menu-header';
+import { MenuCover } from '@/components/menu/menu-cover';
 import { MenuCategoryPills } from '@/components/menu/menu-category-pills';
 import { MenuProductArea } from '@/components/menu/menu-product-area';
 import { MenuCartBar } from '@/components/menu/menu-cart-bar';
@@ -273,6 +274,15 @@ export function MenuClient({
   const displayName = useCallback(
     (p: ProductWithOptions) =>
       lang === 'en' && p.name_en ? p.name_en : p.name,
+    [lang]
+  );
+
+  // Wave 0: the description follows the same toggle as the name. A dish with no
+  // English description shows the Arabic one rather than an empty line — half a
+  // translated menu is worse than none.
+  const displayDescription = useCallback(
+    (p: ProductWithOptions) =>
+      lang === 'en' && p.description_en ? p.description_en : p.description,
     [lang]
   );
 
@@ -947,6 +957,7 @@ export function MenuClient({
         lastAdded={lastAddedKey === p.id}
         quantity={cartQtyByProduct.get(p.id) ?? 0}
         displayName={displayName(p)}
+        descriptionText={displayDescription(p)}
         onQuickAdd={quickAdd}
         onAddWithChoice={addWithChoice}
         onDecrement={decrementProduct}
@@ -972,6 +983,19 @@ export function MenuClient({
         hasOrders={Boolean(guestId)}
         onOpenOrders={() => setOrdersOpen(true)}
       />
+
+      {!isPickup && (
+        <MenuCover
+          name={project.name}
+          logoUrl={project.logo_url}
+          tagline={project.tagline ?? null}
+          openingHours={project.opening_hours ?? null}
+          mapUrl={project.map_url ?? null}
+          instagramUrl={project.instagram_url ?? null}
+          snapchatUrl={project.snapchat_url ?? null}
+          tiktokUrl={project.tiktok_url ?? null}
+        />
+      )}
 
       {!acceptingOrders ? (
         <div className="menu-shell px-4 pt-2" role="status">
