@@ -1,0 +1,72 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/ip';
+import { shapeBoard, type BoardOrder } from '@/lib/status-board';
+
+// Phase 3 — the pickup board's feed. Public, read-only, numbers only.
+//
+// WHO CALLS IT: a TV/tablet on the wall polling every few seconds, and nothing else.
+// So the response is tiny and shaped server-side (shapeBoard) — the board's rules
+// (two sections, TTL, ordering) live in one pure function with its own tests, not in
+// SQL and not in the client.
+//
+// PRIVACY: the select below is the whole surface. No name, phone, item or amount is
+// ever read, so there is nothing for a bug in the UI to leak (spec 85 R-4.3).
+//
+// DAILY SCOPE: numbers restart every business day (spec 85 R-4.4), so the query pins
+// the Bahrain business date. It reads `business_date`, not `created_at`: the shop's
+// day boundary is the one the counter and the Z-report use.
+export async function GET(request: NextRequest) {
+  try {
+    const url = new URL(request.url);
+    const slug = url.searchParams.get('slug') ?? '';
+    if (slug.length === 0 || slug.length > 100) {
+      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+    }
+
+    const ip = getClientIp(request);
+    // A screen polls ~15/min. 300 covers a wall of screens behind one shop NAT; the
+    // per-slug key bounds a whole store even when the caller rotates IPs.
+    const [ipLimit, slugLimit] = await Promise.all([
+      rateLimit(`ip:${ip}`, { limit: 300, windowMs: 60 * 1000, keyPrefix: 'status-board-ip' }),
+      rateLimit(slug, { limit: 900, windowMs: 60 * 1000, keyPrefix: 'status-board' }),
+    ]);
+    if (!ipLimit.allowed || !slugLimit.allowed) {
+      const res = createRateLimitResponse((!ipLimit.allowed ? ipLimit : slugLimit).resetIn);
+      return NextResponse.json({ error: res.error }, { status: res.status });
+    }
+
+    const admin = createAdminClient();
+    const { data: project } = await admin
+      .from('projects')
+      .select('id, ready_ttl_minutes')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (!project) return NextResponse.json({ error: 'غير موجود' }, { status: 404 });
+
+    // The shop's calendar day, pinned to the same zone the kitchen and the Z-report use
+    // (Asia/Bahrain is UTC+3 with no DST, so the date is exact once read in that zone).
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Bahrain',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+
+    const { data: rows, error } = await admin
+      .from('orders')
+      .select('order_number, status, ready_at, created_at')
+      .eq('project_id', project.id)
+      .eq('business_date', today)
+      .in('status', ['pending', 'preparing', 'ready']);
+    if (error) return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });
+
+    const ttl = (project as { ready_ttl_minutes?: number }).ready_ttl_minutes ?? 15;
+    const board = shapeBoard((rows ?? []) as unknown as BoardOrder[], ttl, Date.now());
+
+    return NextResponse.json(board, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });
+  }
+}

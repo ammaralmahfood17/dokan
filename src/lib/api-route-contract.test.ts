@@ -34,6 +34,8 @@ const DYNAMIC_CALL_SITES: Record<string, string[]> = {
   '/api/public/${kind}': ['/api/public/waiter', '/api/public/bill'],
   // order-detail-sheet.tsx save() — F3 PATCH on a single order id
   '/api/pos/order/${order.id}': ['/api/pos/order/[orderId]'],
+  // Phase 3: the pickup board polls its feed once every few seconds
+  '/api/public/status-board?slug=${encodeURIComponent(slug)}': ['/api/public/status-board'],
 };
 
 function walk(dir: string, out: string[] = []): string[] {

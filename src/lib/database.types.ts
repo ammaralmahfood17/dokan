@@ -758,6 +758,9 @@ export type Database = {
           cancelled_by: string | null
           /** 'qr' | 'pos' — written by the POS route; null on historical rows. */
           source: string | null
+          // Hand-added 2026-12-10 with the pending phase-3 status-board migration:
+          // stamped by trigger when the order reaches 'ready', cleared if it reopens.
+          ready_at: string | null
         }
         Insert: {
           business_date?: string
@@ -781,6 +784,7 @@ export type Database = {
           cancelled_at?: string | null
           cancelled_by?: string | null
           source?: string | null
+          ready_at?: string | null
         }
         Update: {
           business_date?: string
@@ -804,6 +808,7 @@ export type Database = {
           cancelled_at?: string | null
           cancelled_by?: string | null
           source?: string | null
+          ready_at?: string | null
         }
         Relationships: [
           {
@@ -1024,6 +1029,7 @@ export type Database = {
           // Hand-added 2026-12-07 with 20261207190000_business_day_end_hour.sql.
           // The hour (Asia/Bahrain) the trading day rolls over; 0 = midnight.
           day_end_hour: number
+          ready_ttl_minutes: number
           // Hand-added 2026-12-06 with 20261206110000_store_accepting_orders.sql (gen types needs Docker).
           is_accepting_orders: boolean
           is_active: boolean
@@ -1053,6 +1059,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           day_end_hour?: number
+          ready_ttl_minutes?: number
           deleted_at?: string | null
           iban?: string | null
           id?: string
@@ -1071,6 +1078,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           day_end_hour?: number
+          ready_ttl_minutes?: number
           deleted_at?: string | null
           iban?: string | null
           id?: string
