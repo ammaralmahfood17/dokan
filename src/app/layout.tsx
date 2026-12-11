@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-// TYPE — Almarai (SIL OFL 1.1), the identity's face since 2026-12-10: it is Salla's own
-// first fallback for their licensed "Ping AR + LT", so it is the closest legal match to the
-// brand. Four static weights (300/400/700/800) x two unicode ranges, committed under
-// public/fonts/ and served from there. History and numbers:
-// docs/performance.md, docs/adr/0007-font-delivery.md.
+// TYPE — IBM Plex Sans Arabic (SIL OFL 1.1), the product's face since 2026-12-11: the
+// PingARLT licence could not be confirmed, so the licensed face stays out and the
+// documented fallback ships instead. Two weights (400/700) x two unicode ranges, subset
+// and committed under public/fonts/. History and numbers:
+// docs/performance.md, docs/adr/0007-font-delivery.md, docs/adr/0008-salla-identity.md.
 //
 // Two rules survived all of it and still apply:
 //   1. OFFLINE BUILD. next/font/google fetched from Google at BUILD time and broke CI twice
@@ -121,11 +121,11 @@ export default function RootLayout({
         {/* Arabic 400 face, preloaded: the LCP element on every screen is a heading set in
             it, and Regular is the body weight every page paints first. The 700 face and both
             Latin ranges arrive through unicode-range only when a glyph needs them, so a page
-            pays ~48KB of the 99,444 B on disk.
+            pays ~28KB of the 77,696 B on disk.
             crossOrigin is required: fonts are always fetched in CORS mode. */}
         <link
           rel="preload"
-          href="/fonts/almarai-arabic-400-530903c9.woff2"
+          href="/fonts/plex-arabic-400-85749831.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

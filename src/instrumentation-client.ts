@@ -30,7 +30,7 @@ import { scrubSentryBreadcrumb, scrubSentryEvent } from '@/lib/sentry-scrub';
 import { shouldEnableSentry } from '@/lib/sentry-env';
 
 /* The font sheet promotion that lived here (audit F-1) is gone: since 2026-10-26 the
- * typeface is Almarai (SIL OFL 1.1) served as .woff2 files from /fonts/ and
+ * typeface is IBM Plex Sans Arabic (SIL OFL 1.1) served as .woff2 files from /fonts/ and
  * preloaded in src/app/layout.tsx. A file can be preloaded and cached; the licence-frozen
  * inline sheet could not, which is the whole reason this method existed. */
 

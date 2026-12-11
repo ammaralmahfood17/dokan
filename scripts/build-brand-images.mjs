@@ -4,7 +4,7 @@
  *   node scripts/build-brand-images.mjs
  *
  * These are RENDERED PAGES, not hand-drawn files: the HTML is set in the same
- * @font-face the app ships (public/fonts/almarai-*.woff2, SIL OFL 1.1),
+ * @font-face the app ships (public/fonts/plex-*.woff2, SIL OFL 1.1),
  * inlined as data: URIs at render time, and the artwork comes out of assets/brand/,
  * so a regenerated card can never drift from the product's typography or mark.
  * Rendering stays offline: no dev server, no network.
@@ -14,14 +14,14 @@ import { chromium } from '@playwright/test';
 
 const ARABIC_RANGE = 'U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F';
 const FONT_CSS = [
-  ['arabic-400-530903c9', ARABIC_RANGE, 400],
-  ['arabic-700-006fba6f', ARABIC_RANGE, 700],
-  ['latin-400-6f289856', 'U+0000-00FF', 400],
-  ['latin-700-53706a39', 'U+0000-00FF', 700],
+  ['arabic-400-85749831', ARABIC_RANGE, 400],
+  ['arabic-700-a484245e', ARABIC_RANGE, 700],
+  ['latin-400-34a84fc4', 'U+0000-00FF', 400],
+  ['latin-700-18f8f7a4', 'U+0000-00FF', 700],
 ]
   .map(([file, unicodeRange, weight]) => {
-    const bytes = readFileSync(`public/fonts/almarai-${file}.woff2`).toString('base64');
-    return `@font-face { font-family: 'Almarai'; font-style: normal; font-weight: ${weight};
+    const bytes = readFileSync(`public/fonts/plex-${file}.woff2`).toString('base64');
+    return `@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: ${weight};
   src: url(data:font/woff2;base64,${bytes}) format('woff2'); unicode-range: ${unicodeRange}; }`;
   })
   .join('\n');
@@ -42,7 +42,7 @@ ${FONT_CSS}
   body {
     width:${size[0]}px; height:${size[1]}px; background:${bg};
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-family:'Almarai', system-ui, sans-serif; color:${INK};
+    font-family:'IBM Plex Sans Arabic', system-ui, sans-serif; color:${INK};
     -webkit-font-smoothing:antialiased; overflow:hidden; position:relative;
   }
   .glow { position:absolute; inset:0; ${extraBg} }

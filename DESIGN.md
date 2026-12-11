@@ -6,7 +6,8 @@ description: >-
   food trucks and small cafés in Bahrain.  Built on the Salla identity (verified tokens from
   docs.salla.dev): teal #004d5b for every action and line of text, mint #73fcd7
   for every surface that needs emphasis, on a plain #f8f8f8 canvas — with
-  Almarai, the licensed stand-in for Salla's proprietary Ping AR + LT. Arabic-first and RTL-native, built for one-handed use on
+  IBM Plex Sans Arabic (OFL) — the licensed Ping AR + LT stays out until Salla's licence
+  is confirmed. Arabic-first and RTL-native, built for one-handed use on
   low-end phones.
 
 colors:
@@ -40,42 +41,42 @@ colors:
 
 typography:
   display:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 60px
     fontWeight: 700
     lineHeight: 1.2
   h1:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 48px
     fontWeight: 700
     lineHeight: 1.2
   h2:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 36px
     fontWeight: 700
     lineHeight: 1.2
   h3:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 20px
     fontWeight: 700
     lineHeight: 1.4
   body:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
   small:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.45
   label:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 700
     lineHeight: 1.45
   caption:
-    fontFamily: "Almarai, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.45
@@ -235,10 +236,10 @@ The product has three audiences with the same vocabulary:
 
 ## Typography
 
-One family for the entire product: **Almarai** (SIL OFL 1.1, four static weights
-400 and 700, Arabic + Latin subsets). Almarai is Salla's own first fallback for
-their licensed «Ping AR + LT», which makes it the closest legal match to the
-identity. Declare ONLY 400 and 700: the font-weight gate fails 300/500/600/800/900,
+One family for the entire product: **IBM Plex Sans Arabic** (SIL OFL 1.1, two
+weights 400 and 700, Arabic + Latin subsets, subset for the web). Salla's own
+«Ping AR + LT» is proprietary: its licence could not be confirmed, so it stays out
+of the product and Plex — the documented fallback — ships instead. Declare ONLY 400 and 700: the font-weight gate fails 300/500/600/800/900,
 because the browser silently rounds them and the hierarchy lies. No negative letter-spacing on Arabic —
 the script connects, and tracking breaks it.
 
@@ -341,7 +342,7 @@ Source of truth: `src/components/ui`.
 - Don't use gradients, gradient text, emoji as icons, or decorative coloured icon tiles.
 - Don't use `ml/mr/pl/pr/left/right/text-left/rounded-l`.
 - Don't use negative letter-spacing or text below 12px.
-- Don't request a weight Almarai does not ship (300, 500, 600, 800, 900) — `check:design` fails it.
+- Don't request a weight the product does not ship (300, 500, 600, 800, 900) — `check:design` fails it.
 - Don't show a raw slug to a customer.
 - Don't mix English UI labels into the Arabic interface (`TODAY`, `TABLE-01`, bare `EN`).
 - Don't hard-code a hex outside `globals.css` (documented exceptions: Telegram brand
@@ -367,7 +368,7 @@ Source of truth: `src/components/ui`.
   the value with a non-breaking space.
 - **Wording:** Bahraini dialect for customers and staff («شنو تبي؟»، «هالحين»،
   «تم الطلب»), never stiff MSA («يرجى التكرم»). Errors are friendly but exact.
-- **Line length:** under 80 characters; body line-height 1.5 — Almarai's ascenders
+- **Line length:** under 80 characters; body line-height 1.5 — Plex's ascenders
   and dots sit inside that without clipping, and Salla's own Arabic uses 1.4.
 
 ## Agent Prompt Guide
@@ -376,7 +377,7 @@ When asked to build a Dokan screen, start from these facts:
 
 - Canvas `#f8f8f8`, surface `#FFFFFF`, teal `#004d5b` for text and primary actions,
   mint `#CFF7EE` for highlight surfaces only, accent `#00697A` only for focus.
-- Font: Almarai; body 16/1.5, H1 48/700, H2 36/700, stats 36/700, caption floor 12px.
+- Font: IBM Plex Sans Arabic; body 16/1.5, H1 48/700, H2 36/700, stats 36/700, caption floor 12px.
 - Buttons: 46px tall, 8px radius; one teal primary per screen.
 - Cards: 20px radius, 1px hairline border, no shadow.
 - Every status has a word; every amount uses `formatMoney`.
@@ -385,7 +386,7 @@ When asked to build a Dokan screen, start from these facts:
 
 A ready prompt:
 
-> Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, Almarai,
+> Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, IBM Plex Sans Arabic,
 > canvas #F7FBFA, white cards with teal-tinted hairline borders and no shadows.
 > One teal #004956 primary button; mint #CFF7EE only as a surface; accent #00697A
 > only for focus. 44px touch targets, 16px body, money via `formatMoney`. Use

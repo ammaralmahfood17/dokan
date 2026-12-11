@@ -17,8 +17,9 @@ distinction matters:
   and 800.
 
 The owner ruled (2026-12-11): take the verified colours, keep the measured geometry, and do
-**not** ship PingARLT until its licence is confirmed. Almarai (SIL OFL 1.1) — Salla's own
-first fallback for Ping AR + LT — is the stand-in.
+**not** ship PingARLT until its licence is confirmed. Almarai was the first stand-in; on
+2026-12-11 the owner confirmed there is **no licence** for PingARLT at all, so the product
+moved to **IBM Plex Sans Arabic** (SIL OFL 1.1) — the fallback already named in the older ADR.
 
 ## Decision
 
@@ -29,8 +30,9 @@ first fallback for Ping AR + LT — is the stand-in.
    ship as `--color-*-fill` for bars, dots and icon marks, while `--color-success` `#0B6B3A`
    (6.61) and `--color-danger` `#B3202A` (6.65) carry every text role. `contrast.test.ts`
    and the badge guards keep proving it.
-3. **Type.** Almarai at exactly two weights, 400 and 700, Arabic + Latin subsets, self-hosted
-   under `/fonts/`, Arabic Regular preloaded, `font-display: optional`. Payload 99,444 B.
+3. **Type.** IBM Plex Sans Arabic at exactly two weights, 400 and 700, Arabic + Latin subsets,
+   subset for the web and self-hosted under `/fonts/`, Arabic Regular preloaded,
+   `font-display: optional`. Payload 77,696 B.
 4. **Weight honesty.** `check:design` fails `font-thin|extralight|light|medium|semibold|
    extrabold|black` and any `font-weight` of 100/200/300/500/600/800/900. Seen failing on 258
    lines before the sweep.
@@ -39,13 +41,14 @@ first fallback for Ping AR + LT — is the stand-in.
 
 ## Consequences
 
-- **Font licence is an open risk.** PingARLT is proprietary; the CDN ships no licence text
-  and self-hosting it outside Salla's apps is unproven. TODO (owner): confirm the licence.
-  Fallback is IBM Plex Sans Arabic, already declared second in every `--font-*` stack.
+- **Font licence is settled by exclusion.** The owner confirmed PingARLT has no licence, so it
+  is not shipped, not downloaded and not referenced anywhere in the product. Plex (OFL) is the
+  face; Almarai stays second in every `--font-*` stack.
 - **The Dokan logomark still carries its own multi-stop gradient.** It was re-tinted into the
   teal→mint family so it does not clash, but it is the one asset whose colour is not a token.
   Flagged for the owner's review.
-- **No subsetting.** Almarai's OFL allows it, but the payload already fits the budget, so the
-  files stay whole and the licence file stays next to them.
+- **Subsetting is allowed and used.** OFL permits modification, so the four faces are cut to
+  the Arabic block + presentation forms and ASCII + currency, hinting dropped: 125,796 B of
+  published subsets → 77,696 B. `OFL.txt` ships next to the files.
 - **`--color-secondary`** exists as a token only so future components can reach the Salla
   mint by name; nothing may use it as an ink.

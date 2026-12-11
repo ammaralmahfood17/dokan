@@ -74,7 +74,7 @@ describe('DESIGN_SYSTEM.md — the documented palette is the shipped palette', (
     // defect class as a doc that names a palette we do not ship.
     expect(doc.toLowerCase()).not.toContain('cairo');
     expect(doc.toLowerCase()).not.toContain('noto sans arabic');
-    expect(doc.toLowerCase()).toContain('almarai');
+    expect(doc.toLowerCase()).toContain('ibm plex sans arabic');
   });
 
   it('does not keep the retired palette in prose', () => {

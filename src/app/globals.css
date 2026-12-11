@@ -9,8 +9,8 @@
    دكان Design System — v3.0 «هوية سلة» (2026-12-10)
    Gulf hospitality multi-tenant restaurant SaaS.
    Two colours only: teal #004d5b for action, heading and body; mint #73fcd7
-   as the brand surface on a #f8f8f8 canvas. Almarai (licensed stand-in for
-   Salla's Ping AR + LT) at TWO weights, 400 and 700. LIGHT MODE ONLY.
+   as the brand surface on a #f8f8f8 canvas. IBM Plex Sans Arabic (OFL; the
+   licensed Ping AR + LT stays out) at TWO weights, 400 and 700. LIGHT MODE ONLY.
    strict 4px spacing grid, border-first elevation, tabular Latin numerals,
    44px touch minimum. Mint is never text, border or a lone indicator (1.26:1).
    Source of truth: DESIGN_SYSTEM.md (v3.0) · DESIGN.md (agent-readable).
@@ -119,19 +119,17 @@
   --color-info: #0369A1;
   --color-info-tint: #F0F9FF;
 
-  /* Typography — ONE family for the whole product: Almarai (SIL OFL 1.1).
-     Almarai is Salla's own first fallback for "Ping AR + LT" (their licensed
-     face), so this is the closest legal match to the identity: a geometric
-     Arabic sans with Light 300 / Regular 400 / Bold 700 / ExtraBold 800.
-     Ping AR's Medium 500 has no Almarai counterpart — 500 resolves to 400 and
-     600 to 700 by the browser's font-matching rules, which is why the type
-     roles below declare only the four shipped weights.
-     The semantic role names are kept as aliases so headings and .legal-prose
-     keep asking for a "display"/"serif" role and resolve to this family. */
-  --font-sans: "Almarai", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Almarai", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Almarai", "IBM Plex Sans Arabic", ui-serif, serif;
-  --font-mono: "Almarai", ui-monospace, "SFMono-Regular", monospace;
+  /* Typography — ONE family for the whole product: IBM Plex Sans Arabic (SIL OFL 1.1).
+     Chosen after the PingARLT licence could not be confirmed: Ping AR + LT stays out of
+     the product until it is licensed, and Plex is the documented fallback, so nothing is
+     shipped on an unproven licence. Only two weights exist in the scale (400/700), so only
+     those two are cut — the gate fails any other value.
+     The semantic role names are kept as aliases so headings and .legal-prose keep
+     asking for a "display"/"serif" role and resolve to this family. */
+  --font-sans: "IBM Plex Sans Arabic", "Almarai", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Arabic", "Almarai", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "IBM Plex Sans Arabic", "Almarai", ui-serif, serif;
+  --font-mono: "IBM Plex Sans Arabic", ui-monospace, "SFMono-Regular", monospace;
 
   /* Salla type scale (measured on salla.com, desktop → mobile).
      Display 60/32 · H1 48/26 · H2 36/25 · H3 20 · Body 16 · Small 14 · Caption 12.
@@ -921,49 +919,52 @@
 }
 
 
-/* Almarai (SIL OFL 1.1, public/fonts/OFL.txt) — TWO weights, the only two this
-   design system uses: Regular 400 and Bold 700. Each is split by unicode-range so
-   an Arabic-only page never downloads the Latin face.
+/* IBM Plex Sans Arabic (SIL OFL 1.1, public/fonts/OFL.txt) — TWO weights, the only two
+   this design system uses: Regular 400 and Bold 700, each split by unicode-range so an
+   Arabic-only page never downloads the Latin face.
 
-   Why only two: the type scale declares 400 and 700 and nothing else (the
-   font-weight gate fails any other value), so the 300 and 800 instances that used
-   to ship were bytes no page could ever paint. Dropping them took the payload
-   from 200,404 B to 99,450 B — under the 100 KB budget with no subsetting and no
-   licence question.
+   Why Plex: the PingARLT licence could not be confirmed, and shipping a proprietary face
+   on an unproven licence is not a risk this product takes. Plex is OFL, subsettable, and
+   already the documented fallback.
 
-   font-display: optional — a first visit that misses the block window paints in
-   the system Arabic face and does not swap; the brand face is cached after that. */
+   The files ARE subset (OFL allows it): the Arabic range keeps the Arabic block plus the
+   presentation forms the script needs, the Latin range keeps ASCII and currency, and
+   hinting is dropped. That took 125,796 B of published subsets down to 77,696 B — inside
+   the 100 KB budget with room to spare.
+
+   font-display: optional — a first visit that misses the block window paints in the
+   system Arabic face and does not swap; the brand face is cached after that. */
 @font-face {
-  font-family: "Almarai";
+  font-family: "IBM Plex Sans Arabic";
   font-style: normal;
   font-weight: 400;
   font-display: optional;
-  src: url("/fonts/almarai-arabic-400-530903c9.woff2") format("woff2");
+  src: url("/fonts/plex-arabic-400-85749831.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F,
     U+2010-2015, U+2018-201D, U+2026, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
-  font-family: "Almarai";
+  font-family: "IBM Plex Sans Arabic";
   font-style: normal;
   font-weight: 700;
   font-display: optional;
-  src: url("/fonts/almarai-arabic-700-006fba6f.woff2") format("woff2");
+  src: url("/fonts/plex-arabic-700-a484245e.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F,
     U+2010-2015, U+2018-201D, U+2026, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
-  font-family: "Almarai";
+  font-family: "IBM Plex Sans Arabic";
   font-style: normal;
   font-weight: 400;
   font-display: optional;
-  src: url("/fonts/almarai-latin-400-6f289856.woff2") format("woff2");
+  src: url("/fonts/plex-latin-400-34a84fc4.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+20AC;
 }
 @font-face {
-  font-family: "Almarai";
+  font-family: "IBM Plex Sans Arabic";
   font-style: normal;
   font-weight: 700;
   font-display: optional;
-  src: url("/fonts/almarai-latin-700-53706a39.woff2") format("woff2");
+  src: url("/fonts/plex-latin-700-18f8f7a4.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+20AC;
 }
