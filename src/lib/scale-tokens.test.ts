@@ -76,14 +76,14 @@ describe('containers', () => {
 });
 
 describe('Arabic type scale', () => {
-  it('v3.0 scale: display and the two top headings are fluid up to Salla\'s sizes', () => {
-    // v3.0 (2026-12-10) adopts Salla's scale: H1 48/26 and H2 36/25, so those two roles
-    // BREATHE with the viewport — a fixed 32px H1 on a phone was the v2.0 spec, not this one.
-    // Each clamp must still top out at the desktop size the identity specifies.
+  it('v3.2 scale: the heading ladder is fluid and tops out at 48/32/24', () => {
+    // v3.1 adopted Salla's measured 60/48/36; once Plex's larger x-height shipped the owner
+    // called it oversized, so v3.2 steps the whole ladder down one: 48/32/24 (and H3 18).
+    // Body/small/caption are unchanged — that is where the product's density lives.
     const fluid: [string, number][] = [
-      ['text-display', 60],
-      ['text-h1', 48],
-      ['text-h2', 36],
+      ['text-display', 48],
+      ['text-h1', 32],
+      ['text-h2', 24],
     ];
     for (const [name, maxPx] of fluid) {
       const raw = token(name);
@@ -95,7 +95,7 @@ describe('Arabic type scale', () => {
       expect(px, `--${name} must top out at ${maxPx}px, got ${px}px`).toBe(maxPx);
     }
     const fixed: [string, number][] = [
-      ['text-h3', 20],
+      ['text-h3', 18],
       ['text-body', 16],
       ['text-small', 14],
       ['text-label', 14],

@@ -36,8 +36,9 @@ moved to **IBM Plex Sans Arabic** (SIL OFL 1.1) — the fallback already named i
 4. **Weight honesty.** `check:design` fails `font-thin|extralight|light|medium|semibold|
    extrabold|black` and any `font-weight` of 100/200/300/500/600/800/900. Seen failing on 258
    lines before the sweep.
-5. **Geometry.** The measured Salla values win over v2.0's: Display 60/1.2 → 32 on phones,
-   H1 48, H2 36, H3 20, body 16/1.5, buttons 8px radius, cards 20px, sheets 24px.
+5. **Geometry.** The measured Salla values win over v2.0's, then step down one: Display
+   60/48/36 measured read oversized once Plex's larger x-height shipped, so the owner's
+   2026-12-11 call is **48/32/24/18**, body 16/1.5, buttons 8px, cards 20px, sheets 24px.
 
 ## Consequences
 

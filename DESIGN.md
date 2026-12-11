@@ -20,6 +20,7 @@ colors:
   surface: "#FFFFFF"
   surface-sunken: "#f1f3f4"
   surface-mint: "#73fcd7"
+  surface-mint-soft: "#e7fdf7"
   secondary: "#73fcd7"
   ink: "#004d5b"
   text: "#004d5b"
@@ -42,22 +43,22 @@ colors:
 typography:
   display:
     fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 60px
+    fontSize: 48px
     fontWeight: 700
     lineHeight: 1.2
   h1:
     fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 48px
+    fontSize: 32px
     fontWeight: 700
-    lineHeight: 1.2
+    lineHeight: 1.3
   h2:
     fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 36px
+    fontSize: 24px
     fontWeight: 700
-    lineHeight: 1.2
+    lineHeight: 1.3
   h3:
     fontFamily: "IBM Plex Sans Arabic, Almarai, ui-sans-serif, system-ui, sans-serif"
-    fontSize: 20px
+    fontSize: 18px
     fontWeight: 700
     lineHeight: 1.4
   body:
@@ -243,10 +244,10 @@ of the product and Plex — the documented fallback — ships instead. Declare O
 because the browser silently rounds them and the hierarchy lies. No negative letter-spacing on Arabic —
 the script connects, and tracking breaks it.
 
-- **Display** 60px/1.2 (32px on phones) — landing hero only.
-- **H1** 48/1.2 (26 on phones) · **H2** 36/1.2 (25) · **H3** 20/1.4 — screen,
+- **Display** 48px/1.2 (30px on phones) — landing hero only.
+- **H1** 32/1.3 (24 on phones) · **H2** 24/1.3 (20) · **H3** 18/1.4 — screen,
   section, card titles.
-- **Stat** 36/700 — the big numbers, same face as the headings.
+- **Stat** 28/700 — the big numbers, same face as the headings.
 - **Body** 16/1.5 — all prose. Customer surfaces never go below 16px.
 - **Small** 14/1.45 — secondary description, table cells.
 - **Caption** 12/1.45 — badges, hints. This is the absolute floor; `check:design`

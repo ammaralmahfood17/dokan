@@ -118,7 +118,7 @@ export default function LandingPage() {
 
   return (
     <div className="storefront min-h-dvh bg-[var(--color-bg)]">
-      <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/95 backdrop-blur">
+      <header className="sticky top-0 z-[var(--z-sticky)] h-[72px] border-b border-[var(--color-border)] bg-[var(--color-surface-mint-soft)]/95 backdrop-blur">
         <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-2 px-4 sm:gap-6">
           {/* Below 380px there is no room for the mark AND the wordmark AND the two
               actions: 32 + 47 + 219 needs 322px in a 288px row at 320, and only 7px
@@ -152,7 +152,7 @@ export default function LandingPage() {
 
       <main id="main">
         {/* HERO — Salla's brand band: mint surface, teal ink, white cards on top. */}
-        <section className="bg-[var(--color-surface-mint)]">
+        <section className="bg-[var(--color-surface-mint-soft)]">
         <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-20 lg:grid-cols-[1.06fr_1fr] lg:gap-16">
           <div>
             <h1 className="max-w-[22ch] text-display font-bold leading-[1.2] text-[var(--color-text)] [text-wrap:balance]">
