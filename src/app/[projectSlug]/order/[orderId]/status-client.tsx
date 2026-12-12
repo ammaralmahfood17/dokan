@@ -11,9 +11,9 @@ import {
   permissionPlan,
   ringPattern,
   shouldAlert,
-  urlBase64ToUint8Array,
   type PagerPhase,
 } from '@/lib/order-pager';
+import { isIosDevice, isStandalone, subscribeGuestPush } from '@/lib/guest-push-client';
 
 /**
  * شاشة «المنادي» — the page the customer keeps open (or returns to) while his
@@ -36,19 +36,6 @@ type StatusPayload = {
   orderNumber?: number;
   cancelReason?: string | null;
 };
-
-function isIosDevice(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  );
-}
-
-function isStandalone(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(display-mode: standalone)').matches;
-}
 
 /** The one line the customer reads at a glance. */
 const PHASE_LABEL: Record<PagerPhase, string> = {
@@ -289,8 +276,8 @@ export function OrderStatusClient({
     if (!orderId) return;
     setPushBusy(true);
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
+      const outcome = await subscribeGuestPush(orderId);
+      if (outcome === 'denied') {
         setBanner('hidden');
         try {
           localStorage.setItem(PROMPT_KEY, 'denied');
@@ -299,32 +286,12 @@ export function OrderStatusClient({
         }
         return;
       }
-
-      const registration = await navigator.serviceWorker.ready;
-      const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!key) return;
-
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        // The helper allocates this buffer itself, so the ArrayBuffer assertion is
-        // exact — the DOM signature only accepts ArrayBuffer, never SharedArrayBuffer.
-        applicationServerKey: urlBase64ToUint8Array(key).buffer as ArrayBuffer,
-      });
-
-      const res = await fetch('/api/public/push/subscribe', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ orderId, subscription: subscription.toJSON() }),
-      });
-
-      setBanner(res.ok ? 'done' : 'hidden');
+      setBanner(outcome === 'done' ? 'done' : 'hidden');
       try {
         localStorage.setItem(PROMPT_KEY, '1');
       } catch {
         // ignore
       }
-    } catch {
-      setBanner('hidden');
     } finally {
       setPushBusy(false);
     }

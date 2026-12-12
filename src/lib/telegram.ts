@@ -26,7 +26,11 @@ async function callTelegram(method: string, body: Record<string, unknown>) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    const json = (await res.json().catch(() => null)) as { ok: boolean; description?: string } | null;
+    const json = (await res.json().catch(() => null)) as {
+      ok: boolean;
+      description?: string;
+      error_code?: number;
+    } | null;
     // Telegram answers 200 with {ok:false} for a blocked bot / bad chat, so res.ok alone is not
     // enough — nothing else in the file inspects the result, and a silent failure is a merchant
     // who never hears an order arrived.
@@ -37,6 +41,20 @@ async function callTelegram(method: string, body: Record<string, unknown>) {
   } catch {
     return null;
   }
+}
+
+/**
+ * A chat that no longer exists cannot be fixed by trying again: the bot was
+ * blocked or kicked, or the account was deleted. Telegram is explicit about it
+ * (403, or 400 "chat not found" / "user is deactivated"), so the link row is
+ * dropped instead of failing on every order for the rest of the account's life.
+ */
+function isDeadChat(result: { description?: string; error_code?: number } | null): boolean {
+  if (!result) return false;
+  if (result.error_code === 403) return true;
+  return /chat not found|user is deactivated|bot was kicked|bot was blocked|peer_id_invalid/i.test(
+    result.description ?? ''
+  );
 }
 
 /**
@@ -90,17 +108,33 @@ async function broadcast(projectId: string, text: string) {
   let sent = 0;
   let failed = 0;
   let firstError: string | null = null;
+  const deadChats: string[] = [];
   for (const link of recipients) {
-    const result = await callTelegram('sendMessage', {
-      chat_id: link.chat_id,
-      text,
-      disable_web_page_preview: true,
-    });
-    if (result?.ok) sent++;
-    else {
-      failed++;
-      firstError ??= result?.description || 'network error';
+    const body = { chat_id: link.chat_id, text, disable_web_page_preview: true };
+    // One retry: a Telegram blip (network error, a 5xx) must not cost the
+    // merchant the order alert, and a dead chat is a different failure that the
+    // retry simply confirms. Verified failures in the wild read exactly like
+    // this — "1/4 alert deliveries failed: network error" — and the alert never
+    // landed for that staff member.
+    let result = await callTelegram('sendMessage', body);
+    if (!result) result = await callTelegram('sendMessage', body);
+    if (result?.ok) {
+      sent++;
+      continue;
     }
+    failed++;
+    firstError ??= result?.description || 'network error';
+    if (isDeadChat(result)) deadChats.push(link.chat_id);
+  }
+  // Drop links the bot can never deliver to again (blocked/kicked/deleted), so
+  // the next order does not spend a round trip on a chat that is gone.
+  if (deadChats.length) {
+    const admin = createAdminClient();
+    await admin
+      .from('telegram_links')
+      .delete()
+      .eq('project_id', projectId)
+      .in('chat_id', deadChats);
   }
   if (failed > 0) {
     Sentry.captureMessage(

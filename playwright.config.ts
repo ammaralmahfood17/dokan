@@ -1,9 +1,36 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * E2E against the canonical production domain dokanstore.xyz (override with
- * E2E_BASE_URL) — the real money path. Tests create an isolated test store
- * (unique slug) and clean up after themselves.
+ * E2E defaults to a LOCAL server, never to production. Until 2026-12-12 the
+ * default was `https://dokanstore.xyz`, so a plain `npm run test:e2e` wrote to
+ * the live database: it left two real projects (`e2e-pos-404502`,
+ * `e2e-pos-618652`) behind and 12 Sentry errors from `@dokan.test` accounts
+ * hitting the production reset-password endpoint. Writing to production is now
+ * an explicit act: point E2E_BASE_URL at a prod host AND set E2E_ALLOW_PROD=1.
+ */
+const FALLBACK_BASE_URL = 'http://localhost:3000';
+const PROD_HOSTS = /(^|\.)dokanstore\.xyz$/i;
+
+function resolveBaseUrl(): string {
+  const url = process.env.E2E_BASE_URL || FALLBACK_BASE_URL;
+  let host = '';
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    throw new Error(`E2E_BASE_URL is not a valid URL: ${url}`);
+  }
+  if (PROD_HOSTS.test(host) && process.env.E2E_ALLOW_PROD !== '1') {
+    throw new Error(
+      `E2E_BASE_URL points at production (${host}). This suite creates stores, users and orders.\n` +
+        `Run it against a local/preview build, or set E2E_ALLOW_PROD=1 to write to production on purpose.`
+    );
+  }
+  return url;
+}
+
+/**
+ * Tests create an isolated test store (unique slug) and clean up after
+ * themselves.
  *
  * WORKERS. The default is 1 and that is deliberate, not a leftover: the public
  * routes are rate limited PER CLIENT IP, and the whole suite shares this
@@ -31,7 +58,7 @@ export default defineConfig({
   workers: Number(process.env.E2E_WORKERS || 1),
   reporter: [['list']],
   use: {
-    baseURL: process.env.E2E_BASE_URL || 'https://dokanstore.xyz',
+    baseURL: resolveBaseUrl(),
     viewport: { width: 390, height: 844 },
     locale: 'ar-BH',
     trace: 'retain-on-failure',

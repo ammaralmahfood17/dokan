@@ -8,6 +8,12 @@ import Link from 'next/link';
 import { formatMoney } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState } from 'react';
+import {
+  isIosDevice,
+  isStandalone,
+  pushSupported,
+  subscribeGuestPush,
+} from '@/lib/guest-push-client';
 
 type OrderStatus = 'pending' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
 
@@ -65,6 +71,42 @@ export function OrderSuccessState({
   const [lost, setLost] = useState(false);
   const [copied, setCopied] = useState(false);
   const notifiedRef = useRef(false);
+  /** Opt-in state for «نناديك» — 'unknown' until the browser is inspected on mount. */
+  const [pushState, setPushState] = useState<'unknown' | 'offer' | 'install' | 'done' | 'busy'>(
+    'unknown'
+  );
+
+  // The menu promises «بترن لما يجهز», which is only true once the customer
+  // allows notifications. Ask HERE, on the screen they are still looking at,
+  // instead of relying on them opening the status page: production showed 117
+  // READY orders with zero customer subscriptions.
+  useEffect(() => {
+    if (!orderId) return;
+    const raf = requestAnimationFrame(() => {
+      if (!pushSupported()) {
+        setPushState('install');
+        return;
+      }
+      if (isIosDevice() && !isStandalone()) {
+        setPushState('install');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        // Already allowed: subscribe this order quietly.
+        void subscribeGuestPush(orderId).then((o) => setPushState(o === 'done' ? 'done' : 'offer'));
+        return;
+      }
+      if (Notification.permission === 'default') setPushState('offer');
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [orderId]);
+
+  async function enablePush() {
+    if (!orderId) return;
+    setPushState('busy');
+    const outcome = await subscribeGuestPush(orderId);
+    setPushState(outcome === 'done' ? 'done' : 'offer');
+  }
 
   // UX-6: نسخ رقم الطلب — للرجوع له عند سؤال الموظف
   async function copyOrderNumber() {
@@ -244,7 +286,7 @@ export function OrderSuccessState({
           <div className="mt-3 flex items-center justify-center gap-1.5 text-caption text-[var(--color-text-secondary)]">
             <Clock className="h-3.5 w-3.5" />
             {lost
-              ? 'ما قدرنا نحدّث الحالة — بنخبرك أول ما يجهز'
+              ? 'ما قدرنا نحدّث الحالة — افتح صفحة الطلب من جديد'
               : status === 'ready' || status === 'delivered'
                 ? 'طلبك جاهز'
                 : status === 'preparing'
@@ -267,9 +309,37 @@ export function OrderSuccessState({
           <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
             افتح صفحة الطلب
           </Link>
-          <p className="mt-2 text-center text-xs text-[var(--color-text-muted)]">
-            بتقدر تسكّر المنيو — صفحة الطلب بتحفظ لك مكانك، وبترن لما يجهز.
-          </p>
+          {pushState === 'offer' ? (
+            <button
+              type="button"
+              onClick={() => void enablePush()}
+              className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-small font-bold"
+            >
+              <Bell className="h-4 w-4" />
+              نناديك لما يجهز
+            </button>
+          ) : null}
+          {pushState === 'busy' ? (
+            <p className="mt-3 text-center text-small font-bold text-[var(--color-text-muted)]">
+              جاري التفعيل…
+            </p>
+          ) : null}
+          {pushState === 'done' ? (
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-small font-bold text-[var(--color-primary)]">
+              <Check className="h-4 w-4" />
+              بنناديك لما يجهز
+            </p>
+          ) : null}
+          {pushState === 'install' ? (
+            <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
+              على الآيفون: شارك ← «إضافة إلى الشاشة الرئيسية»، وبعدها يناديك المتصفح لما يجهز.
+            </p>
+          ) : null}
+          {pushState === 'unknown' ? (
+            <p className="mt-2 text-center text-xs text-[var(--color-text-muted)]">
+              بتقدر تسكّر المنيو — صفحة الطلب بتحفظ لك مكانك.
+            </p>
+          ) : null}
         </div>
       ) : null}
 
