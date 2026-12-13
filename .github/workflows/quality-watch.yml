@@ -162,6 +162,9 @@ jobs:
         run: npm run test:authed
         env:
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+          # This job writes on purpose (a throwaway merchant, deleted in
+          # afterAll); playwright.config.ts requires the override for a prod host.
+          E2E_ALLOW_PROD: '1'
           PW_CHANNEL: chromium
       - name: Upload failure screenshots
         if: failure() && hashFiles('test-results/**') != ''
