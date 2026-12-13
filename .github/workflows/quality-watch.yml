@@ -39,6 +39,10 @@ jobs:
         env:
           PW_CHANNEL: chromium
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+          # This job only GETs production (no store/user/order is created), and
+          # playwright.config.ts refuses a prod host unless this is set — without
+          # it the matrix died at config load and measured nothing.
+          E2E_ALLOW_PROD: '1'
       # Bytes, not milliseconds: this fails when a route starts shipping more JS/CSS than it
       # did on 2026-10-26 (+10%). Deterministic, so it can be a hard gate where LCP is a bound.
       - name: Route byte budgets
@@ -104,6 +108,8 @@ jobs:
         run: npm run test:webkit
         env:
           E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://dokanstore.xyz' }}
+          # Read-only public-route sweep; see the responsive job above.
+          E2E_ALLOW_PROD: '1'
       # The one job that catches Safari-only geometry had no trace to look at: its
       # 2026-12-07 failure was diagnosed from text alone.
       - name: Upload failure traces
