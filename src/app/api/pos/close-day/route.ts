@@ -109,6 +109,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
+      // 42501 is the RPC's has_project_role() verdict — a staff member tapped
+      // the control, not a fault. It answers 403 with the Arabic message and
+      // stays OUT of Sentry: three of these sat in the error stream as
+      // «not authorized» 500s, which reads like a broken close-day.
+      // `product-form.ts` is the precedent for this mapping.
+      const code = (error as { code?: string }).code;
+      if (code === '42501') {
+        return NextResponse.json({ error: 'غير مصرح' }, { status: 403 });
+      }
       Sentry.captureException(error, { tags: { area: 'pos-close-day' } });
       return NextResponse.json({ error: 'فشل إغلاق اليوم' }, { status: 500 });
     }
