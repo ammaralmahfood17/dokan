@@ -1,6 +1,14 @@
 import * as Sentry from '@sentry/nextjs';
 import { createAdminClient } from './supabase/admin';
 import { getSiteUrl } from './site-url';
+import { sendTelegramNotice } from './telegram';
+
+/**
+ * One «your last device died» notice per project per hour. Module-scoped, so it
+ * resets with the lambda — the worst case is one extra message per cold start
+ * during the first hour after the loss, not one per order.
+ */
+const allDevicesDeadReports = new Map<string, number>();
 
 export interface PushPayload {
   title: string;
@@ -156,6 +164,25 @@ export async function sendPushToProject(
       .from('push_subscriptions')
       .delete()
       .in('endpoint', expiredEndpoints);
+  }
+
+  // Every device was expired and has just been deleted. From the next order on,
+  // this project has ZERO staff push — and until now that transition was silent:
+  // the merchant heard nothing, the log said «410», and the only prompt was a
+  // banner on a screen they may not open. Tell them on the channel that still
+  // reaches them. Once per project per hour: a lunch rush must not turn a dead
+  // device into twelve messages about it.
+  if (subs.length > 0 && sent === 0 && expiredEndpoints.length === subs.length) {
+    const now = Date.now();
+    const last = allDevicesDeadReports.get(projectId) ?? 0;
+    if (now - last >= 60 * 60 * 1000) {
+      allDevicesDeadReports.set(projectId, now);
+      await sendTelegramNotice(
+        projectId,
+        '⚠️ إشعارات المتصفح توقفت على كل الأجهزة المسجّلة — الطلبات الجديدة ما راح توصلك إلا هنا.\n' +
+          'فعّلها من: لوحة التحكم ← الإعدادات ← إشعارات المتصفح.'
+      ).catch(() => {});
+    }
   }
 
   return { sent, failed, cleaned: expiredEndpoints.length };

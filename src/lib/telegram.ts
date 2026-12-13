@@ -146,6 +146,19 @@ async function broadcast(projectId: string, text: string) {
 }
 
 /**
+ * A plain, non-order notice to the project's chats — the alert channel talking
+ * about itself. It uses the same recipients and per-staff prefs as an order
+ * alert, so a merchant who silenced Telegram does not get it either.
+ * MUST be awaited (Vercel freezes the function on response return).
+ */
+export async function sendTelegramNotice(
+  projectId: string,
+  text: string
+): Promise<{ sent: number; failed: number }> {
+  return broadcast(projectId, text);
+}
+
+/**
  * Customer-initiated service request (call waiter / request the bill) from the
  * table menu. Same recipients and prefs as an order alert.
  * MUST be awaited (Vercel freezes the function on response return).

@@ -29,6 +29,7 @@ import { RecentOrdersTable } from '@/components/dashboard/recent-orders-table';
 import { LiveRefresh } from '@/components/dashboard/live-refresh';
 import { WeeklySalesChart } from '@/components/dashboard/weekly-sales-chart';
 import { TopProducts } from '@/components/dashboard/top-products';
+import { NotificationsBanner } from '@/components/dashboard/notifications-banner';
 
 export default async function DashboardPage() {
   const ctx = await getCurrentProject();
@@ -76,6 +77,8 @@ export default async function DashboardPage() {
     { count: productCount },
     { count: tableCount },
     { count: totalOrderCount },
+    { count: telegramLinkCount },
+    { count: pushDeviceCount },
   ] = await Promise.all([
     supabase
       .from('orders')
@@ -109,6 +112,16 @@ export default async function DashboardPage() {
       .from('orders')
       .select('*', { count: 'exact', head: true })
       .eq('project_id', ctx.project.id),
+    // Alert wiring, so a merchant who never opens the kitchen screen still
+    // learns that no channel will reach them (the same two counts the kitchen
+    // page passes, and both are head-only — no rows cross the wire):
+    //   • telegram_links — project-wide, members may read it;
+    //   • push_subscriptions — RLS is per-user, so this is THEIR devices.
+    supabase
+      .from('telegram_links')
+      .select('*', { count: 'exact', head: true })
+      .eq('project_id', ctx.project.id),
+    supabase.from('push_subscriptions').select('*', { count: 'exact', head: true }),
   ]);
 
   // Chart labels are locale work (Intl), aggregation is not — build the label
@@ -220,6 +233,13 @@ export default async function DashboardPage() {
           اليوم · {nowTime}
         </div>
       </div>
+
+      {/* Alert wiring: the kitchen screen is not the only place a missed order
+          hurts — a merchant who works from the overview never saw this. */}
+      <NotificationsBanner
+        telegramLinked={(telegramLinkCount ?? 0) > 0}
+        pushDevices={pushDeviceCount ?? 0}
+      />
 
       <KpiCards
         todaySales={todaySales}
