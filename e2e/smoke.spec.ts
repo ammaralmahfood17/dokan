@@ -5,9 +5,10 @@ import { admin, createTestUser, cleanupTestUser, E2E_BASE_URL, makeEmail } from 
 /**
  * SMOKE SUITE — the "is production alive and can a customer actually order?" gate.
  *
- * Runs against the live deployment (E2E_BASE_URL, default https://dokanstore.xyz) in ONE
- * throwaway tenant it creates and deletes itself, so it is safe to run on demand and cheap on the
- * public rate limits (exactly ONE order is posted: /api/public/order allows 20/min per slug:ip).
+ * Runs against E2E_BASE_URL (default http://localhost:3000) in ONE throwaway tenant it creates and
+ * deletes itself, so it is safe to run on demand and cheap on the public rate limits (exactly ONE
+ * order is posted: /api/public/order allows 20/min per slug:ip). Production is an opt-in:
+ * E2E_BASE_URL=https://dokanstore.xyz E2E_ALLOW_PROD=1.
  *
  * Four scenarios, in the order a real person meets them:
  *   1. /dashboard while signed out → lands on /login (and the API answers 3xx, never 200)

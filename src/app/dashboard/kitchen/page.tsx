@@ -53,14 +53,19 @@ export default async function KitchenPage() {
       .order('created_at', { ascending: true }),
     // Alert wiring for the banner. Both counts are head-only, so this costs no rows:
     //   • telegram_links — project members may read it (RLS: is_project_member);
-    //   • push_subscriptions — RLS is per-user, so this is THIS staff member's devices.
+    //   • push_subscriptions — RLS is per-user, so this is THIS staff member's devices,
+    //     and the project filter is not implied by it: without the eq() the count is
+    //     their devices across EVERY store they work in (2026-12-14 review).
     (async () => {
       const [{ count: telegram }, { count: push }] = await Promise.all([
         supabase
           .from('telegram_links')
           .select('*', { count: 'exact', head: true })
           .eq('project_id', ctx.project.id),
-        supabase.from('push_subscriptions').select('*', { count: 'exact', head: true }),
+        supabase
+          .from('push_subscriptions')
+          .select('*', { count: 'exact', head: true })
+          .eq('project_id', ctx.project.id),
       ]);
       return { telegramLinked: (telegram ?? 0) > 0, pushDevices: push ?? 0 };
     })(),

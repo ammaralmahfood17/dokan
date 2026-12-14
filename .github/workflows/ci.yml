@@ -5,10 +5,11 @@ name: CI
 # to production silently. This is the gate that prevents a repeat.
 #
 # Safety rule that shapes this file: the Playwright suite is NOT run here.
-# e2e/helpers.ts targets dokanstore.xyz (production) by default and creates
-# real users, real projects and real orders before cleaning up. Running it
-# automatically on every push would write into the live merchant's database.
-# E2E stays a manual, deliberate step (see the comment in `e2e/README`).
+# It writes real users, real projects and real orders, and it now refuses to
+# start against a remote database unless the run opts in (E2E_ALLOW_PROD /
+# E2E_ALLOW_PROD_DB — see e2e/target.ts). Running it automatically on every push
+# would write into a real merchant's database, so E2E stays a manual,
+# deliberate step (see the guard and its comments in `e2e/target.ts`).
 
 on:
   push:
@@ -311,7 +312,8 @@ jobs:
 
       - name: Explain why e2e does not run here
         run: |
-          echo "::notice::e2e/helpers.ts targets dokanstore.xyz (production) and"
-          echo "creates real users/projects/orders. It is intentionally NOT run"
-          echo "in CI to protect live merchant data. Run it manually:"
-          echo "  npm run test:e2e"
+          echo "::notice::The Playwright suite writes real users/projects/orders"
+          echo "and refuses a remote database without an explicit opt-in. It is"
+          echo "intentionally NOT run in CI to protect merchant data. Run it manually:"
+          echo "  npm run test:e2e                                  # local build"
+          echo "  E2E_BASE_URL=https://dokanstore.xyz E2E_ALLOW_PROD=1 npm run test:e2e   # prod, on purpose"

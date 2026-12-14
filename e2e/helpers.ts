@@ -6,15 +6,16 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { assertWritableDatabase, E2E_BASE_URL, E2E_HOST } from './target';
 
 export const TEST_PASSWORD = 'E2e-test-123!';
 
-/** Target environment for E2E runs. dokanstore.xyz is the canonical v3
- *  production domain (v2 was deleted 2026-09-18; the old "never point here"
- *  warning applied to v2's DB behind this domain, now gone).
- *  Override via E2E_BASE_URL. */
-export const E2E_BASE_URL = (process.env.E2E_BASE_URL || 'https://dokanstore.xyz').replace(/\/$/, '');
-export const E2E_HOST = new URL(E2E_BASE_URL).hostname;
+/** Target environment for E2E runs — resolved in ONE place (./target), so the
+ *  playwright config and the specs can never disagree about it again. The old
+ *  local default here was `https://dokanstore.xyz`, which is how a plain
+ *  `npm run test:e2e` kept posting real orders to production after the config
+ *  had been fixed. */
+export { E2E_BASE_URL, E2E_HOST };
 
 function envVar(name: string): string {
   const raw = fs.readFileSync(path.resolve('.env.local'), 'utf-8');
@@ -25,6 +26,10 @@ function envVar(name: string): string {
 
 const url = envVar('NEXT_PUBLIC_SUPABASE_URL');
 const serviceRole = envVar('SUPABASE_SERVICE_ROLE_KEY');
+
+// The fixtures create real rows with the service_role key. Refuse a remote
+// database unless the run says so out loud (see ./target.ts).
+assertWritableDatabase(url);
 
 /** Public Supabase URL (for direct REST/RPC calls from tests). */
 export { url };

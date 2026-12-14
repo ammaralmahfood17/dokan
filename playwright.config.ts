@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { resolveBaseUrl } from './e2e/target';
 
 /**
  * E2E defaults to a LOCAL server, never to production. Until 2026-12-12 the
@@ -7,26 +8,11 @@ import { defineConfig } from '@playwright/test';
  * `e2e-pos-618652`) behind and 12 Sentry errors from `@dokan.test` accounts
  * hitting the production reset-password endpoint. Writing to production is now
  * an explicit act: point E2E_BASE_URL at a prod host AND set E2E_ALLOW_PROD=1.
+ *
+ * The resolver lives in `e2e/target.ts` (2026-12-14): the first version of this
+ * guard only checked the env var here, while the specs went on using their own
+ * hardcoded default, so the leak survived the fix. One resolver, both readers.
  */
-const FALLBACK_BASE_URL = 'http://localhost:3000';
-const PROD_HOSTS = /(^|\.)dokanstore\.xyz$/i;
-
-function resolveBaseUrl(): string {
-  const url = process.env.E2E_BASE_URL || FALLBACK_BASE_URL;
-  let host = '';
-  try {
-    host = new URL(url).hostname;
-  } catch {
-    throw new Error(`E2E_BASE_URL is not a valid URL: ${url}`);
-  }
-  if (PROD_HOSTS.test(host) && process.env.E2E_ALLOW_PROD !== '1') {
-    throw new Error(
-      `E2E_BASE_URL points at production (${host}). This suite creates stores, users and orders.\n` +
-        `Run it against a local/preview build, or set E2E_ALLOW_PROD=1 to write to production on purpose.`
-    );
-  }
-  return url;
-}
 
 /**
  * Tests create an isolated test store (unique slug) and clean up after

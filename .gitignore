@@ -64,3 +64,6 @@ coverage/
 
 # Review screenshots are captured per run and not versioned (repo stays lean)
 docs/design-review/**/*.png
+
+# Ad-hoc agent scripts that read .env.local service_role — never commit
+.sprint0.mjs

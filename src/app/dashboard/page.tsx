@@ -116,12 +116,16 @@ export default async function DashboardPage() {
     // learns that no channel will reach them (the same two counts the kitchen
     // page passes, and both are head-only — no rows cross the wire):
     //   • telegram_links — project-wide, members may read it;
-    //   • push_subscriptions — RLS is per-user, so this is THEIR devices.
+    //   • push_subscriptions — RLS is per-user, so this is THEIR devices; the eq()
+    //     is still required: RLS does not imply the project (2026-12-14 review).
     supabase
       .from('telegram_links')
       .select('*', { count: 'exact', head: true })
       .eq('project_id', ctx.project.id),
-    supabase.from('push_subscriptions').select('*', { count: 'exact', head: true }),
+    supabase
+      .from('push_subscriptions')
+      .select('*', { count: 'exact', head: true })
+      .eq('project_id', ctx.project.id),
   ]);
 
   // Chart labels are locale work (Intl), aggregation is not — build the label

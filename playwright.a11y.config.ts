@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { resolveBaseUrl } from './e2e/target';
 
 /**
  * axe config — 2026-10 audit, Wave 3 T10.
@@ -8,8 +9,11 @@ import { defineConfig } from '@playwright/test';
  * installing Chrome into the runner. Accessibility auditing needs none of Chrome's specific
  * behaviour, so this config uses Playwright's bundled chromium and touches nothing else.
  *
- *   npm run a11y                                    # E2E_BASE_URL decides the target
- *   E2E_BASE_URL=http://localhost:3000 npm run a11y
+ *   npm run a11y                                    # local build (default)
+ *   E2E_BASE_URL=https://dokanstore.xyz E2E_ALLOW_PROD=1 npm run a11y   # audit production
+ *
+ * The target comes from e2e/target.ts like every other runner — a second hardcoded default here
+ * is exactly how the 2026-12-12 e2e leak survived its own fix.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -18,7 +22,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: process.env.E2E_BASE_URL || 'https://dokanstore.xyz',
+    baseURL: resolveBaseUrl(),
     browserName: 'chromium',
     // Plain headless uses Playwright's `chromium_headless_shell` artifact. That is the one
     // `npx playwright install chromium` fetches, and `channel: 'chromium'` (the full browser)

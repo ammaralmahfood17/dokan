@@ -37,8 +37,12 @@ drop function if exists public.waitlist_status(text);
 drop function if exists public.waitlist_join(text, text, text, integer);
 drop table if exists public.waitlist_entries;
 
-revoke select (delivery_apps) on table public.projects from anon;
-revoke update (delivery_apps) on table public.projects from authenticated;
+-- The column-scoped REVOKEs that used to sit here are gone (2026-12-14 review).
+-- Dropping a column removes its ACL entry, so they were redundant — and they were
+-- the reason this file was NOT re-runnable despite the header's promise: on a
+-- second run the column no longer exists, and `revoke select (col)` raises
+-- 42703 "column ... of relation ... does not exist" (Postgres aclchk.c,
+-- expand_col_privileges). The guarded DROP below is the whole operation.
 alter table public.projects drop column if exists delivery_apps;
 
 -- ---------------------------------------------------------------------------
@@ -55,11 +59,8 @@ drop table if exists public.loyalty_gifts;
 -- ---------------------------------------------------------------------------
 -- Wave 0 — the cover fields and the dish-card fields
 -- ---------------------------------------------------------------------------
-revoke select (tagline, opening_hours, map_url, instagram_url, snapchat_url, tiktok_url)
-  on table public.projects from anon;
-revoke update (tagline, opening_hours, map_url, instagram_url, snapchat_url, tiktok_url)
-  on table public.projects from authenticated;
-
+-- Same reasoning as the delivery_apps block above: the guarded DROP is the
+-- whole operation, and the column ACLs go with the columns.
 alter table public.projects
   drop column if exists tagline,
   drop column if exists opening_hours,

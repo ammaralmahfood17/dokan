@@ -30,6 +30,8 @@ async function callTelegram(method: string, body: Record<string, unknown>) {
       ok: boolean;
       description?: string;
       error_code?: number;
+      /** Present on 429: how many seconds Telegram wants before the next call. */
+      parameters?: { retry_after?: number };
     } | null;
     // Telegram answers 200 with {ok:false} for a blocked bot / bad chat, so res.ok alone is not
     // enough — nothing else in the file inspects the result, and a silent failure is a merchant
@@ -55,6 +57,32 @@ function isDeadChat(result: { description?: string; error_code?: number } | null
   return /chat not found|user is deactivated|bot was kicked|bot was blocked|peer_id_invalid/i.test(
     result.description ?? ''
   );
+}
+
+/** Cap on the 429 wait — the alert is awaited inside the order request. */
+const MAX_RETRY_WAIT_MS = 2_000;
+
+/**
+ * One alert to one chat, with the two failures that are worth a second attempt:
+ *
+ *   • no answer (network error, 5xx) → retry immediately;
+ *   • 429 rate limit → wait what Telegram asks (`parameters.retry_after`), capped,
+ *     then retry once. Without this a burst of orders counted the throttled chat
+ *     as a hard failure and the merchant simply never got that alert.
+ *
+ * A retry can duplicate a message when the first call actually landed and only the
+ * response was lost. That is the accepted trade: a duplicate order line is better
+ * than a missed one.
+ */
+async function deliverToChat(body: Record<string, unknown>) {
+  let result = await callTelegram('sendMessage', body);
+  if (!result) result = await callTelegram('sendMessage', body);
+  if (result && !result.ok && result.error_code === 429) {
+    const seconds = Math.min(Number(result.parameters?.retry_after ?? 1) || 1, MAX_RETRY_WAIT_MS / 1000);
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    result = await callTelegram('sendMessage', body);
+  }
+  return result;
 }
 
 /**
@@ -111,13 +139,12 @@ async function broadcast(projectId: string, text: string) {
   const deadChats: string[] = [];
   for (const link of recipients) {
     const body = { chat_id: link.chat_id, text, disable_web_page_preview: true };
-    // One retry: a Telegram blip (network error, a 5xx) must not cost the
-    // merchant the order alert, and a dead chat is a different failure that the
+    // One retry on a Telegram blip is handled in deliverToChat (network/5xx plus
+    // 429 with its retry_after); a dead chat is a different failure that the
     // retry simply confirms. Verified failures in the wild read exactly like
     // this — "1/4 alert deliveries failed: network error" — and the alert never
     // landed for that staff member.
-    let result = await callTelegram('sendMessage', body);
-    if (!result) result = await callTelegram('sendMessage', body);
+    const result = await deliverToChat(body);
     if (result?.ok) {
       sent++;
       continue;

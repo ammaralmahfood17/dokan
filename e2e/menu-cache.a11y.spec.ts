@@ -1,4 +1,5 @@
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
+import { E2E_BASE_URL } from './target';
 
 /**
  * D3 (owner decision 2026-10-06) — the table token is not part of the render.
@@ -15,7 +16,7 @@ import { test, expect, type Page, type APIRequestContext } from '@playwright/tes
  * The ordering gate is still decided client-side from the URL, and the server still enforces
  * it on POST.
  */
-const BASE = process.env.E2E_BASE_URL || 'https://dokanstore.xyz';
+const BASE = E2E_BASE_URL;
 const STRICT_BASE = process.env.E2E_BASE_URL_STRICT; // a server started with REQUIRE_TABLE_TOKEN=true
 const MENU = process.env.E2E_MENU_PATH || '/estikana/menu/table-1';
 

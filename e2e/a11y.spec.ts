@@ -16,11 +16,11 @@ import {
  * /login, /dashboard/pos, checkout and one public menu URL; /register is included because it is
  * the first screen a merchant sees and it costs nothing to guard.
  *
- * ⚠️ e2e/helpers.ts defaults E2E_BASE_URL to https://dokanstore.xyz (PRODUCTION) and its
- * seeding helpers write REAL users, projects and orders. Run this against a local stack or a
- * preview unless you intend to touch production:
+ * ⚠️ The suite defaults to http://localhost:3000 and refuses a remote database unless the run
+ * opts in (E2E_ALLOW_PROD=1 / E2E_ALLOW_PROD_DB=1, see e2e/target.ts) — its seeding helpers write
+ * REAL users, projects and orders. To audit production on purpose:
  *
- *   E2E_BASE_URL=http://localhost:3000 npm run a11y
+ *   E2E_BASE_URL=https://dokanstore.xyz E2E_ALLOW_PROD=1 npm run a11y
  *
  * The authenticated routes need a signed-in staff member. When the seeding helpers are
  * available (a local stack, or production with TEST_PASSWORD set) the spec seeds its own store;

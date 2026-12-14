@@ -7,6 +7,7 @@ import {
   makeEmail,
   TEST_PASSWORD,
 } from './helpers';
+import { E2E_BASE_URL } from './target';
 import { measureLayout } from './lib/layout-probe';
 import crypto from 'node:crypto';
 
@@ -65,7 +66,7 @@ const VIEWPORTS = [
   { name: '640-zoom200', width: 640, height: 512, touch: true },
 ] as const;
 
-const BASE = (process.env.E2E_BASE_URL || 'https://dokanstore.xyz').replace(/\/$/, '');
+const BASE = E2E_BASE_URL;
 
 /**
  * One retry, network errors only. The 2026-10-22 run finished 38/40 with the
