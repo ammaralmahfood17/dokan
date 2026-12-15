@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261205192000_no_auto_close_sessions_sql", "label": "20261205192000_no_auto_close_sessions.sql", "file_type": "code", "source_file": "supabase/migrations/20261205192000_no_auto_close_sessions.sql", "source_location": null}], "edges": []}

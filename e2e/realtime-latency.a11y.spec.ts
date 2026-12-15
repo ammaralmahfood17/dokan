@@ -28,7 +28,7 @@ try {
  * path that was broken.
  *
  * Needs Supabase credentials; without them it skips BY NAME (never a silent pass). Runs under
- * playwright.a11y.config.ts because that is the config with the bundled browser.
+ * `npm run a11y` (the `a11y` project), which is the one that uses the bundled browser.
  */
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3800';
 

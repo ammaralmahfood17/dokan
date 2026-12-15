@@ -86,5 +86,22 @@ export default defineConfig({
     ...(process.env.E2E_WEBKIT === '1'
       ? [{ name: 'webkit', testMatch: /(^|\/)ios\.spec\.ts$/, use: { browserName: 'webkit' as const } }]
       : []),
+    // axe (2026-10 audit, Wave 3 T10). One config, N projects: this used to be
+    // playwright.a11y.config.ts + playwright.a11y.local.ts, each with its own
+    // baseURL resolution — the second place the 2026-12-12 prod leak was hiding.
+    //   npm run a11y         → bundled Chromium (the CI/axe browser; no channel)
+    //   npm run a11y:local   → system Chrome (local runs on a thin link)
+    ...(process.env.E2E_A11Y === '1'
+      ? [{ name: 'a11y', testMatch: /a11y\.spec\.ts$/, use: { browserName: 'chromium' as const } }]
+      : []),
+    ...(process.env.E2E_A11Y_LOCAL === '1'
+      ? [
+          {
+            name: 'a11y-local',
+            testMatch: [/a11y\.spec\.ts$/, /authed-responsive\.spec\.ts$/],
+            use: { browserName: 'chromium' as const, channel: 'chrome' },
+          },
+        ]
+      : []),
   ],
 });

@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261006200000_drop_legacy_addons_sql", "label": "20261006200000_drop_legacy_addons.sql", "file_type": "code", "source_file": "supabase/migrations/20261006200000_drop_legacy_addons.sql", "source_location": null}], "edges": []}

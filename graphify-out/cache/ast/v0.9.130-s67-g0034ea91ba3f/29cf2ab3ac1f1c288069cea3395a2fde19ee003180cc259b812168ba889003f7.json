@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_0002_drop_handle_new_user_safety_sql", "label": "0002_drop_handle_new_user_safety.sql", "file_type": "code", "source_file": "supabase/migrations/0002_drop_handle_new_user_safety.sql", "source_location": null}], "edges": []}

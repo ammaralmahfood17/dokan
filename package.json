@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "a11y": "playwright test --config=playwright.a11y.config.ts",
+    "a11y": "E2E_A11Y=1 playwright test --project=a11y",
+    "a11y:local": "E2E_A11Y_LOCAL=1 playwright test --project=a11y-local",
     "build": "node scripts/build-with-sentry-env.mjs",
     "check:rtl": "node scripts/check-rtl-logical.mjs",
     "check:design": "node scripts/check-design-gates.mjs",

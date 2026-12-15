@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20260924053759_0008_close_onboard_rpc_anon_leak_sql", "label": "20260924053759_0008_close_onboard_rpc_anon_leak.sql", "file_type": "code", "source_file": "supabase/migrations/20260924053759_0008_close_onboard_rpc_anon_leak.sql", "source_location": null}], "edges": []}

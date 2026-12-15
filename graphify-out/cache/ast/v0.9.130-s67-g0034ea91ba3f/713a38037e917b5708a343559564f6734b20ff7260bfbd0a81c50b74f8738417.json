@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_0003_security_hardening_batch1_sql", "label": "0003_security_hardening_batch1.sql", "file_type": "code", "source_file": "supabase/migrations/0003_security_hardening_batch1.sql", "source_location": null}], "edges": []}
