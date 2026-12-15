@@ -21,7 +21,13 @@ export default defineConfig({
       // admin helpers, which are wiring rather than logic — a % over files
       // nobody intends to unit-test is a meaningless number that only teaches
       // everyone to ignore it.
-      include: ['src/lib/utils.ts', 'src/lib/site-url.ts', 'src/lib/ip.ts'],
+      include: [
+        'src/lib/utils.ts',
+        'src/lib/site-url.ts',
+        'src/lib/ip.ts',
+        'src/lib/order-pricing.ts',
+        'src/lib/telegram.ts',
+      ],
       exclude: ['**/*.test.ts'],
       thresholds: {
         // Modest on purpose: this is a FIRST suite, not a coverage stunt. It
