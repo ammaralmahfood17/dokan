@@ -20,7 +20,7 @@
  * already existed and imports sentry.server/edge.config on the right runtime.
  *
  * This is a copy of the old sentry.client.config.ts, kept verbatim so the PII
- * policy stays identical (sendDefaultPii off, ip_address stripped).
+ * policy stays identical (dataCollection off — see lib/sentry-data-collection — ip_address stripped).
  */
 // Sentry is NOT statically imported any more: it was ~40KB of the initial bundle on every
 // route, ahead of the font the LCP element needs. `installEarlyErrorQueue` is dependency-free
@@ -28,6 +28,7 @@
 import { installEarlyErrorQueue, takeEarlyErrors } from '@/lib/early-errors';
 import { scrubSentryBreadcrumb, scrubSentryEvent } from '@/lib/sentry-scrub';
 import { shouldEnableSentry } from '@/lib/sentry-env';
+import { SENTRY_DATA_COLLECTION } from '@/lib/sentry-data-collection';
 
 /* The font sheet promotion that lived here (audit F-1) is gone: since 2026-10-26 the
  * typeface is Noto Sans Arabic (SIL OFL 1.1) served as two .woff2 files from /fonts/ and
@@ -80,7 +81,7 @@ if (
     // exactly how local noise and real customer errors became indistinguishable.
     environment: clientVercelEnv || 'development',
     // PII policy: never send user data. The merchant's customers are PII.
-    sendDefaultPii: false,
+    dataCollection: SENTRY_DATA_COLLECTION,
     beforeSend(event) {
       // Browser events have no `request` object (that's server/edge); the only
       // PII that can appear here is user.ip_address via the Replay integration.

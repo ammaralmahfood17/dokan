@@ -33,7 +33,7 @@
   },
   "//e2e": "WARNING: `npm run test:e2e` defaults to http://localhost:3000 and REFUSES a remote database unless you opt in (E2E_ALLOW_PROD=1 / E2E_ALLOW_PROD_DB=1 — see e2e/target.ts), because the suite creates real users, projects and orders. It is deliberately NOT part of CI (see .github/workflows/ci.yml) so a push can never write into a merchant's database.",
   "dependencies": {
-    "@sentry/nextjs": "10.78.0",
+    "@sentry/nextjs": "11.27.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",

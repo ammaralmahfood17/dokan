@@ -8,6 +8,7 @@
 import * as Sentry from '@sentry/nextjs';
 import { scrubSentryBreadcrumb, scrubSentryEvent } from '@/lib/sentry-scrub';
 import { shouldEnableSentry } from '@/lib/sentry-env';
+import { SENTRY_DATA_COLLECTION } from '@/lib/sentry-data-collection';
 
 const dsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -19,7 +20,7 @@ if (dsn && shouldEnableSentry(process.env.VERCEL_ENV, process.env.SENTRY_ENABLE_
     dsn,
     tracesSampleRate: 0.1,
     environment: process.env.VERCEL_ENV || 'development',
-    sendDefaultPii: false,
+    dataCollection: SENTRY_DATA_COLLECTION,
     beforeSend(event) {
       delete event.request?.cookies;
       if (event.request?.headers) {

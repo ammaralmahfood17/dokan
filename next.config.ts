@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -153,11 +153,12 @@ export default withSentryConfig(nextConfig, {
   sourcemaps: {
     // Maps are uploaded to Sentry then deleted from .next, so no bundle ever
     // serves a `//# sourceMappingURL` back to a browser — that would let anyone
-    // read the original source in devtools.
-    deleteSourcemapsAfterUpload: true,
+    // read the original source in devtools. `delete` replaced the deprecated
+    // `deleteSourcemapsAfterUpload` in v11 (same default, explicit on purpose).
+    delete: true,
   },
   // Never let a Sentry outage or a missing token fail the production build.
-  errorHandler: (error) => {
+  errorHandler: (error: Error) => {
     console.warn('[sentry] source map upload failed:', error);
   },
   // A failed upload is what makes stack traces useless, and `silent: true`
