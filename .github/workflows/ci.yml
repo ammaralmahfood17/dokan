@@ -4,12 +4,13 @@ name: CI
 # 2026-09-26 there was NO automated verification at all — a broken commit shipped
 # to production silently. This is the gate that prevents a repeat.
 #
-# Safety rule that shapes this file: the Playwright suite is NOT run here.
-# It writes real users, real projects and real orders, and it now refuses to
-# start against a remote database unless the run opts in (E2E_ALLOW_PROD /
-# E2E_ALLOW_PROD_DB — see e2e/target.ts). Running it automatically on every push
-# would write into a real merchant's database, so E2E stays a manual,
-# deliberate step (see the guard and its comments in `e2e/target.ts`).
+# Safety rule that shapes this file: the full Playwright suite is NOT run against a
+# deployed environment. It writes real users, real projects and real orders, and it
+# refuses to start against a remote database unless the run opts in (E2E_ALLOW_PROD /
+# E2E_ALLOW_PROD_DB — see e2e/target.ts). The `e2e-local` job below runs the smoke
+# flow (signup-free: seeded via service_role, one real order) against a throwaway
+# Supabase started on the runner and a local `next start` — it never touches a
+# deployed site or its database. Anything that needs production stays manual.
 
 on:
   push:
@@ -270,6 +271,93 @@ jobs:
             console.log("ok — proxy compiled and matches page routes");
           '
 
+  e2e-local:
+    name: E2E smoke · local Supabase (write-safe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install (npm ci)
+        run: npm ci
+
+      - uses: supabase/setup-cli@v1
+        with:
+          # Same pinned CLI as database-security — see the note there.
+          version: 3.5.0
+
+      - name: Start throwaway Supabase and apply every migration
+        run: |
+          supabase start
+          supabase db reset
+
+      # Write .env.local pointing at 127.0.0.1:54321. e2e/helpers.ts refuses a
+      # remote database, so this is what proves the suite can run at all — and
+      # it means a PR runs the smoke order flow without a merchant's data.
+      - name: Write local env for build + e2e
+        run: |
+          supabase status -o env > /tmp/sb.env
+          get() { grep "^$1=" /tmp/sb.env | head -1 | cut -d= -f2- | tr -d '"'; }
+          API_URL=$(get API_URL)
+          ANON=$(get ANON_KEY); [ -z "$ANON" ] && ANON=$(get PUBLISHABLE_KEY)
+          SERVICE=$(get SERVICE_ROLE_KEY)
+          [ -n "$API_URL" ] && [ -n "$ANON" ] && [ -n "$SERVICE" ] || {
+            echo "::error::supabase status did not yield API_URL/ANON/SERVICE keys"
+            cat /tmp/sb.env
+            exit 1
+          }
+          cat > .env.local <<EOF
+          NEXT_PUBLIC_SUPABASE_URL=$API_URL
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON
+          SUPABASE_SERVICE_ROLE_KEY=$SERVICE
+          NEXT_PUBLIC_SITE_URL=http://localhost:3000
+          EOF
+
+      - name: Build against the local database
+        run: npm run build
+
+      - name: Start the app and wait for health
+        run: |
+          nohup npm run start > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf "http://127.0.0.1:3000/api/health?light=1" >/dev/null; then
+              echo "app is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::app did not become healthy in 120s"
+          tail -100 /tmp/next.log
+          exit 1
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # smoke.spec.ts only: seeds ONE throwaway tenant through service_role,
+      # posts exactly ONE order, cleans both up, and asserts the response
+      # hygiene across the flow. It does not touch signup (Turnstile), so it is
+      # safe under `next start` (NODE_ENV=production, no Turnstile secret).
+      - name: Run the smoke spec
+        run: npm run test:e2e:smoke -- --project=chrome
+        env:
+          PW_CHANNEL: chromium
+          E2E_BASE_URL: http://127.0.0.1:3000
+
+      - name: Upload failure traces
+        if: failure() && hashFiles('test-results/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-local-failures-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   e2e-readiness:
     name: E2E is configured (not executed)
     runs-on: ubuntu-latest
@@ -312,8 +400,8 @@ jobs:
 
       - name: Explain why e2e does not run here
         run: |
-          echo "::notice::The Playwright suite writes real users/projects/orders"
-          echo "and refuses a remote database without an explicit opt-in. It is"
-          echo "intentionally NOT run in CI to protect merchant data. Run it manually:"
+          echo "::notice::The smoke spec runs in e2e-local against a throwaway local Supabase."
+          echo "The full suite writes real users/projects/orders and refuses a remote"
+          echo "database without an explicit opt-in, so it stays manual:"
           echo "  npm run test:e2e                                  # local build"
           echo "  E2E_BASE_URL=https://dokanstore.xyz E2E_ALLOW_PROD=1 npm run test:e2e   # prod, on purpose"

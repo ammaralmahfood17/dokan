@@ -20,6 +20,7 @@
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
     "test:e2e:fast": "playwright test --grep-invert 'resilience|kitchen-ops'",
+    "test:e2e:smoke": "playwright test e2e/smoke.spec.ts",
     "test:e2e:ui": "playwright test --ui",
     "test:responsive": "playwright test --project=responsive",
     "test:authed": "E2E_AUTHED_MATRIX=1 playwright test --project=authed-responsive",
