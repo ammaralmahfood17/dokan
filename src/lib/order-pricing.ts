@@ -8,6 +8,28 @@ import { remainingStock } from '@/lib/product-stock';
 
 type AdminClient = SupabaseClient<Database>;
 
+/**
+ * How far back the content-based duplicate guard looks. Long enough to cover a
+ * customer who re-submits after an error / refresh, short enough that a guest
+ * deliberately ordering the same thing again later is not swallowed.
+ */
+const DUPLICATE_WINDOW_MS = 60_000;
+
+type DuplicateCandidate = {
+  id: string;
+  status: string;
+  total_amount: number;
+  order_number: number;
+  order_items:
+    | Array<{
+        product_id: string;
+        quantity: number;
+        notes: string | null;
+        addons: Array<{ id?: string | null }> | null;
+      }>
+    | null;
+};
+
 export type ValidatedOrderLine = {
   product_id: string;
   product_name: string;
@@ -16,6 +38,32 @@ export type ValidatedOrderLine = {
   addons: OrderItemOption[];
   notes: string | null;
 };
+
+/**
+ * Canonical content signature of a cart: product, quantity, notes and the SET
+ * of chosen option ids — everything that makes two orders «the same plate».
+ * Prices are excluded on purpose: they are re-derived from live rows anyway.
+ */
+export function orderContentSignature(
+  lines: Array<{
+    product_id: string;
+    quantity: number;
+    notes?: string | null;
+    addons?: Array<{ id?: string | null }> | null;
+  }>
+): string {
+  return lines
+    .map((line) => {
+      const addonIds = (line.addons ?? [])
+        .map((a) => String(a?.id ?? ''))
+        .filter(Boolean)
+        .sort()
+        .join(',');
+      return `${line.product_id}|${line.quantity}|${(line.notes ?? '').trim()}|${addonIds}`;
+    })
+    .sort()
+    .join(';');
+}
 
 export type CreateOrderResult =
   | {
@@ -56,9 +104,16 @@ export async function createSecureOrder(
     items: PublicOrderItemInput[];
     notes?: string | null;
     /** Authenticated staff id — passed to the RPCs so the DB-side
-     *  membership guard can verify the caller. Omit for the anonymous
-     *  public-order path (route-level validation applies there). */
+     * membership guard can verify the caller. Omit for the anonymous
+     * public-order path (route-level validation applies there). */
     callerUserId?: string;
+    /**
+     * Device-scoped guest identity. When present, a recent identical cart from
+     * the same guest at the same table is treated as a retry whose idempotency
+     * key was lost (refresh / second tab / second browser) and the original
+     * order is returned instead of creating a duplicate.
+     */
+    guestId?: string | null;
     /**
      * Idempotency key (migration 0014). When the SAME key is seen twice for
      * this project the RPC returns the original order instead of creating a
@@ -75,7 +130,7 @@ export async function createSecureOrder(
     initialStatus?: OrderStatus;
   }
 ): Promise<CreateOrderResult> {
-  const { projectId, currency, tableId, type, items, notes, callerUserId, clientRequestId, initialStatus } =
+  const { projectId, currency, tableId, type, items, notes, callerUserId, clientRequestId, initialStatus, guestId } =
     params;
   // Server-side rounding per the project's currency (BHD=3, SAR/AED/QAR=2…)
   const decimals = currencyDecimals(currency ?? 'BHD');
@@ -232,6 +287,44 @@ export async function createSecureOrder(
       addons: optionDetails,
       notes: itemNotes.trim() || null,
     });
+  }
+
+  // Content-based duplicate guard (2026-12-16). The idempotency key only
+  // protects retries that carry the SAME key; a retry from a refreshed page, a
+  // second tab or a second browser minted a new UUID and created a second
+  // order for the same cart (estikana #49 and #52 were both cooked). If this
+  // guest already has an identical cart at the same table inside the window,
+  // return that order with replayed=true instead of inserting another one.
+  if (guestId) {
+    const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
+    const scoped = supabase
+      .from('orders')
+      .select('id, status, total_amount, order_number, order_items(product_id, quantity, notes, addons)')
+      .eq('project_id', projectId)
+      .eq('guest_id', guestId)
+      .eq('type', type)
+      .neq('status', 'cancelled')
+      .gte('created_at', since);
+    const tableScoped = tableId ? scoped.eq('table_id', tableId) : scoped.is('table_id', null);
+    const { data: recent } = await tableScoped.order('created_at', { ascending: false }).limit(5);
+    const signature = orderContentSignature(validated);
+    const match = ((recent ?? []) as unknown as DuplicateCandidate[]).find(
+      (row) =>
+        Math.abs(Number(row.total_amount) - totalAmount) <= 0.0005 &&
+        orderContentSignature(row.order_items ?? []) === signature
+    );
+    if (match) {
+      return {
+        ok: true,
+        order: {
+          id: match.id,
+          status: match.status,
+          totalAmount: money(Number(match.total_amount), decimals),
+          orderNumber: Number(match.order_number),
+          replayed: true,
+        },
+      };
+    }
   }
 
   // One transactional RPC: order + order_items inserted atomically.

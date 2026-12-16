@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const captureException = vi.fn();
 vi.mock('@sentry/nextjs', () => ({ captureException }));
 
-const { createSecureOrder } = await import('./order-pricing');
+const { createSecureOrder, orderContentSignature } = await import('./order-pricing');
 
 type Row = Record<string, unknown>;
 
@@ -24,6 +24,10 @@ function chain(result: QueryResult) {
   q.select = () => q;
   q.in = () => q;
   q.eq = () => q;
+  q.neq = () => q;
+  q.gte = () => q;
+  q.is = () => q;
+  q.limit = () => q;
   q.order = () => q;
   q.then = (resolve: (v: QueryResult) => unknown, reject?: (e: unknown) => unknown) =>
     Promise.resolve(result).then(resolve, reject);
@@ -33,6 +37,7 @@ function chain(result: QueryResult) {
 function makeClient(opts: {
   products?: Row[];
   groups?: Row[];
+  orders?: Row[];
   rpc?: Array<{ data: Row | null; error?: { code?: string; message?: string } | null }>;
 }) {
   const rpcResults = [...(opts.rpc ?? [{ data: null }])];
@@ -40,6 +45,7 @@ function makeClient(opts: {
   const from = vi.fn((table: string) => {
     if (table === 'products') return chain({ data: opts.products ?? [] });
     if (table === 'option_groups') return chain({ data: opts.groups ?? [] });
+    if (table === 'orders') return chain({ data: opts.orders ?? [] });
     throw new Error(`unexpected table ${table}`);
   });
   return { client: { from, rpc } as never, rpc };
@@ -411,5 +417,86 @@ describe('createSecureOrder — success shape', () => {
     const res = await createSecureOrder(client, baseParams);
     expect(res.ok).toBe(true);
     if (res.ok) expect(res.order.replayed).toBe(false);
+  });
+});
+
+describe('createSecureOrder — content duplicate guard', () => {
+  const guestId = '11111111-1111-4111-8111-111111111111';
+  const recentIdentical = {
+    id: 'ord-dup',
+    status: 'pending',
+    total_amount: 1.75,
+    order_number: 7,
+    order_items: [
+      { product_id: 'p1', quantity: 1, notes: null, addons: [{ id: 'c1', name: 'كبير', price: 0.25 }] },
+    ],
+  };
+
+  it('returns the recent identical order instead of creating a second one', async () => {
+    const { client, rpc } = makeClient({
+      products: [product],
+      groups: [sizeGroup],
+      orders: [recentIdentical],
+      rpc: [{ data: orderRow }],
+    });
+    const res = await createSecureOrder(client, { ...baseParams, guestId });
+    expect(res).toEqual({
+      ok: true,
+      order: { id: 'ord-dup', status: 'pending', totalAmount: 1.75, orderNumber: 7, replayed: true },
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('still creates an order when the recent one has different items', async () => {
+    const { client, rpc } = makeClient({
+      products: [product],
+      groups: [sizeGroup],
+      orders: [
+        {
+          ...recentIdentical,
+          order_items: [{ product_id: 'p1', quantity: 2, notes: null, addons: [{ id: 'c1' }] }],
+        },
+      ],
+      rpc: [{ data: orderRow }],
+    });
+    const res = await createSecureOrder(client, { ...baseParams, guestId });
+    expect(res.ok).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the guard without a guestId (POS / anonymous callers)', async () => {
+    const { client, rpc } = makeClient({
+      products: [product],
+      groups: [sizeGroup],
+      orders: [recentIdentical],
+      rpc: [{ data: orderRow }],
+    });
+    const res = await createSecureOrder(client, baseParams);
+    expect(res.ok).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('orderContentSignature', () => {
+  it('ignores addon order and trims notes', () => {
+    const a = orderContentSignature([
+      { product_id: 'p1', quantity: 1, notes: ' قليل ', addons: [{ id: 'b' }, { id: 'a' }] },
+    ]);
+    const b = orderContentSignature([
+      { product_id: 'p1', quantity: 1, notes: 'قليل', addons: [{ id: 'a' }, { id: 'b' }] },
+    ]);
+    expect(a).toBe(b);
+  });
+
+  it('is order-independent across lines', () => {
+    const a = orderContentSignature([
+      { product_id: 'p1', quantity: 1, addons: [] },
+      { product_id: 'p2', quantity: 2, addons: [] },
+    ]);
+    const b = orderContentSignature([
+      { product_id: 'p2', quantity: 2, addons: [] },
+      { product_id: 'p1', quantity: 1, addons: [] },
+    ]);
+    expect(a).toBe(b);
   });
 });
