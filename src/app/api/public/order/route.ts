@@ -267,6 +267,7 @@ export async function POST(request: NextRequest) {
       items,
       notes: body.notes,
       clientRequestId: idempotencyKey,
+      guestId,
     });
 
     if (!result.ok) {

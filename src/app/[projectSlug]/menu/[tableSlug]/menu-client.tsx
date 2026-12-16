@@ -7,7 +7,8 @@ const ProductPickerSheet = dynamic(
   () => import('@/components/menu/product-picker-sheet').then((m) => m.ProductPickerSheet),
   { ssr: false }
 );
-import { money, currencyDecimals } from '@/lib/utils';
+import { money, currencyDecimals, newClientRequestId } from '@/lib/utils';
+import { orderKeyStorageName, readOrderKey, writeOrderKey, clearOrderKey } from '@/lib/order-key';
 import { isSoldOut, maxOrderableQty } from '@/lib/product-stock';
 import {
   availableChoices,
@@ -177,6 +178,9 @@ export function MenuClient({
   // the UI, and it must stay identical across the button retry AND the
   // offline-queue replay. Reset to null once the order is confirmed.
   const orderKeyRef = useRef<string | null>(null);
+  // The key must outlive this mount: a refresh or a second tab used to mint a
+  // new one and order the same plate twice (see lib/order-key.ts).
+  const orderKeyStorage = orderKeyStorageName(project.slug, tableSlug);
   const queuedCartRef = useRef<CartLine[] | null>(null);
   // An order restored from IndexedDB that has not been confirmed yet. While it
   // exists it owns the next submission: resolving it first is what stops a page
@@ -299,6 +303,7 @@ export function MenuClient({
 
       if (queuedCartRef.current) setLastCart(queuedCartRef.current);
       orderKeyRef.current = null;
+      clearOrderKey(orderKeyStorage);
       queuedCartRef.current = null;
       setOrderError(null);
       setOrderDone({
@@ -317,7 +322,7 @@ export function MenuClient({
 
     window.addEventListener(PENDING_ORDER_EVENT, handlePendingOrder);
     return () => window.removeEventListener(PENDING_ORDER_EVENT, handlePendingOrder);
-  }, []);
+  }, [orderKeyStorage]);
 
   /** One success transition, shared by the live submit and the queued replay. */
   function applyOrderSuccess(
@@ -327,6 +332,7 @@ export function MenuClient({
   ) {
     if (orderedCart) setLastCart(orderedCart);
     orderKeyRef.current = null;
+    clearOrderKey(orderKeyStorage);
     queuedCartRef.current = null;
     setQueuedOrder(null);
     setOrderError(null);
@@ -371,6 +377,7 @@ export function MenuClient({
       if (res.status >= 400 && res.status < 500 && res.status !== 429) {
         await removePendingOrder(pending.id).catch(() => {});
         orderKeyRef.current = null;
+        clearOrderKey(orderKeyStorage);
         setQueuedOrder(null);
         setOrderError(data?.error || 'تعذّر إرسال طلبك المؤجل');
         return;
@@ -386,7 +393,10 @@ export function MenuClient({
   // Reload-after-failure used to be a duplicate-order hole: the idempotency key
   // lived in memory only, so a remount minted a fresh one while the unconfirmed
   // order waited in IndexedDB. Read the queue first and replay it with the key
-  // it was stored under.
+  // it was stored under. If nothing is queued (an error response, not a thrown
+  // fetch, leaves no IndexedDB record) the key persisted in localStorage still
+  // restores the attempt — so a refresh after a 429/503 reuses it instead of
+  // ordering the same plate again.
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -395,8 +405,12 @@ export function MenuClient({
       const mine = queued.find(
         (q) => q.payload.projectSlug === project.slug && q.payload.tableSlug === tableSlug
       );
-      if (!mine) return;
+      if (!mine) {
+        orderKeyRef.current = readOrderKey(orderKeyStorage);
+        return;
+      }
       orderKeyRef.current = mine.id;
+      writeOrderKey(orderKeyStorage, mine.id);
       setQueuedOrder(mine);
       if (navigator.onLine) {
         void submitQueued(mine);
@@ -409,6 +423,17 @@ export function MenuClient({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.slug, tableSlug]);
+
+  // Another tab minted or consumed the key: follow it, so both tabs submit the
+  // same attempt instead of one of them creating a second order.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== orderKeyStorage) return;
+      orderKeyRef.current = event.newValue;
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [orderKeyStorage]);
 
   // Ref for smooth-scrolling to products section
   const productsRef = useRef<HTMLDivElement>(null);
@@ -682,11 +707,12 @@ export function MenuClient({
     // reused by every retry (button press, offline queue replay, background
     // sync). Holding it in a ref is what makes that possible: a fresh
     // crypto.randomUUID() per call would give each retry a new key and defeat
-    // the whole point (migration 0014). It is cleared only once the order is
-    // confirmed, so the next order gets a new key.
+    // the whole point (migration 0014). The key is also persisted so a refresh
+    // or a second tab reuses it, and cleared only once the order is confirmed.
     if (!orderKeyRef.current) {
-      orderKeyRef.current = crypto.randomUUID();
+      orderKeyRef.current = readOrderKey(orderKeyStorage) ?? newClientRequestId();
     }
+    writeOrderKey(orderKeyStorage, orderKeyRef.current);
     const idempotencyKey = orderKeyRef.current;
     try {
       const res = await fetch('/api/public/order', {
@@ -718,9 +744,13 @@ export function MenuClient({
       if (!res.ok || !data.order) {
         // A 4xx means the server did NOT create this order, so the key is spent:
         // holding it while the customer edits the cart would keep replaying a
-        // payload the server already refused. Keep it on 5xx/429, where the
-        // request may still be in flight or retryable.
-        if (res.status >= 400 && res.status < 500) orderKeyRef.current = null;
+        // payload the server already refused. 429 is the exception — the rate
+        // limiter is a «try again», not a verdict, so the key is kept for the
+        // retry. Keep it on 5xx too, where the request may still be in flight.
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+          orderKeyRef.current = null;
+          clearOrderKey(orderKeyStorage);
+        }
         // D10: keep the error visible next to the confirm button so the
         // customer can retry — a toast disappears and leaves them stuck.
         setOrderError(data.error || 'فشل إرسال الطلب');
