@@ -41,10 +41,13 @@ export function NowStrip({
   pending,
   preparing,
   ready,
+  unpaid = 0,
 }: {
   pending: number;
   preparing: number;
   ready: number;
+  /** Consumption orders not paid yet (same rule as /dashboard/unpaid). */
+  unpaid?: number;
 }) {
   const items: {
     key: string;
@@ -90,6 +93,18 @@ export function NowStrip({
     });
   }
 
+  if (unpaid > 0) {
+    items.push({
+      key: 'unpaid',
+      tone: 'new',
+      count: unpaid,
+      label: 'غير محصّلة',
+      hint: 'طلبات ما زالت بدون دفع — تتابعها في المستحقات',
+      cta: 'افتح المستحقات',
+      href: '/dashboard/unpaid',
+    });
+  }
+
   if (items.length === 0) {
     // A calm truth instead of three zeroes: an empty screen that says nothing reads as broken data.
     return (
@@ -111,7 +126,7 @@ export function NowStrip({
   }
 
   return (
-    <section aria-label="ما يحتاج انتباهك الآن" className="mb-8 grid gap-3 sm:grid-cols-3">
+    <section aria-label="ما يحتاج انتباهك الآن" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item) => {
         const tone = toneClasses(item.tone);
         return (

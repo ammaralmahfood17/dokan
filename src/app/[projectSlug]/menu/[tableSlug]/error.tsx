@@ -9,7 +9,6 @@
  */
 import { useEffect } from 'react';
 import Link from 'next/link';
-import * as Sentry from '@sentry/nextjs';
 
 export default function PublicMenuError({
   error,
@@ -19,7 +18,12 @@ export default function PublicMenuError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    // Lazy: a static import pulls the whole browser SDK into the route's
+    // initial chunk for a boundary that almost never renders. The error path
+    // can afford a dynamic import.
+    void import('@sentry/nextjs')
+      .then((Sentry) => Sentry.captureException(error))
+      .catch(() => {});
   }, [error]);
 
   return (

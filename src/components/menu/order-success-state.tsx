@@ -69,6 +69,8 @@ export function OrderSuccessState({
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const [cancelReason, setCancelReason] = useState<string | null>(null);
   const [lost, setLost] = useState(false);
+  // «عادةً يجهز خلال ~X دقيقة» — today's average prep time from the status API.
+  const [avgMinutes, setAvgMinutes] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const notifiedRef = useRef(false);
   /** Opt-in state for «نناديك» — 'unknown' until the browser is inspected on mount. */
@@ -161,10 +163,15 @@ export function OrderSuccessState({
           schedule();
           return;
         }
-        const data = (await res.json()) as { status: OrderStatus; cancelReason?: string | null };
+        const data = (await res.json()) as {
+          status: OrderStatus;
+          cancelReason?: string | null;
+          avgMinutes?: number | null;
+        };
         if (stopped) return;
         setStatus(data.status);
         setCancelReason(data.cancelReason ?? null);
+        setAvgMinutes(typeof data.avgMinutes === 'number' ? data.avgMinutes : null);
         setLost(false);
 
         const idx = stepIndex(data.status);
@@ -283,6 +290,11 @@ export function OrderSuccessState({
               );
             })}
           </div>
+          {avgMinutes !== null && (status === 'pending' || status === 'preparing') ? (
+            <p className="mt-3 text-caption font-semibold text-[var(--color-text-secondary)]">
+              عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
+            </p>
+          ) : null}
           <div className="mt-3 flex items-center justify-center gap-1.5 text-caption text-[var(--color-text-secondary)]">
             <Clock className="h-3.5 w-3.5" />
             {lost
@@ -306,19 +318,32 @@ export function OrderSuccessState({
           still has somewhere to live, and the push notification has a target. */}
       {orderId && projectSlug && !cancelled ? (
         <div className="mt-6 w-full max-w-xs">
-          <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
-            افتح صفحة الطلب
-          </Link>
+          {/* «نناديك» leads when the browser can offer it: production showed
+              thousands of orders and ZERO customer subscriptions while the ask
+              sat as a quiet secondary button. The pager link stays one tap away
+              as the secondary action. */}
           {pushState === 'offer' ? (
-            <button
-              type="button"
-              onClick={() => void enablePush()}
-              className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-small font-bold"
-            >
-              <Bell className="h-4 w-4" />
-              نناديك لما يجهز
-            </button>
-          ) : null}
+            <>
+              <button
+                type="button"
+                onClick={() => void enablePush()}
+                className="btn btn-primary w-full justify-center gap-2"
+              >
+                <Bell className="h-4 w-4" />
+                نناديك لما يجهز
+              </button>
+              <Link
+                href={`/${projectSlug}/order/${orderId}`}
+                className="btn btn-secondary mt-2 w-full"
+              >
+                افتح صفحة الطلب
+              </Link>
+            </>
+          ) : (
+            <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
+              افتح صفحة الطلب
+            </Link>
+          )}
           {pushState === 'busy' ? (
             <p className="mt-3 text-center text-small font-bold text-[var(--color-text-muted)]">
               جاري التفعيل…

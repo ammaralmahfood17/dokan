@@ -35,6 +35,7 @@ type StatusPayload = {
   status: OrderStatus;
   orderNumber?: number;
   cancelReason?: string | null;
+  avgMinutes?: number | null;
 };
 
 /** The one line the customer reads at a glance. */
@@ -63,6 +64,7 @@ export function OrderStatusClient({
   const [soundReady, setSoundReady] = useState(false);
   const [banner, setBanner] = useState<Banner>('hidden');
   const [pushBusy, setPushBusy] = useState(false);
+  const [avgMinutes, setAvgMinutes] = useState<number | null>(null);
 
   const alertedRef = useRef(false);
   const prevPhaseRef = useRef<PagerPhase | null>(null);
@@ -114,6 +116,7 @@ export function OrderStatusClient({
         setStatus(data.status);
         setOrderNumber(typeof data.orderNumber === 'number' ? data.orderNumber : null);
         setCancelReason(data.cancelReason ?? null);
+        setAvgMinutes(typeof data.avgMinutes === 'number' ? data.avgMinutes : null);
 
         const next = pagerPhase(data.status);
         if (next === 'ready' || next === 'done' || next === 'cancelled') {
@@ -370,6 +373,12 @@ export function OrderStatusClient({
         {lost ? (
           <p className="mt-1 text-caption text-[var(--color-text-muted)]">
             ما قدرنا نحدّث الحالة — نحاول مرة ثانية تلقائيًا
+          </p>
+        ) : null}
+
+        {!lost && !cancelled && !ready && avgMinutes !== null ? (
+          <p className="mt-1 text-caption font-semibold text-[var(--color-text-secondary)]">
+            عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
           </p>
         ) : null}
 

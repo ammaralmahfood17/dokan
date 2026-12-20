@@ -60,6 +60,7 @@ const MyOrdersSheet = dynamic(
   { ssr: false }
 );
 import { DokanCredit } from '@/components/brand/dokan-credit';
+import { pushSupported, subscribeGuestPush } from '@/lib/guest-push-client';
 import { MenuHeader } from '@/components/menu/menu-header';
 import { MenuCategoryPills } from '@/components/menu/menu-category-pills';
 import { MenuProductArea } from '@/components/menu/menu-product-area';
@@ -139,6 +140,9 @@ export function MenuClient({
     orderNumber: number;
     status: OrderStatus;
   } | null>(null);
+  // «أعد طلبك السابق» — the device's latest finished order (same my-orders
+  // payload as the strip above), offered as a one-tap refill while the cart is empty.
+  const [lastOrder, setLastOrder] = useState<MyOrder | null>(null);
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       try {
@@ -185,6 +189,16 @@ export function MenuClient({
   // screen («اطلب المزيد») or places a new order.
   useEffect(() => {
     if (!guestId) return;
+    // Only a device that has ordered before has anything to show, and skipping
+    // the call for first-time visitors keeps the busiest URL (the QR menu) free
+    // of an API round-trip it cannot use.
+    let ordered = false;
+    try {
+      ordered = localStorage.getItem('dokan-has-ordered') === '1';
+    } catch {
+      // storage blocked — no shortcut, no strip
+    }
+    if (!ordered) return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const follow = async (orderId: string) => {
@@ -223,6 +237,13 @@ export function MenuClient({
           setActiveOrder({ id: open.id, orderNumber: open.order_number, status: open.status });
           timer = setTimeout(() => void follow(open.id), 10_000);
         }
+        const past = (data.orders ?? []).find(
+          (o) =>
+            o.status !== 'cancelled' &&
+            (o.order_items ?? []).length > 0 &&
+            o.id !== open?.id
+        );
+        setLastOrder(past ?? null);
       } catch {
         // offline / transient — the strip simply stays hidden
       }
@@ -396,6 +417,23 @@ export function MenuClient({
     orderedCart: CartLine[] | null
   ) {
     if (orderedCart) setLastCart(orderedCart);
+    try {
+      localStorage.setItem('dokan-has-ordered', '1');
+    } catch {
+      // storage blocked — the shortcut just won't appear next visit
+    }
+    // Same-tap opt-in: the submit press is the user gesture the browser
+    // honours, so asking for the notification permission here (instead of
+    // waiting for a second button on the success screen) is what turns
+    // «نناديك» into an actual subscription. The success screen still offers
+    // the button when this is skipped (iOS tab, earlier denial).
+    try {
+      if (pushSupported() && Notification.permission === 'default') {
+        void subscribeGuestPush(order.id).catch(() => {});
+      }
+    } catch {
+      // Notification API unavailable — the screen's install hint covers iOS
+    }
     orderKeyRef.current = null;
     clearOrderKey(orderKeyStorage);
     queuedCartRef.current = null;
@@ -1084,6 +1122,22 @@ export function MenuClient({
             </span>
             <span className="text-caption font-semibold underline">تابع الطلب</span>
           </Link>
+        </div>
+      )}
+
+      {/* «أعد طلبك السابق» — one tap refills the cart from the live menu. */}
+      {!activeOrder && lastOrder && cart.length === 0 && (
+        <div className="menu-shell px-4 pt-3">
+          <button
+            type="button"
+            onClick={() => reorderPastOrder(lastOrder.order_items)}
+            className="btn btn-secondary w-full justify-between"
+          >
+            <span className="text-sm font-bold">أعد طلبك السابق</span>
+            <span className="text-caption text-[var(--color-text-secondary)]">
+              <Num>{lastOrder.order_number}</Num> · <Num>{(lastOrder.order_items ?? []).length}</Num> أصناف
+            </span>
+          </button>
         </div>
       )}
 

@@ -80,6 +80,7 @@ export default async function DashboardPage() {
     { count: totalOrderCount },
     { count: telegramLinkCount },
     { count: pushDeviceCount },
+    { count: unpaidOrderCount },
   ] = await Promise.all([
     supabase
       .from('orders')
@@ -127,6 +128,17 @@ export default async function DashboardPage() {
       .from('push_subscriptions')
       .select('*', { count: 'exact', head: true })
       .eq('project_id', ctx.project.id),
+    // Money still owed — the exact rule /dashboard/unpaid reads: unpaid,
+    // not cancelled, a real consumption order, non-zero. Head-only count in the
+    // same barrier (no extra round-trip).
+    supabase
+      .from('orders')
+      .select('*', { count: 'exact', head: true })
+      .eq('project_id', ctx.project.id)
+      .is('paid_at', null)
+      .neq('status', 'cancelled')
+      .is('service_type', null)
+      .gt('total_amount', 0),
   ]);
 
   // Chart labels are locale work (Intl), aggregation is not — build the label
@@ -265,6 +277,7 @@ export default async function DashboardPage() {
         pending={openByStatus.pending}
         preparing={openByStatus.preparing}
         ready={openByStatus.ready}
+        unpaid={unpaidOrderCount ?? 0}
       />
 
       <KpiCards

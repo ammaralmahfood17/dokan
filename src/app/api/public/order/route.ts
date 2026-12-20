@@ -397,7 +397,7 @@ export async function POST(request: NextRequest) {
             result.order.totalAmount,
             project.currency
           )}`,
-          url: '/dashboard/kitchen',
+          url: `/dashboard/kitchen?order=${result.order.id}`,
           tag: `order-${result.order.id}`,
         }).catch(() => {}),
 

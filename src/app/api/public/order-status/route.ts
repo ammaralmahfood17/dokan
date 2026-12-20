@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
+import { summarizePrep } from '@/lib/kitchen-stats';
 
 // UX-U1: قراءة حالة الطلب العامة (polling خفيف من شاشة النجاح).
 // آمنة بحدود:
@@ -20,6 +21,50 @@ import { getClientIp } from '@/lib/ip';
 // Each poll is two indexed reads (project by slug, order by PK), so the ceiling
 // is ~33 queries/s per project — cheap for Postgres and far below the previous
 // effective load, which was a 12s poll repeated by every open tab.
+/**
+ * Today's average prep time (Asia/Bahrain), cached per instance for 60s.
+ *
+ * The pager polls every 2.5s; hitting kitchen_tickets on every poll would add
+ * two queries per polled order. One read a minute per project is enough for an
+ * estimate that only claims «عادةً يجهز خلال ~X دقيقة».
+ */
+const PREP_TTL_MS = 60_000;
+const prepCache = new Map<string, { at: number; minutes: number | null }>();
+
+async function avgPrepMinutes(
+  admin: ReturnType<typeof createAdminClient>,
+  projectId: string
+): Promise<number | null> {
+  const hit = prepCache.get(projectId);
+  if (hit && Date.now() - hit.at < PREP_TTL_MS) return hit.minutes;
+  let minutes: number | null = null;
+  try {
+    const ymd = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Bahrain',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const dayStart = new Date(`${ymd}T00:00:00+03:00`).toISOString();
+    const { data: served } = await admin
+      .from('kitchen_tickets')
+      .select('id, fired_at, served_at')
+      .eq('project_id', projectId)
+      .eq('status', 'served')
+      .not('served_at', 'is', null)
+      .gte('fired_at', dayStart);
+    const stats = summarizePrep(
+      (served ?? []) as { id: string; fired_at: string; served_at: string | null }[],
+      []
+    );
+    minutes = stats.avg === null ? null : Math.max(1, Math.round(stats.avg));
+  } catch {
+    minutes = null;
+  }
+  prepCache.set(projectId, { at: Date.now(), minutes });
+  return minutes;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url);
@@ -97,11 +142,19 @@ export async function GET(request: NextRequest) {
     // orderNumber is the daily sequence the counter calls out («طلب 42») — it is what the
     // customer needs to be paged and to collect, and it is not personal data. Amounts, items
     // and any customer identity still never leave this route.
+    // A soft estimate for the waiting states only — never an invented countdown:
+    // null when the kitchen has not served anything today yet.
+    const avgMinutes =
+      order.status === 'pending' || order.status === 'preparing'
+        ? await avgPrepMinutes(admin, project.id)
+        : null;
+
     return NextResponse.json({
       status: order.status,
       orderNumber: order.order_number,
       createdAt: order.created_at,
       cancelReason: order.status === 'cancelled' ? order.cancel_reason ?? null : null,
+      avgMinutes,
     });
   } catch {
     return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });

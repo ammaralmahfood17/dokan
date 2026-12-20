@@ -44,6 +44,7 @@ export function KitchenTicket({
   onDeliver,
   onCancel,
   disabled = false,
+  highlighted = false,
   rounds,
   stationMode = false,
   onFire,
@@ -80,6 +81,8 @@ export function KitchenTicket({
   /** Offline: a stage change cannot reach the server, so the action is refused
    *  instead of failing silently and leaving the board and the DB disagreeing. */
   disabled?: boolean;
+  /** Arrived from a notification deep link (`/dashboard/kitchen?order=<id>`). */
+  highlighted?: boolean;
 }) {
   const { order, lines } = ticket;
   const status = order.status as OrderStatus;
@@ -121,7 +124,8 @@ export function KitchenTicket({
       aria-label={`طلب رقم ${order.order_number}${overdue ? ' - متأخر' : ''}`}
       className={`overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-3.5 ${
         overdue ? 'border-2 border-[var(--color-danger)]' : 'border border-[var(--color-border)]'
-      }`}
+      } ${highlighted ? 'ring-2 ring-[var(--color-primary)] ring-offset-2' : ''}`}
+      data-order-id={order.id}
     >
       {/* F8 (audit 2026-11-30): a status colour bar so a cook reads the board by colour — new is
           amber, in-progress blue, ready green — before reading any text. */}

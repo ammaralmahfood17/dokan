@@ -106,6 +106,27 @@ export function KitchenClient({
   const [station, setStation] = useState<string | 'all'>('all');
   const [stations, setStations] = useState<Station[]>(initialStations);
   const [stationsOpen, setStationsOpen] = useState(false);
+
+  // Deep link from a «طلب جديد» notification: `/dashboard/kitchen?order=<id>`
+  // rings that ticket and scrolls it into view once (the client-only read lives
+  // in a deferred callback so SSR and the first render agree).
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      try {
+        const id = new URLSearchParams(window.location.search).get('order');
+        if (id) setHighlightId(id);
+      } catch {
+        // no URL access — the board simply opens normally
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = document.querySelector(`[data-order-id="${CSS.escape(highlightId)}"]`);
+    el?.scrollIntoView({ block: 'center' });
+  }, [highlightId]);
   // A station screen sits on one wall for a whole shift, so the choice survives a reload.
   // The restore runs in a deferred callback (never during render or directly in an effect
   // body): the server HTML and the first client render must agree, and only then may the
@@ -785,6 +806,7 @@ export function KitchenClient({
                 <KitchenTicket
                   key={t.order.id}
                   ticket={t}
+                  highlighted={t.order.id === highlightId}
                   now={now}
                   onStart={() => advanceOrder(t.order.id, 'preparing', 'preparing')}
                   rounds={roundsFor(t.order.id)}
