@@ -18,11 +18,46 @@ export default async function KitchenPage() {
   // needs to see first. Matches the analytics collectOrders pattern.
   const PAGE = 1000;
 
+  // Prep-time numbers for the current business day are computed from the rounds
+  // themselves: no counters to drift, no second source of truth. The window is the
+  // Bahrain calendar day the kitchen is actually working in.
+  // Asia/Bahrain is UTC+3 with no DST, so the day boundary is exact once the date is
+  // read in that zone — `new Date(localeString)` would depend on the server's locale.
+  const ymd = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bahrain',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const dayStart = new Date(`${ymd}T00:00:00+03:00`);
+
   // The ticket pages and the open service requests are INDEPENDENT reads, so
   // they share one barrier. The paging loop stays sequential (page N decides
   // whether page N+1 exists), but waiting for it before asking for the service
   // requests added a whole round trip (~150ms) to every kitchen render.
-  const [allOrders, serviceRequestsResult, notificationState, stationsResult] = await Promise.all([
+  const WIDE_TICKETS = 'id, order_id, round, status, fired_at, served_at, note, station_id';
+  const NARROW_TICKETS = 'id, order_id, round, status, fired_at, served_at, note';
+  const readTickets = (columns: string) =>
+    supabase
+      .from('kitchen_tickets')
+      .select(columns)
+      .eq('project_id', ctx.project.id)
+      .neq('status', 'cancelled')
+      .order('fired_at', { ascending: true });
+
+  // Everything the board needs is independent: open orders, service requests,
+  // alert counts, stations, the round tickets and today's served tickets. They
+  // share ONE barrier — the page used to run tickets → servedToday → servedItems
+  // → ticketItems in sequence, four round trips (~150ms each per the dashboard's
+  // own measurement) on the screen a kitchen keeps open all shift.
+  const [
+    allOrders,
+    serviceRequestsResult,
+    notificationState,
+    stationsResult,
+    ticketsResult,
+    servedTodayResult,
+  ] = await Promise.all([
     (async () => {
       const rows: unknown[] = [];
       let from = 0;
@@ -79,70 +114,65 @@ export default async function KitchenPage() {
       .eq('is_active', true)
       .order('position', { ascending: true })
       .order('name', { ascending: true }),
+    readTickets(WIDE_TICKETS),
+    supabase
+      .from('kitchen_tickets')
+      .select('id, fired_at, served_at')
+      .eq('project_id', ctx.project.id)
+      .eq('status', 'served')
+      .gte('fired_at', dayStart.toISOString()),
   ]);
   const serviceRequests = serviceRequestsResult.data;
 
-  // Phase 2: this shift's rounds with their lines. Read in one pair of queries
-  // (tickets, then their items) rather than per order — a board of 40 tickets costs
-  // two round trips, not 40. Served rounds stay on the card for the current board
-  // only; history is the orders screen's job.
-  //
-  // `station_id` arrives with the pending phase-2b migration while this code is already
-  // live, so a select that names it can fail as a whole. Fall back to the pre-2b column
-  // list rather than render a board with no rounds on it.
-  const WIDE_TICKETS = 'id, order_id, round, status, fired_at, served_at, note, station_id';
-  const NARROW_TICKETS = 'id, order_id, round, status, fired_at, served_at, note';
-  const readTickets = (columns: string) =>
-    supabase
-      .from('kitchen_tickets')
-      .select(columns)
-      .eq('project_id', ctx.project.id)
-      .neq('status', 'cancelled')
-      .order('fired_at', { ascending: true });
+  // Phase 2: this shift's rounds with their lines. The two item reads depend on
+  // the ids just fetched, so they are PAIRED in one second barrier (the wide
+  // ticket select falls back to the pre-station column list on error).
+  let ticketRaw = ticketsResult.data;
+  if (ticketsResult.error) ({ data: ticketRaw } = await readTickets(NARROW_TICKETS));
+  const ticketRows = ticketRaw as unknown as
+    | { id: string; station_id?: string | null }[]
+    | null;
+  const servedToday = servedTodayResult.data as
+    | { id: string; fired_at: string; served_at: string | null }[]
+    | null;
 
-  let { data: ticketRaw, error: ticketsError } = await readTickets(WIDE_TICKETS);
-  if (ticketsError) ({ data: ticketRaw } = await readTickets(NARROW_TICKETS));
-  const ticketRows = ticketRaw as unknown as { id: string; station_id?: string | null }[] | null;
+  const ticketIds = (ticketRows ?? []).map((t) => t.id);
+  const servedIds = (servedToday ?? []).map((t) => t.id);
 
-  let initialTickets: TicketWithItems[] = [];
-
-  // Prep-time numbers for the current business day, computed from the rounds
-  // themselves: no counters to drift, no second source of truth. The window is the
-  // Bahrain calendar day the kitchen is actually working in.
-  // Asia/Bahrain is UTC+3 with no DST, so the day boundary is exact once the date is
-  // read in that zone — `new Date(localeString)` would depend on the server's locale.
-  const ymd = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Bahrain',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-  const dayStart = new Date(`${ymd}T00:00:00+03:00`);
-
-  const { data: servedToday } = await supabase
-    .from('kitchen_tickets')
-    .select('id, fired_at, served_at')
-    .eq('project_id', ctx.project.id)
-    .eq('status', 'served')
-    .gte('fired_at', dayStart.toISOString());
-
-  const { data: servedItems } = servedToday && servedToday.length > 0
-    ? await supabase
-        .from('kitchen_ticket_items')
-        .select('name, done_at, ticket_id')
-        .in('ticket_id', servedToday.map((t) => t.id))
-        .eq('state', 'done')
-    : { data: [] as { name: string; done_at: string | null; ticket_id: string }[] };
+  const [ticketItemsResult, servedItemsResult] = await Promise.all([
+    ticketIds.length > 0
+      ? supabase
+          .from('kitchen_ticket_items')
+          .select(
+            'id, ticket_id, order_item_id, name, quantity, addons, notes, state, done_at, voided_at, void_reason'
+          )
+          .in('ticket_id', ticketIds)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    servedIds.length > 0
+      ? supabase
+          .from('kitchen_ticket_items')
+          .select('name, done_at, ticket_id')
+          .in('ticket_id', servedIds)
+          .eq('state', 'done')
+      : Promise.resolve({
+          data: [] as { name: string; done_at: string | null; ticket_id: string }[],
+        }),
+  ]);
 
   const prepStats = summarizePrep(
     (servedToday ?? []) as { id: string; fired_at: string; served_at: string | null }[],
-    (servedItems ?? []) as { name: string; done_at: string | null; ticket_id: string }[]
+    (servedItemsResult.data ?? []) as {
+      name: string;
+      done_at: string | null;
+      ticket_id: string;
+    }[]
   );
+
+  let initialTickets: TicketWithItems[] = [];
   if (ticketRows && ticketRows.length > 0) {
-    const { data: itemRows } = await supabase
-      .from('kitchen_ticket_items')
-      .select('id, ticket_id, order_item_id, name, quantity, addons, notes, state, done_at, voided_at, void_reason')
-      .in('ticket_id', ticketRows.map((t) => t.id));
+    const itemRows = ticketItemsResult.data as
+      | { id: string; ticket_id: string }[]
+      | null;
     const grouped = new Map<string, NonNullable<typeof itemRows>>();
     for (const it of itemRows ?? []) {
       const arr = grouped.get(it.ticket_id) ?? [];

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
+import { publicProjectId } from '@/lib/public-project-id';
 import type { MyOrder } from '@/lib/types';
 
 /**
@@ -43,12 +44,8 @@ export async function GET(request: NextRequest) {
     }
 
     const admin = createAdminClient();
-    const { data: project } = await admin
-      .from('projects')
-      .select('id')
-      .eq('slug', projectSlug)
-      .single();
-    if (!project) {
+    const projectId = await publicProjectId(admin, projectSlug);
+    if (!projectId) {
       return NextResponse.json({ error: 'غير موجود' }, { status: 404 });
     }
 
@@ -57,7 +54,7 @@ export async function GET(request: NextRequest) {
       .select(
         'id, order_number, status, total_amount, created_at, order_items(product_id, product_name, quantity, notes, addons)'
       )
-      .eq('project_id', project.id)
+      .eq('project_id', projectId)
       .eq('guest_id', guestId)
       .is('service_type', null)
       .order('created_at', { ascending: false })

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
+import { publicProjectId } from '@/lib/public-project-id';
 
 // UX-U1: قراءة حالة الطلب العامة (polling خفيف من شاشة النجاح).
 // آمنة بحدود:
@@ -136,13 +137,11 @@ export async function GET(request: NextRequest) {
     const admin = createAdminClient();
 
     // الطلب ينتمي لمشروع الـ slug؟ (join عبر projects — لا تسريب بين المتاجر)
-    const { data: project } = await admin
-      .from('projects')
-      .select('id')
-      .eq('slug', projectSlug)
-      .single();
+    // The slug→id read is cached 60s per instance: this route is polled every
+    // 2.5s per open tab, and the tenant id behind a slug does not move.
+    const projectId = await publicProjectId(admin, projectSlug);
 
-    if (!project) {
+    if (!projectId) {
       return NextResponse.json({ error: 'غير موجود' }, { status: 404 });
     }
 
@@ -150,7 +149,7 @@ export async function GET(request: NextRequest) {
       .from('orders')
       .select('status, created_at, cancel_reason, order_number')
       .eq('id', orderId)
-      .eq('project_id', project.id)
+      .eq('project_id', projectId)
       .maybeSingle();
 
     if (error || !order) {
@@ -166,7 +165,7 @@ export async function GET(request: NextRequest) {
     // null when the kitchen has not served anything today yet.
     const avgMinutes =
       order.status === 'pending' || order.status === 'preparing'
-        ? await avgPrepMinutes(admin, project.id)
+        ? await avgPrepMinutes(admin, projectId)
         : null;
 
     return NextResponse.json({
