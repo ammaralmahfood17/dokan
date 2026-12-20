@@ -36,6 +36,7 @@ import { CategoryManager } from '@/components/dashboard/products/category-manage
 import { ProductCard, type ProductWithOptions } from '@/components/dashboard/products/product-card';
 import { CategoryFilterBar } from '@/components/dashboard/products/category-filter-bar';
 import { useProductBulk } from '@/components/dashboard/products/use-product-bulk';
+import { DailyPortionsModal } from '@/components/dashboard/products/daily-portions-modal';
 import { useCategoryCrud } from '@/components/dashboard/products/use-category-crud';
 
 /** Temporary addon line in the product form — id is set for existing (persisted) addons */
@@ -45,12 +46,15 @@ type FormAddon = { key: string; id?: string; name: string; price: string };
 export function ProductsClient({
   projectId,
   currency,
+  businessDate,
   initialCategories,
   initialProducts,
   initialStations = [],
 }: {
   projectId: string;
   currency: string;
+  /** The shop's trading day (Asia/Bahrain) — daily-stock products read by it. */
+  businessDate: string;
   initialCategories: Category[];
   initialProducts: ProductWithOptions[];
   /** Phase 2b: active stations, empty when the shop has none. */
@@ -61,6 +65,7 @@ export function ProductsClient({
   const [products, setProducts] = useState(initialProducts);
   const [showProductForm, setShowProductForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showDailyPortions, setShowDailyPortions] = useState(false);
   const [editing, setEditing] = useState<ProductWithOptions | null>(null);
 
   // Search + category filter
@@ -68,6 +73,9 @@ export function ProductsClient({
   // FIX-P-002: تأجيل الفلترة — لا تحجب الـ main thread أثناء الكتابة
   const deferredSearch = useDeferredValue(searchQuery);
   const [activeCat, setActiveCat] = useState<string | null>(null);
+
+  // Daily portions (2026-12-16): only these are in the «كميات اليوم» sheet.
+  const dailyProducts = useMemo(() => products.filter((p) => p.daily_stock), [products]);
 
   const sortedProducts = useMemo(
     () => [...products].sort((a, b) => a.sort_order - b.sort_order),
@@ -196,6 +204,11 @@ export function ProductsClient({
               >
                 <ListChecks className="h-5 w-5" aria-hidden="true" />
               </button>
+              {dailyProducts.length > 0 && (
+                <Button variant="secondary" onClick={() => setShowDailyPortions(true)}>
+                  كميات اليوم
+                </Button>
+              )}
               <Button variant="secondary" onClick={() => setShowImport(true)}>
                 استيراد منيو
               </Button>
@@ -248,6 +261,7 @@ export function ProductsClient({
                 key={p.id}
                 product={p}
                 currency={currency}
+                businessDate={businessDate}
                 bulkMode={bulk.bulkMode}
                 selected={bulk.selectedIds.has(p.id)}
                 onOpen={() => openEdit(p)}
@@ -331,6 +345,26 @@ export function ProductsClient({
           onRequestDelete={(p) => {
             setShowProductForm(false);
             setConfirmDelete(p);
+          }}
+        />
+      )}
+
+      {/* ======== «كميات اليوم» — daily-stock products, one save ======== */}
+      {showDailyPortions && (
+        <DailyPortionsModal
+          projectId={projectId}
+          businessDate={businessDate}
+          products={dailyProducts}
+          onClose={() => setShowDailyPortions(false)}
+          onSaved={(items) => {
+            const byId = new Map(items.map((i) => [i.product_id, i.quantity]));
+            setProducts((prev) =>
+              prev.map((p) =>
+                byId.has(p.id)
+                  ? { ...p, stock: byId.get(p.id) as number, stock_day: businessDate }
+                  : p
+              )
+            );
           }}
         />
       )}

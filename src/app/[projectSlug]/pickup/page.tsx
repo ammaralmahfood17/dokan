@@ -50,7 +50,7 @@ export default async function PickupPage({
   const project = await getCachedProject(projectSlug);
   if (!project) return <Unavailable kind="store" />;
 
-  const { categories, products } = await getMenuData(project.id);
+  const { categories, products } = await getMenuData(project.id, project.day_end_hour);
 
   return (
     <MenuClient

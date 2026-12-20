@@ -14,7 +14,7 @@ import type { Category, Product, ProductOptionGroup, ProductWithOptions } from '
 import { toast } from 'sonner';
 import { validateProduct, revalidateMenuCache, type FieldErrors } from '@/lib/products-utils';
 import { ImageUploader } from '@/components/dashboard/products/image-uploader';
-import { saveProduct, validateStockInput } from '@/lib/product-form';
+import { parseStockInput, saveProduct, validateStockInput } from '@/lib/product-form';
 import { useOptionGroupEditor } from '@/components/dashboard/products/use-option-group-editor';
 import { OptionGroupEditor } from '@/components/dashboard/products/option-group-editor';
 
@@ -63,6 +63,10 @@ export function ProductFormModal({
   // product that existed before the feature and for merchants who don't count
   // portions; is_available above remains their manual switch.
   const [stock, setStock] = useState(editing?.stock != null ? String(editing.stock) : '');
+  // Daily portions (2026-12-16): the count is «what is left TODAY» and is
+  // entered every morning from «كميات اليوم»; a daily product not counted
+  // today reads sold out.
+  const [dailyStock, setDailyStock] = useState(editing?.daily_stock ?? false);
   const [imageUrl, setImageUrl] = useState(editing?.image_url ?? '');
   // The option tree: state + mutators in the hook, markup in OptionGroupEditor.
   const optionGroups = useOptionGroupEditor(editing);
@@ -145,7 +149,43 @@ export function ProductFormModal({
         if (stationError) toast.error('حُفظ المنتج، لكن ربطه بالمحطة فشل');
       }
 
-      onSaved({ ...result.product, kitchen_station_id: nextStation }, editing?.id ?? null);
+      // Daily portions — same follow-up shape as the station above. The flag
+      // lives behind set_product_daily_stock (upsert has a fixed signature);
+      // turning it on (or setting a fresh count on a daily product) stamps
+      // today's business day so the number takes effect immediately.
+      let daily = {
+        daily_stock: editing?.daily_stock ?? false,
+        stock: result.product.stock,
+        stock_day: editing?.stock_day ?? null,
+      };
+      const dailyToggled = (editing?.daily_stock ?? false) !== dailyStock;
+      const dailyCountChanged =
+        dailyStock && parseStockInput(stock) !== (editing?.stock ?? null);
+      if (dailyToggled || dailyCountChanged) {
+        const { data: dailyData, error: dailyError } = await supabase.rpc(
+          'set_product_daily_stock',
+          { p_product_id: result.product.id, p_daily: dailyStock }
+        );
+        if (dailyError) {
+          toast.error('حُفظ المنتج، لكن إعداد الكمية اليومية فشل');
+        } else if (dailyData) {
+          const row = dailyData as {
+            daily_stock?: boolean;
+            stock?: number | null;
+            stock_day?: string | null;
+          };
+          daily = {
+            daily_stock: row.daily_stock ?? dailyStock,
+            stock: row.stock ?? result.product.stock,
+            stock_day: row.stock_day ?? null,
+          };
+        }
+      }
+
+      onSaved(
+        { ...result.product, kitchen_station_id: nextStation, ...daily },
+        editing?.id ?? null
+      );
       toast.success(editing ? 'تم تحديث المنتج' : 'تمت إضافة المنتج');
       onClose();
       revalidateMenuCache(projectId);
@@ -381,10 +421,27 @@ export function ProductFormModal({
           </label>
         </div>
 
+        {/* ======== DAILY PORTIONS (2026-12-16) ======== */}
+        <div className="flex items-center gap-3">
+          <Toggle
+            id="product-daily-stock"
+            checked={dailyStock}
+            onChange={setDailyStock}
+            aria-label="كمية يومية"
+          />
+          <label htmlFor="product-daily-stock" className="cursor-pointer text-sm font-semibold">
+            كمية يومية
+            <span className="block text-caption font-normal text-[var(--color-text-secondary)]">
+              العدد يُدخل كل يوم من «كميات اليوم» — يُعتبر نفداً مع بداية يوم جديد
+            </span>
+          </label>
+        </div>
+
         {/* ======== STOCK (0018) ======== */}
         <div className="field">
           <label className="label" htmlFor="product-stock">
-            عدد الحصص <span className="text-[var(--color-text-muted)]">(اختياري)</span>
+            {dailyStock ? 'المتبقي اليوم' : 'عدد الحصص'}{' '}
+            <span className="text-[var(--color-text-muted)]">(اختياري)</span>
           </label>
           <input
             id="product-stock"
@@ -400,8 +457,9 @@ export function ProductFormModal({
             placeholder="اتركه فارغاً = بدون حد"
           />
           <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-            فارغ = بلا حد. عند وصول العدد إلى صفر يظهر الصنف «غير متوفر» تلقائياً، ويُرجَع
-            العدد عند إلغاء الطلب. المتاح للطلب أعلاه يبقى مفتاحك اليدوي.
+            {dailyStock
+              ? 'العدد هو المتبقي اليوم فقط. يُدخل كل يوم من «كميات اليوم»، ويظهر الصنف نفداً حتى يُسجَّل.'
+              : 'فارغ = بلا حد. عند وصول العدد إلى صفر يظهر الصنف «غير متوفر» تلقائياً، ويُرجَع العدد عند إلغاء الطلب. المتاح للطلب أعلاه يبقى مفتاحك اليدوي.'}
           </p>
         </div>
 

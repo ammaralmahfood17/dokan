@@ -14,7 +14,7 @@ import Image from 'next/image';
 import { ImageIcon, Check } from 'lucide-react';
 import { Toggle } from '@/components/ui/toggle';
 import { formatMoney } from '@/lib/utils';
-import { isSoldOut, remainingStock } from '@/lib/product-stock';
+import { isSoldOut, normalizeDailyStock, remainingStock } from '@/lib/product-stock';
 import type { Product, ProductOptionGroup } from '@/lib/types';
 
 export type ProductWithOptions = Product & { option_groups: ProductOptionGroup[] };
@@ -22,6 +22,7 @@ export type ProductWithOptions = Product & { option_groups: ProductOptionGroup[]
 export function ProductCard({
   product: p,
   currency,
+  businessDate,
   bulkMode,
   selected,
   onOpen,
@@ -31,6 +32,8 @@ export function ProductCard({
 }: {
   product: ProductWithOptions;
   currency: string;
+  /** The shop's trading day — a daily product not counted today reads «خلص». */
+  businessDate?: string | null;
   bulkMode: boolean;
   selected: boolean;
   onOpen: () => void;
@@ -41,8 +44,11 @@ export function ProductCard({
 }) {
   // Stock (0018): a tracked product with nothing left reads as unavailable to
   // the merchant too, without touching their manual «متاح للطلب» switch.
-  const left = remainingStock(p);
-  const sold = isSoldOut(p);
+  // Normalise a copy for DISPLAY only — `p` stays raw for the edit form, whose
+  // stock compare-and-set must match the stored number.
+  const shown = p.daily_stock ? normalizeDailyStock([p], businessDate ?? null)[0] : p;
+  const left = remainingStock(shown);
+  const sold = isSoldOut(shown);
 
   const media = (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-surface)]">

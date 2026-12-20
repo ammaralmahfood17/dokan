@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Receipt, X } from 'lucide-react';
+import { ArrowRightLeft, Receipt, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusChip } from '@/components/ui/status-chip';
 import { createClient } from '@/lib/supabase/client';
@@ -138,12 +138,15 @@ function BenefitPayQr({
  */
 export function TableSessionDrawer({
   row,
+  tables = [],
   currency,
   benefitPayIban,
   onClose,
   onChanged,
 }: {
   row: TableBoardRow;
+  /** The whole board — the transfer dialog lists the other tables from it. */
+  tables?: TableBoardRow[];
   currency: string;
   /** projects.iban — null = cash only, no QR block (ADR 0008). */
   benefitPayIban: string | null;
@@ -161,6 +164,10 @@ export function TableSessionDrawer({
     | null
   >(null);
   const [closing, setClosing] = useState(false);
+  // Transfer (2026-12-16): move the open session to another table, or merge it
+  // into the target's open session. Staff only, and the DB is the boundary.
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferTo, setTransferTo] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
   const [now, setNow] = useState<number | null>(null);
@@ -306,6 +313,43 @@ export function TableSessionDrawer({
     onChanged();
   }
 
+  /** The other active tables this session can move to. */
+  const transferTargets = tables.filter(
+    (t) => t.table_id !== row.table_id && t.is_active
+  );
+
+  async function submitTransfer() {
+    if (!row.session_id || !transferTo) return;
+    setBusy(true);
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc('transfer_table_session', {
+      p_session_id: row.session_id,
+      p_to_table_id: transferTo,
+    });
+    setBusy(false);
+    if (error) {
+      const m = error.message;
+      if (m.includes('SESSION_NOT_FOUND')) toast.error('الجلسة لم تعد موجودة — حدّث اللوحة');
+      else if (m.includes('SESSION_CLOSED')) toast.error('هذه الجلسة مغلقة');
+      else if (m.includes('SAME_TABLE')) toast.error('اختر طاولة أخرى');
+      else if (m.includes('TABLE_NOT_FOUND')) toast.error('الطاولة الوجهة غير موجودة');
+      else if (m.includes('NOT_AUTHORIZED') || error.code === '42501') toast.error('ما عندك صلاحية');
+      else toast.error('فشل النقل');
+      return;
+    }
+    const res = (data ?? {}) as { merged?: boolean };
+    const target = tables.find((t) => t.table_id === transferTo);
+    const num = target ? String(target.number).padStart(2, '0') : '';
+    toast.success(
+      res.merged
+        ? `اندمجت الجلسة في طاولة ${num} — الفاتورة صارت واحدة`
+        : `نُقلت الجلسة إلى طاولة ${num}`
+    );
+    setTransferOpen(false);
+    onChanged();
+    onClose();
+  }
+
   async function submitClose(force: boolean) {
     if (!row.session_id) return;
     if (force && reason.trim().length < 3) {
@@ -370,8 +414,8 @@ export function TableSessionDrawer({
   // typed reason away.
   const nestedOpenRef = useRef(false);
   useEffect(() => {
-    nestedOpenRef.current = closing || collectFor !== null;
-  }, [closing, collectFor]);
+    nestedOpenRef.current = closing || collectFor !== null || transferOpen;
+  }, [closing, collectFor, transferOpen]);
 
   useEffect(() => {
     const release = lockBodyScroll();
@@ -615,6 +659,20 @@ export function TableSessionDrawer({
               >
                 نسخ الفاتورة
               </Button>
+              {transferTargets.length > 0 && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setTransferTo(null);
+                    setTransferOpen(true);
+                  }}
+                  disabled={busy}
+                >
+                  <ArrowRightLeft className="h-4 w-4" />
+                  نقل إلى طاولة
+                </Button>
+              )}
               <Button variant="danger" size="sm" onClick={() => setClosing(true)} disabled={busy}>
                 إغلاق الطاولة
               </Button>
@@ -717,6 +775,92 @@ export function TableSessionDrawer({
                 {needsReason ? 'أغلق رغم ذلك' : 'إغلاق الطاولة'}
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setClosing(false)}>
+                رجوع
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {transferOpen && (
+        <div
+          className="fixed inset-0 z-[var(--z-modal-backdrop)] flex items-end justify-center bg-black/50 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="transfer-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTransferOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setTransferOpen(false);
+          }}
+        >
+          <form
+            className="flex max-h-dvh w-full max-w-md flex-col rounded-t-[14px] bg-[var(--color-surface)] p-4 pb-safe-bottom sm:rounded-[var(--radius-lg)] sm:pb-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submitTransfer();
+            }}
+          >
+            <h3 id="transfer-title" className="text-h2">
+              نقل طاولة {String(row.number).padStart(2, '0')}
+            </h3>
+            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+              اختر الطاولة الوجهة. طاولة فارغة → تنتقل نفس الجلسة والفاتورة. طاولة مشغولة → تُدمج
+              الجلستان بفاتورة واحدة.
+            </p>
+            <ul className="mt-3 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+              {transferTargets.map((t) => (
+                <li key={t.table_id}>
+                  <label
+                    className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 ${
+                      transferTo === t.table_id
+                        ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)]'
+                        : 'border-[var(--color-border)]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="transfer-target"
+                        value={t.table_id}
+                        checked={transferTo === t.table_id}
+                        onChange={() => setTransferTo(t.table_id)}
+                        className="h-4 w-4 accent-[var(--color-primary)]"
+                      />
+                      <span className="text-sm font-bold">
+                        طاولة {String(t.number).padStart(2, '0')}
+                        {t.zone ? (
+                          <span className="text-caption font-normal text-[var(--color-text-secondary)]">
+                            {' '}
+                            · {t.zone}
+                          </span>
+                        ) : null}
+                      </span>
+                    </span>
+                    <span
+                      className={`text-caption font-semibold ${
+                        t.session_id
+                          ? 'text-[var(--color-warn)]'
+                          : 'text-[var(--color-success)]'
+                      }`}
+                    >
+                      {t.session_id ? 'مشغولة — تُدمج' : 'فارغة'}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button type="submit" variant="primary" size="sm" disabled={!transferTo || busy}>
+                {busy ? 'جاري النقل…' : 'نقل'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setTransferOpen(false)}
+              >
                 رجوع
               </Button>
             </div>

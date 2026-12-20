@@ -2,6 +2,8 @@ import { unstable_cache } from 'next/cache';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { getPublicProject } from '@/lib/public-project';
 import type { Category, Product, ProductOptionGroup } from '@/lib/types';
+import { normalizeDailyStock } from '@/lib/product-stock';
+import { businessDateFor } from '@/lib/business-day';
 
 /**
  * The public storefront reads shared by the QR menu and the pickup page.
@@ -20,7 +22,7 @@ export function getCachedProject(slug: string) {
  * The catalogue does not depend on the table (H8: the cache key used to include
  * it, keeping one copy per table). Tagged `menu-<id>` for on-demand invalidation.
  */
-export async function getMenuData(projectId: string) {
+export async function getMenuData(projectId: string, dayEndHour?: number | null) {
   return unstable_cache(
     async () => {
       const supabase = createAnonClient();
@@ -37,7 +39,7 @@ export async function getMenuData(projectId: string) {
         supabase
           .from('products')
           .select(
-            'id, project_id, category_id, name, name_en, description, price, image_url, is_available, stock, sort_order, created_at, show_new_badge, option_groups(id, product_id, name, name_en, min_select, max_select, sort_order, option_choices(id, group_id, name, name_en, price, is_available, sort_order))'
+            'id, project_id, category_id, name, name_en, description, price, image_url, is_available, stock, daily_stock, stock_day, sort_order, created_at, show_new_badge, option_groups(id, product_id, name, name_en, min_select, max_select, sort_order, option_choices(id, group_id, name, name_en, price, is_available, sort_order))'
           )
           .eq('project_id', projectId)
           .order('is_available', { ascending: false })
@@ -45,10 +47,15 @@ export async function getMenuData(projectId: string) {
       ]);
       return {
         categories: (categories ?? []) as Category[],
-        products: (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[],
+        // Daily portions: a count from yesterday is not today's stock — the menu
+        // must read the same «sold out until counted» state the order RPC enforces.
+        products: normalizeDailyStock(
+          (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[],
+          businessDateFor(dayEndHour)
+        ),
       };
     },
-    ['menu-data', projectId],
+    ['menu-data', projectId, String(dayEndHour ?? 0)],
     { revalidate: 60, tags: [`menu-${projectId}`] }
   )();
 }

@@ -3,6 +3,8 @@ import dynamic from 'next/dynamic';
 import { getCurrentProject } from '@/lib/project';
 import { createClient } from '@/lib/supabase/server';
 import type { Product, ProductOptionGroup, ProductWithOptions, TableBoardRow } from '@/lib/types';
+import { normalizeDailyStock } from '@/lib/product-stock';
+import { businessDateFor } from '@/lib/business-day';
 
 
 /**
@@ -132,9 +134,10 @@ export default async function PosPage() {
     <PosClient
       projectId={ctx.project.id}
       currency={ctx.project.currency}
-      products={
-        (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[]
-      }
+      products={normalizeDailyStock(
+        (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[],
+        businessDateFor(ctx.project.day_end_hour)
+      )}
       productFrequency={frequency}
       tables={(tables ?? []) as { id: string; number: number; slug: string }[]}
       initialBoard={(board ?? []) as TableBoardRow[]}

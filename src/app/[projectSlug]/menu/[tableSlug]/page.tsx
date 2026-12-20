@@ -133,7 +133,7 @@ export default async function PublicMenuPage({
   const requireToken = isTableTokenRequired();
 
   // M5: cached + project-tagged — see getMenuData above.
-  const { categories, products } = await getMenuData(project.id);
+  const { categories, products } = await getMenuData(project.id, project.day_end_hour);
 
   return (
     <>

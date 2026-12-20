@@ -1016,6 +1016,8 @@ export type Database = {
         Row: {
           category_id: string | null
           created_at: string
+          // Hand-added 2026-12-20 with 20261216235000_daily_portions_and_transfer.sql.
+          daily_stock: boolean
           description: string | null
           id: string
           image_url: string | null
@@ -1028,10 +1030,13 @@ export type Database = {
           show_new_badge: boolean
           sort_order: number
           stock: number | null
+          stock_day: string | null
         }
         Insert: {
           category_id?: string | null
           created_at?: string
+          // Hand-added 2026-12-20 with 20261216235000_daily_portions_and_transfer.sql.
+          daily_stock?: boolean
           description?: string | null
           id?: string
           image_url?: string | null
@@ -1044,10 +1049,13 @@ export type Database = {
           show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
+          stock_day?: string | null
         }
         Update: {
           category_id?: string | null
           created_at?: string
+          // Hand-added 2026-12-20 with 20261216235000_daily_portions_and_transfer.sql.
+          daily_stock?: boolean
           description?: string | null
           id?: string
           image_url?: string | null
@@ -1060,6 +1068,7 @@ export type Database = {
           show_new_badge?: boolean
           sort_order?: number
           stock?: number | null
+          stock_day?: string | null
         }
         Relationships: [
           {
@@ -1679,6 +1688,19 @@ export type Database = {
       modify_order_items: {
         Args: { p_order_id: string; p_items: Json; p_caller_user_id?: string }
         Returns: { id: string; total_amount: number; old_total: number; payment_owed: number }
+      }
+      // Hand-added 2026-12-20 with 20261216235000_daily_portions_and_transfer.sql.
+      set_daily_portions: {
+        Args: { p_project_id: string; p_items: Json }
+        Returns: Json
+      }
+      set_product_daily_stock: {
+        Args: { p_product_id: string; p_daily: boolean }
+        Returns: Json
+      }
+      transfer_table_session: {
+        Args: { p_session_id: string; p_to_table_id: string }
+        Returns: Json
       }
       close_table_session: {
         Args: { p_session_id: string; p_reason?: string | null; p_force?: boolean }

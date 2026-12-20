@@ -98,6 +98,11 @@ export interface Product {
   /** NULL = untracked (unlimited). Otherwise portions left; 0 = sold out.
    *  Never merged into is_available — that switch belongs to the merchant. */
   stock: number | null;
+  /** Daily portions (2026-12-16): counted per business day; `stock` is what
+   *  is left TODAY. A daily product not counted today reads sold out. */
+  daily_stock?: boolean;
+  /** Business day the `stock` number belongs to (Asia/Bahrain). */
+  stock_day?: string | null;
   sort_order: number;
   created_at?: string;
   /** «جديد» badge switch (owner decision 2026-12-05). Absent/true = show it for

@@ -884,6 +884,7 @@ export function TablesClient({
       {activeRow && (
         <TableSessionDrawer
           row={activeRow}
+          tables={board}
           currency={currency}
           benefitPayIban={benefitPayIban}
           onClose={() => setActiveRow(null)}

@@ -8,7 +8,7 @@ import type { Project } from '@/lib/types';
 
 export async function getPublicProject(
   slug: string,
-): Promise<(Pick<Project, 'id' | 'name' | 'slug' | 'currency' | 'primary_color' | 'logo_url' | 'is_active' | 'is_accepting_orders'>) | null> {
+): Promise<(Pick<Project, 'id' | 'name' | 'slug' | 'currency' | 'primary_color' | 'logo_url' | 'is_active' | 'is_accepting_orders' | 'day_end_hour'>) | null> {
   const supabase = createAnonClient();
 
   // The availability RPC and the row read are independent (both take only the
@@ -23,7 +23,7 @@ export async function getPublicProject(
     // Explicit column list: anon has column-scoped grants on projects (0006).
     supabase
       .from('projects')
-      .select('id, name, slug, currency, primary_color, logo_url, is_active, is_accepting_orders')
+      .select('id, name, slug, currency, primary_color, logo_url, is_active, is_accepting_orders, day_end_hour')
       .eq('slug', slug)
       .eq('is_active', true)
       .maybeSingle(),

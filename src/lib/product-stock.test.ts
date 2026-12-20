@@ -4,6 +4,7 @@ import {
   isSoldOut,
   lowStockLabel,
   maxOrderableQty,
+  normalizeDailyStock,
   remainingStock,
 } from './product-stock';
 
@@ -61,5 +62,39 @@ describe('lowStockLabel', () => {
       LOW_STOCK_THRESHOLD
     );
     expect(lowStockLabel({ is_available: true, stock: 1 })).toBe(1);
+  });
+});
+
+describe('normalizeDailyStock', () => {
+  const today = '2026-12-20';
+
+  it('leaves ordinary products untouched', () => {
+    const p = { is_available: true, stock: 4 };
+    expect(normalizeDailyStock([p], today)[0]).toBe(p);
+  });
+
+  it('keeps a daily product counted TODAY as it is', () => {
+    const p = { is_available: true, stock: 3, daily_stock: true, stock_day: today };
+    expect(normalizeDailyStock([p], today)[0].stock).toBe(3);
+  });
+
+  it('reads yesterday’s count as sold out (0) — not the old number', () => {
+    const p = { is_available: true, stock: 3, daily_stock: true, stock_day: '2026-12-19' };
+    const out = normalizeDailyStock([p], today)[0];
+    expect(out.stock).toBe(0);
+    expect(isSoldOut(out)).toBe(true);
+    expect(p.stock).toBe(3); // the input row is not mutated
+  });
+
+  it('reads an uncounted daily product (NULL stock, NULL stock_day) as sold out', () => {
+    const p = { is_available: true, stock: null, daily_stock: true, stock_day: null };
+    const out = normalizeDailyStock([p], today)[0];
+    expect(out.stock).toBe(0);
+    expect(isSoldOut(out)).toBe(true);
+  });
+
+  it('treats a daily product with no known business date as sold out', () => {
+    const p = { is_available: true, stock: 5, daily_stock: true, stock_day: today };
+    expect(normalizeDailyStock([p], null)[0].stock).toBe(0);
   });
 });

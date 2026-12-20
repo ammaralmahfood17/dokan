@@ -2,6 +2,7 @@ import { requireCurrentProjectRole } from '@/lib/project';
 import { createClient } from '@/lib/supabase/server';
 import { ProductsClient } from './products-client';
 import type { Category, Product, ProductOptionGroup } from '@/lib/types';
+import { businessDateFor } from '@/lib/business-day';
 
 export default async function ProductsPage() {
   const ctx = await requireCurrentProjectRole(['owner', 'manager']);
@@ -29,13 +30,18 @@ export default async function ProductsPage() {
       .order('name', { ascending: true }),
   ]);
 
+  const businessDate = businessDateFor(ctx.project.day_end_hour);
+
   return (
     <ProductsClient
       projectId={ctx.project.id}
       currency={ctx.project.currency}
+      businessDate={businessDate}
       initialCategories={(categories ?? []) as Category[]}
       initialStations={(stations ?? []) as { id: string; name: string }[]}
       initialProducts={
+        // Raw rows on purpose: the edit form compares `stock` against the DB
+        // (STOCK_CHANGED). The card normalises a daily product for display.
         (products ?? []) as (Product & { option_groups: ProductOptionGroup[] })[]
       }
     />
