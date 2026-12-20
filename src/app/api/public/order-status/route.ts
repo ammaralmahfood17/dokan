@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
-import { summarizePrep } from '@/lib/kitchen-stats';
 
 // UX-U1: قراءة حالة الطلب العامة (polling خفيف من شاشة النجاح).
 // آمنة بحدود:
@@ -22,11 +21,17 @@ import { summarizePrep } from '@/lib/kitchen-stats';
 // is ~33 queries/s per project — cheap for Postgres and far below the previous
 // effective load, which was a 12s poll repeated by every open tab.
 /**
- * Today's average prep time (Asia/Bahrain), cached per instance for 60s.
+ * «عادةً يجهز خلال ~X دقيقة» — the MEDIAN time from order creation to the
+ * `ready` audit event over the last 7 days, cached per instance for 60 seconds.
  *
- * The pager polls every 2.5s; hitting kitchen_tickets on every poll would add
- * two queries per polled order. One read a minute per project is enough for an
- * estimate that only claims «عادةً يجهز خلال ~X دقيقة».
+ * Why audit logs and not kitchen_tickets: the tenants that never opened the
+ * stations board have zero rounds (0 served tickets in prod), while every order
+ * that reaches «جاهز» writes one `status_changed` → `ready` row. Why median:
+ * one order left open overnight drags the mean to 22 min while the median is
+ * ~7 — «عادةً» must describe the normal order, not the outlier.
+ *
+ * Two indexed reads a minute per project — the pager polls every 2.5s, so this
+ * must never be per-poll.
  */
 const PREP_TTL_MS = 60_000;
 const prepCache = new Map<string, { at: number; minutes: number | null }>();
@@ -39,25 +44,40 @@ async function avgPrepMinutes(
   if (hit && Date.now() - hit.at < PREP_TTL_MS) return hit.minutes;
   let minutes: number | null = null;
   try {
-    const ymd = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Bahrain',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
-    const dayStart = new Date(`${ymd}T00:00:00+03:00`).toISOString();
-    const { data: served } = await admin
-      .from('kitchen_tickets')
-      .select('id, fired_at, served_at')
+    const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    const { data: readyEvents } = await admin
+      .from('order_audit_logs')
+      .select('order_id, created_at')
       .eq('project_id', projectId)
-      .eq('status', 'served')
-      .not('served_at', 'is', null)
-      .gte('fired_at', dayStart);
-    const stats = summarizePrep(
-      (served ?? []) as { id: string; fired_at: string; served_at: string | null }[],
-      []
-    );
-    minutes = stats.avg === null ? null : Math.max(1, Math.round(stats.avg));
+      .eq('new_status', 'ready')
+      .gte('created_at', since)
+      .order('created_at', { ascending: false })
+      .limit(400);
+    const events = (readyEvents ?? []) as { order_id: string; created_at: string }[];
+    if (events.length > 0) {
+      const { data: orders } = await admin
+        .from('orders')
+        .select('id, created_at')
+        .in('id', events.map((e) => e.order_id));
+      const createdAt = new Map(
+        ((orders ?? []) as { id: string; created_at: string }[]).map((o) => [o.id, o.created_at])
+      );
+      const durations: number[] = [];
+      for (const e of events) {
+        const c = createdAt.get(e.order_id);
+        if (!c) continue;
+        const m = (new Date(e.created_at).getTime() - new Date(c).getTime()) / 60_000;
+        // 4h cap: this is an estimate for a normal order, not a queue simulation.
+        if (Number.isFinite(m) && m > 0 && m < 240) durations.push(m);
+      }
+      if (durations.length >= 5) {
+        durations.sort((a, b) => a - b);
+        const mid = Math.floor(durations.length / 2);
+        const med =
+          durations.length % 2 ? durations[mid] : (durations[mid - 1] + durations[mid]) / 2;
+        minutes = Math.max(1, Math.round(med));
+      }
+    }
   } catch {
     minutes = null;
   }
