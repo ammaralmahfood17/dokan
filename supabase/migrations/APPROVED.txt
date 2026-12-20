@@ -107,3 +107,4 @@
 20261210230000_phase9_counter_links.sql 2026-12-10
 20261210240000_phase12_undo_storefront_waves.sql 2026-12-10
 20261210250000_phase13_activate_project.sql 2026-12-10
+20261216235000_daily_portions_and_transfer.sql 2026-12-20
