@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { Project, StaffMember, StaffRole } from '@/lib/types';
@@ -22,7 +23,14 @@ export type ProjectContext = {
  * getSession() alone trusts the unsigned cookie claims — fine for a fast
  * redirect in middleware, NOT for gating protected data.
  */
-export async function getCurrentProject(): Promise<ProjectContext | null> {
+/**
+ * Per-request memoised. The dashboard LAYOUT and the PAGE both call this, and
+ * each call was a `auth.getUser()` round-trip plus the staff_members embed —
+ * measured twice on every dashboard render. `cache()` from React dedupes the
+ * two (and any nested helper that asks again) within ONE request; it never
+ * outlives the request, so a sign-out or role change is still seen next time.
+ */
+async function loadCurrentProject(): Promise<ProjectContext | null> {
   const supabase = await createClient();
 
   const {
@@ -87,6 +95,8 @@ export async function getCurrentProject(): Promise<ProjectContext | null> {
     subscriptionDaysLeft,
   };
 }
+
+export const getCurrentProject = cache(loadCurrentProject);
 
 /** Server-page authorization guard. RLS remains the data boundary; this keeps
  * restricted management screens from rendering for operational staff. */

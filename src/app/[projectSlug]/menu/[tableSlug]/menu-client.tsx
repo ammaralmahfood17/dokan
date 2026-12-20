@@ -7,6 +7,8 @@ const ProductPickerSheet = dynamic(
   () => import('@/components/menu/product-picker-sheet').then((m) => m.ProductPickerSheet),
   { ssr: false }
 );
+import Link from 'next/link';
+import { Num } from '@/components/ui/money';
 import { money, currencyDecimals, newClientRequestId } from '@/lib/utils';
 import { orderKeyStorageName, readOrderKey, writeOrderKey, clearOrderKey } from '@/lib/order-key';
 import { isSoldOut, maxOrderableQty } from '@/lib/product-stock';
@@ -35,7 +37,7 @@ import {
   toggleOptionSelection,
   uncategorizedProducts,
 } from '@/lib/menu-cart';
-import type { CartLine, Category, MyOrderItem, ProductOptionGroup, ProductWithOptions, Project, Table } from '@/lib/types';
+import { ORDER_STATUS_LABELS, type CartLine, type Category, type MyOrder, type MyOrderItem, type OrderStatus, type ProductOptionGroup, type ProductWithOptions, type Project, type Table } from '@/lib/types';
 import { lightToast as toast } from '@/components/ui/light-toast';
 // D2: extracted sections — bottom sheet + product row now live in
 // src/components/menu/ (menu-client stays the orchestrator).
@@ -129,6 +131,14 @@ export function MenuClient({
   // first client render agree — the same pattern as the cart restore.
   const [guestId, setGuestId] = useState('');
   const [guestLabel, setGuestLabel] = useState('');
+  // «طلبك الحالي» — the device's most recent order that is still open, shown as
+  // a strip under the header so a customer who returns to the menu (a second
+  // scan, a reload) sees its live state instead of hunting for the pager page.
+  const [activeOrder, setActiveOrder] = useState<{
+    id: string;
+    orderNumber: number;
+    status: OrderStatus;
+  } | null>(null);
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       try {
@@ -168,6 +178,61 @@ export function MenuClient({
     orderNumber: number;
     guestTotal: number | null;
   } | null>(null);
+
+  // Discover the open order once per device, then follow it on the cheap
+  // order-status endpoint (600/min per IP) instead of re-listing my-orders.
+  // `orderDone?.id` re-runs discovery when the customer leaves the success
+  // screen («اطلب المزيد») or places a new order.
+  useEffect(() => {
+    if (!guestId) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const follow = async (orderId: string) => {
+      try {
+        const res = await fetch(
+          `/api/public/order-status?orderId=${encodeURIComponent(orderId)}&projectSlug=${encodeURIComponent(project.slug)}`
+        );
+        if (!alive || !res.ok) return;
+        const data = (await res.json()) as { status: OrderStatus };
+        if (!alive) return;
+        if (data.status === 'delivered' || data.status === 'cancelled') {
+          setActiveOrder(null);
+          return;
+        }
+        setActiveOrder((prev) =>
+          prev && prev.id === orderId ? { ...prev, status: data.status } : prev
+        );
+        timer = setTimeout(() => void follow(orderId), 10_000);
+      } catch {
+        timer = setTimeout(() => void follow(orderId), 30_000);
+      }
+    };
+    const discover = async () => {
+      try {
+        const res = await fetch(
+          `/api/public/my-orders?projectSlug=${encodeURIComponent(project.slug)}&guestId=${encodeURIComponent(guestId)}`,
+          { cache: 'no-store' }
+        );
+        if (!alive || !res.ok) return;
+        const data = (await res.json()) as { orders?: MyOrder[] };
+        if (!alive) return;
+        const open = (data.orders ?? []).find(
+          (o) => o.status === 'pending' || o.status === 'preparing' || o.status === 'ready'
+        );
+        if (open) {
+          setActiveOrder({ id: open.id, orderNumber: open.order_number, status: open.status });
+          timer = setTimeout(() => void follow(open.id), 10_000);
+        }
+      } catch {
+        // offline / transient — the strip simply stays hidden
+      }
+    };
+    void discover();
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [guestId, project.slug, orderDone?.id]);
   const [activeCategory, setActiveCategory] = useState<string | 'all'>('all');
   const [busyAction, setBusyAction] = useState<'waiter' | 'bill' | null>(null);
   // UX-6: snapshot of the last placed cart — powers «كرر الطلب» on the
@@ -1002,6 +1067,25 @@ export function MenuClient({
         hasOrders={Boolean(guestId)}
         onOpenOrders={() => setOrdersOpen(true)}
       />
+
+      {/* «طلبك #52 · قيد التحضير» — the device's open order, one tap to the pager. */}
+      {activeOrder && (
+        <div className="menu-shell px-4 pt-3">
+          <Link
+            href={`/${project.slug}/order/${activeOrder.id}`}
+            className={`flex min-h-11 items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 ${
+              activeOrder.status === 'ready'
+                ? 'border-[var(--color-success)] bg-[var(--color-success-tint)] text-[var(--color-success)]'
+                : 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+            }`}
+          >
+            <span className="text-sm font-bold">
+              طلبك <Num>{activeOrder.orderNumber}</Num> · {ORDER_STATUS_LABELS[activeOrder.status]}
+            </span>
+            <span className="text-caption font-semibold underline">تابع الطلب</span>
+          </Link>
+        </div>
+      )}
 
       {!acceptingOrders ? (
         <div className="menu-shell px-4 pt-2" role="status">

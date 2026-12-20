@@ -23,6 +23,7 @@ import {
   type RecentOrder,
 } from '@/lib/dashboard-rollup';
 import { KpiCards } from '@/components/dashboard/kpi-cards';
+import { NowStrip } from '@/components/dashboard/now-strip';
 import { ChecklistSection } from '@/components/dashboard/checklist';
 import { HourlySalesChart } from '@/components/dashboard/hourly-sales-chart';
 import { RecentOrdersTable } from '@/components/dashboard/recent-orders-table';
@@ -195,6 +196,19 @@ export default async function DashboardPage() {
   const totalActiveTables = (activeTables ?? []).length;
   const occupiedCount = occupiedTableIds.size;
 
+  // Live tickets split by what the merchant can DO about them. No extra query:
+  // `openOrders` is already in hand and deliberately NOT windowed, so a ticket
+  // stuck for ten days still shows up.
+  const openByStatus = (openOrders ?? []).reduce(
+    (acc: { pending: number; preparing: number; ready: number }, order) => {
+      if (order.status === 'pending') acc.pending += 1;
+      else if (order.status === 'preparing') acc.preparing += 1;
+      else if (order.status === 'ready') acc.ready += 1;
+      return acc;
+    },
+    { pending: 0, preparing: 0, ready: 0 }
+  );
+
   const top3 = [...topProducts.entries()]
     .sort((a, b) => b[1].revenue - a[1].revenue)
     .slice(0, 3);
@@ -243,6 +257,14 @@ export default async function DashboardPage() {
       <NotificationsBanner
         telegramLinked={(telegramLinkCount ?? 0) > 0}
         pushDevices={pushDeviceCount ?? 0}
+      />
+
+      {/* FIRST question first: what is waiting for the merchant right now, with
+          the verb to act on it. The KPI cards below are history; this is the shift. */}
+      <NowStrip
+        pending={openByStatus.pending}
+        preparing={openByStatus.preparing}
+        ready={openByStatus.ready}
       />
 
       <KpiCards
