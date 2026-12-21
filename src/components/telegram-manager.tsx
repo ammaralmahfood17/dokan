@@ -143,7 +143,7 @@ export function TelegramManager({
       )}
 
       {!pending ? (
-        <Button className="mt-3 min-h-12" size="sm" onClick={generateLink} disabled={generating}>
+        <Button variant="secondary" className="mt-3 min-h-12" size="sm" onClick={generateLink} disabled={generating}>
           {generating ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (

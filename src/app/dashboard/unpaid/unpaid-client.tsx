@@ -97,7 +97,7 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
         </div>
       ) : (
         <ul className="mt-6 space-y-3">
-          {groups.map((group) => (
+          {groups.map((group, index) => (
             <li
               key={group.key}
               className="ticket-edge rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]"
@@ -115,8 +115,12 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
                   <p className="text-body font-bold tabular-nums">
                     {formatMoney(group.total, currency)}
                   </p>
+                  {/* Board rule «زر رمّاني واحد لكل شاشة»: only the oldest debt
+                      (groups are sorted oldest-first) carries the filled action; the
+                      rest stay secondary. */}
                   <Button
                     size="sm"
+                    variant={index === 0 ? 'primary' : 'secondary'}
                     onClick={() =>
                       setTarget({ label: group.label, total: group.total, orders: group.orders })
                     }

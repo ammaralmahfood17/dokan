@@ -267,7 +267,7 @@ export default function OnboardingPage() {
                           key={s}
                           type="button"
                           onClick={() => { setSlug(s); setSlugTouched(true); }}
-                          className="min-h-9 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-text)]"
+                          className="min-h-12 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-ink)] hover:text-[var(--color-text)]"
                           dir="ltr"
                         >
                           {s}

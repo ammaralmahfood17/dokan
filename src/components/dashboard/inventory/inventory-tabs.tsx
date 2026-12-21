@@ -44,7 +44,7 @@ export function IngredientsTab({
         title="ما فيه مكونات مسجلة"
         description="أضف المكونات أولًا، ثم اربطها بوصفات المنتجات لتفعيل الخصم التلقائي."
         action={
-          <Button onClick={onNewIngredient}>
+          <Button variant="secondary" onClick={onNewIngredient}>
             <Plus className="h-4 w-4" />
             أضف أول مكوّن
           </Button>

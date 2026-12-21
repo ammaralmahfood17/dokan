@@ -186,7 +186,7 @@ export function PushNotificationManager({
               إيقاف
             </Button>
           ) : state === 'inactive' || state === 'denied' ? (
-            <Button size="sm" className="min-h-12" onClick={subscribe}>
+            <Button variant="secondary" size="sm" className="min-h-12" onClick={subscribe}>
               تفعيل
             </Button>
           ) : null}

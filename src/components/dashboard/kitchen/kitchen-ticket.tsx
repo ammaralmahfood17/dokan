@@ -229,7 +229,7 @@ export function KitchenTicket({
             <button
               type="button"
               onClick={onFire}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-white"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-white"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               إرسال للمطبخ
