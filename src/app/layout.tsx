@@ -120,11 +120,19 @@ export default function RootLayout({
          from /fonts/ (see the @font-face block in globals.css), so no variable class is needed. */
     >
       <head>
-        {/* Arabic face, preloaded: the LCP element on every screen is a heading set in it.
-            One variable file carries every weight the design system uses (100-900), so no
-            weight in the CSS resolves to a face that does not exist. The Latin range is not
-            preloaded; unicode-range fetches it only when a Latin glyph is used.
+        {/* Arabic faces, preloaded: the LCP element on every screen is a heading set in
+            Alexandria (display), with body copy in IBM Plex Sans Arabic. Both are variable
+            files carrying every weight the design system uses (100-900), so no weight in
+            the CSS resolves to a face that does not exist. The Latin ranges are not
+            preloaded; unicode-range fetches them only when a Latin glyph is used.
             crossOrigin is required: fonts are always fetched in CORS mode. */}
+        <link
+          rel="preload"
+          href="/fonts/alexandria-arabic.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <link
           rel="preload"
           href="/fonts/ibm-plex-sans-arabic-arabic-400.woff2"

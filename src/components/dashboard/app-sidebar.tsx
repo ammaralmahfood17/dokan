@@ -235,7 +235,7 @@ export function AppSidebar({
           >
             د
           </span>
-          <span className="text-h3 font-bold text-[var(--color-text)]">دكان</span>
+          <span className="font-display text-h3 font-bold text-[var(--color-text)]">دكان</span>
         </div>
 
         {navList()}

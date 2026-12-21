@@ -3,73 +3,73 @@ version: alpha
 name: Dokan
 description: >-
   The design language of Dokan — a QR-ordering and POS product for tea carts,
-  food trucks and small cafés in Bahrain. Calm warm-paper surfaces, one near-black
-  ink for every action, and a single indigo reserved for focus, links and selection.
+  food trucks and small cafés in Bahrain. Cool fog surfaces, one near-black ink
+  for text, and a single pomegranate accent for every action, focus and selection.
   Arabic-first and RTL-native, built for one-handed use on low-end phones.
 
 colors:
-  primary: "#1F2320"
-  primary-hover: "#3A403C"
-  primary-tint: "rgba(20, 20, 15, 0.06)"
-  accent: "#4F46E5"
-  accent-tint: "#EEEDFC"
-  canvas: "#FAF9F6"
+  primary: "#B4234A"
+  primary-hover: "#981D3E"
+  primary-tint: "#FBEAEF"
+  accent: "#B4234A"
+  accent-tint: "#FBEAEF"
+  canvas: "#F4F5F7"
   surface: "#FFFFFF"
-  surface-sunken: "#F5F3EA"
-  ink: "#1F2320"
-  text: "#1F2320"
-  text-secondary: "#6B6F68"
-  text-muted: "#6E6B5F"
-  border: "rgba(20, 20, 15, 0.08)"
-  border-strong: "rgba(20, 20, 15, 0.16)"
+  surface-sunken: "#ECEEF2"
+  ink: "#17191F"
+  text: "#17191F"
+  text-secondary: "#5C6270"
+  text-muted: "#5C6270"
+  border: "#E6E8EC"
+  border-strong: "#C9CDD5"
   border-control: "#767B74"
-  success: "#1F7A4D"
+  success: "#17734A"
   success-tint: "#E8F3EC"
-  warn: "#8A5A12"
+  warn: "#8A5300"
   warn-tint: "#FAF1DF"
-  danger: "#C2362B"
+  danger: "#B93815"
   danger-tint: "#FBEAE8"
   info: "#0369A1"
   info-tint: "#F0F9FF"
 
 typography:
   display:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Alexandria, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 56px
     fontWeight: 700
     lineHeight: 1.25
   h1:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Alexandria, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 32px
     fontWeight: 700
     lineHeight: 1.3
   h2:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Alexandria, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 24px
     fontWeight: 700
     lineHeight: 1.35
   h3:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Alexandria, IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 18px
     fontWeight: 600
     lineHeight: 1.4
   body:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.7
   small:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.5
   caption:
-    fontFamily: "Noto Sans Arabic, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.5
@@ -192,12 +192,12 @@ This file is the agent-readable spec. The canonical Arabic document is
 
 Dokan is used behind a counter, on a phone, often on a weak connection and in a
 hurry. The interface is therefore dense with information but quiet in presentation:
-warm paper (`#FAF9F6`), white surfaces, hairline borders, and near-black text. The
+cool fog (`#F4F5F7`), white surfaces, hairline borders, and near-black text. The
 only strong colour is functional — success green, warning amber, danger red, info blue.
 
-The brand's most important rule is restraint: **ink is the action colour**. Violet
-is not a brand fill; it appears only on focus rings, links and text selection. A
-second filled button on one screen is a bug, not a style choice.
+The brand's most important rule is restraint: **one pomegranate button per screen**.
+Colour is meaning, never decoration. A second filled button on one screen is a bug,
+not a style choice.
 
 The product has three audiences with the same vocabulary:
 
@@ -207,24 +207,26 @@ The product has three audiences with the same vocabulary:
 
 ## Colors
 
-- **Ink — `#1F2320`:** the primary button, the store mark, active navigation, and
-  all body text. It is the only colour that may fill a large area.
-- **Canvas — `#FAF9F6`:** the warm off-white page background. Never pure white.
+- **Ink — `#17191F`:** all body text and the store mark. It is the only neutral
+  that may fill a large area.
+- **Pomegranate — `#B4234A`:** the one filled action per screen, the focus ring,
+  links, selection and the «جديد» badge.
+- **Canvas — `#F4F5F7`:** the cool fog page background. Never pure white.
 - **Surface — `#FFFFFF`:** cards, sheets, inputs. A card is a white rectangle on
-  warm paper, separated by a 1px hairline — not by a shadow.
-- **Surface sunken — `#F5F3EA`:** header bars, secondary zones, pressed rows.
-- **Violet — `#4F46E5`:** focus ring, links, selection, the «جديد» badge. Never a
-  filled primary button, never a background wash.
-- **Semantic:** success `#1F7A4D` (ready, paid), warn `#8A5A12` (preparing, expiring),
-  danger `#C2362B` (cancelled, error), info `#0369A1` (neutral notices).
+  fog, separated by a 1px hairline — not by a shadow.
+- **Surface sunken — `#ECEEF2`:** header bars, secondary zones, pressed rows.
+- **Semantic:** success `#17734A` (ready, paid), warn `#8A5300` (preparing, expiring),
+  danger `#B93815` (cancelled, error), info `#0369A1` (neutral notices).
   Every semantic colour ships with a text label; colour alone never carries meaning.
-- **Borders:** `rgba(20,20,15,0.08)` is a divider; `rgba(20,20,15,0.16)` is a strong
+- **Borders:** `#E6E8EC` is a divider; `#C9CDD5` is a strong
   boundary; form controls use `#767B74` to clear the 3:1 non-text contrast floor.
 
 ## Typography
 
-One family for the entire product: **Noto Sans Arabic** (SIL OFL 1.1, variable
-100–900, Arabic + Latin subsets). Weights are limited to **400 / 600 / 700**.
+Two self-hosted families (identity 2026-12-21), both SIL OFL 1.1 and variable
+100–900: **Alexandria** is the display face — headings, the brand word, order
+numbers, KPI figures; **IBM Plex Sans Arabic** is body, UI and prices.
+Weights are limited to **400 / 600 / 700**.
 No negative letter-spacing on Arabic — the script connects, and tracking breaks it.
 
 - **Display** 56px/1.25 (40px on phones) — landing hero only.
@@ -351,9 +353,9 @@ Source of truth: `src/components/ui`.
 
 When asked to build a Dokan screen, start from these facts:
 
-- Canvas `#FAF9F6`, surface `#FFFFFF`, ink `#1F2320`, violet `#4F46E5` only for focus.
-- Font: Noto Sans Arabic; body 16/1.7, H1 32/700, caption floor 12px.
-- Buttons: 44px tall, 10px radius; one ink primary per screen.
+- Canvas `#F4F5F7`, surface `#FFFFFF`, ink `#17191F`, pomegranate `#B4234A` — one filled action per screen.
+- Font: Alexandria (display) + IBM Plex Sans Arabic (body); body 16/1.7, H1 32/700, caption floor 12px.
+- Buttons: 44px tall, 10px radius; one pomegranate primary per screen.
 - Cards: 14px radius, 1px hairline border, no shadow.
 - Every status has a word; every amount uses `formatMoney`.
 - Build RTL-first: `ms/me/ps/pe`, never `ml/mr/left/right`.
@@ -361,7 +363,8 @@ When asked to build a Dokan screen, start from these facts:
 
 A ready prompt:
 
-> Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, Noto Sans
-> Arabic, warm canvas #FAF9F6, white cards with hairline borders and no shadows.
-> One ink primary button; violet only for focus. 44px touch targets, 16px body,
-> money via `formatMoney`. Use logical properties and keep every status labelled.
+> Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, Alexandria
+> headings + IBM Plex Sans Arabic body, fog canvas #F4F5F7, white cards with hairline
+> borders and no shadows. One pomegranate primary button; colour is meaning only.
+> 44px touch targets, 16px body, money via `formatMoney`. Use logical properties and
+> keep every status labelled.

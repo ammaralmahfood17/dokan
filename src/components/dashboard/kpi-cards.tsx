@@ -41,7 +41,7 @@ export function KpiCards({
           className="h-full p-4 lg:p-6"
           label="مبيعات اليوم"
           value={
-            <span className="text-h3 lg:text-h2">
+            <span className="font-display text-h3 lg:text-h2">
               <Money amount={todaySales} currency={currency} />
             </span>
           }
@@ -75,7 +75,7 @@ export function KpiCards({
         <StatCard
           className="h-full p-4 lg:p-6"
           label="عدد الطلبات"
-          value={<Num className="text-h3 lg:text-h2">{todayOrders ?? 0}</Num>}
+          value={<Num className="font-display text-h3 lg:text-h2">{todayOrders ?? 0}</Num>}
           hint={
             ordersDelta !== 0 ? (
               <span
@@ -96,7 +96,7 @@ export function KpiCards({
         <StatCard
           className="h-full p-4 lg:p-6"
           label="قيد التنفيذ"
-          value={<Num className="text-h3 lg:text-h2">{pendingCount ?? 0}</Num>}
+          value={<Num className="font-display text-h3 lg:text-h2">{pendingCount ?? 0}</Num>}
           hint={(pendingCount ?? 0) > 0 ? 'شاشة المطبخ' : 'كل شيء جاهز'}
         />
       </Link>
@@ -107,7 +107,7 @@ export function KpiCards({
             className="h-full p-4 lg:p-6"
             label="الطاولات النشطة"
             value={
-              <span className="text-h3 lg:text-h2">
+              <span className="font-display text-h3 lg:text-h2">
                 <Num>{occupiedCount}</Num> من <Num>{totalActiveTables}</Num>
               </span>
             }

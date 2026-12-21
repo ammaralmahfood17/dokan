@@ -60,7 +60,7 @@ export function OrderCard({
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Num className="text-body font-bold text-[var(--color-text)]">#{order.order_number}</Num>
+          <Num className="font-display text-body font-bold text-[var(--color-text)]">#{order.order_number}</Num>
           <StatusBadge status={order.status} />
         </div>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-small text-[var(--color-text-secondary)]">

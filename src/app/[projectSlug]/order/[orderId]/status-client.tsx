@@ -337,7 +337,7 @@ export function OrderStatusClient({
         <h1 className="mt-2 text-h3 font-semibold">
           {orderNumber !== null ? (
             <>
-              طلب رقم <span className="block text-display font-bold tabular-nums">{orderNumber}</span>
+              طلب رقم <span className="block font-display text-display font-bold tabular-nums">{orderNumber}</span>
             </>
           ) : (
             'طلبك'

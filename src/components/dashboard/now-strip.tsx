@@ -136,7 +136,7 @@ export function NowStrip({
             className={`card flex flex-col justify-between gap-2 p-3 transition-colors sm:p-4 lg:p-5 ${tone.ring}`}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-h2 font-bold leading-none tabular-nums">{item.count}</p>
+              <p className="font-display text-h2 font-bold leading-none tabular-nums">{item.count}</p>
               <span
                 className={`shrink-0 rounded-[var(--radius-md)] px-2 py-1 text-caption font-bold sm:px-2.5 ${tone.chip}`}
               >

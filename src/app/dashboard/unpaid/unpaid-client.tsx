@@ -75,11 +75,11 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
           <p className="text-caption leading-snug text-[var(--color-text-secondary)]">إجمالي غير المدفوع</p>
-          <p className="mt-1 whitespace-nowrap text-small font-bold tabular-nums sm:text-h2">{formatMoney(outstanding, currency)}</p>
+          <p className="mt-1 whitespace-nowrap font-display text-small font-bold tabular-nums sm:text-h2">{formatMoney(outstanding, currency)}</p>
         </div>
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
           <p className="text-caption leading-snug text-[var(--color-text-secondary)]">عدد الزبائن</p>
-          <p className="mt-1 text-h3 font-bold tabular-nums sm:text-h2">{groups.length}</p>
+          <p className="mt-1 font-display text-h3 font-bold tabular-nums sm:text-h2">{groups.length}</p>
         </div>
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
           <p className="text-caption leading-snug text-[var(--color-text-secondary)]">أقدم مستحق</p>
@@ -174,7 +174,7 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
       {target ? (
         <Modal title={`تحصيل — ${target.label}`} onClose={() => (busy ? null : setTarget(null))}>
           <p className="text-small text-[var(--color-text-secondary)]">المبلغ المستحق</p>
-          <p className="mt-1 text-h1 font-bold tabular-nums">{formatMoney(target.total, currency)}</p>
+          <p className="mt-1 font-display text-h1 font-bold tabular-nums">{formatMoney(target.total, currency)}</p>
           <p className="mt-4 text-small font-semibold">كيف دفع الزبون؟</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Button disabled={busy} onClick={() => void collect('cash')}>

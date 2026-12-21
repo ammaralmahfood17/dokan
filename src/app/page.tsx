@@ -132,7 +132,7 @@ export default function LandingPage() {
             aria-label="دكان — الرئيسية"
           >
             <DokanMark className="h-8 w-8" />
-            <span className="hidden text-h3 font-bold min-[380px]:inline">دكان</span>
+            <span className="hidden font-display text-h3 font-bold min-[380px]:inline">دكان</span>
           </Link>
           <nav aria-label="روابط الترويسة" className="flex items-center gap-1">
             <Link href="/login" className="btn btn-ghost">

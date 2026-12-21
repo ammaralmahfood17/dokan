@@ -145,7 +145,7 @@ export function KitchenTicket({
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <p
-            className="text-h1 font-bold tabular-nums text-[var(--color-text)]"
+            className="font-display text-h1 font-bold tabular-nums text-[var(--color-text)]"
             dir="ltr"
           >
             #<Num>{String(order.order_number).padStart(3, '0')}</Num>

@@ -2,32 +2,41 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * IBM Plex Sans Arabic (body, two static weights), for body and headings,
- * SIL OFL 1.1, self-hosted as per-script subsets.
+ * Two families, both SIL OFL 1.1, self-hosted as per-script variable subsets:
+ *   · IBM Plex Sans Arabic — body copy, UI, prices
+ *   · Alexandria — display: headings, brand word, order numbers, KPI figures
  */
-const FILES = ['ibm-plex-sans-arabic-arabic-400', 'ibm-plex-sans-arabic-arabic-600', 'ibm-plex-sans-arabic-latin-400',
-  'ibm-plex-sans-arabic-latin-600'].map((n) => `public/fonts/${n}.woff2`);
+const FILES = ['ibm-plex-sans-arabic-arabic-400', 'ibm-plex-sans-arabic-arabic-600',
+  'ibm-plex-sans-arabic-latin-400', 'ibm-plex-sans-arabic-latin-600',
+  'alexandria-arabic', 'alexandria-latin'].map((n) => `public/fonts/${n}.woff2`);
 const CSS = readFileSync('src/app/globals.css', 'utf8');
 const LAYOUT = readFileSync('src/app/layout.tsx', 'utf8');
 
 describe('typeface payload', () => {
-  it('ships four subset files under a 135KB total', () => {
+  it('ships six subset files under a 200KB total', () => {
     for (const f of FILES) expect(existsSync(f)).toBe(true);
-    expect(FILES.reduce((n, f) => n + statSync(f).size, 0)).toBeLessThan(135_000);
+    expect(FILES.reduce((n, f) => n + statSync(f).size, 0)).toBeLessThan(200_000);
   });
 
-  it('preloads the Arabic body face', () => {
+  it('preloads the Arabic body face and the Arabic display face', () => {
     expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}ibm-plex-sans-arabic-arabic-400\.woff2/);
+    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}alexandria-arabic\.woff2/);
     expect(LAYOUT).toMatch(/as="font"/);
   });
 
-  it('covers every weight from 100 to 900 for the body family', () => {
+  it('covers every weight from 100 to 900 for both families', () => {
     for (const range of ['100 500', '600 900']) expect(CSS).toContain(`font-weight: ${range}`);
+    expect(CSS).toContain('font-weight: 100 900');
+  });
+
+  it('applies Alexandria as the display role and IBM Plex as body', () => {
+    expect(CSS).toMatch(/--font-display:\s*"Alexandria"/);
+    expect(CSS).toMatch(/--font-sans:\s*"IBM Plex Sans Arabic"/);
   });
 
   it('lets first paint win: font-display optional on every face, never a late swap', () => {
     const faces = CSS.match(/@font-face \{[^}]*\}/g) ?? [];
-    expect(faces.length).toBe(4);
+    expect(faces.length).toBe(6);
     for (const face of faces) expect(face).toContain('font-display: optional');
   });
 
