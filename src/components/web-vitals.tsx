@@ -32,10 +32,14 @@ export function WebVitals() {
 
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') return;
+    // 1 in 10 page views. Measured 2026-12-21: this beacon was the single largest
+    // Active-CPU consumer on the Hobby team (144 calls / ~7s CPU in 30 min), and a
+    // tenth of the samples is still a month of real medians.
+    const sampled = Math.random() < 0.1;
     const flush = () => {
       const metrics = queue.current;
-      if (metrics.length === 0) return;
       queue.current = [];
+      if (!sampled || metrics.length === 0) return;
       try {
         const body = JSON.stringify({ metrics });
         if (navigator.sendBeacon) {
