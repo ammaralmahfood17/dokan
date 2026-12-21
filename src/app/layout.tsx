@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-// TYPE — Noto Sans Arabic (SIL OFL 1.1). Owner decision 2026-10-26, replacing the Thmanyah
-// faces. Why that change happened, in one line: the Thmanyah licence forbids subsetting AND
-// hosting, so the face had to ship as 158KB of base64 inside a deferred sheet — and that face
-// IS the LCP element's font, which put LCP at 2.4-3.0s on a phone. OFL allows both, so the
-// typeface is now two subset .woff2 files in public/fonts/ (91,976 bytes, weights 100-900 from
-// one variable axis), preloaded below and cached by the browser. History and numbers:
+// TYPE — identity 2026-12-21: Alexandria (display: headings, brand word, order numbers, KPIs)
+// and IBM Plex Sans Arabic (body, UI, prices), both SIL OFL 1.1, self-hosted as subset .woff2
+// files in public/fonts/ (weights 100-900 from one variable axis each), preloaded below.
+// Why self-hosted, in one line: the earlier Thmanyah licence forbade subsetting AND hosting, so
+// the face shipped as 158KB of base64 inside a deferred sheet — and that face IS the LCP
+// element's font (2.4-3.0s on a phone). OFL allows both. History and numbers:
 // docs/performance.md, docs/adr/0007-font-delivery.md.
 //
 // Two rules survived all of it and still apply:

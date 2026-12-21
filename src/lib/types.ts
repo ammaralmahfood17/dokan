@@ -361,4 +361,4 @@ export const CURRENCIES: { value: Currency; label: string }[] = [
   { value: 'QAR', label: 'ريال قطري (QAR)' },
 ];
 
-export const DEFAULT_PRIMARY_COLOR = '#1F2320';
+export const DEFAULT_PRIMARY_COLOR = '#B4234A';

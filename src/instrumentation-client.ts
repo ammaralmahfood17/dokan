@@ -31,7 +31,7 @@ import { shouldEnableSentry } from '@/lib/sentry-env';
 import { SENTRY_DATA_COLLECTION } from '@/lib/sentry-data-collection';
 
 /* The font sheet promotion that lived here (audit F-1) is gone: since 2026-10-26 the
- * typeface is Noto Sans Arabic (SIL OFL 1.1) served as two .woff2 files from /fonts/ and
+ * typeface is self-hosted (Alexandria + IBM Plex Sans Arabic, SIL OFL 1.1) from /fonts/ and
  * preloaded in src/app/layout.tsx. A file can be preloaded and cached; the licence-frozen
  * inline sheet could not, which is the whole reason this method existed. */
 

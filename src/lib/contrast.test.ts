@@ -64,7 +64,11 @@ describe('resolveLegibleFill', () => {
   });
 
   it('deepens a mid-blue at constant hue when neither ink passes', () => {
-    const r = resolveLegibleFill('#3B82F6');
+    // #3B82F6 used to fail the ink floor (4.33:1 against #1F2320); the identity's
+    // ink is a hair darker (#17191F → 4.78:1), so the bar is cleared without
+    // deepening. #3C7DEB sits in the narrow band where neither white nor ink
+    // passes (4.46 / 3.94) — the deepening path still needs its witness.
+    const r = resolveLegibleFill('#3C7DEB');
     expect(r.ratio).toBeGreaterThanOrEqual(4.5);
     expect(r.deepened).toBeGreaterThan(0);
     // hue held: still blue, not grey or black
@@ -72,7 +76,7 @@ describe('resolveLegibleFill', () => {
     expect(hr).toMatch(/^#[0-9A-F]{6}$/);
     const f = parseHex(r.fill)!;
     expect(f.b).toBeGreaterThan(f.r);
-    expect(relativeLuminance(r.fill)).toBeLessThan(relativeLuminance('#3B82F6'));
+    expect(relativeLuminance(r.fill)).toBeLessThan(relativeLuminance('#3C7DEB'));
   });
 
   it('never returns ink that fails the floor, for any tenant colour', () => {
@@ -107,7 +111,7 @@ describe('resolveLegibleFill', () => {
     for (const bad of [null, undefined, '', 'hotpink', '#12']) {
       const r = resolveLegibleFill(bad as string | null | undefined);
       // N12 (v2.0): the platform brand fallback is now ink, not the retired violet.
-      expect(r.fill).toBe('#1F2320');
+      expect(r.fill).toBe('#B4234A');
       expect(r.ratio).toBeGreaterThanOrEqual(4.5);
     }
   });

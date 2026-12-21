@@ -40,6 +40,6 @@ describe('StorePreviewHeader — the preview never promises an illegible header'
 
   it('flips the ink for the light tenant colour that already exists', () => {
     const html = renderToStaticMarkup(<StorePreviewHeader name="دكان" color="#F4A4C0" />);
-    expect(inks(html)[0]).toBe('#1F2320');
+    expect(inks(html)[0]).toBe('#17191F');
   });
 });

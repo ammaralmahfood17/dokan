@@ -109,14 +109,14 @@ function roundedRect(
 
 const CHIP_FILL: Record<ExportState, string> = {
   free: '#dcfce7',
-  busy: '#ece5ff',
+  busy: '#FBEAEF',
   awaiting_bill: '#fef3c7',
   inactive: '#f3f4f6',
 };
 
 const CHIP_BORDER: Record<ExportState, string> = {
   free: '#16a34a',
-  busy: '#1F2320',
+  busy: '#B4234A',
   awaiting_bill: '#b45309',
   inactive: '#9ca3af',
 };
@@ -185,7 +185,7 @@ export function drawFloorPlan(
   ctx.fillStyle = '#6b7280';
   ctx.font = '22px system-ui, -apple-system, "Segoe UI", sans-serif';
   ctx.fillText(
-    meta.legend ?? 'أخضر = متاحة · بنفسجي = مشغولة (مع الإجمالي) · أصفر = بانتظار الفاتورة',
+    meta.legend ?? 'أخضر = متاحة · رمّاني = مشغولة (مع الإجمالي) · أصفر = بانتظار الفاتورة',
     width - padding,
     height - padding - 16
   );

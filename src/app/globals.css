@@ -6,15 +6,12 @@
 @source "../../src";
 
 /* ==========================================================================
-   دكان Design System — Enterprise SaaS v1.0 + Calm Surface Layer v1.1
+   دكان Design System — identity 2026-12-21 (board: «دكان: الهوية الجديدة وكل الشاشات»)
    Gulf hospitality multi-tenant restaurant SaaS.
-   خط ثمانية identity: violet primary (#7047EB), Thmanyah typography, LIGHT MODE ONLY,
-   strict 8px spacing grid, border-first elevation.
-   Source of truth: DESIGN_SYSTEM.md (Enterprise v1.0).
-   v1.1 (Calm Surface): warm bg #FAF9F6, border-first elevation (no card
-   shadows), indigo restricted to primary action / active nav / sell price,
-   overdue = color + text + thick border, tabular Latin numerals, 48px touch.
-   Source: DESIGN_SYSTEM_V1.1_CALM_SURFACE.md (approved 4 mockups).
+   Pomegranate #B4234A is the one action colour (and focus/selection); ink #17191F for
+   text; fog #F4F5F7 ground; LIGHT MODE ONLY; 4px grid; border-first (no shadows);
+   48px touch; Alexandria display + IBM Plex Sans Arabic body.
+   Source of truth: DESIGN_SYSTEM.md.
    ========================================================================== */
 
 /* ==========================================================================
@@ -116,7 +113,11 @@
   --color-info: #0369A1;
   --color-info-tint: #F0F9FF;
 
-  /* Typography — ONE family for the whole product: Noto Sans Arabic (SIL OFL 1.1).
+  /* Typography — identity 2026-12-21: TWO roles, Alexandria (display) + IBM Plex Sans
+     Arabic (body), both SIL OFL 1.1, self-hosted variable files under /fonts/. The
+     semantic role names are kept as aliases so headings and .legal-prose keep asking for
+     a "display"/"serif" role. (History of the one-family Noto decision below is kept
+     for the licence/payload reasoning.)
      Owner decision 2026-10-26, replacing the Thmanyah faces: that licence forbids
      subsetting and hosting, so the face had to travel as 158KB of base64 inside a
      deferred sheet, and it IS the LCP element's font (2.4-3.0s on a phone). OFL
@@ -920,7 +921,7 @@
 }
 
 
-/* Noto Sans Arabic (SIL OFL 1.1, public/fonts/OFL.txt) — VARIABLE, weights 100-900.
+/* IBM Plex Sans Arabic (SIL OFL 1.1, public/fonts/OFL.txt) — VARIABLE, weights 100-900.
    Two files split by unicode-range so an Arabic-only page never downloads the Latin face.
 
    Why variable and not two instanced weights: the codebase sets font-semibold 173 times,
