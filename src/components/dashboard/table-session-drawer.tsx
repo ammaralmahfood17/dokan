@@ -72,7 +72,7 @@ function BenefitPayQr({
         const url = await QRCode.toDataURL(payload, {
           width: 320,
           margin: 1,
-          color: { dark: '#1F2320', light: '#FFFFFF' },
+          color: { dark: '#17191F', light: '#FFFFFF' },
         });
         if (!cancelled) setQr({ key, url });
       } catch {

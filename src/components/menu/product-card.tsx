@@ -1,12 +1,10 @@
 'use client';
 
-// Public menu product ROW (Design System v2.0 §5): a compact list line — name,
-// short description, price, and a 44px add control at the inline end. A 72px
-// thumbnail appears at the inline start ONLY when the product has an image;
-// a missing photo no longer reserves half the card.
+// Public menu product CARD: image, name, short description, price and a 44px
+// add control. Rendered inside a 2-column grid (3 from 768px).
 import Image from 'next/image';
 import { memo } from 'react';
-import { Check, Minus, Plus } from 'lucide-react';
+import { Check, CupSoda, Minus, Plus } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
 import { isSoldOut, lowStockLabel, maxOrderableQty } from '@/lib/product-stock';
 import { isNewProduct } from '@/lib/product-new';
@@ -54,29 +52,30 @@ function MenuProductRowBase({
   const addonHint = freeAddons.length === 0 && hasAddons(product.option_groups ?? []);
 
   return (
-    <div className="flex items-start gap-3 border-b border-[var(--color-border)] py-4">
-      {product.image_url && (
-        <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)]">
+    <div className="flex min-w-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)]">
+        {product.image_url ? (
           <Image
             src={product.image_url}
             alt=""
-            width={144}
-            height={144}
+            fill
             priority={isFirst}
             placeholder="blur"
             blurDataURL={BLUR_PLACEHOLDER}
-            sizes="72px"
+            sizes="(min-width: 768px) 240px, 45vw"
             quality={65}
-            className={`h-full w-full object-cover ${soldOut ? 'opacity-50 grayscale' : ''}`}
+            className={`object-cover ${soldOut ? 'opacity-50 grayscale' : ''}`}
           />
-        </div>
-      )}
+        ) : (
+          <CupSoda className="h-8 w-8 text-[var(--color-text-secondary)]" aria-hidden="true" />
+        )}
+      </div>
 
       {/* A sold-out card dims the IMAGE, never the text: opacity on the text block
           dropped the price to #1F2320@60% over the warm surface = 4.17:1, below the
           4.5 AA floor (axe caught 50 nodes). The «غير متوفر» badge + grayscale image +
           the absent add button carry the state without touching text contrast. */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col px-1 pt-2">
         <button
           type="button"
           onClick={() => (soldOut ? undefined : onQuickAdd(product))}
@@ -118,7 +117,7 @@ function MenuProductRowBase({
           </div>
         )}
 
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1.5">
           <Money
             amount={Number(product.price)}
             currency={currency}
@@ -145,7 +144,7 @@ function MenuProductRowBase({
         </div>
       </div>
 
-      <div className="flex h-11 shrink-0 items-center">
+      <div className="mt-2 flex h-11 items-center justify-end">
         {soldOut ? (
           <span
             role="presentation"
@@ -158,7 +157,7 @@ function MenuProductRowBase({
             type="button"
             onClick={() => onQuickAdd(product)}
             aria-label={`إضافة ${displayName} إلى السلة`}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)] transition-colors hover:bg-[var(--color-hover)] active:scale-[0.98]"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] active:scale-[0.98]"
           >
             {lastAdded ? (
               <Check className="h-5 w-5" aria-hidden="true" />

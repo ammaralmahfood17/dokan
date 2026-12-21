@@ -229,16 +229,16 @@ export function OrderSuccessState({
           السبب: {cancelReason}
         </p>
       ) : null}
-      <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+      <p className="ticket-edge mt-4 flex w-full max-w-sm items-center justify-center gap-3 rounded-[var(--radius-lg)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
         رقم الطلب{' '}
-        <span dir="ltr" className="font-bold">
-          order-{orderNumber}
+        <span dir="ltr" className="text-display font-bold tabular-nums text-[var(--color-text)]">
+          {orderNumber}
         </span>{' '}
         <button
           type="button"
           onClick={copyOrderNumber}
           aria-label="نسخ رقم الطلب"
-          className="inline-flex h-11 w-11 -translate-y-0.5 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
         >
           {copied ? <Check className="h-4 w-4 text-[var(--color-primary)]" /> : <Copy className="h-4 w-4" />}
         </button>

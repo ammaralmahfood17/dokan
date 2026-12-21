@@ -41,12 +41,12 @@ export function MenuHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur">
+      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
         <div className="menu-shell flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <h1
               lang={langOfText(projectName)}
-              className="line-clamp-2 text-h3 font-bold leading-[1.35] text-[var(--color-text)]"
+              className="line-clamp-2 font-[family-name:var(--font-display)] text-h3 font-bold leading-[1.35] text-[var(--color-text)]"
             >
               {projectName}
             </h1>

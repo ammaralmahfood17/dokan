@@ -93,7 +93,7 @@ export default async function SuperAdminAuditPage({
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-xl font-bold">سجل العمليات</h1>
+        <h1 className="text-h1 font-bold">سجل العمليات</h1>
         <p className="text-xs text-[var(--color-text-secondary)]">
           كل إجراء من لوحة التحكم الرئيسية — من فعل ماذا ومتى
         </p>

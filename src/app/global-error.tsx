@@ -13,24 +13,24 @@ export default function GlobalError({
           a browser-chrome colour that does not match the product (audit T1 #16). */}
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta name="theme-color" content="#FAF9F6" />
+        <meta name="theme-color" content="#F4F5F7" />
       </head>
       <body
         style={{
           // Brand family first, system fallback after: global-error replaces the root layout,
           // so it cannot rely on the /fonts/ files being loaded. The page must render no
           // matter what — a webfont is never worth a blank error screen.
-          fontFamily: "'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif",
+          fontFamily: "'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif",
           display: 'flex',
           minHeight: '100dvh',
           alignItems: 'center',
           justifyContent: 'center',
           // audit T1 #16: these were cool slate (#F8FAFC/#0F172A) while every token in the
-          // product is warm (#FAF9F6/#1F2320). global-error replaces the root layout, so it
+          // product is warm (#F4F5F7/#17191F). global-error replaces the root layout, so it
           // cannot read the tokens - the values are duplicated ON PURPOSE, and they must stay
           // equal to the tokens in globals.css.
-          background: '#FAF9F6',
-          color: '#1F2320',
+          background: '#F4F5F7',
+          color: '#17191F',
           padding: 16,
           textAlign: 'center',
         }}
@@ -46,7 +46,7 @@ export default function GlobalError({
             type="button"
             onClick={reset}
             style={{
-              background: '#1F2320',
+              background: '#B4234A',
               color: '#fff',
               border: 0,
               borderRadius: 8,

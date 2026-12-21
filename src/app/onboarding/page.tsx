@@ -15,7 +15,7 @@ import { Stepper } from '@/components/ui/stepper';
 
 /** D2: 8 merchant brand presets — neutral default + a spread; free hex stays. */
 const BRAND_PRESETS = [
-  '#1F2320', '#4F46E5', '#0F766E', '#B45309', '#C2362B', '#334155', '#7C3AED', '#047857',
+  '#B4234A', '#4F46E5', '#0F766E', '#B45309', '#C2362B', '#334155', '#7C3AED', '#047857',
 ];
 
 type Step = 1 | 2 | 3;

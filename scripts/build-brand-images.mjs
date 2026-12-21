@@ -4,7 +4,7 @@
  *   node scripts/build-brand-images.mjs
  *
  * These are RENDERED PAGES, not hand-drawn files: the HTML is set in the same
- * @font-face the app ships (public/fonts/noto-sans-arabic-*.woff2, SIL OFL 1.1),
+ * @font-face the app ships (public/fonts/ibm-plex-sans-arabic-*.woff2, SIL OFL 1.1),
  * inlined as data: URIs at render time, and the artwork comes out of assets/brand/,
  * so a regenerated card can never drift from the product's typography or mark.
  * Rendering stays offline: no dev server, no network.
@@ -14,12 +14,12 @@ import { chromium } from '@playwright/test';
 
 const ARABIC_RANGE = 'U+0600-06FF, U+0750-077F, U+0660-0669, U+06F0-06F9, U+200C-200F';
 const FONT_CSS = [
-  ['arabic-30c151ad', ARABIC_RANGE],
-  ['latin-61a766a2', 'U+0000-00FF'],
+  ['arabic', ARABIC_RANGE],
+  ['latin', 'U+0000-00FF'],
 ]
   .map(([file, unicodeRange]) => {
-    const bytes = readFileSync(`public/fonts/noto-sans-arabic-${file}.woff2`).toString('base64');
-    return `@font-face { font-family: 'Noto Sans Arabic'; font-style: normal; font-weight: 100 900;
+    const bytes = readFileSync(`public/fonts/ibm-plex-sans-arabic-${file}-600.woff2`).toString('base64');
+    return `@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 100 900;
   src: url(data:font/woff2;base64,${bytes}) format('woff2'); unicode-range: ${unicodeRange}; }`;
   })
   .join('\n');
@@ -27,10 +27,10 @@ const markBlack = readFileSync('assets/brand/dokan-logo-black.svg', 'utf8');
 const markWhite = readFileSync('assets/brand/dokan-logo-white.svg', 'utf8');
 
 // Tokens copied from globals.css — keep them in step if the palette moves.
-const BG = '#FAF9F6'; // --color-bg, the warm "Calm Surface"
-const INK = '#1F2320'; // --color-text
-const SECONDARY = '#6B6F68'; // --color-text-secondary
-const PRIMARY = '#7047EB'; // --color-primary (the logo's own violet)
+const BG = '#F4F5F7'; // --color-bg, the warm "Calm Surface"
+const INK = '#17191F'; // --color-text
+const SECONDARY = '#5C6270'; // --color-text-secondary
+const PRIMARY = '#B4234A'; // --color-primary 
 
 const page = (logo, { bg, size, logoW, extraBg = '', text = '' }) => `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -40,7 +40,7 @@ ${FONT_CSS}
   body {
     width:${size[0]}px; height:${size[1]}px; background:${bg};
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-family:'Noto Sans Arabic', system-ui, sans-serif; color:${INK};
+    font-family:'IBM Plex Sans Arabic', system-ui, sans-serif; color:${INK};
     -webkit-font-smoothing:antialiased; overflow:hidden; position:relative;
   }
   .glow { position:absolute; inset:0; ${extraBg} }
@@ -58,10 +58,10 @@ ${text}
 const og = page(markBlack, {
   bg: BG,
   size: [1024, 576],
-  logoW: 425,
+  logoW: 170,
   extraBg:
-    'background: radial-gradient(60% 70% at 50% 8%, rgba(112,71,235,0.13), rgba(112,71,235,0) 70%),' +
-    ' radial-gradient(45% 55% at 88% 96%, rgba(255,155,83,0.13), rgba(255,155,83,0) 70%);',
+    'background: radial-gradient(60% 70% at 50% 8%, rgba(180,35,74,0.13), rgba(180,35,74,0) 70%),' +
+    ' radial-gradient(45% 55% at 88% 96%, rgba(180,35,74,0.13), rgba(180,35,74,0) 70%);',
   text: `
   <div class="text" style="margin-top:26px; font-size:29px; font-weight:600; letter-spacing:-0.2px;">
     من التسجيل إلى أول طلب في أقل من ٧ دقائق

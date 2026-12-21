@@ -103,7 +103,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // FIX-R-001: تفعيل safe areas على iPhone مع notch (env(safe-area-inset-*))
   viewportFit: 'cover',
-  themeColor: '#FAF9F6',
+  themeColor: '#F4F5F7',
 };
 
 export default function RootLayout({
@@ -127,7 +127,14 @@ export default function RootLayout({
             crossOrigin is required: fonts are always fetched in CORS mode. */}
         <link
           rel="preload"
-          href="/fonts/noto-sans-arabic-arabic-30c151ad.woff2"
+          href="/fonts/ibm-plex-sans-arabic-arabic-400.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/ibm-plex-sans-arabic-arabic-600.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

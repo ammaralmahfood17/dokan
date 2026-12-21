@@ -334,13 +334,19 @@ export function OrderStatusClient({
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 px-5 py-10">
       <header className="text-center">
         <p className="text-caption font-semibold text-[var(--color-text-secondary)]">{storeName}</p>
-        <h1 className="mt-1 text-xl font-bold">
-          {orderNumber !== null ? `طلب رقم ${orderNumber}` : 'طلبك'}
+        <h1 className="mt-2 text-h3 font-semibold">
+          {orderNumber !== null ? (
+            <>
+              طلب رقم <span className="block text-display font-bold tabular-nums">{orderNumber}</span>
+            </>
+          ) : (
+            'طلبك'
+          )}
         </h1>
       </header>
 
       <div
-        className={`rounded-[var(--radius-md)] border bg-[var(--color-surface)] p-5 text-center ${
+        className={`ticket-edge rounded-[var(--radius-lg)] border bg-[var(--color-surface)] p-5 text-center ${
           ready
             ? 'border-[var(--color-primary)]'
             : 'border-[var(--color-border)]'

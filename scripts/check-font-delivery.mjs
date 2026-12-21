@@ -1,6 +1,6 @@
 /**
  * Font-delivery gate. Proves, from a real browser, the properties the typeface
- * decision depends on today (Noto Sans Arabic, SIL OFL 1.1 — owner decision
+ * decision depends on today (IBM Plex Sans Arabic, SIL OFL 1.1 — owner decision
  * 2026-10-26, see docs/adr/0007-font-delivery.md):
  *
  *   1. No request ever goes to fonts.googleapis.com / fonts.gstatic.com. The face
@@ -10,7 +10,7 @@
  *      Arabic file is preloaded, because the LCP element is a heading in that face.
  *      Under the previous licence a .woff2 at any URL was a breach; under OFL it is
  *      the intended design, so the assertion is "ours, and preloaded", not "none".
- *   3. Every text node resolves to "Noto Sans Arabic" — the ONE family the product
+ *   3. Every text node resolves to "IBM Plex Sans Arabic" — the ONE family the product
  *      uses. A serif or system face sneaking into a CSS variable shows up here as a
  *      computed family we do not ship.
  *
@@ -20,7 +20,7 @@ import { chromium } from 'playwright';
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000';
 const PATHS = (process.env.E2E_FONT_PATHS || '/login').split(',');
-const FAMILY = /noto sans arabic/i;
+const FAMILY = /ibm plex sans arabic/i;
 
 const browser = await chromium.launch();
 let ok = true;
@@ -35,7 +35,7 @@ for (const p of PATHS) {
 
   const google = requests.filter((u) => /fonts\.(googleapis|gstatic)\.com/.test(u));
   const woff2 = requests.filter((u) => /\.woff2?(\?|$)/i.test(u));
-  const offOrigin = woff2.filter((u) => !u.startsWith(BASE) || !/\/fonts\/noto-sans-arabic-/.test(u));
+  const offOrigin = woff2.filter((u) => !u.startsWith(BASE) || !/\/fonts\/ibm-plex-sans-arabic-/.test(u));
   const familiesUsed = await page.evaluate(() => {
     const out = new Set();
     for (const el of document.querySelectorAll('body *')) {
@@ -84,7 +84,7 @@ for (const p of PATHS) {
     google.length === 0 &&
     offOrigin.length === 0 &&
     woff2.length > 0 &&
-    preloaded.some((h) => /noto-sans-arabic-arabic-[0-9a-f]{8}\.woff2$/.test(h || '')) &&
+    preloaded.some((h) => /ibm-plex-sans-arabic-arabic-400\.woff2$/.test(h || '')) &&
     offFamily.length === 0;
   if (!pass) {
     console.log(

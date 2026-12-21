@@ -73,7 +73,7 @@ describe('DESIGN_SYSTEM.md — the documented palette is the shipped palette', (
     // since the owner's one-family decision (2026-10-07). A doc that names a font we do not
     // ship is the same defect class as a doc that names a palette we do not ship.
     expect(doc.toLowerCase()).not.toContain('cairo');
-    expect(doc.toLowerCase()).toContain('noto sans arabic');
+    expect(doc.toLowerCase()).toContain('ibm plex sans arabic');
   });
 
   it('does not keep the retired palette in prose', () => {

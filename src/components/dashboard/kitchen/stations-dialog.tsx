@@ -136,7 +136,7 @@ export function StationsDialog({
         <button
           type="submit"
           disabled={busy || !name.trim()}
-          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-label font-bold text-[var(--color-on-primary)] disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-label font-bold text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           إضافة

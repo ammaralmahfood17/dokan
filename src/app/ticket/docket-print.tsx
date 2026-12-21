@@ -23,7 +23,7 @@ export function DocketPrint({ auto }: { auto: boolean }) {
       <button
         type="button"
         onClick={() => window.print()}
-        className="min-h-10 flex-1 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-[var(--color-on-primary)]"
+        className="min-h-10 flex-1 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-white"
       >
         طباعة
       </button>

@@ -6,7 +6,7 @@ import { SearchInput } from '@/components/ui/search-input';
 import { Num } from '@/components/ui/money';
 
 /**
- * The browse area (v2.0 §5): search, then products as compact list rows grouped
+ * The browse area (v2.0 §5): search, then products as a card grid grouped
  * under their category on «الكل», or one flat list inside a chosen category.
  *
  * `renderProduct` stays a caller hand-off because the row is memoised and the
@@ -93,14 +93,14 @@ export function MenuProductArea({
                     key={cat.id}
                     className="mb-8 [contain-intrinsic-size:auto_520px] [content-visibility:auto]"
                   >
-                    <div className="mb-1 flex items-baseline justify-between gap-2">
+                    <div className="mb-3 flex items-baseline justify-between gap-2">
                       <h2 className="text-h3 font-semibold">{cat.name}</h2>
                       <p className="text-caption text-[var(--color-text-secondary)]">
                         <Num>{catProducts.length}</Num>{' '}
                         {catProducts.length === 1 ? 'صنف' : 'أصناف'}
                       </p>
                     </div>
-                    <div className="[&>div:last-child]:border-0">
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                       {catProducts.map((p, idx) => renderProduct(p, idx === 0 && catIdx === 0))}
                     </div>
                   </section>
@@ -108,21 +108,21 @@ export function MenuProductArea({
               })}
               {uncategorized.length > 0 && (
                 <section className="mb-8 [contain-intrinsic-size:auto_520px] [content-visibility:auto]">
-                  <div className="mb-1 flex items-baseline justify-between gap-2">
+                  <div className="mb-3 flex items-baseline justify-between gap-2">
                     <h2 className="text-h3 font-semibold">بدون تصنيف</h2>
                     <p className="text-caption text-[var(--color-text-secondary)]">
                       <Num>{uncategorized.length}</Num>{' '}
                       {uncategorized.length === 1 ? 'صنف' : 'أصناف'}
                     </p>
                   </div>
-                  <div className="[&>div:last-child]:border-0">
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                     {uncategorized.map((p, idx) => renderProduct(p, idx === 0 && categories.length === 0))}
                   </div>
                 </section>
               )}
             </>
           ) : (
-            <div className="[&>div:last-child]:border-0">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {filtered.map((p, idx) => renderProduct(p, idx === 0))}
             </div>
           )}

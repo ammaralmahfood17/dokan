@@ -31,7 +31,7 @@ export function MenuCartBar({
         <button
           type="button"
           onClick={onOpen}
-          className="flex w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-[var(--color-ink)] px-4 py-3 text-white transition-transform active:scale-[0.99]"
+          className="flex w-full items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-[var(--color-primary)] px-4 shadow-[var(--shadow-float)] py-3 text-white transition-transform active:scale-[0.99]"
         >
           <span className="flex items-center gap-2.5">
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/15 px-1.5 text-caption font-bold">
@@ -41,7 +41,7 @@ export function MenuCartBar({
           </span>
           <span className="flex items-center gap-3">
             <Money amount={total} currency={currency} className="text-small font-bold text-white" />
-            <span className="rounded-[var(--radius-md)] bg-white px-4 py-2.5 text-small font-bold text-[var(--color-ink)]">
+            <span className="rounded-[var(--radius-md)] bg-white px-4 py-2.5 text-small font-bold text-[var(--color-primary)]">
               {orderingEnabled ? 'إتمام الطلب' : 'مسح الرمز'}
             </span>
           </span>

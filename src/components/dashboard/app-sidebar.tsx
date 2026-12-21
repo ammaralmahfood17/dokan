@@ -185,13 +185,13 @@ export function AppSidebar({
         className={cn(
           'flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-label font-semibold transition-colors duration-[var(--motion-fast)]',
           active
-            ? 'bg-[var(--color-primary-tint)] text-[var(--color-text)]'
+            ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
             : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]'
         )}
       >
         <Icon
           aria-hidden="true"
-          className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[var(--color-text)]' : 'text-[var(--color-text-secondary)]')}
+          className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]')}
         />
         <span className="truncate">{item.label}</span>
       </Link>
@@ -231,7 +231,7 @@ export function AppSidebar({
         <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-ink)] text-small font-bold text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-small font-bold text-white"
           >
             د
           </span>
@@ -329,7 +329,7 @@ export function AppSidebar({
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-ink)] text-small font-bold text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-small font-bold text-white"
                 >
                   {initial}
                 </span>

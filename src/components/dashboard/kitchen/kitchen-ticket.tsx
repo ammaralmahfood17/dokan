@@ -145,7 +145,7 @@ export function KitchenTicket({
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <p
-            className="text-xl font-extrabold tabular-nums text-[var(--color-text)]"
+            className="text-h1 font-bold tabular-nums text-[var(--color-text)]"
             dir="ltr"
           >
             #<Num>{String(order.order_number).padStart(3, '0')}</Num>
@@ -229,7 +229,7 @@ export function KitchenTicket({
             <button
               type="button"
               onClick={onFire}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-[var(--color-on-primary)]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-white"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               إرسال للمطبخ

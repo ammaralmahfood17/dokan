@@ -149,7 +149,7 @@ export default async function ReceiptPage({
               {current.number}
             </dd>
             <dt className="text-[var(--color-text-secondary)]">رقم الطلب</dt>
-            <dd className="text-end font-semibold tabular-nums" dir="ltr">
+            <dd className="text-end text-h2 font-bold tabular-nums" dir="ltr">
               {meta.order_number}
             </dd>
             <dt className="text-[var(--color-text-secondary)]">التاريخ</dt>

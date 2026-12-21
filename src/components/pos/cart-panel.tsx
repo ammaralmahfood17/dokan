@@ -84,7 +84,7 @@ export function CartPanel({
   return (
     <section
       className={cn(
-        'flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]',
+        'flex min-h-0 flex-col overflow-hidden ticket-edge rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]',
         className
       )}
       aria-label="سلة الطلب"
@@ -208,7 +208,7 @@ export function CartPanel({
           <Money
             amount={subtotal}
             currency={currency}
-            className="text-h3 font-bold text-[var(--color-text)]"
+            className="text-h1 font-bold text-[var(--color-text)]"
           />
         </div>
 

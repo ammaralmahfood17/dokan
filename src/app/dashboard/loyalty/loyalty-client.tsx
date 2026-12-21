@@ -149,17 +149,17 @@ export function LoyaltyClient({
             boxes is a card the customer recognises from the paper version. */}
         {balance !== null && (
           <div className="mt-4 border-t border-[var(--color-border)] pt-3">
-            <p className="mb-2 text-caption font-semibold text-[var(--color-text-secondary)]">
+            <p className="mb-3 text-h3 font-bold text-[var(--color-text)]">
               رصيد هذا الرقم: {balance} ختم
               {progress.ready ? ' — المكافأة جاهزة' : ` — باقي ${progress.remaining}`}
             </p>
-            <div className="flex flex-wrap gap-1.5" aria-hidden="true">
+            <div className="grid grid-cols-5 justify-items-center gap-3" aria-hidden="true">
               {Array.from({ length: LOYALTY_TARGET }, (_, i) => (
                 <span
                   key={i}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-caption font-bold ${
+                  className={`flex h-12 w-12 items-center justify-center rounded-full border text-caption font-bold ${
                     i < progress.filled
-                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]'
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                       : 'border-[var(--color-border-strong)] text-[var(--color-text-tertiary)]'
                   }`}
                 >

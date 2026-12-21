@@ -149,7 +149,7 @@ export default async function SuperAdminAnalyticsPage({
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">التحليلات</h1>
+          <h1 className="text-h1 font-bold">التحليلات</h1>
           <p className="text-xs text-[var(--color-text-secondary)]">
             إيرادات وطلبات كل المنصة — للطلبات الفعلية فقط (بدون طلبات الخدمة)
           </p>

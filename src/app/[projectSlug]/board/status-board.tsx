@@ -116,7 +116,7 @@ export function StatusBoard({ slug, name }: { slug: string; name: string }) {
                   <li
                     key={n}
                     dir="ltr"
-                    className={`flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] py-2 font-mono font-black tabular-nums text-[var(--color-text)] transition-colors duration-500 ${
+                    className={`ticket-edge flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] py-2 font-mono font-black tabular-nums text-[var(--color-text)] transition-colors duration-500 ${
                       flash.has(n) ? 'ring-4 ring-[var(--color-success)]' : ''
                     }`}
                     style={{ fontSize: 'clamp(2.5rem, 8vw, 7rem)', lineHeight: 1.1 }}

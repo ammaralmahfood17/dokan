@@ -136,7 +136,7 @@ export default async function SuperAdminSubscriptionsPage({
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">الاشتراكات</h1>
+          <h1 className="text-h1 font-bold">الاشتراكات</h1>
           <p className="text-xs text-[var(--color-text-secondary)]">
             {showArchived ? 'المشاريع المؤرشفة' : 'المشاريع النشطة'} — {rows.length} مشروع
           </p>
