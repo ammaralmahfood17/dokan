@@ -508,10 +508,17 @@ export function KitchenClient({
                 </span>
               </span>
             )}
+            {/* The wall clock, on the status line at <sm: in the action row it pushed the
+                bulk buttons onto a second row (~100px before the first ticket). */}
+            <span className="whitespace-nowrap font-mono text-caption tabular-nums text-[var(--color-text-muted)] sm:hidden" dir="ltr">
+              {time ?? '--:--'}
+            </span>
           </div>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-label" aria-label="تصنيف الطلبات">
+        {/* Type tabs: on a phone four tabs took their own 48px row before the first ticket;
+            they are now a native select in the actions row (<sm) and stay tabs from sm up. */}
+        <nav className="hidden flex-wrap items-center gap-x-4 gap-y-1 text-label sm:flex" aria-label="تصنيف الطلبات">
           {(['all', 'dinein', 'drivethru', 'walkin'] as const).map((t) => (
             <button
               key={t}
@@ -541,15 +548,28 @@ export function KitchenClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="تصنيف الطلبات"
+            value={tab}
+            onChange={(e) => setTab(e.target.value as typeof tab)}
+            className="input input-inline min-h-12 text-label font-semibold sm:hidden"
+          >
+            {(['all', 'dinein', 'drivethru', 'walkin'] as const).map((t) => (
+              <option key={t} value={t}>
+                {TAB_LABELS[t]} · {countByTab[t]}
+              </option>
+            ))}
+          </select>
           {pendingCount > 0 && (
             <button
               type="button"
               onClick={startAll}
               disabled={!isOnline}
-              className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:px-4"
             >
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-              بدء الكل ({pendingCount})
+              <span className="sm:hidden">بدء</span>
+              <span className="hidden sm:inline">بدء الكل</span> ({pendingCount})
             </button>
           )}
           {preparingCount > 0 && (
@@ -557,17 +577,18 @@ export function KitchenClient({
               type="button"
               onClick={readyAll}
               disabled={!isOnline}
-              className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-4 text-caption font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-3 text-caption font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 sm:px-4"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              جاهز للكل ({preparingCount})
+              <span className="sm:hidden">جاهز</span>
+              <span className="hidden sm:inline">جاهز للكل</span> ({preparingCount})
             </button>
           )}
           {/* UX-U15: مؤشر الذروة الحي — مخفي على الهاتف لأن شريط المراحل يعرض العدد نفسه */}
           <span className="hidden items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] px-3 py-1.5 text-caption font-bold tabular-nums text-[var(--color-primary)] sm:flex" aria-live="polite">
             تحضير: {preparingCount}
           </span>
-          <span className="whitespace-nowrap font-mono text-body tabular-nums text-[var(--color-text-muted)]" dir="ltr">
+          <span className="hidden whitespace-nowrap font-mono text-body tabular-nums text-[var(--color-text-muted)] sm:inline" dir="ltr">
             {time ?? '--:--'}
           </span>
           {/* F7 (audit 2026-11-30): the return trip to the register, next to the shift controls. */}
@@ -673,15 +694,22 @@ export function KitchenClient({
           arrives silently. Ask for the one tap that unlocks it, and disappear
           the moment the context is running (or the cook muted the board). */}
       {soundOn && !audioReady && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-4 py-2 text-caption font-semibold text-[var(--color-warn)] lg:px-6">
-          <span>صوت الطلبات معطّل حتى أول لمسة — الطلب الأول ممكن يوصلك صامت.</span>
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--color-warn)]/30 bg-[var(--color-warn-tint)] px-4 py-2 text-caption font-semibold text-[var(--color-warn)] lg:px-6">
+          {/* One row on a phone: the full sentence wrapped to two lines and pushed the
+              button onto its own row (116px before the first ticket). */}
+          <span className="min-w-0 text-start">
+            <span className="sm:hidden">صوت الطلبات معطّل</span>
+            <span className="hidden sm:inline">
+              صوت الطلبات معطّل حتى أول لمسة — الطلب الأول ممكن يوصلك صامت.
+            </span>
+          </span>
           <button
             type="button"
             onClick={() => {
               ensureAudioReady();
               playChime();
             }}
-            className="min-h-12 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
+            className="min-h-12 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
           >
             تفعيل الصوت
           </button>

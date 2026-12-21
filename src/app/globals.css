@@ -541,6 +541,9 @@
 .hint { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.25rem; }
 .error-text { font-size: 0.75rem; color: var(--color-danger); margin-top: 0.25rem; }
 .input-error { border-color: var(--color-danger) !important; }
+/* An inline control (e.g. the KDS type filter at <sm) that must not take the whole row:
+   `.input` sets width:100% and it is unlayered, so a Tailwind `w-auto` would lose. */
+.input-inline { width: auto; max-width: 11rem; }
 /* F-12: the retired rgba(220,38,38,.15) band was removed — the danger border marks the error
    and the shared *:focus-visible indicator marks focus. */
 

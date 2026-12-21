@@ -100,7 +100,7 @@ async function signIn(page: import('@playwright/test').Page) {
   const cookies = await getAuthCookies(email, TEST_PASSWORD);
   await page.context().addCookies(cookies);
 }
-const AUTHED_ROUTES = ['/dashboard/pos', '/dashboard/orders'];
+const AUTHED_ROUTES = ['/dashboard/pos', '/dashboard/orders', '/dashboard/kitchen'];
 
 async function analyze(page: import('@playwright/test').Page, route: string) {
   // `load`, not `domcontentloaded`: the first run of the suite failed on the menu route and passed in
