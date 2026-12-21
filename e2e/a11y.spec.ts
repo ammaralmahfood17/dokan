@@ -60,12 +60,15 @@ if (MENU_PATH) PUBLIC_ROUTES.push(MENU_PATH);
 const SEED = process.env.A11Y_SEED === '1';
 const email = makeEmail();
 let seededProject: string | null = null;
+/** The seeded store's slug, so the menu route (nonce policy since F-7) is covered too. */
+let seededSlug = '';
 
 test.beforeAll(async () => {
   if (!SEED) return;
   await cleanupTestUser(email); // a stale run must not collide on the unique slug
   const user = await createTestUser(email);
   const slug = `e2e-a11y-${Date.now() % 1_000_000}`;
+  seededSlug = slug;
   const { data: proj, error } = await admin
     .from('projects')
     .insert({ name: 'A11Y Test', slug, currency: 'BHD', primary_color: '#4338CA', is_active: true })
@@ -181,6 +184,22 @@ for (const route of AUTHED_ROUTES) {
 
 // Owner decision 6 names "checkout" alongside /dashboard/pos. In the POS that surface is the
 // cart drawer (where the T8 tab-role and T9 aria-busy work lives), so it is measured OPEN.
+test('axe: the seeded store menu has no serious or critical violations', async ({ page }) => {
+  test.skip(!SEED, 'set A11Y_SEED=1 to seed a store');
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The route a customer actually lands on after scanning a table QR; it renders under the
+  // nonce CSP since F-7 and was only ever measured via the optional E2E_MENU_PATH.
+  const { results, status, errorPage } = await analyze(page, `/${seededSlug}/menu/table-1`);
+  expect(status).toBeLessThan(400);
+  expect(errorPage).toBe(0);
+  const blocking = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''));
+  expect(
+    blocking,
+    JSON.stringify(blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 2)
+  ).toEqual([]);
+});
+
+
 test('axe: the POS cart drawer has no serious or critical violations', async ({ page }) => {
   test.skip(!SEED, 'set A11Y_SEED=1 to seed a store and sign in');
   await signIn(page);

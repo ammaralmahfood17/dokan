@@ -26,7 +26,7 @@ export default function RegisterPage() {
       footer={
         <>
           لديك حساب؟{' '}
-          <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-[var(--color-accent)] hover:underline">
+          <Link href="/login" className="inline-flex min-h-12 min-w-11 items-center justify-center font-semibold text-[var(--color-accent)] hover:underline">
             دخول
           </Link>
         </>

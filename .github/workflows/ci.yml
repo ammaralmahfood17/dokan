@@ -349,6 +349,21 @@ jobs:
           PW_CHANNEL: chromium
           E2E_BASE_URL: http://127.0.0.1:3000
 
+      # The accessibility gate (axe). It was manual-only until 2026-12-21: a `label-content-name-mismatch`
+      # regression on four controls (menu language toggle, POS cart bar, product card) shipped and sat
+      # in the tree unnoticed. Seeds its own throwaway store in the same local database, checks every
+      # public route + the signed-in POS/orders/menu at 3 viewports, and the menu-cache CSP/token specs.
+      # E2E_LOCAL is not set, so realtime-latency.a11y.spec.ts skips by name.
+      - name: Run the a11y gate (axe)
+        run: |
+          npm run a11y -- \
+            e2e/a11y.spec.ts e2e/menu-cache.a11y.spec.ts \
+            --reporter=line
+        env:
+          A11Y_SEED: '1'
+          E2E_BASE_URL: http://127.0.0.1:3000
+          PW_CHANNEL: chromium
+
       - name: Upload failure traces
         if: failure() && hashFiles('test-results/**') != ''
         uses: actions/upload-artifact@v4

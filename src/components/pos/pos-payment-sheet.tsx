@@ -155,6 +155,7 @@ export function PosPaymentSheet({
                 id="cash-tendered"
                 type="text"
                 inputMode="decimal"
+                maxLength={12}
                 dir="ltr"
                 autoFocus
                 value={cashTender}
@@ -229,6 +230,7 @@ export function PosPaymentSheet({
                   <input
                     type="text"
                     inputMode="decimal"
+                    maxLength={12}
                     dir="ltr"
                     value={row.amount}
                     onChange={(e) =>

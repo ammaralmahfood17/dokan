@@ -71,7 +71,9 @@ export function MenuHeader({
               <button
                 type="button"
                 onClick={onToggleLang}
-                aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}
+                aria-label={
+                  lang === 'ar' ? 'EN — التبديل إلى الإنجليزية' : 'عربي — Switch to Arabic'
+                }
                 aria-pressed={lang === 'en'}
                 className="inline-flex h-12 items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >

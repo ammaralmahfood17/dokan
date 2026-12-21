@@ -15,9 +15,11 @@ import { buildCsp, buildStaticCsp, isNoncePath, siteIsHttps } from '@/lib/csp';
  * The nonce must be on the REQUEST header: that is how Next learns to stamp
  * `nonce="…"` onto its own script tags during server rendering.
  *
- * The table's scan token is not handled here: new QR links carry it in the
- * fragment (`#k=`) and old sheets' `?k=` never reaches the render because the
- * menu route is `force-static` (it ignores the query). The client reads both.
+ * The table's scan token: new QR links carry it in the fragment (`#k=`); old printed sheets
+ * still carry `?k=` and the redirect below moves it into the fragment, so the token never
+ * reaches the render, logs or the Flight payload. (Before F-7, 2026-12-08, the menu was
+ * `force-static` and simply ignored the query; it now renders per request with a nonce, and
+ * Next embeds the request URL in the payload — hence the redirect.) The client reads both.
  */
 
 /** Routes whose cookies/session the SSR client refreshes. */
@@ -52,6 +54,17 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith('/api');
   const env = { dev: process.env.NODE_ENV !== 'production', https: siteIsHttps() };
+
+  // Old printed sheets: `/slug/menu/table-1?k=<token>` → 307 to `#k=<token>`.
+  // The fragment is never sent upstream, so the dynamic render (and the Flight payload, which
+  // echoes the request URL since F-7) cannot carry the table token into the HTML.
+  const scanToken = request.nextUrl.searchParams.get('k');
+  if (scanToken && /^\/[^/]+\/menu\/[^/]+\/?$/.test(pathname)) {
+    const target = request.nextUrl.clone();
+    target.searchParams.delete('k');
+    target.hash = `k=${scanToken}`;
+    return NextResponse.redirect(target, 307);
+  }
 
   // API responses are JSON — a CSP scope there is noise.
   const nonce = !isApi && isNoncePath(pathname) ? mintNonce() : null;

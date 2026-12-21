@@ -34,13 +34,13 @@ export function LegalPage({
           <nav className="flex items-center gap-3 text-sm">
             <Link
               href="/terms"
-              className="inline-flex min-h-12 items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
             >
               الشروط
             </Link>
             <Link
               href="/privacy"
-              className="inline-flex min-h-12 items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
             >
               الخصوصية
             </Link>

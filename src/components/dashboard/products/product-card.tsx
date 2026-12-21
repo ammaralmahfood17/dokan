@@ -144,9 +144,12 @@ export function ProductCard({
           {body}
         </div>
       ) : (
-        <button type="button" onClick={onOpen} aria-label={`تعديل ${p.name}`} className="block w-full text-start">
+        <button type="button" onClick={onOpen} className="block w-full text-start">
           {media}
           {body}
+          {/* The name is the visible card text plus this hint: an aria-label of just
+              «تعديل {name}» dropped the price/chips that are on screen (WCAG 2.5.3). */}
+          <span className="sr-only"> — تعديل المنتج</span>
         </button>
       )}
 

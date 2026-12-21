@@ -444,6 +444,11 @@
    mouse keeps the 36px enterprise density. */
 @media (pointer: coarse) {
   .btn, .btn-sm, [class*="btn-sm"] { min-height: 48px; min-width: 48px; }
+  /* Add-on chips (free varieties): 32px is a fine-pointer size. The ::before inset expanded
+     the hit area to 44px, but two chips 6px apart then overlapped by 6px and a tap could add
+     the neighbour's variety — on touch the chip itself is 44px and the inset goes away. */
+  .chip-addon { min-height: 44px; }
+  .chip-addon::before { inset: 0; }
 }
 
 /* KDS fullscreen (UX-22): a wall-mounted kitchen screen must own the glass.

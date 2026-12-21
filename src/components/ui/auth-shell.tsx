@@ -18,8 +18,12 @@ export function AuthShell({
     <main className={cn('flex min-h-dvh flex-col items-center justify-center px-4 py-12', className)}>
       <div className="w-full max-w-[400px]">
         <div className="mb-8 text-start">
-          <Link href="/" className="inline-flex items-center gap-2 rounded-[var(--radius-md)]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary)] text-lg font-bold text-white">
+          <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)]">
+            {/* The mark's letter is decoration; without aria-hidden the link read «د دكان». */}
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary)] text-lg font-bold text-white"
+            >
               د
             </span>
             <span className="text-h3 font-bold">دكان</span>

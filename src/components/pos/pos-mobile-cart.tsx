@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { ShoppingBag, X } from 'lucide-react';
 import { formatMoney } from '@/lib/utils';
+import { moneyParts } from '@/lib/money';
 import { CartPanel } from '@/components/pos/cart-panel';
 
 type CartPanelProps = ComponentProps<typeof CartPanel>;
@@ -45,6 +46,11 @@ export function PosMobileCart({
     return () => cancelAnimationFrame(raf);
   }, [open]);
 
+  // The bar's visible text is «3 قطعة» + the amount; the accessible name must contain it
+  // (WCAG 2.5.3 label-in-name), so build it from the plain parts — no bidi isolate marks.
+  const { value, currency: code } = moneyParts(total, currency);
+  const amountText = `${value} ${code}`;
+
   return (
     <>
       {/* ── Mobile: floating total bar ───────────────────────────────── */}
@@ -57,7 +63,11 @@ export function PosMobileCart({
           onClick={onOpen}
           disabled={submitting || itemCount === 0}
           aria-haspopup="dialog"
-          aria-label={itemCount > 0 ? 'عرض السلة' : 'السلة فارغة'}
+          aria-label={
+            itemCount > 0
+              ? `عرض السلة — ${itemCount} قطعة — ${amountText}`
+              : `السلة فارغة — ${amountText}`
+          }
           className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-md)] px-4 transition-colors ${
             itemCount > 0
               ? 'bg-[var(--color-primary)] text-white active:scale-[0.98] hover:bg-[var(--color-primary-hover)]'

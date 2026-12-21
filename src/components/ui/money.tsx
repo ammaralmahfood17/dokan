@@ -1,5 +1,4 @@
-import { cn } from '@/lib/utils';
-import { moneyParts } from '@/lib/money';
+import { cn, formatMoney } from '@/lib/utils';
 
 /** Num — every counter, order number, time or amount that sits next to Arabic.
  *  <bdi dir="ltr"> isolates the digits so bidi never reorders «5 / 1» or «00 ·». */
@@ -17,7 +16,13 @@ export function Num({
   );
 }
 
-/** Money — value then currency, ONCE. Reading order «1.500 BHD». */
+/**
+ * Money — value then currency, ONCE. Reading order «1.500 BHD».
+ *
+ * It renders through `formatMoney()` (LRI…PDI) and NOT as two siblings inside the RTL
+ * paragraph: two siblings swap places under bidi and the card showed «BHD 0.100» while the
+ * option sheet showed «0.100 BHD» for the same product (found 2026-12-21).
+ */
 export function Money({
   amount,
   currency = 'BHD',
@@ -27,10 +32,9 @@ export function Money({
   currency?: string;
   className?: string;
 }) {
-  const { value, currency: code } = moneyParts(amount, currency);
   return (
     <span className={cn('whitespace-nowrap tabular-nums', className)}>
-      <Num>{value}</Num> <span>{code}</span>
+      {formatMoney(amount, currency)}
     </span>
   );
 }

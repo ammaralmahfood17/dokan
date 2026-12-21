@@ -27,7 +27,8 @@ const TOKEN = '0123456789abcdef0123456789abcdef';
 /**
  * Fetch a raw response and blank out the only things that legitimately differ between two
  * renders: the CSP nonce (it appears in attributes AND inside the escaped Flight payload, so
- * it is replaced by value) and Sentry's per-request trace ids.
+ * it is replaced by value), Sentry's per-request trace ids, and Next's per-request `__next_r`
+ * id (present under `next dev` — it differs on every response and is not content).
  */
 async function normalisedRaw(request: APIRequestContext, url: string): Promise<string> {
   const res = await request.get(url);
@@ -36,7 +37,8 @@ async function normalisedRaw(request: APIRequestContext, url: string): Promise<s
   const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
   return (nonce ? body.split(nonce).join('<nonce>') : body)
     .replace(/(<meta name="sentry-trace" content=")[^"]*(")/g, '$1<normalised>$2')
-    .replace(/(<meta name="baggage" content=")[^"]*(")/g, '$1<normalised>$2');
+    .replace(/(<meta name="baggage" content=")[^"]*(")/g, '$1<normalised>$2')
+    .replace(/self\.__next_r="[^"]*"/g, 'self.__next_r="<normalised>"');
 }
 
 async function html(page: Page, url: string): Promise<string> {
@@ -61,14 +63,18 @@ test('the table token never appears in the served HTML', async ({ request }) => 
   expect(body, 'no ?k= in the markup').not.toContain('?k=');
 });
 
-test('the cached menu keeps the static policy (the documented F-18 exception)', async ({ request }) => {
+test('the menu keeps the nonce policy (F-7: no static-policy exception left)', async ({ request }) => {
   const res = await request.get(`${BASE}${MENU}`);
   const headers = await res.headersArray();
   const cspHeaders = headers.filter((h) => h.name.toLowerCase() === 'content-security-policy');
   expect(cspHeaders.length, 'exactly one CSP header — two would be enforced together').toBe(1);
   const csp = cspHeaders[0]!.value;
-  expect(csp).toContain("script-src 'self' 'unsafe-inline'");
-  expect(csp).not.toContain("'nonce-");
+  // Since F-7 (2026-12-08) the menu renders per request with a nonce, like every other page;
+  // `'unsafe-inline'` remains only in style-src. This test used to assert the old static policy
+  // and stayed red for two weeks before anyone ran the suite (found 2026-12-21).
+  const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
+  expect(scriptSrc).toContain("'nonce-");
+  expect(scriptSrc).not.toContain("'unsafe-inline'");
   expect(csp).toContain("frame-ancestors 'none'");
 });
 

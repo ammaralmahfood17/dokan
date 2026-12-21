@@ -439,14 +439,14 @@ export default function LandingPage() {
             <Link
               href="/terms"
               prefetch={false}
-              className="inline-flex min-h-12 items-center hover:text-[var(--color-accent)]"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center hover:text-[var(--color-accent)]"
             >
               الشروط
             </Link>
             <Link
               href="/privacy"
               prefetch={false}
-              className="inline-flex min-h-12 items-center hover:text-[var(--color-accent)]"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center hover:text-[var(--color-accent)]"
             >
               الخصوصية
             </Link>
@@ -454,7 +454,7 @@ export default function LandingPage() {
               href={SUPPORT_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center hover:text-[var(--color-accent)]"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center hover:text-[var(--color-accent)]"
             >
               واتساب
             </a>
