@@ -17,7 +17,14 @@ type TestResult = { telegram: ChannelResult; push: ChannelResult };
  * `{telegram:{sent,failed}, push:{sent,failed}}` — `sent: 0` means "nothing is linked", which is
  * the actionable answer, not an error.
  */
-export function NotificationsTest({ projectId }: { projectId: string }) {
+export function NotificationsTest({
+  projectId,
+  embedded = false,
+}: {
+  projectId: string;
+  /** Rendered as a row inside the shared «الإشعارات» card instead of its own card. */
+  embedded?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
 
@@ -47,7 +54,7 @@ export function NotificationsTest({ projectId }: { projectId: string }) {
   const nothingLinked = result && result.telegram.sent === 0 && result.push.sent === 0;
 
   return (
-    <section className="card card-body" aria-labelledby="notifications-test-title">
+    <section className={embedded ? '' : 'card card-body'} aria-labelledby="notifications-test-title">
       <h2 id="notifications-test-title" className="mb-1 flex items-center gap-2 text-base font-bold">
         <BellRing className="h-4 w-4" aria-hidden="true" />
         اختبار الإشعارات
@@ -56,7 +63,7 @@ export function NotificationsTest({ projectId }: { projectId: string }) {
         يرسل تنبيهًا تجريبيًا عبر تيليجرام وإشعارات المتصفح، بنفس طريقة تنبيه الطلب الحقيقي.
       </p>
 
-      <Button type="button" onClick={() => void send()} disabled={busy} className="min-h-11">
+      <Button type="button" variant="secondary" onClick={() => void send()} disabled={busy} className="min-h-11">
         {busy ? (
           <>
             <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />

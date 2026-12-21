@@ -21,7 +21,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { WifiOff } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
-import { StatCard } from '@/components/ui/card';
 import { Money } from '@/components/ui/money';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -57,13 +56,15 @@ export function OrdersClient({
         <PageHeader
           title="الطلبات"
           description="متابعة مباشرة · الحالة تتحدث من شاشة المطبخ"
+          descriptionClassName="hidden sm:block"
           action={
-            <StatCard
-              label="مبيعات اليوم"
-              value={<Money amount={feed.dayTotal} currency={currency} />}
-              hint={formatDateDisplay(feed.dateKey)}
-              className="px-4 py-2.5"
-            />
+            <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
+              <span className="text-caption text-[var(--color-text-secondary)]">مبيعات اليوم</span>
+              <Money amount={feed.dayTotal} currency={currency} className="text-body font-bold" />
+              <span className="hidden text-caption text-[var(--color-text-secondary)] sm:inline">
+                · {formatDateDisplay(feed.dateKey)}
+              </span>
+            </div>
           }
         />
 

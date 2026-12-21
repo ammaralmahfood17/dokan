@@ -6,7 +6,7 @@
 // a missing photo no longer reserves half the card.
 import Image from 'next/image';
 import { memo } from 'react';
-import { Check, Minus, Plus, X } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
 import { isSoldOut, lowStockLabel, maxOrderableQty } from '@/lib/product-stock';
 import { isNewProduct } from '@/lib/product-new';
@@ -149,9 +149,9 @@ function MenuProductRowBase({
         {soldOut ? (
           <span
             role="presentation"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]"
+            className="flex h-11 w-11 items-center justify-center text-[var(--color-text-secondary)]"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <Minus className="h-4 w-4" aria-hidden="true" />
           </span>
         ) : quantity === 0 ? (
           <button

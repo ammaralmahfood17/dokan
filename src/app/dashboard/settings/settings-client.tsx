@@ -293,17 +293,33 @@ export function SettingsClient({
           of cards down the right edge (audit 2026-10-22). Width now comes from
           the grid cell, so a card fills its column instead of floating. */}
       <div className="grid max-w-5xl gap-4 lg:grid-cols-2 lg:items-start">
-        {/* Push Notification Settings */}
-        <PushNotificationManager projectId={projectId} />
-
-        {/* Telegram Alert Settings */}
-        <TelegramManager projectId={projectId} />
-
-        {/* One button that proves both channels (F-18 follow-up, 2026-10-18) */}
-        <NotificationsTest projectId={projectId} />
-
-        {/* Per-staff notification channel prefs */}
-        <NotificationPrefs projectId={projectId} />
+        {/* All notification setup lives in ONE card: three separate cards with three
+            ink buttons competed for the eye and broke the one-primary-per-screen rule. */}
+        <section
+          className="card card-body lg:col-span-2"
+          aria-labelledby="notifications-title"
+        >
+          <h2 id="notifications-title" className="text-base font-bold">
+            الإشعارات
+          </h2>
+          <p className="mt-0.5 mb-1 text-sm text-[var(--color-text-secondary)]">
+            فعّل قناة واحدة على الأقل — إشعارات المتصفح أو تيليجرام — عشان توصلك الطلبات الجديدة.
+          </p>
+          <div className="divide-y divide-[var(--color-border)]">
+            <div className="py-4">
+              <PushNotificationManager projectId={projectId} embedded />
+            </div>
+            <div className="py-4">
+              <TelegramManager projectId={projectId} embedded />
+            </div>
+            <div className="py-4">
+              <NotificationsTest projectId={projectId} embedded />
+            </div>
+            <div className="py-4">
+              <NotificationPrefs projectId={projectId} embedded />
+            </div>
+          </div>
+        </section>
 
         {/* Subscription — renewals/extensions are handled by the admin team only */}
         <SubscriptionCard project={project} expiryDaysLeft={expiryDaysLeft} />

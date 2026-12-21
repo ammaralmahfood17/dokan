@@ -144,7 +144,7 @@ export default function LandingPage() {
               rel="noopener noreferrer"
               className="btn btn-primary"
             >
-              اطلب فتح متجرك
+              اطلب متجرك
             </a>
           </nav>
         </div>

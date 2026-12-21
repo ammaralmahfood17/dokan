@@ -1,8 +1,7 @@
 'use client';
 
-import { FILTERS } from '@/lib/order-filters';
+import { FILTERS, type OrderFilter } from '@/lib/order-filters';
 import type { StatusCounts } from '@/lib/order-stats';
-import type { OrderStatus } from '@/lib/types';
 import { FilterChip } from '@/components/ui/filter-chip';
 
 /**
@@ -19,9 +18,9 @@ export function OrdersFilterChips({
   counts,
   onFilterChange,
 }: {
-  filter: OrderStatus | 'all';
+  filter: OrderFilter;
   counts: StatusCounts;
-  onFilterChange: (value: OrderStatus | 'all') => void;
+  onFilterChange: (value: OrderFilter) => void;
 }) {
   return (
     <div

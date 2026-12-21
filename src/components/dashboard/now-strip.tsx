@@ -65,7 +65,7 @@ export function NowStrip({
       tone: 'ready',
       count: ready,
       label: 'جاهزة للتسليم',
-      hint: 'خرجت من المطبخ وتنتظر التقديم — قد تبرد',
+      hint: 'خرجت من المطبخ — قد تبرد',
       cta: 'افتح الطلبات',
       href: '/dashboard/orders',
     });
@@ -76,7 +76,7 @@ export function NowStrip({
       tone: 'new',
       count: pending,
       label: 'طلبات جديدة',
-      hint: 'لم تُقبل بعد — راجعها لتبدأ التحضير',
+      hint: 'لم تُقبل بعد — راجعها وابدأ التحضير',
       cta: 'راجع الجديد',
       href: '/dashboard/orders',
     });
@@ -99,7 +99,7 @@ export function NowStrip({
       tone: 'new',
       count: unpaid,
       label: 'غير محصّلة',
-      hint: 'طلبات ما زالت بدون دفع — تتابعها في المستحقات',
+      hint: 'طلبات بدون دفع — تابعها في المستحقات',
       cta: 'افتح المستحقات',
       href: '/dashboard/unpaid',
     });
@@ -126,25 +126,29 @@ export function NowStrip({
   }
 
   return (
-    <section aria-label="ما يحتاج انتباهك الآن" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <section aria-label="ما يحتاج انتباهك الآن" className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
       {items.map((item) => {
         const tone = toneClasses(item.tone);
         return (
           <Link
             key={item.key}
             href={item.href}
-            className={`card card-body flex items-center justify-between gap-3 transition-colors ${tone.ring}`}
+            className={`card flex flex-col justify-between gap-2 p-3 transition-colors sm:p-4 lg:p-5 ${tone.ring}`}
           >
-            <div className="min-w-0">
-              <p className="text-h2 font-bold tabular-nums">{item.count}</p>
-              <p className="text-sm font-bold">{item.label}</p>
-              <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">{item.hint}</p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-h2 font-bold leading-none tabular-nums">{item.count}</p>
+              <span
+                className={`shrink-0 rounded-[var(--radius-md)] px-2 py-1 text-caption font-bold sm:px-2.5 ${tone.chip}`}
+              >
+                {item.cta}
+              </span>
             </div>
-            <span
-              className={`shrink-0 rounded-[var(--radius-md)] px-3 py-2 text-caption font-bold ${tone.chip}`}
-            >
-              {item.cta}
-            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold">{item.label}</p>
+              <p className="mt-0.5 hidden text-caption text-[var(--color-text-secondary)] sm:block">
+                {item.hint}
+              </p>
+            </div>
           </Link>
         );
       })}

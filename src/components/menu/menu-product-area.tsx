@@ -25,6 +25,7 @@ export function MenuProductArea({
   uncategorized,
   categories,
   renderProduct,
+  cartBarShown = false,
 }: {
   mainRef: RefObject<HTMLElement | null>;
   showSearch: boolean;
@@ -36,10 +37,13 @@ export function MenuProductArea({
   productsByCategory: Map<string, ProductWithOptions[]>;
   uncategorized: ProductWithOptions[];
   categories: Category[];
+  /** Cart bar visible: reserve its height at the end of the list (N4). Without a
+   *  cart the list needs no bottom pad, so the last row ends near the credit. */
+  cartBarShown?: boolean;
   renderProduct: (product: ProductWithOptions, isFirst?: boolean) => ReactNode;
 }) {
   return (
-    <main ref={mainRef} className="menu-shell px-4 pb-32 pt-4">
+    <main ref={mainRef} className={`menu-shell px-4 pt-4 ${cartBarShown ? 'pb-32' : 'pb-10'}`}>
       {showSearch && (
         <SearchInput
           value={query}

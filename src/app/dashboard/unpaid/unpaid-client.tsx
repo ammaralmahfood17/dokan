@@ -72,18 +72,18 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <p className="text-caption text-[var(--color-text-secondary)]">إجمالي غير المدفوع</p>
-          <p className="mt-1 text-h2 font-bold tabular-nums">{formatMoney(outstanding, currency)}</p>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
+          <p className="text-caption leading-snug text-[var(--color-text-secondary)]">إجمالي غير المدفوع</p>
+          <p className="mt-1 whitespace-nowrap text-small font-bold tabular-nums sm:text-h2">{formatMoney(outstanding, currency)}</p>
         </div>
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <p className="text-caption text-[var(--color-text-secondary)]">عدد الزبائن</p>
-          <p className="mt-1 text-h2 font-bold tabular-nums">{groups.length}</p>
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
+          <p className="text-caption leading-snug text-[var(--color-text-secondary)]">عدد الزبائن</p>
+          <p className="mt-1 text-h3 font-bold tabular-nums sm:text-h2">{groups.length}</p>
         </div>
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <p className="text-caption text-[var(--color-text-secondary)]">أقدم مستحق</p>
-          <p className="mt-1 text-h3 font-bold">{oldest ? DAY.format(new Date(oldest)) : '—'}</p>
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
+          <p className="text-caption leading-snug text-[var(--color-text-secondary)]">أقدم مستحق</p>
+          <p className="mt-1 text-h3 font-bold sm:text-h2">{oldest ? DAY.format(new Date(oldest)) : '—'}</p>
         </div>
       </div>
 

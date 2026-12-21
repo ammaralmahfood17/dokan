@@ -134,7 +134,7 @@ export default async function SuperAdminAuditPage({
       {/* A scroll container with no tabindex cannot be scrolled by keyboard alone
           (axe scrollable-region-focusable, serious). */}
       <div className="card overflow-x-auto" role="region" aria-label="سجل العمليات — جدول قابل للتمرير" tabIndex={0}>
-        <table className="w-full min-w-[720px] text-start text-sm">
+        <table className="table-sticky-first w-full min-w-[720px] text-start text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
               <th className="px-3 py-2.5 font-semibold">الوقت</th>

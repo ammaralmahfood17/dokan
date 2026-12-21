@@ -19,7 +19,14 @@ type PendingLink = {
   url: string;
 };
 
-export function TelegramManager({ projectId }: { projectId: string }) {
+export function TelegramManager({
+  projectId,
+  embedded = false,
+}: {
+  projectId: string;
+  /** Rendered as a row inside the shared «الإشعارات» card instead of its own card. */
+  embedded?: boolean;
+}) {
   const [links, setLinks] = useState<LinkedChat[] | null>(null);
   const [pending, setPending] = useState<PendingLink | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -93,7 +100,7 @@ export function TelegramManager({ projectId }: { projectId: string }) {
   const isConfigured = links !== null;
 
   return (
-    <div className="card card-body">
+    <div className={embedded ? '' : 'card card-body'}>
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-info-tint)] text-[var(--color-info)]">
           <Send className="h-5 w-5" />

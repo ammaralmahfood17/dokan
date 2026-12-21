@@ -32,16 +32,16 @@ export function SuperAdminHeader() {
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="flex items-center justify-between gap-2 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-danger)] text-xs font-bold text-white">
             <ShieldCheck className="h-4 w-4" />
           </span>
-          <span className="truncate text-sm font-bold">لوحة التحكم الرئيسية</span>
+          <span className="truncate text-sm font-bold">لوحة التحكم</span>
         </div>
 
         {/* Nav — wraps on narrow screens instead of overflowing */}
-        <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
+        <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
           <Link
             href="/super-admin/subscriptions"
             className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"

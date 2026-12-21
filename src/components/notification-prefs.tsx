@@ -10,7 +10,14 @@ import { toast } from 'sonner';
  * Loads on mount via GET; each toggle optimistically PUTs both flags and
  * re-fetches on failure (single source of truth = the server row).
  */
-export function NotificationPrefs({ projectId }: { projectId: string }) {
+export function NotificationPrefs({
+  projectId,
+  embedded = false,
+}: {
+  projectId: string;
+  /** Rendered as a row inside the shared «الإشعارات» card instead of its own card. */
+  embedded?: boolean;
+}) {
   const [notifyPush, setNotifyPush] = useState<boolean | null>(null);
   const [notifyTelegram, setNotifyTelegram] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
@@ -79,19 +86,23 @@ export function NotificationPrefs({ projectId }: { projectId: string }) {
   const ready = notifyPush !== null && notifyTelegram !== null;
 
   return (
-    <div className="card card-body">
+    <div className={embedded ? '' : 'card card-body'}>
       <div className="flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <BellRing className="h-4 w-4" />
-          )}
-        </div>
+        {!embedded && (
+          <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <BellRing className="h-4 w-4" />
+            )}
+          </div>
+        )}
         <div>
-          <p className="text-sm font-bold">قنوات التنبيه</p>
+          <p className="text-sm font-bold">{embedded ? 'تفضيلات القنوات' : 'قنوات التنبيه'}</p>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            اختار على أي قناة توصلك تنبيهات الطلبات الجديدة — حتى لو الموقع مقفول
+            {embedded
+              ? 'هل توصلك تنبيهات الطلبات الجديدة على تيليجرام؟'
+              : 'اختار على أي قناة توصلك تنبيهات الطلبات الجديدة — حتى لو الموقع مقفول'}
           </p>
         </div>
       </div>

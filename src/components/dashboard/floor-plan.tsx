@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Armchair, Check, Download, LayoutGrid, Pencil } from 'lucide-react';
+import { Armchair, Check, Download, Ellipsis, LayoutGrid, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
 import type { Table, TableBoardRow } from '@/lib/types';
@@ -152,6 +152,17 @@ export function FloorPlan({
     (t: Table): Pos | undefined => dragPositions.get(t.id) ?? stored.get(t.id) ?? auto.get(t.id),
     [dragPositions, stored, auto]
   );
+
+  /**
+   * A store with two tables (one auto row) used to sit in the middle of a tall
+   * 4:5 canvas — most of the card was empty. When every table is on the auto
+   * layout and we are not editing, the canvas takes the compact height for a
+   * single row; the chip has a 52px floor so a touch target never shrinks with
+   * the canvas.
+   */
+  const autoCols = Math.max(1, Math.ceil(Math.sqrt(tables.length)));
+  const autoRows = Math.max(1, Math.ceil(tables.length / autoCols));
+  const compactPlan = autoRows === 1 && stored.size === 0 && dragPositions.size === 0 && !editing;
 
   const persist = useCallback(
     async (tableId: string, x: number, y: number) => {
@@ -370,7 +381,7 @@ export function FloorPlan({
             ? 'اسحب الطاولة على مكانها — الحفظ تلقائي. ومن الكيبورد: ركّز الطاولة وحرّكها بالأسهم، وEnter يفتح جلستها.'
             : 'اضغط على الطاولة لفتح جلستها. لترتيب المخطط اضغط «تحرير المخطط».'}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2">
           <Button
             variant={editing ? 'primary' : 'ghost'}
             size="sm"
@@ -381,20 +392,53 @@ export function FloorPlan({
             {editing ? <Check className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
             {editing ? 'تم' : 'تحرير المخطط'}
           </Button>
-          <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void exportPng()} disabled={exporting}>
-            <Download className="h-3.5 w-3.5" />
-            تنزيل المخطط
-          </Button>
-          <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void clearLayout()} disabled={busy}>
-            <LayoutGrid className="h-3.5 w-3.5" />
-            ترتيب تلقائي
-          </Button>
+          {/* The two less-frequent actions collapse into one «⋯» menu on a phone. */}
+          <details className="relative sm:hidden">
+            <summary
+              aria-label="خيارات المخطط"
+              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
+            >
+              <Ellipsis className="h-4 w-4" aria-hidden="true" />
+            </summary>
+            <div className="absolute end-0 z-[var(--z-dropdown)] mt-1 flex w-48 flex-col rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-float">
+              <button
+                type="button"
+                onClick={() => void exportPng()}
+                disabled={exporting}
+                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)] disabled:opacity-50"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                تنزيل المخطط
+              </button>
+              <button
+                type="button"
+                onClick={() => void clearLayout()}
+                disabled={busy}
+                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)] disabled:opacity-50"
+              >
+                <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                ترتيب تلقائي
+              </button>
+            </div>
+          </details>
+          <div className="hidden gap-2 sm:flex">
+            <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void exportPng()} disabled={exporting}>
+              <Download className="h-3.5 w-3.5" />
+              تنزيل المخطط
+            </Button>
+            <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void clearLayout()} disabled={busy}>
+              <LayoutGrid className="h-3.5 w-3.5" />
+              ترتيب تلقائي
+            </Button>
+          </div>
         </div>
       </div>
 
       <div
         ref={canvasRef}
-        className={`relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-lg)] border bg-[var(--color-surface)] sm:aspect-[4/3] ${
+        className={`relative w-full overflow-hidden rounded-[var(--radius-lg)] border bg-[var(--color-surface)] ${
+          compactPlan ? 'aspect-[5/2] sm:aspect-[10/3]' : 'aspect-[4/5] sm:aspect-[4/3]'
+        } ${
           editing
             ? 'border-dashed border-[var(--color-primary)]'
             : 'border-[var(--color-border)]'
@@ -431,7 +475,7 @@ export function FloorPlan({
                 left: `${(pos.x / GRID) * 100}%`,
                 top: `${(pos.y / GRID) * 100}%`,
                 width: `${CHIP_W}%`,
-                height: `${CHIP_H}%`,
+                height: `max(${CHIP_H}%, 52px)`,
                 transform: 'translate(-50%, -50%)',
                 touchAction: editing ? 'none' : 'auto',
                 cursor: editing

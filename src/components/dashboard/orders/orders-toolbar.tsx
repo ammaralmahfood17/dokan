@@ -54,21 +54,23 @@ export function OrdersToolbar({
         </FilterChip>
       </div>
 
-      {/* بحث فوري + فرز */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      {/* بحث فوري + فرز — سطر واحد على كل المقاسات؛ تسمية «ترتيب» تظهر من sm فقط */}
+      <div className="flex items-center gap-2">
         <SearchInput
           className="min-w-0 flex-1"
           value={query}
           onChange={onQueryChange}
           placeholder="رقم الطلب أو المنتج"
         />
-        <label className="flex items-center gap-2">
-          <span className="whitespace-nowrap text-small text-[var(--color-text-secondary)]">ترتيب</span>
+        <label className="flex shrink-0 items-center gap-2">
+          <span className="hidden whitespace-nowrap text-small text-[var(--color-text-secondary)] sm:inline">
+            ترتيب
+          </span>
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortKey)}
             aria-label="ترتيب الطلبات"
-            className="input h-11 w-full font-semibold sm:w-44"
+            className="input h-11 w-[8.75rem] font-semibold sm:w-44"
           >
             <option value="newest">الأحدث أولًا</option>
             <option value="oldest">الأقدم أولًا</option>

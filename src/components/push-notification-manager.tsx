@@ -11,8 +11,11 @@ type State = 'loading' | 'unsupported' | 'denied' | 'inactive' | 'subscribed';
 
 export function PushNotificationManager({
   projectId,
+  embedded = false,
 }: {
   projectId: string;
+  /** Rendered as a row inside the shared «الإشعارات» card instead of its own card. */
+  embedded?: boolean;
 }) {
   const [state, setState] = useState<State>('loading');
   const [swReg, setSwReg] = useState<ServiceWorkerRegistration | null>(null);
@@ -134,7 +137,7 @@ export function PushNotificationManager({
   const isActive = state === 'subscribed';
 
   return (
-    <div className="card card-body">
+    <div className={embedded ? '' : 'card card-body'}>
       <div className="flex items-start gap-3">
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] ${

@@ -1,4 +1,5 @@
 import type { OrderStatus } from './types';
+import { isUnpaidOrder } from './order-filters';
 
 /**
  * FIX-PAGE-004 (2026-09-28): the orders header (مبيعات اليوم + the status
@@ -11,12 +12,13 @@ import type { OrderStatus } from './types';
  * Pure functions, no React: this is the domain logic, the component is the
  * view. Same split as lib/kitchen-tickets.ts.
  */
-export type StatusCounts = Record<OrderStatus | 'all', number>;
+export type StatusCounts = Record<OrderStatus | 'all' | 'unpaid', number>;
 
 /** Zeroed counts — every key pre-seeded so a missing status is 0, never undefined. */
 export function emptyStatusCounts(): StatusCounts {
   return {
     all: 0,
+    unpaid: 0,
     pending: 0,
     preparing: 0,
     ready: 0,
@@ -25,11 +27,20 @@ export function emptyStatusCounts(): StatusCounts {
   };
 }
 
-/** Count orders per status plus the total. */
-export function countStatuses(rows: { status: OrderStatus }[]): StatusCounts {
+/** Count orders per status plus the total and the unpaid chip. */
+export function countStatuses(rows: {
+  status: OrderStatus;
+  paid_at?: string | null;
+  total_amount?: number | string;
+}[]): StatusCounts {
   const counts = emptyStatusCounts();
   counts.all = rows.length;
-  for (const o of rows) counts[o.status] += 1;
+  for (const o of rows) {
+    counts[o.status] += 1;
+    if (isUnpaidOrder({ status: o.status, paid_at: o.paid_at, total_amount: o.total_amount ?? 0 })) {
+      counts.unpaid += 1;
+    }
+  }
   return counts;
 }
 

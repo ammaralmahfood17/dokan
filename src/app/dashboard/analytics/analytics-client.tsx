@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { TrendingUp, ShoppingBag, Banknote, ReceiptText, XCircle, Printer, RefreshCcw } from 'lucide-react';
 import { formatBahrainDate, formatMoney } from '@/lib/utils';
+import { Num } from '@/components/ui/money';
 import type { AnalyticsData, Range } from './page';
 
 const RANGES: { value: Range; label: string }[] = [
@@ -270,7 +271,10 @@ export function AnalyticsClient({
 
             {/* Top products */}
             <section className="card card-body">
-              <h2 className="mb-4 text-sm font-bold">الأكثر مبيعًا</h2>
+              <h2 className="mb-0.5 text-sm font-bold">الأكثر مبيعًا</h2>
+              <p className="mb-4 text-caption text-[var(--color-text-muted)]">
+                مرتّب بعدد الوحدات المباعة — الرقم الأول وحدات، ثم الإيراد
+              </p>
               {topProducts.length === 0 ? (
                 <p className="text-xs text-[var(--color-text-muted)]">ما فيه منتجات مباعة في هذه الفترة</p>
               ) : (
@@ -280,7 +284,7 @@ export function AnalyticsClient({
                       <div className="mb-1 flex items-center justify-between gap-2 text-xs">
                         <span className="truncate font-semibold">{p.name}</span>
                         <span className="shrink-0 font-bold text-[var(--color-text-secondary)]">
-                          {p.quantity} · <span dir="ltr">{formatMoney(p.revenue, currency)}</span>
+                          <Num>{p.quantity}</Num> وحدة · <span dir="ltr">{formatMoney(p.revenue, currency)}</span>
                         </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-border)]">

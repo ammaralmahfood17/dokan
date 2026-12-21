@@ -17,15 +17,34 @@ import type { OrderStatus } from './types';
  */
 export const BAHRAIN_TZ = 'Asia/Bahrain';
 
-/** Status chips. `all` is a chip too, so it is part of this list. */
-export const FILTERS: { value: OrderStatus | 'all'; label: string }[] = [
+/** Status chips. `all` is a chip too, so it is part of this list. `unpaid` is the
+ *  one non-status chip: it carries the payment state so the orders list can
+ *  answer «من ما دفع؟» without a trip to /dashboard/unpaid. */
+export type OrderFilter = OrderStatus | 'all' | 'unpaid';
+
+export const FILTERS: { value: OrderFilter; label: string }[] = [
   { value: 'all', label: 'الكل' },
+  { value: 'unpaid', label: 'غير مدفوع' },
   { value: 'pending', label: 'قيد الانتظار' },
   { value: 'preparing', label: 'تحضير' },
   { value: 'ready', label: 'جاهز' },
   { value: 'delivered', label: 'مسلّم' },
   { value: 'cancelled', label: 'ملغى' },
 ];
+
+/**
+ * «غير مدفوع» — the same rule the dashboard's unpaid counter and /dashboard/unpaid
+ * use: an explicit `paid_at === null`, not cancelled, non-zero total. A row whose
+ * query did not select `paid_at` (undefined) is NOT counted: the absence of the
+ * column on the wire is not evidence of an unpaid order.
+ */
+export function isUnpaidOrder(o: {
+  status: OrderStatus;
+  paid_at?: string | null;
+  total_amount: number | string;
+}): boolean {
+  return o.paid_at === null && o.status !== 'cancelled' && Number(o.total_amount) > 0;
+}
 
 /** The real process order (kitchen → counter) the read-only stepper shows. */
 export const STATUS_STEPS: OrderStatus[] = ['pending', 'preparing', 'ready', 'delivered'];
@@ -74,6 +93,7 @@ export type FilterableOrder = {
   order_number: number;
   created_at: string;
   total_amount: number | string;
+  paid_at?: string | null;
   tables?: { number: number; slug?: string } | null;
   order_items?: { product_name: string | null }[] | null;
 };
@@ -88,10 +108,11 @@ export type FilterableOrder = {
  */
 export function filterOrders<T extends FilterableOrder>(
   rows: T[],
-  opts: { filter: OrderStatus | 'all'; query: string }
+  opts: { filter: OrderFilter; query: string }
 ): T[] {
   let list = rows;
-  if (opts.filter !== 'all') list = list.filter((o) => o.status === opts.filter);
+  if (opts.filter === 'unpaid') list = list.filter((o) => isUnpaidOrder(o));
+  else if (opts.filter !== 'all') list = list.filter((o) => o.status === opts.filter);
 
   const q = opts.query.trim().toLowerCase();
   if (!q) return list;

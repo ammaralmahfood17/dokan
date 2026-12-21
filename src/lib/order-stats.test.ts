@@ -24,6 +24,7 @@ describe('countStatuses()', () => {
     ]);
     expect(counts).toEqual({
       all: 4,
+      unpaid: 0,
       pending: 2,
       preparing: 0,
       ready: 0,
@@ -32,11 +33,26 @@ describe('countStatuses()', () => {
     });
   });
 
+  it('counts «غير مدفوع» only when paid_at is explicitly null and the order is live', () => {
+    const counts = countStatuses([
+      { status: 'delivered', paid_at: null, total_amount: 1.5 },
+      { status: 'ready', paid_at: null, total_amount: 0.5 },
+      { status: 'delivered', paid_at: '2026-12-21T09:00:00Z', total_amount: 1.5 },
+      { status: 'cancelled', paid_at: null, total_amount: 2 },
+      { status: 'pending', paid_at: null, total_amount: 0 },
+      // paid_at not selected on the wire → unknown, never counted as unpaid
+      { status: 'pending', total_amount: 3 },
+    ]);
+    expect(counts.unpaid).toBe(2);
+    expect(counts.all).toBe(6);
+  });
+
   it('returns all zeros for an empty day, never undefined', () => {
     // 08:00 with no orders yet is a real merchant state; a chip rendering
     // "undefined" would be a visible defect on a fresh store.
     expect(countStatuses([])).toEqual({
       all: 0,
+      unpaid: 0,
       pending: 0,
       preparing: 0,
       ready: 0,

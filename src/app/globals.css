@@ -80,6 +80,10 @@
   --color-primary: #1F2320;
   --color-primary-hover: #3A403C;
   --color-primary-active: #1F2320;
+  /* Text ON an ink-filled control (primary buttons, chips). Without it the four
+     kitchen/ticket call sites that ask for it inherit the page ink and render
+     invisible text on the dark fill. */
+  --color-on-primary: #FFFFFF;
   --color-primary-tint: rgba(20, 20, 15, 0.06); /* selected nav / chips = neutral */
   --color-primary-tint-strong: rgba(20, 20, 15, 0.10);
 
@@ -941,5 +945,19 @@
   font-display: optional;
   src: url("/fonts/noto-sans-arabic-latin-61a766a2.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+20AC;
+}
+
+/* ==========================================================================
+   Wide admin tables (super-admin) — on a phone the table scrolls sideways.
+   The first column stays put so the row keeps its identity while reading the
+   rest, and a hairline shadow on its inline-end edge says «more columns that
+   way». Applied by adding `table-sticky-first` to the <table>.
+   ========================================================================== */
+.table-sticky-first :is(th, td):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  box-shadow: -8px 0 8px -8px rgba(20, 20, 15, 0.16);
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FILTERS,
   bahrainDayStart,
   dayRange,
   filterOrders,
@@ -92,6 +93,21 @@ describe('filterOrders', () => {
 
   it('treats a whitespace-only query as no query', () => {
     expect(filterOrders(rows, { filter: 'all', query: '   ' })).toHaveLength(3);
+  });
+
+  it('offers the «غير مدفوع» chip right after «الكل»', () => {
+    expect(FILTERS[1]).toEqual({ value: 'unpaid', label: 'غير مدفوع' });
+  });
+
+  it('filters «غير مدفوع» by payment state — unpaid, live, non-zero only', () => {
+    const mixed = [
+      order({ order_number: 1, status: 'delivered', paid_at: null, total_amount: 1.5 }),
+      order({ order_number: 2, status: 'delivered', paid_at: '2026-12-21T09:00:00Z', total_amount: 1.5 }),
+      order({ order_number: 3, status: 'cancelled', paid_at: null, total_amount: 1.5 }),
+      order({ order_number: 4, status: 'ready', paid_at: null, total_amount: 0 }),
+      order({ order_number: 5, status: 'pending', total_amount: 1 }),
+    ];
+    expect(filterOrders(mixed, { filter: 'unpaid', query: '' }).map((o) => o.order_number)).toEqual([1]);
   });
 });
 

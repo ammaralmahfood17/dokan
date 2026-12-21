@@ -195,6 +195,10 @@ export function ProductsClient({
             </>
           ) : (
             <>
+              <Button onClick={openCreate}>
+                <Plus className="h-4 w-4" />
+                منتج جديد
+              </Button>
               <button
                 type="button"
                 onClick={() => bulk.setBulkMode(true)}
@@ -214,10 +218,6 @@ export function ProductsClient({
               </Button>
               <Button variant="secondary" onClick={categoryCrud.openCategoryForm}>
                 تصنيف جديد
-              </Button>
-              <Button onClick={openCreate}>
-                <Plus className="h-4 w-4" />
-                منتج جديد
               </Button>
             </>
           )}

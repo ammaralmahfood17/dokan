@@ -582,7 +582,7 @@ export function KitchenClient({
             }}
             aria-label="محطات المطبخ"
             title="محطات المطبخ"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
           >
             <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -590,7 +590,7 @@ export function KitchenClient({
             href="/dashboard/pos"
             aria-label="نقطة البيع"
             title="نقطة البيع"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
           >
             <Monitor className="h-5 w-5" />
           </Link>
@@ -599,7 +599,7 @@ export function KitchenClient({
             onClick={toggleFullscreen}
             aria-label={isFull ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
             aria-pressed={isFull}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] sm:flex"
           >
             {isFull ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </button>
@@ -629,7 +629,7 @@ export function KitchenClient({
             }}
             title="اختبار الصوت"
             aria-label="اختبار الصوت"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)]"
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)] sm:flex"
           >
             <BellRing className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -775,12 +775,16 @@ export function KitchenClient({
         ))}
       </nav>
 
-      <KitchenTablesStrip
-        projectId={projectId}
-        currency={currency}
-        selected={tableFilter}
-        onSelect={setTableFilter}
-      />
+      {/* The hall strip is a desktop/tablet tool: on a phone the board needs its
+          first ticket as high as possible. */}
+      <div className="hidden sm:block">
+        <KitchenTablesStrip
+          projectId={projectId}
+          currency={currency}
+          selected={tableFilter}
+          onSelect={setTableFilter}
+        />
+      </div>
 
       {/* F8: a responsive grid of the visible tickets — 1 per row on a phone, 2 on a tablet,
           3 on a laptop, 4 on a wide kitchen display. Oldest first (sorted already orders by

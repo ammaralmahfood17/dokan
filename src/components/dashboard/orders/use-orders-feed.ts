@@ -11,6 +11,7 @@ import {
   shiftDateKey,
   sortOrders,
   toDateKey,
+  type OrderFilter,
   type SortKey,
 } from '@/lib/order-filters';
 import type { Order, OrderItem, OrderStatus } from '@/lib/types';
@@ -43,7 +44,7 @@ export function useOrdersFeed({
   initialOrders: OrderRow[];
 }) {
   const [orders, setOrders] = useState(initialOrders);
-  const [filter, setFilter] = useState<OrderStatus | 'all'>('all');
+  const [filter, setFilter] = useState<OrderFilter>('all');
   // التاريخ المعروض — اليوم افتراضيًا (التقويم مقيد بـ max=اليوم)
   const [dateKey, setDateKey] = useState(() => toDateKey(new Date()));
   // بحث فوري — رقم الطلب / اسم المنتج / طاولة
@@ -110,7 +111,7 @@ export function useOrdersFeed({
   // A full page is not proof of more: the last page can be short, and the button
   // then stayed forever (tapping it fetched nothing). The day total comes from the
   // full-day count; before it arrives, fall back to the old rule.
-  const dayTotal = Object.values(dayStats.counts).reduce((a, b) => a + b, 0);
+  const dayTotal = dayStats.counts.all;
   const hasMore =
     loaded >= PAGE_SIZE && !exhausted && (dayTotal === 0 || loaded < dayTotal);
 
@@ -134,7 +135,7 @@ export function useOrdersFeed({
       // ~90 bytes/order for this shape vs the full row.
       const { data } = await supabase
         .from('orders')
-        .select('status,total_amount')
+        .select('status,total_amount,paid_at')
         .eq('project_id', projectId)
         .is('service_type', null)
         .gte('created_at', start.toISOString())
@@ -143,7 +144,9 @@ export function useOrdersFeed({
       if (stamp !== undefined && stamp !== requestSeq.current) return;
       setDayStats({
         total: sumDaySales(data as { status: OrderStatus; total_amount: number }[]),
-        counts: countStatuses(data as { status: OrderStatus }[]),
+        counts: countStatuses(
+          data as { status: OrderStatus; paid_at?: string | null; total_amount?: number | string }[]
+        ),
       });
     },
     [projectId, dateKey]

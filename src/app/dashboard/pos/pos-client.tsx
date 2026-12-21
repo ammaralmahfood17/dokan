@@ -812,7 +812,7 @@ export function PosClient({
                 </div>
               )}
               {closeDayResult.already_closed && (
-                <p className="mb-3 rounded-[var(--radius-md)] bg-[var(--color-warning-tint)] px-3 py-2 text-caption">
+                <p className="mb-3 rounded-[var(--radius-md)] bg-[var(--color-warn-tint)] px-3 py-2 text-caption text-[var(--color-warn)]">
                   هذا اليوم مُغلق مسبقاً — هذه أرقام التقرير الأول، ولم تُضف مرة ثانية.
                 </p>
               )}

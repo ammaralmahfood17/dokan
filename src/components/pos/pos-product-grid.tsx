@@ -1,7 +1,7 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
-import type { RefObject } from 'react';
+import { Search, X, ChevronLeft } from 'lucide-react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ProductCard } from '@/components/pos/product-card';
 import { FilterPill } from '@/components/ui/filter-pill';
 import type { OrderType, Product, ProductWithOptions } from '@/lib/types';
@@ -57,6 +57,28 @@ export function PosProductGrid({
   /** The card hands back a `Product`; the caller narrows it to the loaded row. */
   onSelect: (product: Product) => void;
 }) {
+  // Category bar overflow hint: when the chips run past the inline-end edge a soft
+  // fade marks that they scroll instead of the last chip looking simply cut off.
+  // Measured, so a bar that fits does not get a fake fade.
+  const catScrollRef = useRef<HTMLDivElement>(null);
+  const [catsOverflow, setCatsOverflow] = useState(false);
+  useEffect(() => {
+    const el = catScrollRef.current;
+    if (!el) return;
+    const check = () => {
+      // RTL scrollers report scrollLeft as negative (or positive in Safari).
+      setCatsOverflow(Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4);
+    };
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', check);
+      ro.disconnect();
+    };
+  }, [categories.length]);
+
   return (
     <div className="min-w-0">
       {/* Order type. Visible up to xl — the docked cart column only exists at ≥1280,
@@ -116,20 +138,40 @@ export function PosProductGrid({
       {/* Category filter — the menu's own categories, so a cashier reaches «شاي كرك»
           in one tap instead of scrolling a 30-item grid (UX-17). */}
       {categories.length > 0 && (
-        <div
-          className="mb-3 flex gap-2 overflow-x-auto pb-1"
-          role="group"
-          aria-label="تصنيفات المنتجات"
-        >
-          {[{ id: null, name: 'الكل' }, ...categories].map((c) => (
-            <FilterPill
-              key={c.id ?? 'all'}
-              active={category === c.id}
-              onClick={() => onCategoryChange(c.id)}
+        <div className="mb-3 flex items-center gap-2">
+          <div
+            ref={catScrollRef}
+            className="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pb-1"
+            role="group"
+            aria-label="تصنيفات المنتجات"
+          >
+            {[{ id: null, name: 'الكل' }, ...categories].map((c) => (
+              <FilterPill
+                key={c.id ?? 'all'}
+                active={category === c.id}
+                onClick={() => onCategoryChange(c.id)}
+                className="snap-start"
+              >
+                {c.name}
+              </FilterPill>
+            ))}
+          </div>
+          {/* The last chip used to look clipped with no hint that the row scrolls.
+              A real 44px control in flow (only when there is more to the inline end)
+              beats an overlay: it never covers a chip label, and a gradient is
+              off-system anyway (§9). */}
+          {catsOverflow && (
+            <button
+              type="button"
+              aria-label="عرض بقية التصنيفات"
+              onClick={() =>
+                catScrollRef.current?.scrollBy({ left: -160, behavior: 'smooth' })
+              }
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)]"
             >
-              {c.name}
-            </FilterPill>
-          ))}
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
 

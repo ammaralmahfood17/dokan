@@ -248,19 +248,19 @@ export default async function DashboardPage() {
           hit refresh to see new orders. Renders nothing. */}
       <LiveRefresh projectId={ctx.project.id} />
       {/* Topbar — greeting + today chip */}
-      <div className="mb-7 flex items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-h1 font-bold">
-            مرحبًا، {ctx.project.name}
-          </h1>
-          <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
+      <div className="mb-7">
+        <h1 className="font-display text-h1 font-bold">
+          مرحبًا، {ctx.project.name}
+        </h1>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-caption text-[var(--color-text-secondary)]">
             {todayLabel}
           </p>
-        </div>
-        <div
-          className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 font-mono text-caption tabular-nums text-[var(--color-text)]"
-        >
-          اليوم · {nowTime}
+          <div
+            className="shrink-0 whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1 font-mono text-caption tabular-nums text-[var(--color-text)]"
+          >
+            اليوم · {nowTime}
+          </div>
         </div>
       </div>
 

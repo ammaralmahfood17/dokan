@@ -1089,7 +1089,7 @@ export function MenuClient({
 
   // ======== MAIN MENU ========
   return (
-    <div className="min-h-dvh bg-[var(--color-bg)] pb-32">
+    <div className="min-h-dvh bg-[var(--color-bg)]">
       {/* D7: offline notice — replaces the full-screen blocker (design: the
           customer should still be able to browse the cached menu) */}
       <OfflineBanner />
@@ -1176,6 +1176,7 @@ export function MenuClient({
         uncategorized={uncategorized}
         categories={categories}
         renderProduct={renderProduct}
+        cartBarShown={cartBadge}
       />
 
       {/* Platform credit — outside <main> so it never joins the product grid.
