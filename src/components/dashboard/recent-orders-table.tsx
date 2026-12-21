@@ -19,7 +19,7 @@ export function RecentOrdersTable({
         <h2 className="text-h3 font-semibold text-[var(--color-text)]">آخر الطلبات</h2>
         <Link
           href="/dashboard/orders"
-          className="inline-flex min-h-11 items-center text-caption font-semibold text-[var(--color-accent)]"
+          className="inline-flex min-h-12 items-center text-caption font-semibold text-[var(--color-accent)]"
         >
           عرض الكل
         </Link>
@@ -32,7 +32,7 @@ export function RecentOrdersTable({
           </p>
           <Link
             href="/dashboard/pos"
-            className="mt-2 inline-flex min-h-11 items-center text-label font-semibold text-[var(--color-accent)]"
+            className="mt-2 inline-flex min-h-12 items-center text-label font-semibold text-[var(--color-accent)]"
           >
             افتح نقطة البيع
           </Link>

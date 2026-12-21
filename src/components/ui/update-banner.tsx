@@ -37,7 +37,7 @@ export function UpdateBanner({
         type="button"
         onClick={() => { setVisible(false); onDismiss(); }}
         aria-label="إغلاق"
-        className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)]"
+        className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)]"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

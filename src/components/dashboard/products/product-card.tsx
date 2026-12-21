@@ -72,7 +72,7 @@ export function ProductCard({
           onClick={onToggleSelect}
           aria-label={`اختيار ${p.name}`}
           aria-pressed={selected}
-          className={`absolute start-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border-2 bg-[var(--color-surface)] transition-colors ${
+          className={`absolute start-2 top-2 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-[var(--color-surface)] transition-colors ${
             selected
               ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
               : 'border-[var(--color-border)] text-transparent'

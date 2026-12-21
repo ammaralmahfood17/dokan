@@ -35,7 +35,7 @@ export function AppBar({
         type="button"
         onClick={onMenuOpen}
         aria-label={menuLabel}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-hover)]"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-hover)]"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>

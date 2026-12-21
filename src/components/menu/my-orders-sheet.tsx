@@ -74,7 +74,7 @@ export function MyOrdersSheet({
                 setOrders(null);
                 setReloadKey((k) => k + 1);
               }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-small font-semibold"
+              className="mt-3 inline-flex min-h-12 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-small font-semibold"
             >
               إعادة المحاولة
             </button>
@@ -113,7 +113,7 @@ export function MyOrdersSheet({
                 <button
                   type="button"
                   onClick={() => onReorder(order.order_items)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-caption font-bold hover:bg-[var(--color-hover)]"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-caption font-bold hover:bg-[var(--color-hover)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   أعد الطلب

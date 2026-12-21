@@ -460,12 +460,12 @@ export function TablesClient({
         </div>
         <div className={`flex gap-2 ${canManage ? '' : 'hidden'}`}>
           {tables.length > 0 && (
-            <Button variant="secondary" size="sm" className="min-h-11" onClick={printAllQrs}>
+            <Button variant="secondary" size="sm" className="min-h-12" onClick={printAllQrs}>
               <Printer className="h-4 w-4" />
               طباعة QR
             </Button>
           )}
-          <Button size="sm" className="min-h-11" onClick={openCreateModal}>
+          <Button size="sm" className="min-h-12" onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
             طاولة جديدة
           </Button>
@@ -479,7 +479,7 @@ export function TablesClient({
           type="button"
           onClick={() => setView('floor')}
           aria-pressed={view === 'floor'}
-          className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
+          className={`flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
             view === 'floor'
               ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
               : 'text-[var(--color-text-secondary)]'
@@ -492,7 +492,7 @@ export function TablesClient({
           type="button"
           onClick={() => setView('list')}
           aria-pressed={view === 'list'}
-          className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
+          className={`flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-label ${
             view === 'list'
               ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
               : 'text-[var(--color-text-secondary)]'

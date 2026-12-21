@@ -72,7 +72,7 @@ export default function DashboardError({
         </p>
         {/* Header Badge & Title */}
         <div className="mb-4 flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-danger-tint)] text-[var(--color-danger)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-danger-tint)] text-[var(--color-danger)]">
             <ErrorIcon details={details} />
           </div>
           <div className="min-w-0">

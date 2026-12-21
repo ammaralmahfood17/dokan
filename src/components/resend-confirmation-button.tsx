@@ -51,7 +51,7 @@ export function ResendConfirmationButton({
         type="button"
         onClick={() => void send()}
         disabled={state === 'sending' || state === 'sent'}
-        className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline disabled:opacity-60"
+        className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline disabled:opacity-60"
       >
         {state === 'sending'
           ? 'جاري الإرسال…'

@@ -129,7 +129,7 @@ export function Sheet({
             type="button"
             aria-label="إغلاق"
             onClick={onClose}
-            className="min-h-11 min-w-11 rounded-[var(--radius-md)] transition-colors hover:bg-[var(--color-bg)]"
+            className="min-h-12 min-w-12 rounded-[var(--radius-md)] transition-colors hover:bg-[var(--color-bg)]"
           >
             <X className="mx-auto h-5 w-5 text-[var(--color-text-muted)]" />
           </button>

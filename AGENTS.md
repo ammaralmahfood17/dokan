@@ -74,7 +74,7 @@ toward caution over speed; for trivial tasks (typo fixes, one-liners) use judgme
   Modals must be SIBLINGS of `PullToRefresh`, never children.
 - Form modals (5+ inputs) → `items-start` + `max-h-dvh` (top-aligned,
   keyboard-safe). Simple pickers/addons → `items-end` bottom sheet.
-- Touch targets ≥44px. Never hover-only controls (invisible on touch).
+- Touch targets ≥48px. Never hover-only controls (invisible on touch).
 - `confirm()`-style destructive actions: custom `<Modal>` with warning icon.
 - Light mode is the default; dark only via explicit `localStorage` choice.
   Blocking script in `<head>` prevents dark-mode flash.
@@ -101,7 +101,7 @@ toward caution over speed; for trivial tasks (typo fixes, one-liners) use judgme
   is reserved for focus ring, links and the selected indicator. Never a gradient.
 - Logical direction properties only; numbers in `Num`, money in `Money`
   (`src/lib/money.ts`), never append a currency by hand.
-- Touch targets >= 44px. No emoji as icons. No English labels in Arabic UI.
+- Touch targets >= 48px. No emoji as icons. No English labels in Arabic UI.
 - Grep gate: `npm run check:design`.
 
 ### Workflow

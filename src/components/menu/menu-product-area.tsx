@@ -64,7 +64,7 @@ export function MenuProductArea({
             <button
               type="button"
               onClick={() => onQueryChange('')}
-              className="mt-2 inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 text-small font-semibold text-[var(--color-accent)] hover:bg-[var(--color-hover)]"
+              className="mt-2 inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-3 text-small font-semibold text-[var(--color-accent)] hover:bg-[var(--color-hover)]"
             >
               مسح البحث
             </button>

@@ -204,7 +204,7 @@ export function ProductsClient({
                 onClick={() => bulk.setBulkMode(true)}
                 aria-label="تحديد عدّة منتجات"
                 title="تحديد عدّة منتجات"
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+                className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >
                 <ListChecks className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -278,7 +278,7 @@ export function ProductsClient({
               <button
                 type="button"
                 onClick={bulk.toggleSelectAllVisible}
-                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)]"
+                className="flex min-h-12 items-center gap-2 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-[var(--color-text-secondary)]"
               >
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded border-2 ${

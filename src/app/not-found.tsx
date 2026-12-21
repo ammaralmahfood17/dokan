@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="text-sm text-[var(--color-text-secondary)]">
         الرابط غير صحيح أو الصفحة نُقلت.
       </p>
-      <Link href="/" className="btn btn-primary min-h-11">
+      <Link href="/" className="btn btn-primary min-h-12">
         العودة للرئيسية
       </Link>
     </main>

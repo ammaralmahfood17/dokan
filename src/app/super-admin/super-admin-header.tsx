@@ -44,25 +44,25 @@ export function SuperAdminHeader() {
         <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
           <Link
             href="/super-admin/subscriptions"
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             الاشتراكات
           </Link>
           <Link
             href="/super-admin/users"
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             الحسابات
           </Link>
           <Link
             href="/super-admin/analytics"
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             التحليلات
           </Link>
           <Link
             href="/super-admin/audit"
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             سجل العمليات
           </Link>
@@ -70,7 +70,7 @@ export function SuperAdminHeader() {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="ms-1 flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-2 text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:opacity-50"
+            className="ms-1 flex min-h-12 items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-2 text-[var(--color-danger)] transition-colors hover:bg-[var(--color-danger-tint)] disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" />
             {loggingOut ? 'جاري…' : 'تسجيل الخروج'}

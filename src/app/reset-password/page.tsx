@@ -7,7 +7,7 @@ import { AuthShell } from '@/components/ui/auth-shell';
 import { Button } from '@/components/ui/button';
 
 const backToLogin = (
-  <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
+  <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-[var(--color-accent)] hover:underline">
     العودة لتسجيل الدخول
   </Link>
 );

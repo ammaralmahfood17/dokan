@@ -81,7 +81,7 @@ function MenuProductRowBase({
           onClick={() => (soldOut ? undefined : onQuickAdd(product))}
           aria-label={soldOut ? `${displayName} — غير متوفر` : `إضافة ${displayName} إلى السلة`}
           aria-disabled={soldOut}
-          className={`min-h-11 text-start ${soldOut ? 'cursor-default' : ''}`}
+          className={`min-h-12 text-start ${soldOut ? 'cursor-default' : ''}`}
         >
           <h3 lang={langOfText(displayName)} className="text-body font-semibold leading-[1.4]">
             {displayName}
@@ -144,11 +144,11 @@ function MenuProductRowBase({
         </div>
       </div>
 
-      <div className="mt-2 flex h-11 items-center justify-end">
+      <div className="mt-2 flex h-12 items-center justify-end">
         {soldOut ? (
           <span
             role="presentation"
-            className="flex h-11 w-11 items-center justify-center text-[var(--color-text-secondary)]"
+            className="flex h-12 w-12 items-center justify-center text-[var(--color-text-secondary)]"
           >
             <Minus className="h-4 w-4" aria-hidden="true" />
           </span>
@@ -157,7 +157,7 @@ function MenuProductRowBase({
             type="button"
             onClick={() => onQuickAdd(product)}
             aria-label={`إضافة ${displayName} إلى السلة`}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] active:scale-[0.98]"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] active:scale-[0.98]"
           >
             {lastAdded ? (
               <Check className="h-5 w-5" aria-hidden="true" />
@@ -166,12 +166,12 @@ function MenuProductRowBase({
             )}
           </button>
         ) : (
-          <div className="flex h-11 items-center overflow-hidden rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]">
+          <div className="flex h-12 items-center overflow-hidden rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]">
             <button
               type="button"
               onClick={() => onDecrement(product)}
               aria-label={`إنقاص كمية ${displayName}`}
-              className="flex h-11 w-11 items-center justify-center hover:bg-[var(--color-hover)]"
+              className="flex h-12 w-12 items-center justify-center hover:bg-[var(--color-hover)]"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -182,7 +182,7 @@ function MenuProductRowBase({
               disabled={atMax}
               aria-disabled={atMax}
               aria-label={`زيادة كمية ${displayName}`}
-              className="flex h-11 w-11 items-center justify-center hover:bg-[var(--color-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-12 w-12 items-center justify-center hover:bg-[var(--color-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -62,7 +62,7 @@ export function MenuHeader({
                 onClick={onOpenOrders}
                 aria-label="طلباتي"
                 title="طلباتي"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >
                 <History className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -73,7 +73,7 @@ export function MenuHeader({
                 onClick={onToggleLang}
                 aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}
                 aria-pressed={lang === 'en'}
-                className="inline-flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+                className="inline-flex h-12 items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >
                 <Languages className="h-4 w-4" aria-hidden="true" />
                 {lang === 'ar' ? 'EN' : 'عربي'}
@@ -83,7 +83,7 @@ export function MenuHeader({
               <button
                 type="button"
                 onClick={() => setServiceOpen(true)}
-                className="inline-flex h-11 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                className="inline-flex h-12 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
               >
                 خدمة الطاولة
               </button>

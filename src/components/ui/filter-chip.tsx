@@ -22,7 +22,7 @@ export function FilterChip({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-small font-semibold transition-colors',
+        'inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-4 text-small font-semibold transition-colors',
         selected
           ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white'
           : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-hover)]',

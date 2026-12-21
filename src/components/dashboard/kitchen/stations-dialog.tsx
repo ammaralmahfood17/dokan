@@ -136,7 +136,7 @@ export function StationsDialog({
         <button
           type="submit"
           disabled={busy || !name.trim()}
-          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-label font-bold text-white disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-label font-bold text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           إضافة
@@ -164,7 +164,7 @@ export function StationsDialog({
               <button
                 type="button"
                 onClick={() => void toggle(row)}
-                className="flex min-h-11 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2 text-caption font-semibold text-[var(--color-text-secondary)]"
+                className="flex min-h-12 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2 text-caption font-semibold text-[var(--color-text-secondary)]"
                 aria-pressed={!row.is_active}
                 title={row.is_active ? 'إيقاف المحطة مؤقتاً' : 'إعادة تشغيل المحطة'}
               >
@@ -174,7 +174,7 @@ export function StationsDialog({
               <button
                 type="button"
                 onClick={() => void remove(row)}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-danger)]"
+                className="flex min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-danger)]"
                 aria-label={`حذف محطة ${row.name}`}
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />

@@ -77,7 +77,7 @@ export function CartSheet({
               <button
                 type="button"
                 onClick={() => onEdit(l)}
-                className="mt-1 inline-flex min-h-11 items-center gap-1 text-caption font-bold text-[var(--color-primary)]"
+                className="mt-1 inline-flex min-h-12 items-center gap-1 text-caption font-bold text-[var(--color-primary)]"
               >
                 <Pencil className="h-3 w-3" />
                 تعديل
@@ -87,7 +87,7 @@ export function CartSheet({
               <button
                 type="button"
                 aria-label="إنقاص الكمية"
-                className="min-h-11 min-w-11 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
+                className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
                 onClick={() => onQty(l.key, -1)}
               >
                 <Minus className="mx-auto h-4 w-4" />
@@ -98,7 +98,7 @@ export function CartSheet({
               <button
                 type="button"
                 aria-label="زيادة الكمية"
-                className="min-h-11 min-w-11 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
+                className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
                 onClick={() => onQty(l.key, 1)}
               >
                 <Plus className="mx-auto h-4 w-4" />

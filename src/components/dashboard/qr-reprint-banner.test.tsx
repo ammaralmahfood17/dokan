@@ -22,7 +22,7 @@ describe('QrReprintBanner', () => {
 
   it('has a labelled dismiss control at the 44px touch contract', () => {
     expect(html).toContain('aria-label="إغلاق التنبيه"');
-    expect(html).toContain('h-11 w-11');
+    expect(html).toContain('h-12 w-12');
   });
 
   it('uses warning tokens, not the brand colour (it is a caution, not an action)', () => {

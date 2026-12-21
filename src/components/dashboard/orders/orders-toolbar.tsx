@@ -70,7 +70,7 @@ export function OrdersToolbar({
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortKey)}
             aria-label="ترتيب الطلبات"
-            className="input h-11 w-[8.75rem] font-semibold sm:w-44"
+            className="input h-12 w-[8.75rem] font-semibold sm:w-44"
           >
             <option value="newest">الأحدث أولًا</option>
             <option value="oldest">الأقدم أولًا</option>

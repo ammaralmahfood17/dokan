@@ -128,7 +128,7 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
               </div>
 
               <details className="border-t border-[var(--color-border)]">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-4 text-caption font-semibold text-[var(--color-accent)]">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 px-4 text-caption font-semibold text-[var(--color-accent)]">
                   <ReceiptText className="h-3.5 w-3.5" aria-hidden="true" />
                   تفاصيل الطلبات
                 </summary>

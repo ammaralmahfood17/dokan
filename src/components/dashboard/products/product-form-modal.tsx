@@ -305,7 +305,7 @@ export function ProductFormModal({
               <button
                 type="button"
                 onClick={() => { setShowQuickCat(true); setQuickCatName(''); }}
-                className="btn btn-secondary btn-sm min-h-11 min-w-11 flex items-center justify-center"
+                className="btn btn-secondary btn-sm min-h-12 min-w-12 flex items-center justify-center"
                 title="تصنيف جديد"
               >
                 <Plus className="h-4 w-4" />

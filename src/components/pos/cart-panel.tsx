@@ -104,7 +104,7 @@ export function CartPanel({
               disabled={repeatLoading}
               aria-label="إعادة آخر طلب"
               title="إعادة آخر طلب"
-              className="flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-small font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-12 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-small font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw
                 className={cn('h-4 w-4', repeatLoading && 'animate-spin')}
@@ -117,7 +117,7 @@ export function CartPanel({
               onClick={() => setConfirmClear(true)}
               disabled={!lines.length}
               aria-label="تفريغ السلة"
-              className="flex h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-small font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-12 items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 text-small font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">تفريغ</span>

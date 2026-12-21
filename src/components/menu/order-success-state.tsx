@@ -238,7 +238,7 @@ export function OrderSuccessState({
           type="button"
           onClick={copyOrderNumber}
           aria-label="نسخ رقم الطلب"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
         >
           {copied ? <Check className="h-4 w-4 text-[var(--color-primary)]" /> : <Copy className="h-4 w-4" />}
         </button>

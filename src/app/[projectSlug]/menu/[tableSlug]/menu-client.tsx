@@ -1111,7 +1111,7 @@ export function MenuClient({
         <div className="menu-shell px-4 pt-3">
           <Link
             href={`/${project.slug}/order/${activeOrder.id}`}
-            className={`flex min-h-11 items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 ${
+            className={`flex min-h-12 items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 ${
               activeOrder.status === 'ready'
                 ? 'border-[var(--color-success)] bg-[var(--color-success-tint)] text-[var(--color-success)]'
                 : 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]'

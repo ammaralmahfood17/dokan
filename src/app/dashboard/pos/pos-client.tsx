@@ -609,7 +609,7 @@ export function PosClient({
           alternates between all night had no direct link. */}
       <Link
         href="/dashboard/kitchen"
-        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+        className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
       >
         <ChefHat className="h-4 w-4" />
         شاشة المطبخ
@@ -624,7 +624,7 @@ export function PosClient({
           setCloseYesterday(false);
           setCloseDayOpen(true);
         }}
-        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
+        className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
       >
         إغلاق اليوم
       </button>
@@ -661,7 +661,7 @@ export function PosClient({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setTableId(selected ? null : t.id)}
-                  className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-label font-bold ${
+                  className={`flex min-h-12 items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-label font-bold ${
                     selected
                       ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                       : busy
@@ -697,7 +697,7 @@ export function PosClient({
           <button
             type="button"
             onClick={() => void flushQueue()}
-            className="ms-auto min-h-11 rounded-[var(--radius-sm)] border border-current px-3 text-label font-bold"
+            className="ms-auto min-h-12 rounded-[var(--radius-sm)] border border-current px-3 text-label font-bold"
           >
             إرسال الآن
           </button>

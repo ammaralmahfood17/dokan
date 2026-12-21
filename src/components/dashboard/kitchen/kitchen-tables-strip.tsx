@@ -93,7 +93,7 @@ export function KitchenTablesStrip({
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(active ? null : r.table_id)}
-              className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-2.5 text-caption font-bold ${
+              className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-2.5 text-caption font-bold ${
                 active
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                   : r.bill_requested_at
@@ -120,7 +120,7 @@ export function KitchenTablesStrip({
         <button
           type="button"
           onClick={() => onSelect(null)}
-          className="ms-auto flex min-h-11 items-center gap-1 rounded-full border border-[var(--color-border-strong)] px-2.5 text-caption text-[var(--color-text-secondary)]"
+          className="ms-auto flex min-h-12 items-center gap-1 rounded-full border border-[var(--color-border-strong)] px-2.5 text-caption text-[var(--color-text-secondary)]"
         >
           <Armchair className="h-3.5 w-3.5" />
           عرض كل الطاولات

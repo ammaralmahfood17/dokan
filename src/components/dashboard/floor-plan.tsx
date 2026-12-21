@@ -385,7 +385,7 @@ export function FloorPlan({
           <Button
             variant={editing ? 'primary' : 'ghost'}
             size="sm"
-            className="min-h-11"
+            className="min-h-12"
             onClick={() => setEditing((v) => !v)}
             aria-pressed={editing}
           >
@@ -396,7 +396,7 @@ export function FloorPlan({
           <details className="relative sm:hidden">
             <summary
               aria-label="خيارات المخطط"
-              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
+              className="flex h-12 w-12 cursor-pointer list-none items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
             >
               <Ellipsis className="h-4 w-4" aria-hidden="true" />
             </summary>
@@ -405,7 +405,7 @@ export function FloorPlan({
                 type="button"
                 onClick={() => void exportPng()}
                 disabled={exporting}
-                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)] disabled:opacity-50"
+                className="flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)] disabled:opacity-50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 تنزيل المخطط
@@ -414,7 +414,7 @@ export function FloorPlan({
                 type="button"
                 onClick={() => void clearLayout()}
                 disabled={busy}
-                className="flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)] disabled:opacity-50"
+                className="flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)] disabled:opacity-50"
               >
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                 ترتيب تلقائي
@@ -422,11 +422,11 @@ export function FloorPlan({
             </div>
           </details>
           <div className="hidden gap-2 sm:flex">
-            <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void exportPng()} disabled={exporting}>
+            <Button variant="ghost" size="sm" className="min-h-12" onClick={() => void exportPng()} disabled={exporting}>
               <Download className="h-3.5 w-3.5" />
               تنزيل المخطط
             </Button>
-            <Button variant="ghost" size="sm" className="min-h-11" onClick={() => void clearLayout()} disabled={busy}>
+            <Button variant="ghost" size="sm" className="min-h-12" onClick={() => void clearLayout()} disabled={busy}>
               <LayoutGrid className="h-3.5 w-3.5" />
               ترتيب تلقائي
             </Button>

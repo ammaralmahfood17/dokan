@@ -105,7 +105,7 @@ export default function RegisterForm() {
       footer={
         <>
           لديك حساب؟{' '}
-          <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-accent)] hover:underline">
+          <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-[var(--color-accent)] hover:underline">
             دخول
           </Link>
         </>
@@ -180,7 +180,7 @@ export default function RegisterForm() {
               onClick={() => setShowPass((v) => !v)}
               aria-label={showPass ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
               aria-pressed={showPass}
-              className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]"
+              className="absolute end-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]"
             >
               {showPass ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
             </button>

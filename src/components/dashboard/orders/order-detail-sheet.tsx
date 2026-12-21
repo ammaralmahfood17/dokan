@@ -219,7 +219,7 @@ export function OrderDetailSheet({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -299,7 +299,7 @@ export function OrderDetailSheet({
                             type="button"
                             aria-label="إنقاص الكمية"
                             onClick={() => setDrafts((d) => ({ ...d, [item.id]: Math.max(0, (d[item.id] ?? item.quantity) - 1) }))}
-                            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
+                            className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
@@ -308,7 +308,7 @@ export function OrderDetailSheet({
                             type="button"
                             aria-label="زيادة الكمية"
                             onClick={() => setDrafts((d) => ({ ...d, [item.id]: Math.min(99, (d[item.id] ?? item.quantity) + 1) }))}
-                            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
+                            className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border-strong)] text-[var(--color-text)]"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -367,7 +367,7 @@ export function OrderDetailSheet({
                         onClick={() =>
                           setSplitQty((d) => ({ ...d, [item.id]: Math.max(0, (d[item.id] ?? 0) - 1) }))
                         }
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)]"
+                        className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border-strong)]"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
@@ -381,7 +381,7 @@ export function OrderDetailSheet({
                             [item.id]: Math.min(item.quantity, (d[item.id] ?? 0) + 1),
                           }))
                         }
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-strong)]"
+                        className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border-strong)]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>

@@ -63,7 +63,7 @@ export function NotificationsTest({
         يرسل تنبيهًا تجريبيًا عبر تيليجرام وإشعارات المتصفح، بنفس طريقة تنبيه الطلب الحقيقي.
       </p>
 
-      <Button type="button" variant="secondary" onClick={() => void send()} disabled={busy} className="min-h-11">
+      <Button type="button" variant="secondary" onClick={() => void send()} disabled={busy} className="min-h-12">
         {busy ? (
           <>
             <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />

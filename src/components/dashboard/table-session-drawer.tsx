@@ -493,7 +493,7 @@ export function TableSessionDrawer({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
+            className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -553,7 +553,7 @@ export function TableSessionDrawer({
                                   amount: bill.unpaid,
                                 })
                               }
-                              className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-50"
+                              className="min-h-12 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-50"
                             >
                               تحصيل
                             </button>
@@ -603,7 +603,7 @@ export function TableSessionDrawer({
                               setCollectFor({ kind: 'order', orderId: o.id, amount: o.total_amount })
                             }
                             disabled={busy}
-                            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
+                            className="min-h-12 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
                           >
                             تحصيل
                           </button>
@@ -813,7 +813,7 @@ export function TableSessionDrawer({
               {transferTargets.map((t) => (
                 <li key={t.table_id}>
                   <label
-                    className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 ${
+                    className={`flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 ${
                       transferTo === t.table_id
                         ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)]'
                         : 'border-[var(--color-border)]'

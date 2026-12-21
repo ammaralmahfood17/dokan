@@ -170,7 +170,7 @@ export function PosPaymentSheet({
                   key={d}
                   type="button"
                   onClick={() => setCashTender(d.toFixed(decimals))}
-                  className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-semibold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                  className="min-h-12 rounded-full border border-[var(--color-border-strong)] px-3 text-label font-semibold tabular-nums text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
                   dir="ltr"
                 >
                   {d % 1 === 0 ? d : d.toFixed(decimals)}
@@ -179,7 +179,7 @@ export function PosPaymentSheet({
               <button
                 type="button"
                 onClick={() => setCashTender(total.toFixed(decimals))}
-                className="min-h-11 rounded-full border border-[var(--color-primary)] px-3 text-label font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+                className="min-h-12 rounded-full border border-[var(--color-primary)] px-3 text-label font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
               >
                 مطابق تمامًا
               </button>
@@ -220,7 +220,7 @@ export function PosPaymentSheet({
                         prev.map((r, j) => (j === i ? { ...r, method: r.method === 'cash' ? 'benefitpay' : 'cash' } : r))
                       )
                     }
-                    className="flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2 text-label font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)]"
+                    className="flex min-h-12 min-w-[104px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2 text-label font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)]"
                     aria-label={`تغيير طريقة الدفعة ${i + 1} — الآن ${PAYMENT_METHOD_LABELS[row.method]}`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -238,7 +238,7 @@ export function PosPaymentSheet({
                         )
                       )
                     }
-                    className="input min-h-11 flex-1 text-body font-bold tabular-nums"
+                    className="input min-h-12 flex-1 text-body font-bold tabular-nums"
                     placeholder={`0.${'0'.repeat(decimals)}`}
                     aria-label={`مبلغ الدفعة ${i + 1}`}
                   />
@@ -246,7 +246,7 @@ export function PosPaymentSheet({
                     type="button"
                     onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
                     disabled={rows.length <= 1}
-                    className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-30"
+                    className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] disabled:opacity-30"
                     aria-label={`حذف الدفعة ${i + 1}`}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -259,7 +259,7 @@ export function PosPaymentSheet({
               <button
                 type="button"
                 onClick={() => setRows((prev) => [...prev, { method: 'benefitpay', amount: '' }])}
-                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] text-label font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                className="flex min-h-12 w-full items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] text-label font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
               >
                 <Plus className="h-4 w-4" />
                 إضافة دفعة
@@ -296,7 +296,7 @@ export function PosPaymentSheet({
             <button
               type="button"
               onClick={() => setMode('choose')}
-              className="min-h-11 w-full text-caption font-semibold text-[var(--color-text-secondary)]"
+              className="min-h-12 w-full text-caption font-semibold text-[var(--color-text-secondary)]"
             >
               رجوع
             </button>

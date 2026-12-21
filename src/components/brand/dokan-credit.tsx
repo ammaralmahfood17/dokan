@@ -21,7 +21,7 @@ export function DokanCredit({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-1 text-caption text-[var(--color-text-tertiary)] transition-colors hover:text-[var(--color-text-secondary)]',
+        'inline-flex min-h-12 items-center justify-center gap-1 text-caption text-[var(--color-text-tertiary)] transition-colors hover:text-[var(--color-text-secondary)]',
         className
       )}
     >

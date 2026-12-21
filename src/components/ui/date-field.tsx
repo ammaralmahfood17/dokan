@@ -22,7 +22,7 @@ export function DateField({
   className?: string;
 }) {
   return (
-    <div className={cn('relative inline-flex h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3', className)}>
+    <div className={cn('relative inline-flex h-12 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3', className)}>
       <CalendarDays className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
       <span className="tabular-nums text-small text-[var(--color-text)]" dir="ltr">
         {formatDateDisplay(value)}

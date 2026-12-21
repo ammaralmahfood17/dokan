@@ -518,7 +518,7 @@ export function KitchenClient({
               type="button"
               onClick={() => setTab(t)}
               aria-pressed={tab === t}
-              className={`relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold transition-colors ${
+              className={`relative inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap font-semibold transition-colors ${
                 tab === t
                   ? 'text-[var(--color-text)]'
                   : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
@@ -546,7 +546,7 @@ export function KitchenClient({
               type="button"
               onClick={startAll}
               disabled={!isOnline}
-              className="flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
               بدء الكل ({pendingCount})
@@ -557,7 +557,7 @@ export function KitchenClient({
               type="button"
               onClick={readyAll}
               disabled={!isOnline}
-              className="flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-4 text-caption font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-4 text-caption font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               جاهز للكل ({preparingCount})
@@ -582,7 +582,7 @@ export function KitchenClient({
             }}
             aria-label="محطات المطبخ"
             title="محطات المطبخ"
-            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
+            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
           >
             <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -590,7 +590,7 @@ export function KitchenClient({
             href="/dashboard/pos"
             aria-label="نقطة البيع"
             title="نقطة البيع"
-            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
+            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
           >
             <Monitor className="h-5 w-5" />
           </Link>
@@ -599,7 +599,7 @@ export function KitchenClient({
             onClick={toggleFullscreen}
             aria-label={isFull ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
             aria-pressed={isFull}
-            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] sm:flex"
+            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] sm:flex"
           >
             {isFull ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </button>
@@ -611,7 +611,7 @@ export function KitchenClient({
             }}
             aria-label={soundOn ? 'كتم الصوت' : 'تفعيل الصوت'}
             aria-pressed={soundOn}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
+            className="flex min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)]"
           >
             {soundOn ? (
               <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -629,7 +629,7 @@ export function KitchenClient({
             }}
             title="اختبار الصوت"
             aria-label="اختبار الصوت"
-            className="hidden min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)] sm:flex"
+            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)] sm:flex"
           >
             <BellRing className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -653,7 +653,7 @@ export function KitchenClient({
                 type="button"
                 onClick={() => setStation(s.id)}
                 aria-pressed={activeStation === s.id}
-                className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-label font-bold transition-colors ${
+                className={`relative inline-flex min-h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 text-label font-bold transition-colors ${
                   activeStation === s.id
                     ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
                     : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
@@ -681,7 +681,7 @@ export function KitchenClient({
               ensureAudioReady();
               playChime();
             }}
-            className="min-h-11 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
+            className="min-h-12 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
           >
             تفعيل الصوت
           </button>
@@ -725,7 +725,7 @@ export function KitchenClient({
                 <button
                   type="button"
                   onClick={() => void resolveServiceRequest(r.id)}
-                  className="min-h-11 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+                  className="min-h-12 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   تم

@@ -44,7 +44,7 @@ export function SearchInput({
           type="button"
           onClick={() => onChange('')}
           aria-label="مسح البحث"
-          className="absolute inset-inline-end-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+          className="absolute inset-inline-end-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

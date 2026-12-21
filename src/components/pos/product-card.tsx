@@ -31,7 +31,7 @@ export function ProductCard({
         'transition-[transform,border-color] duration-150 will-change-transform',
         'hover:border-[var(--color-border-strong)]',
         'active:scale-[0.97]',
-        'min-h-11',
+        'min-h-12',
         className
       )}
     >

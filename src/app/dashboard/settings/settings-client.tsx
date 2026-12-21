@@ -382,7 +382,7 @@ export function SettingsClient({
               }}
               /* 44px on touch: a colour swatch is a target, and 40px failed the
                  house floor the authed matrix now enforces at 768/640. */
-              className="h-11 w-12 cursor-pointer rounded border border-[var(--color-border)]"
+              className="h-12 w-12 cursor-pointer rounded border border-[var(--color-border)]"
             />
             <input
               id="store-color-hex"
@@ -700,7 +700,7 @@ export function SettingsClient({
                   <option value="up">لأعلى دائماً</option>
                 </select>
               </div>
-              <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+              <label className="flex min-h-12 items-center gap-2 text-sm sm:col-span-2">
                 <input
                   type="checkbox"
                   checked={roundingOnlyCash}
@@ -750,7 +750,7 @@ export function SettingsClient({
               backdrop handler - a click handler on a non-interactive element that exists only to
               cancel another one. The backdrop now tests e.target instead, so it is gone. */}
           <div className="w-full max-w-xs rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-5 text-center shadow-float">
-            <div className="mb-3 mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-danger-tint)]">
+            <div className="mb-3 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-danger-tint)]">
               <span className="text-lg font-bold text-[var(--color-danger)]">!</span>
             </div>
             <p className="mb-1 text-sm font-bold">إيقاف المتجر؟</p>

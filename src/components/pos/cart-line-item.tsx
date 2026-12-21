@@ -38,12 +38,12 @@ export function CartLineItem({
         <img
           src={thumbnail}
           alt=""
-          className="mt-0.5 h-11 w-11 shrink-0 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] object-cover"
+          className="mt-0.5 h-12 w-12 shrink-0 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] object-cover"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]"
+          className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]"
         >
           <UtensilsCrossed className="h-5 w-5" strokeWidth={1.5} />
         </span>
@@ -74,7 +74,7 @@ export function CartLineItem({
               type="button"
               onClick={onDecrement}
               aria-label={`تقليل كمية ${line.productName}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -104,7 +104,7 @@ export function CartLineItem({
               type="button"
               onClick={onIncrement}
               aria-label={`زيادة كمية ${line.productName}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -119,7 +119,7 @@ export function CartLineItem({
                   type="button"
                   onClick={() => onQuickAdd(n)}
                   aria-label={`أضف ${n} إلى كمية ${line.productName}`}
-                  className="flex h-11 min-w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2 text-caption font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-ink)] hover:text-[var(--color-text)] active:bg-[var(--color-surface-sunken)]"
+                  className="flex h-12 min-w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2 text-caption font-bold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-ink)] hover:text-[var(--color-text)] active:bg-[var(--color-surface-sunken)]"
                 >
                   <Num>+{n}</Num>
                 </button>
@@ -130,7 +130,7 @@ export function CartLineItem({
             type="button"
             onClick={onRemove}
             aria-label={`حذف ${line.productName} من السلة`}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+            className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>

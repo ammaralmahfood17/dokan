@@ -101,7 +101,7 @@ export function AnalyticsClient({
           <button
             type="button"
             onClick={() => window.print()}
-            className="btn btn-secondary btn-sm print-hidden min-h-11"
+            className="btn btn-secondary btn-sm print-hidden min-h-12"
           >
             <Printer className="h-4 w-4" />
             طباعة
@@ -125,7 +125,7 @@ export function AnalyticsClient({
             type="button"
             onClick={() => setRange(r.value)}
             aria-pressed={range === r.value}
-            className={`min-h-11 rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+            className={`min-h-12 rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
               range === r.value
                 ? 'bg-[var(--color-primary)] text-white'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'

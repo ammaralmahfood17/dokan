@@ -148,7 +148,7 @@ export function InventoryClient({
               key={value}
               type="button"
               onClick={() => setTab(value)}
-              className={`min-h-11 rounded-[var(--radius-md)] px-3 text-sm font-semibold ${
+              className={`min-h-12 rounded-[var(--radius-md)] px-3 text-sm font-semibold ${
                 tab === value
                   ? 'bg-[var(--color-primary-tint-strong)] text-[var(--color-primary)]'
                   : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg)]'
@@ -352,7 +352,7 @@ export function InventoryClient({
                   </label>
                   <button
                     type="button"
-                    className="btn btn-secondary h-11"
+                    className="btn btn-secondary h-12"
                     aria-label={`حذف السطر ${index + 1}`}
                     onClick={() => setRecipeLines((prev) => prev.filter((_, i) => i !== index))}
                   >

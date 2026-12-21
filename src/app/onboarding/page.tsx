@@ -298,7 +298,7 @@ export default function OnboardingPage() {
                     type="color"
                     value={primaryColor}
                     onChange={(e) => setPrimaryColor(e.target.value)}
-                    className="h-11 w-12 cursor-pointer rounded border border-[var(--color-border)]"
+                    className="h-12 w-12 cursor-pointer rounded border border-[var(--color-border)]"
                   />
                   <input
                     id="brand-color-hex"
@@ -319,7 +319,7 @@ export default function OnboardingPage() {
                       onClick={() => setPrimaryColor(c)}
                       aria-pressed={primaryColor.toLowerCase() === c.toLowerCase()}
                       aria-label={`اللون ${c}`}
-                      className={`h-11 w-11 rounded-full border-2 transition-transform ${
+                      className={`h-12 w-12 rounded-full border-2 transition-transform ${
                         primaryColor.toLowerCase() === c.toLowerCase()
                           ? 'border-[var(--color-ink)]'
                           : 'border-transparent'

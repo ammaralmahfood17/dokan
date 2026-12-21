@@ -183,7 +183,7 @@ export function AppSidebar({
         onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-label font-semibold transition-colors duration-[var(--motion-fast)]',
+          'flex min-h-12 items-center gap-3 rounded-[var(--radius-md)] px-3 text-label font-semibold transition-colors duration-[var(--motion-fast)]',
           active
             ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
             : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]'
@@ -257,7 +257,7 @@ export function AppSidebar({
                 {role === 'owner' && (
                   <Link
                     href="/dashboard/settings"
-                    className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                    className="flex min-h-12 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
                   >
                     <Settings className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
                     إعدادات المتجر
@@ -266,7 +266,7 @@ export function AppSidebar({
                 <button
                   type="button"
                   onClick={logout}
-                  className="flex min-h-11 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+                  className="flex min-h-12 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-start text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
                 >
                   <LogOut className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
                   تسجيل الخروج
@@ -344,7 +344,7 @@ export function AppSidebar({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="إغلاق القائمة"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -356,7 +356,7 @@ export function AppSidebar({
               <button
                 type="button"
                 onClick={logout}
-                className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-start text-label font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+                className="flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-start text-label font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 تسجيل الخروج

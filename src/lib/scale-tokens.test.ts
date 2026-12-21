@@ -77,17 +77,17 @@ describe('containers', () => {
 
 describe('Arabic type scale', () => {
   it('v2.0 scale: display is fluid, the fixed roles carry the exact sizes', () => {
-    // v2.0 (2026-11-01): only the marketing display breathes (56→40). H1/H2/H3/body
-    // are FIXED by the spec — the old clamp() ladder let headings drift to 28px on a
-    // phone where the spec demands 32.
+    // Identity 2026-12-21: the board's four sizes — 56 (display) / 22 (titles) /
+    // 15 (body) / 13 (small + caption). The old v2.0 ladder (32/24/18/16/14/12)
+    // was built for desktop enterprise density and is retired.
     expect(token('text-display'), '--text-display must be fluid').toContain('clamp(');
     const fixed: [string, number][] = [
-      ['text-h1', 32],
-      ['text-h2', 24],
-      ['text-h3', 18],
-      ['text-body', 16],
-      ['text-small', 14],
-      ['text-caption', 12],
+      ['text-h1', 22],
+      ['text-h2', 22],
+      ['text-h3', 15],
+      ['text-body', 15],
+      ['text-small', 13],
+      ['text-caption', 13],
     ];
     for (const [name, sizePx] of fixed) {
       const raw = token(name);

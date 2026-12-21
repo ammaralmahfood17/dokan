@@ -91,7 +91,7 @@ export function NotificationsBanner({
         </p>
         <Link
           href="/dashboard/settings"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white transition-opacity hover:opacity-90 sm:hidden"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white transition-opacity hover:opacity-90 sm:hidden"
         >
           تفعيل
         </Link>
@@ -99,14 +99,14 @@ export function NotificationsBanner({
           type="button"
           onClick={dismiss}
           aria-label="إغلاق التنبيه"
-          className="-me-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10 sm:-me-2 sm:-mt-1"
+          className="-me-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10 sm:-me-2 sm:-mt-1"
         >
           ×
         </button>
       </div>
       <Link
         href="/dashboard/settings"
-        className="mt-3 hidden min-h-11 w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90 sm:mt-0 sm:inline-flex sm:w-auto"
+        className="mt-3 hidden min-h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warn)] px-4 text-caption font-bold text-white transition-opacity hover:opacity-90 sm:mt-0 sm:inline-flex sm:w-auto"
       >
         تفعيل الإشعارات
       </Link>

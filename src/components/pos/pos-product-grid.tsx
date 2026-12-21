@@ -96,7 +96,7 @@ export function PosProductGrid({
             aria-pressed={type === value}
             onClick={() => onTypeChange(value)}
             disabled={submitting}
-            className={`min-h-11 flex-1 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${
+            className={`min-h-12 flex-1 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${
               type === value
                 ? 'bg-[var(--color-surface)] text-[var(--color-text)]'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
@@ -120,7 +120,7 @@ export function PosProductGrid({
           placeholder="ابحث عن منتج… ( / )"
           aria-label="ابحث عن منتج"
           maxLength={60}
-          className="input min-h-11 w-full ps-10! pe-12!"
+          className="input min-h-12 w-full ps-10! pe-12!"
           style={{ borderRadius: 'var(--radius-md)' }}
         />
         {query && (
@@ -128,7 +128,7 @@ export function PosProductGrid({
             type="button"
             onClick={() => onQueryChange('')}
             aria-label="مسح البحث"
-            className="absolute end-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-text-muted)] hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
+            className="absolute end-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-text-muted)] hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -167,7 +167,7 @@ export function PosProductGrid({
               onClick={() =>
                 catScrollRef.current?.scrollBy({ left: -160, behavior: 'smooth' })
               }
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)]"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>

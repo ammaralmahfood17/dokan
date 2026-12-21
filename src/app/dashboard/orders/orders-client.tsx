@@ -102,7 +102,7 @@ export function OrdersClient({
                answer (open the POS) is one tap away instead of a sidebar hunt. */
             action={
               feed.isToday ? (
-                <Link href="/dashboard/pos" className="btn btn-primary min-h-11">
+                <Link href="/dashboard/pos" className="btn btn-primary min-h-12">
                   افتح نقطة البيع
                 </Link>
               ) : undefined

@@ -156,7 +156,7 @@ export function ProductPickerSheet({
             aria-label="إنقاص الكمية"
             disabled={quantity <= 1}
             onClick={() => onQuantityChange(quantity - 1)}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] transition-colors hover:bg-[var(--color-bg)] disabled:opacity-40"
+            className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] transition-colors hover:bg-[var(--color-bg)] disabled:opacity-40"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -168,7 +168,7 @@ export function ProductPickerSheet({
             aria-label="زيادة الكمية"
             disabled={quantity >= maxQuantity}
             onClick={() => onQuantityChange(quantity + 1)}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] transition-colors hover:bg-[var(--color-bg)] disabled:opacity-40"
+            className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] transition-colors hover:bg-[var(--color-bg)] disabled:opacity-40"
           >
             <Plus className="h-4 w-4" />
           </button>

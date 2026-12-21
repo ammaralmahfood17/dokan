@@ -98,7 +98,7 @@ components:
     textColor: "#FFFFFF"
     rounded: "{rounded.md}"
     padding: 12px
-    height: 44px
+    height: 48px
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
     textColor: "#FFFFFF"
@@ -107,18 +107,18 @@ components:
     textColor: "{colors.primary}"
     rounded: "{rounded.md}"
     padding: 12px
-    height: 44px
+    height: 48px
   button-ghost:
     textColor: "{colors.primary}"
     rounded: "{rounded.md}"
     padding: 12px
-    height: 44px
+    height: 48px
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     rounded: "{rounded.md}"
     padding: 12px
-    height: 44px
+    height: 48px
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
@@ -202,7 +202,7 @@ not a style choice.
 The product has three audiences with the same vocabulary:
 
 - **Customer** (QR menu): large type, thumb-reachable actions, no login.
-- **Staff** (POS, kitchen, tables): 44px+ targets, status colour **plus** a word.
+- **Staff** (POS, kitchen, tables): 48px+ targets, status colour **plus** a word.
 - **Owner** (dashboard): calm cards, one primary action, numbers aligned.
 
 ## Colors
@@ -247,7 +247,7 @@ appending a currency code by hand. BHD always shows three decimals (`1.500 BHD`)
 - **Columns:** landing 1120px, app content 1200px, reading prose 45rem, POS 1440px.
 - **Vertical rhythm:** 96px between landing sections on desktop, 64px on phones;
   8–16px inside a component, 24px between components.
-- **Touch targets:** ≥44px everywhere; POS and kitchen ≥52px; the kitchen's
+- **Touch targets:** ≥48px everywhere; POS and kitchen ≥52px; the kitchen's
   advance button ≥56px.
 - **Logical properties only:** `ms/me`, `ps/pe`, `start/end`, `padding-inline`,
   `inset-inline-*`. Physical `left/right/ml/mr` are rejected by `npm run check:rtl`.
@@ -285,7 +285,7 @@ Source of truth: `src/components/ui`.
 - **Button / ButtonLink** — `primary` (ink), `secondary` (border), `ghost`.
   Sizes 36/44/52. Loading shows a spinner with `aria-busy` and disables the button.
   One primary button per screen.
-- **Input** — label above, 44px tall, strong border, 2px violet focus ring with a
+- **Input** — label above, 48px tall, strong border, 2px violet focus ring with a
   2px offset. `hint` and `error` are wired to `aria-describedby`; errors set
   `aria-invalid`. Latin-only fields get `dir="ltr"`.
 - **SearchInput** — 18px `Search` icon in a `padding-inline-start: 44px` lane; the
@@ -293,7 +293,7 @@ Source of truth: `src/components/ui`.
 - **Card / StatCard** — 14px radius, 24px padding, label / value / hint.
 - **Badge / StatusBadge** — pill; the word is always present. New = violet,
   preparing = warn, ready = success, delivered = neutral, cancelled = danger.
-- **FilterChip** — 44px pill; selected is filled ink, with the count inside `Num`.
+- **FilterChip** — 48px pill; selected is filled ink, with the count inside `Num`.
 - **Segmented** — `role="radiogroup"`, used for the POS order type.
 - **Switch** — `role="switch"`, 48×28, ink when on, thumb positioned logically.
 - **Stepper** — «الخطوة n من m» plus a segmented bar.
@@ -310,7 +310,7 @@ Source of truth: `src/components/ui`.
 - Use ink for the primary action and keep violet for focus, links and selection.
 - Pair every status colour with its Arabic word.
 - Use logical properties and test the mirrored layout.
-- Keep every interactive target at least 44px.
+- Keep every interactive target at least 48px.
 - Use `formatMoney` / `Num` for every number and amount.
 - Write customer-facing copy in Bahraini Arabic, short and warm («تم الطلب»، «أبشر»).
 
@@ -355,16 +355,16 @@ When asked to build a Dokan screen, start from these facts:
 
 - Canvas `#F4F5F7`, surface `#FFFFFF`, ink `#17191F`, pomegranate `#B4234A` — one filled action per screen.
 - Font: Alexandria (display) + IBM Plex Sans Arabic (body); body 16/1.7, H1 32/700, caption floor 12px.
-- Buttons: 44px tall, 10px radius; one pomegranate primary per screen.
+- Buttons: 48px tall, 10px radius; one pomegranate primary per screen.
 - Cards: 14px radius, 1px hairline border, no shadow.
 - Every status has a word; every amount uses `formatMoney`.
 - Build RTL-first: `ms/me/ps/pe`, never `ml/mr/left/right`.
-- Phone-first: 44px targets, bottom sheets, sticky action bars.
+- Phone-first: 48px targets, bottom sheets, sticky action bars.
 
 A ready prompt:
 
 > Build a [screen] for Dokan using the tokens in DESIGN.md. Arabic RTL, Alexandria
 > headings + IBM Plex Sans Arabic body, fog canvas #F4F5F7, white cards with hairline
 > borders and no shadows. One pomegranate primary button; colour is meaning only.
-> 44px touch targets, 16px body, money via `formatMoney`. Use logical properties and
+> 48px touch targets, 15px body, money via `formatMoney`. Use logical properties and
 > keep every status labelled.

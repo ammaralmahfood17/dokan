@@ -19,7 +19,7 @@ export function TopProducts({
         </h2>
         <Link
           href="/dashboard/analytics"
-          className="inline-flex min-h-11 items-center text-caption font-semibold text-[var(--color-accent)]"
+          className="inline-flex min-h-12 items-center text-caption font-semibold text-[var(--color-accent)]"
         >
           التفاصيل
         </Link>

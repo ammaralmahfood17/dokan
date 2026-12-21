@@ -34,7 +34,7 @@ export function QrReprintBanner({ onDismiss }: { onDismiss: () => void }) {
         type="button"
         onClick={onDismiss}
         aria-label="إغلاق التنبيه"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-warn)] transition-colors hover:bg-[var(--color-surface)]/60"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-warn)] transition-colors hover:bg-[var(--color-surface)]/60"
       >
         <svg
           viewBox="0 0 24 24"

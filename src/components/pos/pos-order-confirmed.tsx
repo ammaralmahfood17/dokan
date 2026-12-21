@@ -42,7 +42,7 @@ export function PosOrderConfirmed({
           <button
             type="button"
             onClick={onVoid}
-            className="min-h-11 shrink-0 rounded-full px-3 text-caption font-bold text-white/90 transition-colors hover:bg-white/20 hover:text-white"
+            className="min-h-12 shrink-0 rounded-full px-3 text-caption font-bold text-white/90 transition-colors hover:bg-white/20 hover:text-white"
           >
             إلغاء البيع
           </button>
@@ -51,7 +51,7 @@ export function PosOrderConfirmed({
           type="button"
           onClick={onDismiss}
           aria-label="إغلاق"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/20"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/20"
         >
           <X className="h-4 w-4" />
         </button>

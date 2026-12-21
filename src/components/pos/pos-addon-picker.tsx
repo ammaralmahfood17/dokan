@@ -83,7 +83,7 @@ export function PosAddonPicker({
                           role={single ? 'radio' : 'checkbox'}
                           aria-checked={on}
                           onClick={() => onToggleOption(group, choice.id)}
-                          className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-sm transition-colors ${
+                          className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-sm transition-colors ${
                             on
                               ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] font-semibold'
                               : 'border-[var(--color-border)]'

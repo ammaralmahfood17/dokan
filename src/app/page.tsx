@@ -173,7 +173,7 @@ export default function LandingPage() {
               </a>
               <Link
                 href={DEMO_MENU}
-                className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+                className="inline-flex min-h-12 items-center gap-1.5 text-small font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
               >
                 شاهد قائمة حقيقية
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -411,7 +411,7 @@ export default function LandingPage() {
                 <div className="mt-6 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
                   {FAQ.map((item) => (
                     <details key={item.q} className="group">
-                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
+                      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
                         {item.q}
                         <span
                           aria-hidden="true"
@@ -439,14 +439,14 @@ export default function LandingPage() {
             <Link
               href="/terms"
               prefetch={false}
-              className="inline-flex min-h-11 items-center hover:text-[var(--color-accent)]"
+              className="inline-flex min-h-12 items-center hover:text-[var(--color-accent)]"
             >
               الشروط
             </Link>
             <Link
               href="/privacy"
               prefetch={false}
-              className="inline-flex min-h-11 items-center hover:text-[var(--color-accent)]"
+              className="inline-flex min-h-12 items-center hover:text-[var(--color-accent)]"
             >
               الخصوصية
             </Link>
@@ -454,14 +454,14 @@ export default function LandingPage() {
               href={SUPPORT_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center hover:text-[var(--color-accent)]"
+              className="inline-flex min-h-12 items-center hover:text-[var(--color-accent)]"
             >
               واتساب
             </a>
             <a
               href="tel:+97336897959"
               dir="ltr"
-              className="inline-flex min-h-11 items-center tabular-nums"
+              className="inline-flex min-h-12 items-center tabular-nums"
             >
               +973 3689 7959
             </a>

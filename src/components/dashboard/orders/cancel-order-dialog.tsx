@@ -72,7 +72,7 @@ export function CancelOrderDialog({
             key={r}
             type="button"
             onClick={() => setReason(r)}
-            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
+            className="min-h-12 rounded-full border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-tint)]"
           >
             {r}
           </button>
@@ -100,7 +100,7 @@ export function CancelOrderDialog({
                 type="button"
                 aria-pressed={refundMethod === value}
                 onClick={() => setRefundMethod(value)}
-                className={`min-h-11 flex-1 rounded-[var(--radius-md)] border px-3 text-small font-bold ${
+                className={`min-h-12 flex-1 rounded-[var(--radius-md)] border px-3 text-small font-bold ${
                   refundMethod === value
                     ? 'border-[var(--color-primary)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
                     : 'border-[var(--color-border-strong)] text-[var(--color-text)]'

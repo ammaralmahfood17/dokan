@@ -133,7 +133,7 @@ export function TelegramManager({
                 type="button"
                 aria-label="إلغاء الربط"
                 onClick={() => removeLink(l.chat_id)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger)]"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -143,7 +143,7 @@ export function TelegramManager({
       )}
 
       {!pending ? (
-        <Button className="mt-3 min-h-11" size="sm" onClick={generateLink} disabled={generating}>
+        <Button className="mt-3 min-h-12" size="sm" onClick={generateLink} disabled={generating}>
           {generating ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
