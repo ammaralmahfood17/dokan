@@ -52,11 +52,21 @@ export function StatusBoard({ slug, name }: { slug: string; name: string }) {
     };
 
     void tick();
-    const poll = window.setInterval(() => void tick(), POLL_MS);
+    // A board in a background tab (or a browser that was minimised) must not keep
+    // spending CPU: the feed is polled only while the tab is visible, and one
+    // immediate tick runs when it becomes visible again.
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void tick();
+    }, POLL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void tick();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
       window.clearInterval(poll);
       window.clearTimeout(flashTimer);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [slug]);
 

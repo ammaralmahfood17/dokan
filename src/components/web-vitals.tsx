@@ -1,34 +1,63 @@
 'use client';
 
 import { useReportWebVitals } from 'next/web-vitals';
+import { useEffect, useRef } from 'react';
+
+type Beacon = { name: string; value: number; path: string };
 
 /**
- * Collects Core Web Vitals in production and beacons them to /api/vitals
- * (visible in Vercel function logs). Dev builds log to console only.
+ * Collects Core Web Vitals in production and beacons them to /api/vitals.
+ *
+ * ONE request per page, not one per metric. The page used to POST every metric
+ * separately (LCP, CLS, FCP, INP, TTFB — up to five function invocations per view),
+ * and on 2026-12-21 /api/vitals was the single largest consumer of Vercel Fluid
+ * Active CPU: 144 invocations and ~7 s of CPU in a 30-minute window at midnight.
+ * Metrics are queued and flushed once, when the page is hidden or unloaded
+ * (`pagehide`, plus `visibilitychange` for mobile tab switches).
  */
 export function WebVitals() {
-  useReportWebVitals((metric) => {
-    const payload = JSON.stringify({
-      id: metric.id,
-      name: metric.name,
-      value: metric.value,
-      rating: 'rating' in metric ? metric.rating : undefined,
-      delta: metric.delta,
-      path: window.location.pathname,
-    });
+  const queue = useRef<Beacon[]>([]);
 
+  useReportWebVitals((metric) => {
     if (process.env.NODE_ENV === 'development') {
       console.debug(`[WebVitals] ${metric.name}:`, metric.value);
       return;
     }
-
-    // Production: beacon to Vercel function logs (no external dependency)
-    try {
-      navigator.sendBeacon?.('/api/vitals', payload);
-    } catch {
-      // ignore — metrics are best-effort
-    }
+    queue.current.push({
+      name: metric.name,
+      value: metric.value,
+      path: window.location.pathname,
+    });
   });
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') return;
+    const flush = () => {
+      const metrics = queue.current;
+      if (metrics.length === 0) return;
+      queue.current = [];
+      try {
+        const body = JSON.stringify({ metrics });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon('/api/vitals', body);
+        } else {
+          void fetch('/api/vitals', { method: 'POST', body, keepalive: true });
+        }
+      } catch {
+        // metrics are best-effort — never break the page
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
 
   return null;
 }

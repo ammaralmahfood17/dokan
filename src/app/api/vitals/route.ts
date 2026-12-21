@@ -38,40 +38,46 @@ export async function POST(request: Request) {
 
     const body = await request.text();
     // A beacon is a handful of fields; anything larger is not a beacon. Cheap reject
-    // before JSON.parse (audit T2 #9).
-    if (body.length > 512) {
+    // before JSON.parse (audit T2 #9). One page now sends up to six metrics in one
+    // request (`{ metrics: [...] }`), so the ceiling moved 512 -> 2048; the legacy
+    // single-metric shape is still accepted for tabs that loaded the old bundle.
+    if (body.length > 2048) {
       return NextResponse.json({ ok: true });
     }
-    let parsed: Record<string, unknown> | null = null;
+    type Incoming = { name?: unknown; value?: unknown; path?: unknown };
+    let parsed: { metrics?: Incoming[] } & Incoming | null = null;
     try { parsed = JSON.parse(body); } catch { /* ignore malformed */ }
 
-    if (
-      parsed?.name &&
-      typeof parsed.value === 'number' &&
-      Number.isFinite(parsed.value) &&
-      METRIC_NAMES.has(String(parsed.name))
-    ) {
+    const incoming: Incoming[] = Array.isArray(parsed?.metrics)
+      ? (parsed!.metrics as Incoming[]).slice(0, 8)
+      : parsed?.name
+        ? [parsed]
+        : [];
+    const rows: { path: string; metric: string; value_ms: number }[] = [];
+    for (const item of incoming) {
+      if (!item || typeof item.name !== 'string' || !METRIC_NAMES.has(item.name)) continue;
+      if (typeof item.value !== 'number' || !Number.isFinite(item.value)) continue;
       // Only the pathname. A beacon URL like /menu?table=1&token=… must not
       // persist the query — this is the one place raw client input reaches
       // storage, so it is trimmed and stripped here.
-      const rawPath = typeof parsed.path === 'string' ? parsed.path : '/';
-      const path = (rawPath.split('?')[0] || '/').slice(0, 80);
-      const metric = String(parsed.name);
+      const rawPath = typeof item.path === 'string' ? item.path : '/';
       // Integer milliseconds. CLS is reported by the browser as a unitless
       // ratio; web-vitals.tsx already scales it ×1000, so clamping here keeps
       // a hostile beacon (1e308) from poisoning the aggregates.
-      const valueMs = Math.max(0, Math.min(600_000, Math.round(parsed.value)));
+      rows.push({
+        path: (rawPath.split('?')[0] || '/').slice(0, 80),
+        metric: item.name,
+        value_ms: Math.max(0, Math.min(600_000, Math.round(item.value))),
+      });
+    }
 
+    if (rows.length > 0) {
       if (process.env.NODE_ENV !== 'production') {
-        console.log(`web-vitals ${metric} ${valueMs}ms path=${path}`);
+        for (const r of rows) console.log(`web-vitals ${r.metric} ${r.value_ms}ms path=${r.path}`);
       }
 
       const supabase = createAdminClient();
-      const { error } = await supabase.from('web_vitals').insert({
-        path,
-        metric,
-        value_ms: valueMs,
-      });
+      const { error } = await supabase.from('web_vitals').insert(rows);
       if (error) {
         // Telemetry must never break the page, but a storage failure means the
         // endpoint is silently useless again — which is the exact bug this
