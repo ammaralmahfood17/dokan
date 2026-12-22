@@ -28,15 +28,16 @@ const DYNAMIC_EXACT = new Set([
 const DYNAMIC_PREFIXES = ['/dashboard', '/super-admin'];
 
 /**
- * Which paths get the NONCE policy. Every real page does, with two exceptions: the cached
+ * Which paths get the NONCE policy. Every real page does, with three exceptions: the cached
  * customer menu (F-18, restored 2026-12-21 for Fluid Active CPU — the CDN serves it, so there is
- * no per-request nonce to stamp) and an unmatched path, which Next answers with the static
- * `_not-found` shell (HTML built once). Both get buildStaticCsp().
+ * no per-request nonce to stamp), the landing page (prerendered for the same reason), and an
+ * unmatched path, which Next answers with the static `_not-found` shell (HTML built once).
+ * All three get buildStaticCsp().
  */
 export function isNoncePath(pathname: string): boolean {
   if (pathname.startsWith('/api')) return false;
   if (MENU_PATH.test(pathname)) return false;
-  if (pathname === '/') return true;
+  if (pathname === '/') return false;
   if (STORE_PATH.test(pathname)) return true;
   if (CUSTOMER_PREFIX.test(pathname)) return true;
   if (DYNAMIC_EXACT.has(pathname)) return true;

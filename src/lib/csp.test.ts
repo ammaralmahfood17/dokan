@@ -103,7 +103,6 @@ describe('buildStaticCsp — the cached menu and the 404 shell', () => {
 describe('isNoncePath — which routes can carry a nonce', () => {
   it('covers the pages that render per request', () => {
     for (const path of [
-      '/',
       '/login',
       '/register',
       '/reset-password',
@@ -128,6 +127,7 @@ describe('isNoncePath — which routes can carry a nonce', () => {
     for (const path of [
       '/estikana/menu/table-1', // F-18 (restored 2026-12-21): CDN-cached, static policy
       '/fofo/menu/t12',
+      '/', // prerendered landing — static policy since 2026-12-22 (CPU)
       '/no/such/deep/path',
       '/a/b',
       '/api/pos/orders',
