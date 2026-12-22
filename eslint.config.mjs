@@ -31,6 +31,9 @@ export default defineConfig([
   },
   globalIgnores([
     ".next/**",
+    // `netlify deploy --build` writes a full copy of the app (functions + edge functions +
+    // vendor chunks) here. Linting it reports hundreds of errors from generated vendor code.
+    ".netlify/**",
     "node_modules/**",
     "supabase/functions/**",
     // Generated report output, not source. Without this, `npm test --coverage`

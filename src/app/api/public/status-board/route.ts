@@ -65,7 +65,15 @@ export async function GET(request: NextRequest) {
     const ttl = (project as { ready_ttl_minutes?: number }).ready_ttl_minutes ?? 15;
     const board = shapeBoard((rows ?? []) as unknown as BoardOrder[], ttl, Date.now());
 
-    return NextResponse.json(board, { headers: { 'Cache-Control': 'no-store' } });
+    // 3s at the edge, 10s of stale-while-revalidate. The wall screen polls every ~4s, so
+    // nearly every poll after the first is answered by the CDN instead of a function:
+    // that removes two rate-limit RPCs + two Postgres round-trips per poll (the function
+    // runs in bom1, the database in Mumbai) and the CPU that went with them. A board that
+    // is up to 3 seconds behind is invisible next to a 4s poll interval; errors above stay
+    // `no-store`.
+    return NextResponse.json(board, {
+      headers: { 'Cache-Control': 'public, s-maxage=3, stale-while-revalidate=10' },
+    });
   } catch {
     return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });
   }
