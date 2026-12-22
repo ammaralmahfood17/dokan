@@ -24,11 +24,15 @@ const ALLOWED_STATIC = new Set([
   '/manifest.webmanifest',
 ]);
 const MENU = /^\/[^/]+\/menu\/[^/]+$/;
+/** The tenant storefront (`/[slug]`) — prerendered since 2026-12-22, static CSP. */
+const STORE = /^\/[^/]+$/;
 
 const staticOffenders = Object.keys(manifest.routes ?? {}).filter(
   (route) => !ALLOWED_STATIC.has(route) && !route.startsWith('/api')
 );
-const dynamicOffenders = Object.keys(manifest.dynamicRoutes ?? {}).filter((route) => !MENU.test(route));
+const dynamicOffenders = Object.keys(manifest.dynamicRoutes ?? {}).filter(
+  (route) => !MENU.test(route) && !STORE.test(route)
+);
 
 if (staticOffenders.length || dynamicOffenders.length) {
   console.error('A page that gets a CSP nonce is prerendered — its scripts would be blocked.');

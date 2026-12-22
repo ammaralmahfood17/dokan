@@ -115,7 +115,6 @@ describe('isNoncePath — which routes can carry a nonce', () => {
       '/dashboard',
       '/dashboard/orders',
       '/super-admin/users',
-      '/estikana', // the tenant storefront (single segment)
       '/estikana/pickup',
       '/estikana/order/abc',
     ]) {
@@ -128,6 +127,7 @@ describe('isNoncePath — which routes can carry a nonce', () => {
       '/estikana/menu/table-1', // F-18 (restored 2026-12-21): CDN-cached, static policy
       '/fofo/menu/t12',
       '/', // prerendered landing — static policy since 2026-12-22 (CPU)
+      '/estikana', // tenant storefront — prerendered since 2026-12-22 too
       '/no/such/deep/path',
       '/a/b',
       '/api/pos/orders',

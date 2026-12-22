@@ -9,8 +9,16 @@ import { DokanCredit } from '@/components/brand/dokan-credit';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { Unavailable } from '@/components/menu/unavailable';
 
-/** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
-export const dynamic = 'force-dynamic';
+/**
+ * Prerendered + CDN-served (2026-12-22). This page used to render per request for the CSP nonce
+ * (F-7), but both of its reads are already `unstable_cache`-wrapped and tagged, so the render was
+ * pure CPU: measured live `x-vercel-cache: MISS` on every hit at 0.49-1.45s. The storefront is
+ * public and has no request-dependent content, so it follows the store menu: `force-static` +
+ * the static CSP for this path (src/lib/csp.ts), purged by the same `menu-<id>`/`store-<slug>`
+ * tags when a merchant edits anything.
+ */
+export const dynamic = 'force-static';
+export const revalidate = 60;
 
 /**
  * P1 (audit 2026-10-10) — the storefront root was the ONE public route with no cache wrapper.
