@@ -51,8 +51,27 @@ function mintNonce(): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
+/**
+ * Storefronts the owner has switched off (2026-12-22). A QR scan must reveal NOTHING — not the
+ * menu, not the "closed" banner, not a table name. Answered here rather than in the page because
+ * the menu route is `force-static`: a page-level refusal would be rendered once and cached, and
+ * `notFound()` is swallowed inside a forced-static route.
+ *
+ * POS and dashboards are unaffected by design — they live under /api and /dashboard, not under
+ * the storefront slug, so the counter keeps ringing orders while the printed QRs are dead.
+ */
+const CLOSED_STOREFRONTS = new Set(['estikana']);
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Dead QR: a closed storefront answers 404 with an empty body, before any CSP, session refresh
+  // or redirect work — there is nothing to render and nothing to leak.
+  const storefront = pathname.split('/')[1];
+  if (storefront && CLOSED_STOREFRONTS.has(storefront)) {
+    return new NextResponse(null, { status: 404, headers: { 'cache-control': 'no-store' } });
+  }
+
   const isApi = pathname.startsWith('/api');
   const env = { dev: process.env.NODE_ENV !== 'production', https: siteIsHttps() };
 
