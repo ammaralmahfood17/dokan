@@ -1,0 +1,16 @@
+# Netlify deployment (fallback while the Vercel Hobby team is at its Fluid Active CPU limit).
+#
+# The Next.js runtime is Netlify's own `@netlify/plugin-nextjs` (OpenNext-based, supports Next.js
+# 13.5 → 16.x). It is in devDependencies so the build is not at the mercy of auto-install.
+# Middleware (`src/proxy.ts` → Next 16 proxy) runs as a Deno edge function on Netlify: it only uses
+# Web APIs (crypto.getRandomValues, btoa) and @supabase/ssr, so nothing there needs Node.
+#
+# Env vars (Supabase URL/anon/service role, SENTRY_*, NEXT_PUBLIC_SITE_URL …) are set in the
+# Netlify UI, not here. `npm run build` already tolerates a missing Sentry token.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"

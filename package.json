@@ -38,7 +38,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.462.0",
-    "next": "16.5.1",
+    "next": "^16.5.2",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -50,6 +50,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.15.1",
+    "@netlify/plugin-nextjs": "^5.16.13",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
