@@ -1,0 +1,17 @@
+# Keep the context small, but never drop a file `npm run build` reads:
+# playwright.config.ts imports `./e2e/target`, and its absence fails the type check.
+node_modules
+.next
+.git
+.github
+coverage
+test-results
+playwright-report
+graphify-out
+.env
+.env.*
+!.env.example
+.failover-state.json
+.failover.log
+.netlify
+assets

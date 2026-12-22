@@ -31,6 +31,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Docker/self-host: emit a self-contained server bundle (`.next/standalone`) with only the
+  // node_modules the server actually imports. The image copies that plus `.next/static` and
+  // `public`, and runs `node server.js` — no `npm install` in the runtime layer, no dev deps.
+  output: 'standalone',
   // F8 (audit): the framework header is a free version fingerprint.
   poweredByHeader: false,
   experimental: {
