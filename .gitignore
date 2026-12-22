@@ -70,3 +70,10 @@ docs/design-review/**/*.png
 
 # Local Netlify folder
 .netlify
+
+# failover kit
+.failover-state.json
+.failover.log
+.failover-previous.html
+scripts/failover/failover.env
+.env.production.pull
