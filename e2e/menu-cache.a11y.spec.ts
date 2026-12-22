@@ -63,18 +63,19 @@ test('the table token never appears in the served HTML', async ({ request }) => 
   expect(body, 'no ?k= in the markup').not.toContain('?k=');
 });
 
-test('the menu keeps the nonce policy (F-7: no static-policy exception left)', async ({ request }) => {
+test('the cached menu keeps the static policy (F-18, restored 2026-12-21)', async ({ request }) => {
   const res = await request.get(`${BASE}${MENU}`);
   const headers = await res.headersArray();
   const cspHeaders = headers.filter((h) => h.name.toLowerCase() === 'content-security-policy');
   expect(cspHeaders.length, 'exactly one CSP header — two would be enforced together').toBe(1);
   const csp = cspHeaders[0]!.value;
-  // Since F-7 (2026-12-08) the menu renders per request with a nonce, like every other page;
-  // `'unsafe-inline'` remains only in style-src. This test used to assert the old static policy
-  // and stayed red for two weeks before anyone ran the suite (found 2026-12-21).
+  // The menu is the ONE page served from the CDN (`force-static`, revalidate 60), so it cannot
+  // carry a per-request nonce — src/lib/csp.ts gives exactly this path the static policy and the
+  // proxy skips the nonce. F-7 (2026-12-08) had made it nonce-bearing; restored for Vercel
+  // Fluid Active CPU (this route was ~85 ms CPU per QR scan).
   const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
-  expect(scriptSrc).toContain("'nonce-");
-  expect(scriptSrc).not.toContain("'unsafe-inline'");
+  expect(scriptSrc).toContain("'unsafe-inline'");
+  expect(scriptSrc).not.toContain("'nonce-");
   expect(csp).toContain("frame-ancestors 'none'");
 });
 

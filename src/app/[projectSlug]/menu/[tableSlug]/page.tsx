@@ -46,16 +46,20 @@ async function getMenuTable(projectId: string, tableSlug: string) {
 // server-side by /api/public/order, which is the security boundary. Data reads stay cached
 // (`unstable_cache` + the `menu-${projectId}` tag), so edits still show up immediately.
 //
-// F7 (2026-12-08): this page used to be the ONE `force-static` route so the CDN served every QR
-// scan; the strict nonce policy required a per-request render and src/lib/csp.ts gave the menu
-// `'unsafe-inline'` instead. That exception is gone: the menu now renders per request with the
-// nonce, and the city-scale data reads stay cached (`unstable_cache` + the `menu-${projectId}`
-// tag), so only the React render is per-request.
+// F-7 (2026-12-08): this page rendered per request with a nonce — one React render per QR scan.
+// Reversed 2026-12-21: Vercel Hobby Active CPU hit 100% (4.07h/4h) and this route was the second
+// largest consumer (41 calls / ~3.5 s CPU in a 30-minute midnight window, ~85 ms each).
+// F-18 is back: `force-static` + `revalidate = 60` so the CDN serves every scan, and
+// src/lib/csp.ts gives exactly this path the static policy (`'unsafe-inline'` for scripts here
+// only) while every other page keeps its nonce. src/proxy.ts skips the nonce for this path.
+// Data reads stay cached (`unstable_cache` + the `menu-${projectId}` tag) and edits still call
+// /api/revalidate-menu, so changes show up immediately.
 //
 // The table token still never enters the render: the route ignores `searchParams`; the client
 // reads it from its own URL (query on sheets printed before 2026-10-18, fragment on newer ones)
 // and /api/public/order enforces it.
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = 60;
 
 // A2/UX-report: every public menu served under 3 hostnames had no canonical —
 // search engines saw duplicates. Store name also becomes the tab/OG title.

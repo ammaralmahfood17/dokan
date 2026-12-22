@@ -9,17 +9,18 @@ import { buildCsp, buildStaticCsp, isNoncePath, siteIsHttps } from '@/lib/csp';
  *  1. Refresh the Supabase session and apply the UX-level route gates
  *     (`updateSession`) — only on the routes that need it.
  *  2. Emit the Content-Security-Policy. Every page that can render gets a fresh nonce;
- *     only the static 404 shell keeps the inline-script policy (a nonce cannot be
- *     attached to HTML built once).
+ *     the cached customer menu (F-18, restored 2026-12-21 — it is `force-static` so the CDN
+ *     serves every QR scan) and the static 404 shell keep the inline-script policy instead:
+ *     a nonce cannot be attached to HTML built once.
  *
  * The nonce must be on the REQUEST header: that is how Next learns to stamp
  * `nonce="…"` onto its own script tags during server rendering.
  *
  * The table's scan token: new QR links carry it in the fragment (`#k=`); old printed sheets
  * still carry `?k=` and the redirect below moves it into the fragment, so the token never
- * reaches the render, logs or the Flight payload. (Before F-7, 2026-12-08, the menu was
- * `force-static` and simply ignored the query; it now renders per request with a nonce, and
- * Next embeds the request URL in the payload — hence the redirect.) The client reads both.
+ * reaches the render, logs or the Flight payload. (This was introduced when the menu rendered
+ * per request with a nonce, F-7 2026-12-08; the menu is `force-static` again, but the redirect
+ * stays so the token never travels upstream either way.) The client reads both.
  */
 
 /** Routes whose cookies/session the SSR client refreshes. */

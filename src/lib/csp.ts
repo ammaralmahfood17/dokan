@@ -28,14 +28,15 @@ const DYNAMIC_EXACT = new Set([
 const DYNAMIC_PREFIXES = ['/dashboard', '/super-admin'];
 
 /**
- * Which paths get the NONCE policy. Every real page does; the only exception is an unmatched
- * path, which Next answers with the static `_not-found` shell (HTML built once, so a per-request
- * nonce cannot be stamped on it).
+ * Which paths get the NONCE policy. Every real page does, with two exceptions: the cached
+ * customer menu (F-18, restored 2026-12-21 for Fluid Active CPU — the CDN serves it, so there is
+ * no per-request nonce to stamp) and an unmatched path, which Next answers with the static
+ * `_not-found` shell (HTML built once). Both get buildStaticCsp().
  */
 export function isNoncePath(pathname: string): boolean {
   if (pathname.startsWith('/api')) return false;
+  if (MENU_PATH.test(pathname)) return false;
   if (pathname === '/') return true;
-  if (MENU_PATH.test(pathname)) return true;
   if (STORE_PATH.test(pathname)) return true;
   if (CUSTOMER_PREFIX.test(pathname)) return true;
   if (DYNAMIC_EXACT.has(pathname)) return true;
@@ -110,8 +111,8 @@ export function buildCsp({ nonce, dev = false, https = true }: CspOptions): stri
 }
 
 /**
- * The static policy — the 404 shell only. Named separately so the one place that allows inline
- * scripts is explicit, never a fallback branch of buildCsp().
+ * The static policy — the cached customer menu (F-18) and the 404 shell. Named separately so the
+ * places that allow inline scripts are explicit, never a fallback branch of buildCsp().
  */
 export function buildStaticCsp({ dev = false, https = true }: Omit<CspOptions, 'nonce'> = {}): string {
   const evalSource = dev ? " 'unsafe-eval'" : '';
