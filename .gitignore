@@ -67,3 +67,6 @@ docs/design-review/**/*.png
 
 # Ad-hoc agent scripts that read .env.local service_role — never commit
 .sprint0.mjs
+
+# Local Netlify folder
+.netlify
