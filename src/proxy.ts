@@ -60,7 +60,8 @@ function mintNonce(): string {
  * POS and dashboards are unaffected by design — they live under /api and /dashboard, not under
  * the storefront slug, so the counter keeps ringing orders while the printed QRs are dead.
  */
-const CLOSED_STOREFRONTS = new Set(['estikana']);
+// Empty right now — the owner lifted the block. Add a slug here and redeploy to kill a store's QRs.
+const CLOSED_STOREFRONTS = new Set<string>([]);
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
