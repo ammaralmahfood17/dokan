@@ -135,10 +135,14 @@ export function NowStrip({
             href={item.href}
             className={`card flex flex-col justify-between gap-2 p-3 transition-colors sm:p-4 lg:p-5 ${tone.ring}`}
           >
-            <div className="flex items-start justify-between gap-2">
+            {/* The count and the verb share a line while they fit; the verb is sized by its own
+                text (`w-fit`) with real padding, and wraps to its own line inside the tile rather
+                than being squeezed or clipped — a 4-digit count next to «افتح المستحقات» does not
+                fit 320px otherwise (measured 2026-12-22). */}
+            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
               <p className="font-display text-h2 font-bold leading-none tabular-nums">{item.count}</p>
               <span
-                className={`shrink-0 rounded-[var(--radius-md)] px-2 py-1 text-caption font-bold sm:px-2.5 ${tone.chip}`}
+                className={`w-fit max-w-full shrink-0 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-1.5 text-caption font-bold leading-5 ${tone.chip}`}
               >
                 {item.cta}
               </span>
