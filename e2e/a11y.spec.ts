@@ -249,3 +249,78 @@ test('screenshot: the products modal for the visual review', async ({ page }) =>
   await page.screenshot({ path: '/tmp/a11y-products-modal.png', fullPage: false });
   expect(blocking, JSON.stringify(blocking.map((v) => ({ id: v.id, impact: v.impact })), null, 2)).toEqual([]);
 });
+
+// A money value that is wider than the card it sits in gets an ellipsis (or spills past the
+// border) instead of wrapping — and BHD formats to three decimals, so this only bites on a phone.
+// Measured on production 2026-12-22: the analytics KPI was CLIPPED at 320/360/390 and the unpaid
+// total left its card by 14px, neither of which axe reports.
+test('no clipped or overflowing text at 320/360/390', async ({ page }) => {
+  test.skip(!SEED, 'set A11Y_SEED=1 to seed a store and sign in');
+  await signIn(page);
+  const routes = [
+    '/dashboard',
+    '/dashboard/orders',
+    '/dashboard/unpaid',
+    '/dashboard/analytics',
+    '/dashboard/settings',
+    '/dashboard/kitchen',
+  ];
+  const findings: string[] = [];
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(400);
+      const hits = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const out: string[] = [];
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+          if (el.classList.contains('sr-only')) continue;
+          const text = (el.textContent ?? '').trim();
+          if (!text) continue;
+          // A deliberate horizontal scroller (the filter tabs, the table rows) is not a defect.
+          let p: HTMLElement | null = el;
+          let scroller = false;
+          while (p) {
+            const ox = getComputedStyle(p).overflowX;
+            if (ox === 'auto' || ox === 'scroll') { scroller = true; break; }
+            p = p.parentElement;
+          }
+          if (scroller) continue;
+          const over = el.scrollWidth - el.clientWidth;
+          if (over <= 1) continue;
+          // (a) clipped means the text is really cut off
+          let clipped = false;
+          let q: HTMLElement | null = el;
+          while (q) {
+            const ox = getComputedStyle(q).overflowX;
+            if (ox === 'hidden' || ox === 'clip') { clipped = true; break; }
+            q = q.parentElement;
+          }
+          // (b) or it left the card it belongs to
+          const r = el.getBoundingClientRect();
+          let host: HTMLElement | null = el.parentElement;
+          let box = { left: 0, right: vw };
+          while (host) {
+            const cs = getComputedStyle(host);
+            if (parseFloat(cs.borderTopLeftRadius) >= 6 && parseFloat(cs.paddingLeft) >= 8) {
+              const hr = host.getBoundingClientRect();
+              box = { left: hr.left, right: hr.right };
+              break;
+            }
+            host = host.parentElement;
+          }
+          const outside = r.width > 0 && (r.left < box.left - 0.5 || r.right > box.right + 0.5);
+          if (!clipped && !outside) continue;
+          out.push(
+            `${clipped ? 'CLIPPED' : 'OUTSIDE-BOX'} ${over}px ${el.tagName.toLowerCase()}.` +
+              `${String(el.className).split(' ').slice(0, 2).join('.')} - "${text.slice(0, 30)}"`
+          );
+        }
+        return out.slice(0, 4);
+      });
+      for (const h of hits) findings.push(`@${width} ${route} :: ${h}`);
+    }
+  }
+  expect(findings, findings.join('\n')).toEqual([]);
+});

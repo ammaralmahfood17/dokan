@@ -72,10 +72,10 @@ export function UnpaidClient({ groups, currency }: { groups: DebtGroup[]; curren
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        <div className="col-span-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:col-span-1 sm:p-4">
           <p className="text-caption leading-snug text-[var(--color-text-secondary)]">إجمالي غير المدفوع</p>
-          <p className="mt-1 whitespace-nowrap font-display text-small font-bold tabular-nums sm:text-h2">{formatMoney(outstanding, currency)}</p>
+          <p className="mt-1 font-display text-small font-bold tabular-nums [overflow-wrap:anywhere] sm:text-h2">{formatMoney(outstanding, currency)}</p>
         </div>
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
           <p className="text-caption leading-snug text-[var(--color-text-secondary)]">عدد الزبائن</p>

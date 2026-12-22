@@ -400,7 +400,7 @@ export function SettingsClient({
           {errors.color && <p id="store-color-error" className="error-text" role="alert">{errors.color}</p>}
         </div>
 
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex items-center justify-between gap-3 [&>div:first-child]:min-w-0">
           <label htmlFor="store-active" className="text-sm font-semibold">
             المتجر مفتوح — القائمة تظهر للزبائن
           </label>
@@ -655,7 +655,7 @@ export function SettingsClient({
             is collected as 0.335 or 0.330 — the delta is stored per order and shown
             on the Z-report as its own line, never absorbed into revenue. */}
         <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 [&>div:first-child]:min-w-0">
             <div>
               <label htmlFor="store-rounding" className="text-sm font-semibold">
                 تقريب النقد
@@ -715,7 +715,7 @@ export function SettingsClient({
 
         {/* The state the merchant actually uses at closing time: menu stays up,
             ordering stops. Replaces turning off 41 products by hand (F1). */}
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex items-center justify-between gap-3 [&>div:first-child]:min-w-0">
           <div>
             <label htmlFor="store-accepting" className="text-sm font-semibold">
               استقبال الطلبات

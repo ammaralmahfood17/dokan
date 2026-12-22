@@ -54,7 +54,7 @@ function KpiCard({
       <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] ${iconCls}`}>
         {icon}
       </div>
-      <p className="truncate text-xl font-bold sm:text-2xl" dir="ltr">{value}</p>
+      <p className="text-lg font-bold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl" dir="ltr">{value}</p>
       <div className="flex items-center gap-1.5">
         <p className="section-title mb-0">{label}</p>
         {delta}
@@ -203,10 +203,10 @@ export function AnalyticsClient({
               aria-label={`الإيراد اليومي — ${byDay.map((d) => `${d.label} ${formatMoney(d.revenue, currency)}`).join('، ')}`}
             >
               {byDay.map((d, idx) => (
-                <div key={d.key} className="group relative flex h-full flex-1 flex-col items-center gap-1" title={`${d.label} — ${formatMoney(d.revenue, currency)}`}>
+                <div key={d.key} className="group relative flex h-full min-w-0 flex-1 flex-col items-center gap-1" title={`${d.label} — ${formatMoney(d.revenue, currency)}`}>
                   {/* Value: only on the top bar (always) or on hover (desktop) */}
                   <span
-                    className={`whitespace-nowrap text-caption font-semibold text-[var(--color-text-muted)] ${
+                    className={`hidden whitespace-nowrap sm:inline text-caption font-semibold text-[var(--color-text-muted)] ${
                       d.revenue === maxDayRevenue
                         ? 'opacity-100'
                         : 'opacity-0 transition-opacity group-hover:opacity-100'
@@ -224,10 +224,18 @@ export function AnalyticsClient({
                       style={{ height: `${Math.max((d.revenue / maxDayRevenue) * 100, d.revenue > 0 ? 4 : 2)}%` }}
                     />
                   </div>
-                  {/* Weekday label: all for ≤7d, every 5th for 30d (fits on mobile) */}
+                  {/* Weekday labels: 30d shows every 5th; a week shows all of them from `sm`
+                      up and every other one on a phone — seven full Arabic weekday names do not
+                      fit in 320px, and truncating them ("الأربع…") is worse than spacing them out. */}
                   <span
-                    className={`text-caption text-[var(--color-text-secondary)] ${
-                      byDay.length > 7 && idx % 5 !== 0 && idx !== byDay.length - 1 ? 'invisible' : ''
+                    className={`w-full whitespace-nowrap text-center text-caption text-[var(--color-text-secondary)] ${
+                      byDay.length > 7
+                        ? idx % 5 !== 0 && idx !== byDay.length - 1
+                          ? 'invisible'
+                          : ''
+                        : idx % 2 === 1 && idx !== byDay.length - 1
+                          ? 'max-sm:hidden'
+                          : ''
                     }`}
                   >
                     {d.label}
