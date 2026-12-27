@@ -18,12 +18,6 @@ const BLUR_PLACEHOLDER =
 
 export type MenuProduct = Product & { option_groups: ProductOptionGroup[] };
 
-/**
- * Perf (2026-12-27): the grid paints 40+ cards on the first render, each with an image and a
- * stepper. `content-visibility: auto` + `contain-intrinsic-size` (below, on the card element) let
- * the browser skip layout and paint for everything below the fold while keeping the scroll height
- * stable. Rendering hints only: DOM, accessibility tree and the memoised identity are untouched.
- */
 function MenuProductRowBase({
   product,
   currency,
@@ -58,10 +52,7 @@ function MenuProductRowBase({
   const addonHint = freeAddons.length === 0 && hasAddons(product.option_groups ?? []);
 
   return (
-    <div
-      className="flex min-w-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2"
-      style={{ contentVisibility: 'auto', containIntrinsicSize: '260px' }}
-    >
+    <div className="flex min-w-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2">
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)]">
         {product.image_url ? (
           <Image
