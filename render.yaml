@@ -1,0 +1,71 @@
+# Render blueprint for Dokan.
+#
+# Why Render: the production app talks to a Supabase database in Singapore
+# (ap-southeast-1), so the compute has to live there too — a free instance in another region
+# pays 150-300ms per query, which is what made every page take seconds on the CDN-hosted
+# serverless platforms. Render's Singapore region plus its free 512MB Docker web service is
+# the cheapest way to be in the right place.
+#
+# The free plan spins a service down after 15 idle minutes and takes ~1 minute to wake, so a
+# scheduled ping keeps it up (see the keep-alive job, every 5 minutes).
+#
+# The build needs the NEXT_PUBLIC_* values at image-build time (Next inlines them into the
+# client bundle), so they are declared in the Dockerfile as ARGs and set here as env vars —
+# Render forwards service env vars to `docker build` as build args.
+services:
+  - type: web
+    name: dokan
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # --- inlined into the client bundle at build time ---
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false
+      # --- server only ---
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: HEALTH_TOKEN
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_CONTACT
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: ORDERS_TOKEN_TELEMETRY
+        sync: false
+      - key: REQUIRE_TABLE_TOKEN
+        sync: false
+      - key: SIGNUP_ENABLED
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ORG
+        sync: false
+      - key: SENTRY_PROJECT
+        sync: false
+      - key: SENTRY_AUTH_TOKEN
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
