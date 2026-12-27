@@ -116,3 +116,5 @@
 20261227180000_refund_collected_amount.sql 2026-12-27
 20261227190000_rounding_requires_cash.sql 2026-12-27
 20261227200000_session_collect_lock.sql 2026-12-27
+20261227210000_manager_only_settings.sql 2026-12-27
+20261227220000_portion_restore_same_day.sql 2026-12-27
