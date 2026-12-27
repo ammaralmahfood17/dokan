@@ -228,7 +228,13 @@ export function useOrdersFeed({
       .lt('created_at', end.toISOString())
       .order('created_at', { ascending: false })
       .range(from, from + span - 1);
-    if (seq !== requestSeq.current || target !== dateKeyRef.current) return;
+    if (seq !== requestSeq.current || target !== dateKeyRef.current) {
+      // Audit 2026-12-27 §11: this returned with the spinner still on, so «تحميل المزيد» stayed
+      // disabled for the rest of the session — one tap on «أمس» while a page was in flight was
+      // enough to kill the button permanently.
+      setLoadingMore(false);
+      return;
+    }
     if (data) {
       const rows = data as unknown as OrderRow[];
       // Merge inside the updater, against the LATEST state: the old version built

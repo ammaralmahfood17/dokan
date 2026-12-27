@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Banknote, Plus, Smartphone, Split, Trash2, X } from 'lucide-react';
 import { Money } from '@/components/ui/money';
 import { currencyDecimals, money } from '@/lib/utils';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod, type PaymentTender } from './types';
+import { normaliseMoneyInput } from '@/lib/money-input';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 const METHOD_ICONS: Record<PaymentMethod, typeof Banknote> = {
   cash: Banknote,
@@ -19,6 +21,9 @@ const QUICK_TENDERS = [0.5, 1, 5, 10, 20];
 type Mode = 'choose' | 'cash' | 'split';
 
 type SplitRow = { method: PaymentMethod; amount: string };
+
+
+
 
 /**
  * The payment step: after «تأكيد الطلب» the cashier picks how the customer
@@ -44,6 +49,11 @@ export function PosPaymentSheet({
   onSelect: (method: PaymentMethod, cashTendered?: number, payments?: PaymentTender[]) => void;
   onClose: () => void;
 }) {
+  // Audit 2026-12-27 §13: Escape and the focus trap live in one hook, on the document, so
+  // they work before anything inside the sheet has been focused.
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(sheetRef, onClose);
+
   const [mode, setMode] = useState<Mode>('choose');
   const [cashTender, setCashTender] = useState<string>('');
   const [rows, setRows] = useState<SplitRow[]>([
@@ -90,6 +100,8 @@ export function PosPaymentSheet({
 
   return (
     <div
+      ref={sheetRef}
+      tabIndex={-1}
       className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
@@ -159,7 +171,7 @@ export function PosPaymentSheet({
                 dir="ltr"
                 autoFocus
                 value={cashTender}
-                onChange={(e) => setCashTender(e.target.value.replace(/[^0-9.]/g, ''))}
+                onChange={(e) => setCashTender(normaliseMoneyInput(e.target.value, decimals))}
                 className="input w-full text-h2 font-bold tabular-nums"
                 placeholder={`0.${'0'.repeat(decimals)}`}
               />
@@ -236,7 +248,7 @@ export function PosPaymentSheet({
                     onChange={(e) =>
                       setRows((prev) =>
                         prev.map((r, j) =>
-                          j === i ? { ...r, amount: e.target.value.replace(/[^0-9.]/g, '') } : r
+                          j === i ? { ...r, amount: normaliseMoneyInput(e.target.value, decimals) } : r
                         )
                       )
                     }
