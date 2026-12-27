@@ -26,6 +26,35 @@ import { buildCsp, buildStaticCsp, isNoncePath, siteIsHttps } from '@/lib/csp';
 /** Every JSON body in this app fits in 64 KB; see lib/api/body-cap. */
 const MAX_BODY_BYTES = 64_000;
 
+/**
+ * Public-read budget (audit 2026-12-27): `anon` holds table-level SELECT on `projects`,
+ * `products` and `tables`, so every shop's catalogue — and its exact remaining portions — can be
+ * enumerated by walking slugs. Narrowing that properly means a scoped view, and the menu's
+ * «آخر 3 حصص» label reads the real count, so it cannot be done without changing that feature.
+ * The cheap half that breaks nothing: a per-IP budget on the anonymous read paths. A customer
+ * scanning a QR makes a handful of requests; a scraper walking the catalogue makes thousands.
+ */
+const ANON_WINDOW_MS = 60_000;
+const ANON_READ_BUDGET = 300;
+const anonHits = new Map<string, { count: number; resetAt: number }>();
+
+/** Count one read for `ip`; true when it is over budget. Exported for the unit test. */
+export function anonOverBudget(
+  ip: string,
+  now: number = Date.now(),
+  budget: number = ANON_READ_BUDGET
+): boolean {
+  const entry = anonHits.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    // A scraper rotating addresses must not turn this map into a leak of its own.
+    if (anonHits.size > 5_000) anonHits.clear();
+    anonHits.set(ip, { count: 1, resetAt: now + ANON_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > budget;
+}
+
 /** Routes whose cookies/session the SSR client refreshes. */
 const SESSION_ROUTE_PREFIXES = [
   '/dashboard',
@@ -40,6 +69,11 @@ const SESSION_ROUTE_PREFIXES = [
   // reused a stale refresh token and the session was revoked.
   '/super-admin',
 ] as const;
+
+/** The anonymous, publicly reachable read surface. */
+function isPublicRead(pathname: string): boolean {
+  return pathname.startsWith('/api/public/') || /^\/[^/]+\/menu(\/|$)/.test(pathname);
+}
 
 function needsSession(pathname: string): boolean {
   return SESSION_ROUTE_PREFIXES.some(
@@ -78,6 +112,22 @@ export async function proxy(request: NextRequest) {
 
   const isApi = pathname.startsWith('/api');
   const env = { dev: process.env.NODE_ENV !== 'production', https: siteIsHttps() };
+
+  // Anonymous read budget (see anonOverBudget). Only the public surface: the QR menu and
+  // /api/public. Signed-in pages and the POS are never throttled here.
+  if ((request.method === 'GET' || request.method === 'HEAD') && isPublicRead(pathname)) {
+    const ip =
+      request.headers.get('cf-connecting-ip')?.trim() ||
+      request.headers.get('true-client-ip')?.trim() ||
+      request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
+      'unknown';
+    if (anonOverBudget(ip)) {
+      return new NextResponse(null, {
+        status: 429,
+        headers: { 'retry-after': '60', 'cache-control': 'no-store' },
+      });
+    }
+  }
 
   // Body cap for API writes (audit 2026-12-27, "medium"): `tooLargeBody` trusts a
   // Content-Length header, and a chunked request simply does not send one — so the check passed
