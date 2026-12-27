@@ -119,3 +119,4 @@
 20261227210000_manager_only_settings.sql 2026-12-27
 20261227220000_portion_restore_same_day.sql 2026-12-27
 20261227230000_loyalty_stamp_dedupe.sql 2026-12-27
+20261227240000_invoiced_order_not_editable.sql 2026-12-27
