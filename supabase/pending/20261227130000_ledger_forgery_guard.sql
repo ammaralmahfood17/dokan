@@ -68,6 +68,11 @@ begin
 end;
 $function$;
 
+-- A trigger function needs no EXECUTE of its own, and `create function` hands PUBLIC the
+-- entry by default — which phase12's "only the audited pre-auth read is PUBLIC" assertion
+-- (correctly) refuses.
+revoke all on function public.enforce_order_payment_integrity() from public, anon, authenticated;
+
 drop trigger if exists order_payments_integrity on public.order_payments;
 create trigger order_payments_integrity
   before insert on public.order_payments
