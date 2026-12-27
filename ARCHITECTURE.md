@@ -67,7 +67,7 @@ src/
 
 **القاعدة بعد الموجة 4:** كل **قاعدة** تعيش في `lib/` كدالة نقية مختبَرة، وكل **عرض** في `components/`. لا قاعدة داخل مكوّن عميل. أكبر ملف عميل اليوم ~666 سطرًا (كان 1048).
 
-## الـAPI Routes <!-- routes: 38 -->
+## الـAPI Routes <!-- routes: 39 -->
 
 <!-- الجدول محروس آليًا: scripts/check-architecture-doc.mjs -->
 
@@ -95,6 +95,7 @@ src/
 | `/api/staff/notification-prefs` | تفضيلات إشعارات الموظف | |
 | `/api/revalidate-menu` | إبطال كاش القائمة بعد تعديل المنتجات | |
 | `/api/push/subscribe` | تسجيل اشتراك إشعارات | ✅ |
+| `/api/push/resubscribe` | مزامنة اشتراك بعد تدوير المتصفح لنقطة النهاية | ✅ |
 | `/api/push/unsubscribe` | إلغاء اشتراك | |
 | `/api/notifications/test` | تنبيه تجريبي لقناتي الإشعارات (عضو، 5/10 دقائق) | ✅ |
 | `/api/telegram/link` | ربط/فك ربط بوت تيليجرام | |
