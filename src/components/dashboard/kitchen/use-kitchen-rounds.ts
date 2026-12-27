@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { usePostgresSubscription } from '@/lib/realtime/use-postgres-subscription';
 import { toast } from 'sonner';
 
 export type TicketItemState = 'queued' | 'done' | 'void';
@@ -108,16 +109,28 @@ export function useKitchenRounds({
   // Realtime: a second cook's tick must land here without a refresh. Both tables are
   // subscribed; the payload is ignored and the board re-reads, because a ticket and
   // its lines change together and a partial patch would show a dish twice.
+  //
+  // Audit 2026-12-27 §6: this used to open its own channel on mount. With cookie-based SSR
+  // auth the session token reaches the socket asynchronously, so the subscription was
+  // authorized as `anon`, RLS matched nothing, and the board sat there reporting SUBSCRIBED
+  // while receiving no events — measured at 27s to show a new order, i.e. the fallback poll.
+  // The shared hook resolves the session, pushes the token with realtime.setAuth, and only
+  // then opens the channel (and rebuilds it on a token refresh).
+  usePostgresSubscription(
+    `kitchen-rounds-${projectId}`,
+    [
+      { table: 'kitchen_tickets', filter: `project_id=eq.${projectId}`, handler: () => void load() },
+      { table: 'kitchen_ticket_items', filter: `project_id=eq.${projectId}`, handler: () => void load() },
+    ],
+    Boolean(projectId)
+  );
+
+  // Belt to realtime's braces: a dropped socket, a sleeping tablet or a proxy that eats the
+  // websocket must not freeze the board until someone reloads it. Cheap: two indexed reads.
   useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`kitchen-rounds-${projectId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'kitchen_tickets', filter: `project_id=eq.${projectId}` }, () => void load())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'kitchen_ticket_items', filter: `project_id=eq.${projectId}` }, () => void load())
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    if (!projectId) return;
+    const timer = setInterval(() => void load(), 45_000);
+    return () => clearInterval(timer);
   }, [projectId, load]);
 
   const guard = (key: string) => {

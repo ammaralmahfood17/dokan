@@ -1,7 +1,7 @@
 // Dokan Service Worker — Precache build assets + RSC caching + Push + Offline-first
 // M6: single source of truth for cache versioning — bump CACHE_VERSION on every
 // SW change so old caches are evicted by activate() (matched by prefix).
-const CACHE_VERSION = 'v17';
+const CACHE_VERSION = 'v18';
 const CACHE_SHELL = `dokan-shell-${CACHE_VERSION}`;
 const CACHE_IMAGES = `dokan-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `dokan-static-${CACHE_VERSION}`;
@@ -137,6 +137,47 @@ self.addEventListener('push', (event) => {
   );
 });
 
+/**
+ * Audit 2026-12-27 §7 — the push service can rotate the endpoint without asking anyone
+ * (browser update, long silence, cache clear). The old code had no handler at all, so the
+ * server kept POSTing to an endpoint that no longer existed: the dashboard said
+ * «الإشعارات مفعّلة» and the merchant received nothing, with no error anywhere.
+ *
+ * Re-subscribe with the same applicationServerKey, then move the stored rows onto the new
+ * endpoint. `credentials: 'include'` matters: the route authenticates on the session cookie,
+ * and without it the update is a 401 the user never sees.
+ */
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const oldSub = event.oldSubscription || null;
+        const appKey = oldSub && oldSub.options ? oldSub.options.applicationServerKey : null;
+        const sub =
+          event.newSubscription ||
+          (appKey
+            ? await self.registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: appKey,
+              })
+            : await self.registration.pushManager.getSubscription());
+        if (!sub) return;
+        await fetch('/api/push/resubscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            oldEndpoint: oldSub ? oldSub.endpoint : null,
+            subscription: sub.toJSON(),
+          }),
+        });
+      } catch (e) {
+        // Nothing to notify: the next visit re-subscribes through the settings toggle.
+      }
+    })()
+  );
+});
+
 /* Open the app when user clicks the notification */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
@@ -229,7 +270,10 @@ self.addEventListener('fetch', (event) => {
 
   // 5. Navigation requests — network first with offline fallback
   if (event.request.mode === 'navigate') {
-    event.respondWith(networkFirst(event.request, CACHE_SHELL));
+    // Audit 2026-12-27 §8: navigations live in CACHE_SHELL, and without pinning, the trim
+    // eventually evicted '/', '/offline.html' and the icons — the offline fallback then
+    // degraded to a bare 503 and every offline icon 404'd.
+    event.respondWith(networkFirst(event.request, CACHE_SHELL, SHELL_ASSETS));
     return;
   }
 
@@ -260,6 +304,11 @@ function isPrivatePath(pathname) {
     '/register',
     '/reset-password',
     '/update-password',
+    // Audit 2026-12-27 §9: a receipt shows a customer's basket and a ticket shows the
+    // kitchen copy. Cached, they stayed readable on a shared counter device after the
+    // session ended — the cache outlived the login.
+    '/receipt',
+    '/ticket',
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 

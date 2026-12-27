@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
 import { shapeBoard, type BoardOrder } from '@/lib/status-board';
+import { businessDateFor } from '@/lib/business-day';
 
 // Phase 3 — the pickup board's feed. Public, read-only, numbers only.
 //
@@ -40,26 +41,46 @@ export async function GET(request: NextRequest) {
     const admin = createAdminClient();
     const { data: project } = await admin
       .from('projects')
-      .select('id, ready_ttl_minutes')
+      .select('id, ready_ttl_minutes, is_active, is_accepting_orders, day_end_hour, subscription_expires_at')
       .eq('slug', slug)
       .maybeSingle();
     if (!project) return NextResponse.json({ error: 'غير موجود' }, { status: 404 });
 
-    // The shop's calendar day, pinned to the same zone the kitchen and the Z-report use
-    // (Asia/Bahrain is UTC+3 with no DST, so the date is exact once read in that zone).
-    const today = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Bahrain',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+    // Audit 2026-12-27 §10: the board compared a CALENDAR date against `business_date`, so a
+    // shop with day_end_hour > 0 saw its numbers vanish at midnight while the kitchen was
+    // still trading day N. Use the same shifted day the order RPC stamps.
+    const today = businessDateFor(
+      (project as { day_end_hour?: number }).day_end_hour ?? 0,
+      new Date()
+    );
+
+    // A closed store, or one whose subscription lapsed, has no live queue to show. The
+    // board is on a wall in public: leaving yesterday's numbers up while the shop is shut
+    // invites a customer to wait for an order nobody is making (audit 2026-12-27 §10).
+    const p = project as {
+      ready_ttl_minutes?: number;
+      is_active?: boolean;
+      is_accepting_orders?: boolean;
+      subscription_expires_at?: string | null;
+    };
+    const expired =
+      p.subscription_expires_at != null && new Date(p.subscription_expires_at).getTime() < Date.now();
+    if (p.is_active === false || p.is_accepting_orders === false || expired) {
+      return NextResponse.json(shapeBoard([], p.ready_ttl_minutes ?? 15, Date.now()), {
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
 
     const { data: rows, error } = await admin
       .from('orders')
       .select('order_number, status, ready_at, created_at')
       .eq('project_id', project.id)
       .eq('business_date', today)
-      .in('status', ['pending', 'preparing', 'ready']);
+      .in('status', ['pending', 'preparing', 'ready'])
+      // Bounded: an unbounded read on a wall-screen endpoint is a free way to make the
+      // database do work for anyone who learns the slug.
+      .order('created_at', { ascending: true })
+      .limit(200);
     if (error) return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });
 
     const ttl = (project as { ready_ttl_minutes?: number }).ready_ttl_minutes ?? 15;

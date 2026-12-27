@@ -33,11 +33,20 @@ export function PushNotificationManager({
         const reg = await navigator.serviceWorker.register('/sw.js');
         setSwReg(reg);
 
-        // Check for existing subscription
+        // Check for existing subscription.
+        //
+        // Audit 2026-12-27 §7: a local subscription is not a working notification. The
+        // server keeps the row it will POST to, and that row can be gone — the browser
+        // rotated the endpoint, the staff member unsubscribed on another device, the
+        // project was re-created — while `getSubscription()` still returns an object. The
+        // old code trusted it and printed «الإشعارات مفعّلة» over a dead channel.
+        // Re-posting the existing subscription re-creates the row and makes the claim true.
         const existing = await reg.pushManager.getSubscription();
         if (existing) {
+          const synced = await syncSubscription(existing, projectId);
           setSub(existing);
-          setState('subscribed');
+          setState(synced ? 'subscribed' : 'inactive');
+          if (!synced) toast.error('الاشتراك موجود في المتصفح لكن الخادم لا يعرفه — أعد التفعيل');
         } else if (Notification.permission === 'denied') {
           setState('denied');
         } else {
@@ -47,7 +56,8 @@ export function PushNotificationManager({
         setState('unsupported');
       }
     })();
-  }, []);
+    // projectId is read when re-syncing an existing subscription to the server.
+  }, [projectId]);
 
   const subscribe = useCallback(async () => {
     if (!swReg) return;
@@ -196,7 +206,26 @@ export function PushNotificationManager({
   );
 }
 
+/**
+ * Tell the server which endpoint it should POST to. Returns false when the server did not
+ * accept it, so the caller can say so instead of claiming «مفعّلة» over a dead channel.
+ * Idempotent on the server (same endpoint, same row).
+ */
+async function syncSubscription(subscription: PushSubscription, projectId: string): Promise<boolean> {
+  try {
+    const res = await fetch('/api/push/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectId, subscription: subscription.toJSON() }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Convert a base64url string to Uint8Array for the applicationServerKey */
+
 function urlBase64ToUint8Array(base64url: string): Uint8Array {
   const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
   const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
