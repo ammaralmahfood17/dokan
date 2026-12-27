@@ -108,3 +108,8 @@
 20261210240000_phase12_undo_storefront_waves.sql 2026-12-10
 20261210250000_phase13_activate_project.sql 2026-12-10
 20261216235000_daily_portions_and_transfer.sql 2026-12-20
+20261227130000_ledger_forgery_guard.sql 2026-12-27
+20261227140000_invoice_tenant_guard.sql 2026-12-27
+20261227150000_session_collect_ledger.sql 2026-12-27
+20261227160000_split_moves_ingredients.sql 2026-12-27
+20261227170000_required_options.sql 2026-12-27
