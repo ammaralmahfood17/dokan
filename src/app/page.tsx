@@ -110,7 +110,7 @@ export default function LandingPage() {
           'منصة إدارة مطاعم ومقاهي مع قائمة QR للطاولات، طلبات لحظية، شاشة مطبخ ونقطة بيع — في البحرين والخليج.',
         offers: {
           '@type': 'Offer',
-          price: '7.000',
+          price: '11.000',
           priceCurrency: 'BHD',
           description: 'اشتراك شهري بعد تجربة 14 يومًا',
         },
@@ -191,7 +191,7 @@ export default function LandingPage() {
               <div>
                 <dt className="text-caption text-[var(--color-text-muted)]">الاشتراك</dt>
                 <dd className="mt-0.5 text-h3 font-bold">
-                  <Num>7</Num> د.ب شهريًا
+                  <Num>11</Num> د.ب شهريًا
                 </dd>
               </div>
               <div>
@@ -377,7 +377,7 @@ export default function LandingPage() {
                 <p className="text-small font-semibold text-[var(--color-text-secondary)]">اشتراك شهري</p>
                 <p className="mt-2 flex items-baseline gap-2">
                   <span className="text-display font-bold leading-none">
-                    <Num>7</Num>
+                    <Num>11</Num>
                   </span>
                   <span className="text-body font-semibold text-[var(--color-text-secondary)]">
                     د.ب / شهريًا
