@@ -48,6 +48,17 @@ describe('getClientIp()', () => {
     expect(getClientIp(req({}))).toBe('unknown');
   });
 
+  it('prefers the Cloudflare header the client cannot forge', () => {
+    // Since the move off Vercel, production sits behind Cloudflare → Render: XFF is appendable by
+    // the caller, cf-connecting-ip is written by the edge from the connection it terminated.
+    expect(
+      getClientIp(req({ 'cf-connecting-ip': '5.5.5.5', 'x-forwarded-for': '1.1.1.1' })),
+    ).toBe('5.5.5.5');
+    expect(
+      getClientIp(req({ 'true-client-ip': '6.6.6.6', 'x-forwarded-for': '1.1.1.1' })),
+    ).toBe('6.6.6.6');
+  });
+
   it('ignores a whitespace-only x-real-ip', () => {
     expect(getClientIp(req({ 'x-forwarded-for': '1.1.1.1', 'x-real-ip': '   ' }))).toBe('1.1.1.1');
   });
