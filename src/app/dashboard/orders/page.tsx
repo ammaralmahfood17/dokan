@@ -25,7 +25,9 @@ export default async function OrdersPage() {
   // The boundary itself is `bahrainDayStart()` in lib/order-filters — the same
   // function the client's day keys come from, so server and browser cannot
   // disagree about which day "today" is (architecture review 2026-10-13).
-  const today = bahrainDayStart();
+  // «اليوم» = يوم العمل، لا منتصف الليل التقويمي: متجر يقفل الساعة 3 يبقى يومه واحدًا
+  // (audit 2026-12-27).
+  const today = bahrainDayStart(new Date(), ctx.project.day_end_hour ?? 0);
 
   // UX-report C1: a busy day silently truncated at 50 rows — day totals and
   // status counts were computed client-side from the first 50 orders only.
@@ -60,6 +62,7 @@ export default async function OrdersPage() {
     <OrdersClient
       projectId={ctx.project.id}
       currency={ctx.project.currency}
+      dayEndHour={ctx.project.day_end_hour ?? 0}
       initialOrders={orders as unknown as OrderRow[]}
     />
   );

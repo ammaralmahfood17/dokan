@@ -36,12 +36,14 @@ export function OrdersClient({
   projectId,
   currency,
   initialOrders,
+  dayEndHour = 0,
 }: {
   projectId: string;
   currency: string;
   initialOrders: OrderRow[];
+  dayEndHour?: number;
 }) {
-  const feed = useOrdersFeed({ projectId, initialOrders });
+  const feed = useOrdersFeed({ projectId, initialOrders, dayEndHour });
   // The sheet holds an ID, not a row: a realtime status change must land inside
   // the open sheet. The snapshot is only the fallback for the moment the chosen
   // order drops out of the current filter.

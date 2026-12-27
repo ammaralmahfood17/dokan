@@ -6,6 +6,7 @@ import { countStatuses, sumDaySales, type StatusCounts } from '@/lib/order-stats
 import { usePostgresSubscription } from '@/lib/realtime/use-postgres-subscription';
 import {
   PAGE_SIZE,
+  businessDateKey,
   dayRange,
   filterOrders,
   shiftDateKey,
@@ -39,14 +40,17 @@ export type OrderRow = Order & {
 export function useOrdersFeed({
   projectId,
   initialOrders,
+  dayEndHour = 0,
 }: {
   projectId: string;
   initialOrders: OrderRow[];
+  /** `projects.day_end_hour`: a shop that trades past midnight keeps one shift. */
+  dayEndHour?: number;
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [filter, setFilter] = useState<OrderFilter>('all');
-  // التاريخ المعروض — اليوم افتراضيًا (التقويم مقيد بـ max=اليوم)
-  const [dateKey, setDateKey] = useState(() => toDateKey(new Date()));
+  // التاريخ المعروض — يوم العمل افتراضيًا (التقويم مقيد بـ max=يوم العمل)
+  const [dateKey, setDateKey] = useState(() => businessDateKey(new Date(), dayEndHour));
   // بحث فوري — رقم الطلب / اسم المنتج / طاولة
   const [query, setQuery] = useState('');
   // FIX-P-002: تأجيل الفلترة — لا تحجب الـ main thread أثناء الكتابة
@@ -56,7 +60,7 @@ export function useOrdersFeed({
   // فرز: أحدث / أقدم / أعلى مبلغ
   const [sortBy, setSortBy] = useState<SortKey>('newest');
 
-  const isToday = dateKey === toDateKey(new Date());
+  const isToday = dateKey === businessDateKey(new Date(), dayEndHour);
   const mountedRef = useRef(false);
 
   // FIX-PAGE-001 (2026-09-26) + FIX-PAGE-002/003/004 (2026-09-28):
@@ -128,7 +132,7 @@ export function useOrdersFeed({
   // loser painted «مبيعات اليوم» with the other day's figure.
   const refreshDayStats = useCallback(
     async (key?: string, stamp?: number) => {
-      const { start, end } = dayRange(key ?? dateKey);
+      const { start, end } = dayRange(key ?? dateKey, dayEndHour);
       const supabase = createClient();
       // Two columns only. `order_items(*)` and `tables(*)` are the heavy part
       // of the orders row and the header needs neither — measured live at
@@ -160,7 +164,7 @@ export function useOrdersFeed({
       const seq = requestSeq.current + 1;
       requestSeq.current = seq;
       const target = key ?? dateKey;
-      const { start, end } = dayRange(target);
+      const { start, end } = dayRange(target, dayEndHour);
       const supabase = createClient();
       // A different day starts fresh; the same day re-reads what was loaded.
       // Read through the ref, not `loaded`: `refresh` must keep a STABLE
@@ -205,7 +209,7 @@ export function useOrdersFeed({
     // loaded count), because only `refresh` was guarded.
     const seq = requestSeq.current;
     const target = dateKey;
-    const { start, end } = dayRange(target);
+    const { end, start } = dayRange(target, dayEndHour);
     const supabase = createClient();
     // Offset from the ref so a burst of clicks can't reuse a stale closure.
     // (React batches, so `loadingMore` only flips on the next render; the ref
@@ -277,7 +281,7 @@ export function useOrdersFeed({
     (offsetDays: number) => {
       // إزاحة على مفتاح يوم البحرين نفسه، لا على تاريخ الجهاز: `new Date()` +
       // setDate يحسب على يوم المتصفح، فجهاز خارج +03 يعطي مفتاحًا مزحزحًا.
-      const key = shiftDateKey(toDateKey(new Date()), offsetDays);
+      const key = shiftDateKey(businessDateKey(new Date(), dayEndHour), offsetDays);
       setDateKey(key);
       void refresh(key);
     },

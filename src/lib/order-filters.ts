@@ -73,18 +73,34 @@ export function shiftDateKey(key: string, offsetDays: number): string {
   return toDateKey(d);
 }
 
-/** [Bahrain midnight of the day, the next midnight) — the query's day window. */
-export function dayRange(dateKey: string): { start: Date; end: Date } {
+/**
+ * [start of the trading day, the next start) — the query's day window.
+ *
+ * `dayEndHour` is `projects.day_end_hour`: a café that trades past midnight keeps
+ * one shift by saying its day ends at, say, 03:00, and business date D then runs
+ * from D 03:00 to D+1 03:00 (audit 2026-12-27 — the orders page used plain
+ * midnight, so between 00:00 and the shop's real close it was showing «today»
+ * as a day that had barely started while the till was still closing yesterday).
+ * The database's `business_date()` does the same arithmetic; passing 0 is the
+ * old behaviour and every existing caller keeps it.
+ */
+export function dayRange(dateKey: string, dayEndHour = 0): { start: Date; end: Date } {
   // Bahrain midnight is 21:00 UTC of the previous day; pinning it explicitly
   // keeps the query window and the displayed day from disagreeing.
-  const start = new Date(`${dateKey}T00:00:00+03:00`);
+  const shift = (dayEndHour || 0) * 60 * 60 * 1000;
+  const start = new Date(new Date(`${dateKey}T00:00:00+03:00`).getTime() + shift);
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
   return { start, end };
 }
 
+/** The trading date an instant belongs to, for a shop that closes at `dayEndHour`. */
+export function businessDateKey(instant: Date, dayEndHour = 0): string {
+  return toDateKey(new Date(instant.getTime() - (dayEndHour || 0) * 60 * 60 * 1000));
+}
+
 /** The server's "today" boundary — the same rule, for the SSR first page. */
-export function bahrainDayStart(instant: Date = new Date()): Date {
-  return new Date(Date.parse(`${toDateKey(instant)}T00:00:00+03:00`));
+export function bahrainDayStart(instant: Date = new Date(), dayEndHour = 0): Date {
+  return dayRange(businessDateKey(instant, dayEndHour), dayEndHour).start;
 }
 
 /** The slice of an order row these rules need. */
