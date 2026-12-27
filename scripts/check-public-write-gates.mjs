@@ -33,6 +33,11 @@ const ALLOW = {
   'api/health': 'reads only; the detailed briefing requires the HEALTH_TOKEN bearer',
   // ── authenticated (getUser + membership re-checked at mutation time) ────────
   'api/pos/order': 'getUser() + project membership; per-user limit',
+  // §8 of the 2026-12-27 audit: the worker re-points a rotated push endpoint. The service role
+  // is used only to move rows this user already owns (user_id = auth.uid() AND endpoint = the
+  // old one), the new endpoint must pass the same push-provider allow-list as /push/subscribe,
+  // and a signed-out caller gets 401 before any read.
+  'api/push/resubscribe': 'getUser() + rows scoped to that user_id + endpoint allow-list',
   // H4: the service role re-binds an existing endpoint row (UNIQUE(endpoint)) after the same
   // getUser + membership + 10/hour limit that guards the session path, and the endpoint must
   // pass the push-provider allow-list (C2) before it is written.
