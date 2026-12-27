@@ -113,3 +113,4 @@
 20261227150000_session_collect_ledger.sql 2026-12-27
 20261227160000_split_moves_ingredients.sql 2026-12-27
 20261227170000_required_options.sql 2026-12-27
+20261227180000_refund_collected_amount.sql 2026-12-27
