@@ -36,9 +36,22 @@ export type RealtimeStatus = 'connecting' | 'live' | 'error';
 export function usePostgresSubscription(
   topic: string,
   bindings: PgBinding[],
-  enabled = true
+  enabled = true,
+  /**
+   * Called when the socket comes back after a gap (error, retry, token rebuild). Events that
+   * happened while it was down are gone for good — postgres_changes has no replay — so the page
+   * has to re-read. Silent resubscribe was the remaining half of the "realtime is fine" illusion
+   * (audit 2026-12-27): the channel said SUBSCRIBED and the screen still showed the state from
+   * before the disconnect.
+   */
+  onResumed?: () => void
 ): RealtimeStatus {
   const [status, setStatus] = useState<RealtimeStatus>('connecting');
+  const onResumedRef = useRef(onResumed);
+  const wasInterruptedRef = useRef(false);
+  useEffect(() => {
+    onResumedRef.current = onResumed;
+  }, [onResumed]);
   const bindingsRef = useRef(bindings);
   // A ref may not be written during render (react-hooks/refs); the latest handlers go in an effect,
   // which also keeps a burst of re-renders from tearing the socket down.
@@ -86,10 +99,15 @@ export function usePostgresSubscription(
         if (s === 'SUBSCRIBED') {
           attempt = 0;
           setStatus('live');
+          if (wasInterruptedRef.current) {
+            wasInterruptedRef.current = false;
+            onResumedRef.current?.();
+          }
           return;
         }
         if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') {
           setStatus('error');
+          wasInterruptedRef.current = true;
           attempt += 1;
           const delay = Math.min(1000 * 2 ** attempt, 30_000);
           // One timer, always: a second error before the first fired used to leave the older
@@ -117,6 +135,7 @@ export function usePostgresSubscription(
         if (!session?.access_token) return;
         supabase.realtime.setAuth(session.access_token);
         if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
+          wasInterruptedRef.current = true;
           const stale = channel;
           channel = null;
           if (stale) void supabase.removeChannel(stale);

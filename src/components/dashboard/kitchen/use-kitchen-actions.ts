@@ -182,9 +182,14 @@ export function useKitchenActions({
     if (failed.length > 0) {
       await fullRefresh();
     } else {
+      // Update the orders the RPC actually advanced, by id — not "everything that is pending
+      // now". A ticket that arrived while the batch was in flight is still pending in the
+      // database; matching on status painted it preparing on this screen and the kitchen never
+      // saw it again (audit 2026-12-27).
+      const advanced = new Set(results.filter((r) => !r.error).map((r) => r.orderId));
       setOrders((prev) =>
         prev.map((o) =>
-          o.status === 'pending'
+          advanced.has(o.id)
             ? {
                 ...o,
                 status: 'preparing',
@@ -246,9 +251,11 @@ export function useKitchenActions({
     if (failed.length > 0) {
       await fullRefresh();
     } else {
+      // Same rule as startAll: only the tickets this batch moved.
+      const advanced = new Set(results.filter((r) => !r.error).map((r) => r.orderId));
       setOrders((prev) =>
         prev.map((o) =>
-          o.status === 'preparing'
+          advanced.has(o.id)
             ? {
                 ...o,
                 status: 'ready',

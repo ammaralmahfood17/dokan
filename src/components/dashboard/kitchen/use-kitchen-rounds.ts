@@ -122,7 +122,10 @@ export function useKitchenRounds({
       { table: 'kitchen_tickets', filter: `project_id=eq.${projectId}`, handler: () => void load() },
       { table: 'kitchen_ticket_items', filter: `project_id=eq.${projectId}`, handler: () => void load() },
     ],
-    Boolean(projectId)
+    Boolean(projectId),
+    // A gap in the socket means missed events with no replay: re-read on resume rather than
+    // waiting out the 45s poll (audit 2026-12-27).
+    () => void load()
   );
 
   // Belt to realtime's braces: a dropped socket, a sleeping tablet or a proxy that eats the

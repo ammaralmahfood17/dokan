@@ -305,7 +305,10 @@ export function useOrdersFeed({
   const realtimeStatus = usePostgresSubscription(
     `orders-${projectId}`,
     [{ table: 'orders', handler: onOrdersEvent }],
-    true
+    true,
+    // Events emitted while the socket was down are not replayed, so a reconnect re-reads the
+    // page instead of trusting a screen that predates the gap (audit 2026-12-27).
+    onOrdersEvent
   );
 
   // The poll now follows the hook's status: fast while the channel is not live, gone once it is.
