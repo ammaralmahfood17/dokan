@@ -90,13 +90,20 @@ export async function POST(request: NextRequest) {
     // للمخطط لا للـ any.
     const admin = createAdminClient();
 
-    const { data: linkCode, error: codeErr } = await admin
+    // One statement, not select-then-delete (audit 2026-12-27): two concurrent updates for the
+    // same code both read it, both deleted (one a no-op), and both linked a chat to the project.
+    // `delete … returning` makes the database pick the single winner: only the caller whose
+    // DELETE actually removed the row gets it back.
+    const { data: consumed, error: codeErr } = await admin
       .from('telegram_link_codes')
-      .select('project_id, expires_at, created_by')
+      .delete()
       .eq('code', code)
-      .maybeSingle();
+      .select('project_id, created_by, expires_at');
 
-    if (codeErr || !linkCode || new Date(linkCode.expires_at).getTime() < Date.now()) {
+    const linkCode = consumed && consumed.length > 0 ? consumed[0] : null;
+
+    const expired = linkCode ? new Date(linkCode.expires_at).getTime() < Date.now() : true;
+    if (codeErr || !linkCode || expired) {
       if (chat) {
         await replyToChat(
           String(chat.id),
@@ -105,9 +112,6 @@ export async function POST(request: NextRequest) {
       }
       return NextResponse.json({ ok: true });
     }
-
-    // Consume the code, then link the chat to the project
-    await admin.from('telegram_link_codes').delete().eq('code', code);
 
     const chatId = String(chat.id);
     const kind = chat.type === 'group' || chat.type === 'supergroup' ? 'group' : 'user';

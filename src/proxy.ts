@@ -23,6 +23,9 @@ import { buildCsp, buildStaticCsp, isNoncePath, siteIsHttps } from '@/lib/csp';
  * stays so the token never travels upstream either way.) The client reads both.
  */
 
+/** Every JSON body in this app fits in 64 KB; see lib/api/body-cap. */
+const MAX_BODY_BYTES = 64_000;
+
 /** Routes whose cookies/session the SSR client refreshes. */
 const SESSION_ROUTE_PREFIXES = [
   '/dashboard',
@@ -75,6 +78,18 @@ export async function proxy(request: NextRequest) {
 
   const isApi = pathname.startsWith('/api');
   const env = { dev: process.env.NODE_ENV !== 'production', https: siteIsHttps() };
+
+  // Body cap for API writes (audit 2026-12-27, "medium"): `tooLargeBody` trusts a
+  // Content-Length header, and a chunked request simply does not send one — so the check passed
+  // and the whole body was buffered by `request.json()` before any route saw it. Every endpoint
+  // here takes small JSON, so a mutation without a declared length, or with one over the cap, is
+  // refused before it is read. GET/HEAD/OPTIONS are untouched.
+  if (isApi && (request.method === 'POST' || request.method === 'PUT' || request.method === 'PATCH')) {
+    const declared = request.headers.get('content-length');
+    if (declared === null || Number(declared) > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'الطلب كبير' }, { status: 413 });
+    }
+  }
 
   // Old printed sheets: `/slug/menu/table-1?k=<token>` → 307 to `#k=<token>`.
   // The fragment is never sent upstream, so the dynamic render (and the Flight payload, which

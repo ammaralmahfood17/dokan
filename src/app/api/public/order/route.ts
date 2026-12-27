@@ -132,6 +132,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: res.error }, { status: res.status });
     }
 
+    // Pickup is the one write with no table token in front of it (the QR proves the customer
+    // is physically in the store; a pickup link does not). 20/min from one IP was enough to
+    // fill a kitchen's screen and its Telegram feed with orders nobody placed (audit
+    // 2026-12-27). A real customer retries a submit, not twenty in a minute.
+    if (isPickup) {
+      const pickupLimit = await rateLimit(`${projectSlug}:pickup:${ip}`, {
+        limit: 4,
+        windowMs: 60 * 1000,
+        keyPrefix: 'public-order-pickup',
+      });
+      if (!pickupLimit.allowed) {
+        const res = createRateLimitResponse(pickupLimit.resetIn);
+        return NextResponse.json({ error: res.error }, { status: res.status });
+      }
+    }
+
     // 0. Table scan token — audit T2 #1 (CRITICAL). Deliberately AFTER the rate limits so
     //    that every request is counted (a guard placed first would let an attacker hammer
     //    the endpoint with malformed tokens without ever touching a budget).
