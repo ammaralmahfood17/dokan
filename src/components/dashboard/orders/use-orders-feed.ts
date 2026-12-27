@@ -153,7 +153,7 @@ export function useOrdersFeed({
         ),
       });
     },
-    [projectId, dateKey]
+    [projectId, dateKey, dayEndHour]
   );
 
   // Every read is stamped. Two date taps overlap (Yesterday's slower response can
@@ -198,7 +198,7 @@ export function useOrdersFeed({
         void refreshDayStats(target, seq);
       }
     },
-    [projectId, dateKey, refreshDayStats, setLoadedCount]
+    [projectId, dateKey, dayEndHour, refreshDayStats, setLoadedCount]
   );
 
   const loadMore = useCallback(async () => {
@@ -255,7 +255,7 @@ export function useOrdersFeed({
     }
     void refreshDayStats(target, seq);
     setLoadingMore(false);
-  }, [loadingMore, dateKey, projectId, filter, dayTotal, refreshDayStats, setLoadedCount]);
+  }, [loadingMore, dateKey, projectId, filter, dayTotal, refreshDayStats, setLoadedCount, dayEndHour]);
 
   // الخادم (Vercel = UTC) والآن يجلب نطاق يوم البحرين نفسه الذي يجلبه المتصفح
   // المحلي (+03) — فالعرض صحيح من أول paint. تبقى إعادة الجلب هذه شبكة أمان
@@ -285,7 +285,7 @@ export function useOrdersFeed({
       setDateKey(key);
       void refresh(key);
     },
-    [refresh]
+    [refresh, dayEndHour]
   );
 
   // Realtime — تحديث تلقائي لطلبات اليوم فقط (الأيام السابقة ثابتة:
