@@ -114,3 +114,5 @@
 20261227160000_split_moves_ingredients.sql 2026-12-27
 20261227170000_required_options.sql 2026-12-27
 20261227180000_refund_collected_amount.sql 2026-12-27
+20261227190000_rounding_requires_cash.sql 2026-12-27
+20261227200000_session_collect_lock.sql 2026-12-27
