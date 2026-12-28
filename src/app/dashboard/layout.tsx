@@ -82,7 +82,12 @@ export default async function DashboardLayout({
       {/* Owner shell — sidebar at ≥1024, app bar + bottom nav + drawer below.
           It owns the content column so page headers and the shell agree. */}
       <div className="flex min-h-0 flex-1">
-        <AppSidebar projectName={ctx.project.name} role={ctx.membership.role}>
+        <AppSidebar
+          projectName={ctx.project.name}
+          role={ctx.membership.role}
+          projectId={ctx.project.id}
+          isAcceptingOrders={ctx.project.is_accepting_orders !== false}
+        >
           {children}
         </AppSidebar>
       </div>

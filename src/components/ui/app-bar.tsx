@@ -12,10 +12,13 @@ export function AppBar({
   storeName,
   onMenuOpen,
   menuLabel = 'فتح القائمة',
+  actions,
 }: {
   storeName: string;
   onMenuOpen: () => void;
   menuLabel?: string;
+  /** Optional slot before the menu button — the quick store open/close switch. */
+  actions?: React.ReactNode;
 }) {
   const initial = storeName.trim().slice(0, 1) || 'د';
   return (
@@ -31,6 +34,7 @@ export function AppBar({
           {storeName}
         </span>
       </div>
+      {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       <button
         type="button"
         onClick={onMenuOpen}

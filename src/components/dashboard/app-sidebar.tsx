@@ -22,6 +22,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useFinePointer } from '@/lib/use-fine-pointer';
 import { AppBar } from '@/components/ui/app-bar';
+import { StoreOrderingToggle } from '@/components/dashboard/store-ordering-toggle';
 import { toast } from 'sonner';
 import type { StaffRole } from '@/lib/types';
 
@@ -91,10 +92,14 @@ const ROLE_LABEL: Record<StaffRole, string> = {
 export function AppSidebar({
   projectName,
   role,
+  projectId,
+  isAcceptingOrders,
   children,
 }: {
   projectName: string;
   role: StaffRole;
+  projectId: string;
+  isAcceptingOrders: boolean;
   /** The page content. The shell owns the content column so the app bar and the
    *  bottom nav stay in one place for every dashboard route. */
   children: React.ReactNode;
@@ -240,6 +245,19 @@ export function AppSidebar({
 
         {navList()}
 
+        {/* One tap to stop/start taking orders — the shop closes at rush time, not
+            from a settings form. Lives above the store switcher so it is visible on
+            every screen without opening anything. */}
+        {role === 'owner' ? (
+          <div className="border-t border-[var(--color-border)] px-3 py-2.5">
+            <StoreOrderingToggle
+              projectId={projectId}
+              initialAccepting={isAcceptingOrders}
+              className="justify-between"
+            />
+          </div>
+        ) : null}
+
         {/* Store switcher at the bottom. The sign-out path lives here (and in the
             drawer) — same logout() as before, no duplicate auth logic. */}
         <div className="relative shrink-0 border-t border-[var(--color-border)] p-3">
@@ -302,7 +320,18 @@ export function AppSidebar({
 
       {/* Content column — shared by both breakpoints. */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppBar storeName={projectName} onMenuOpen={() => setIsOpen(true)} />
+        <AppBar
+          storeName={projectName}
+          onMenuOpen={() => setIsOpen(true)}
+          actions={
+            role === 'owner' ? (
+              <StoreOrderingToggle
+                projectId={projectId}
+                initialAccepting={isAcceptingOrders}
+              />
+            ) : null
+          }
+        />
 
         <main className="mx-auto w-full max-w-[1200px] flex-1 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
           {children}
