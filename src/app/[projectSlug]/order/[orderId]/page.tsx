@@ -58,6 +58,7 @@ export default async function OrderStatusPage({
       projectSlug={projectSlug}
       orderId={isUuid(orderId) ? orderId : null}
       storeName={project.name}
+      currency={project.currency}
     />
   );
 }

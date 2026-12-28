@@ -14,6 +14,8 @@ import {
   type PagerPhase,
 } from '@/lib/order-pager';
 import { isIosDevice, isStandalone, subscribeGuestPush } from '@/lib/guest-push-client';
+import { formatMoney } from '@/lib/utils';
+import { remainingMinutes } from '@/lib/wait-estimate';
 
 /**
  * شاشة «المنادي» — the page the customer keeps open (or returns to) while his
@@ -36,6 +38,11 @@ type StatusPayload = {
   orderNumber?: number;
   cancelReason?: string | null;
   avgMinutes?: number | null;
+  etaMinutes?: number | null;
+  elapsedMinutes?: number;
+  busy?: boolean;
+  items?: { name: string; quantity: number }[];
+  total?: number;
 };
 
 /** The one line the customer reads at a glance. */
@@ -51,10 +58,12 @@ export function OrderStatusClient({
   projectSlug,
   orderId,
   storeName,
+  currency,
 }: {
   projectSlug: string;
   orderId: string | null;
   storeName: string;
+  currency: string;
 }) {
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
@@ -65,6 +74,11 @@ export function OrderStatusClient({
   const [banner, setBanner] = useState<Banner>('hidden');
   const [pushBusy, setPushBusy] = useState(false);
   const [avgMinutes, setAvgMinutes] = useState<number | null>(null);
+  const [etaMinutes, setEtaMinutes] = useState<number | null>(null);
+  const [elapsedMinutes, setElapsedMinutes] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [items, setItems] = useState<{ name: string; quantity: number }[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
 
   const alertedRef = useRef(false);
   const prevPhaseRef = useRef<PagerPhase | null>(null);
@@ -117,6 +131,11 @@ export function OrderStatusClient({
         setOrderNumber(typeof data.orderNumber === 'number' ? data.orderNumber : null);
         setCancelReason(data.cancelReason ?? null);
         setAvgMinutes(typeof data.avgMinutes === 'number' ? data.avgMinutes : null);
+        setEtaMinutes(typeof data.etaMinutes === 'number' ? data.etaMinutes : null);
+        setElapsedMinutes(typeof data.elapsedMinutes === 'number' ? data.elapsedMinutes : 0);
+        setBusy(data.busy === true);
+        setItems(Array.isArray(data.items) ? data.items : []);
+        setTotal(typeof data.total === 'number' ? data.total : null);
 
         const next = pagerPhase(data.status);
         if (next === 'ready' || next === 'done' || next === 'cancelled') {
@@ -328,6 +347,9 @@ export function OrderStatusClient({
   const stepIndex = phase ? pagerStepIndex(phase) : 0;
   const cancelled = phase === 'cancelled';
   const ready = phase === 'ready' || phase === 'done';
+  const waiting = !ready && !cancelled;
+  const remaining =
+    etaMinutes !== null ? remainingMinutes(etaMinutes, elapsedMinutes) : null;
   const activeLabel = phase ? PHASE_LABEL[phase] : 'جارٍ التحقق من حالة طلبك';
 
   return (
@@ -382,9 +404,25 @@ export function OrderStatusClient({
           </p>
         ) : null}
 
-        {!lost && !cancelled && !ready && avgMinutes !== null ? (
+        {!lost && waiting && (remaining !== null || avgMinutes !== null) ? (
           <p className="mt-1 text-caption font-semibold text-[var(--color-text-secondary)]">
-            عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
+            {remaining !== null ? (
+              <>
+                متبقي ~<span dir="ltr">{remaining}</span> دقيقة
+              </>
+            ) : (
+              <>
+                عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
+              </>
+            )}
+          </p>
+        ) : null}
+
+        {/* Load is not an excuse, but it IS an explanation: when the queue is real the
+            screen says thank you instead of pretending it is a normal afternoon. */}
+        {waiting && busy ? (
+          <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)]">
+            شكراً على انتظارك — الضغط عالٍ علينا الآن، ونشتغل على طلبك بأسرع ما نقدر.
           </p>
         ) : null}
 
@@ -437,6 +475,38 @@ export function OrderStatusClient({
           </p>
         ) : null}
       </div>
+
+      {items.length > 0 ? (
+        <section
+          aria-label="ملخص الطلب"
+          className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+        >
+          <h2 className="text-caption font-semibold text-[var(--color-text-secondary)]">
+            طلبك
+          </h2>
+          <ul className="mt-1 divide-y divide-[var(--color-border)]">
+            {items.map((item, index) => (
+              <li
+                key={`${item.name}-${index}`}
+                className="flex items-center justify-between gap-3 py-2 text-sm"
+              >
+                <span className="min-w-0 flex-1">{item.name}</span>
+                <span className="flex-none text-caption font-semibold text-[var(--color-text-secondary)]">
+                  × <span dir="ltr" className="tabular-nums">{item.quantity}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {total !== null ? (
+            <div className="mt-1 flex items-center justify-between border-t border-[var(--color-border)] pt-2.5">
+              <span className="text-sm font-semibold">الإجمالي</span>
+              <span className="text-base font-bold tabular-nums">
+                {formatMoney(total, currency)}
+              </span>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {!soundReady && !cancelled ? (
         <button type="button" onClick={() => void unlockSound()} className="btn btn-secondary w-full">

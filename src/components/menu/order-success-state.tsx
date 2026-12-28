@@ -6,6 +6,7 @@
 import { Bell, Check, Copy, FileText, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { formatMoney } from '@/lib/utils';
+import { remainingMinutes } from '@/lib/wait-estimate';
 import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -71,6 +72,12 @@ export function OrderSuccessState({
   const [lost, setLost] = useState(false);
   // «عادةً يجهز خلال ~X دقيقة» — today's average prep time from the status API.
   const [avgMinutes, setAvgMinutes] = useState<number | null>(null);
+  // Queue-aware wait: `etaMinutes` is measured from the moment the order was placed,
+  // so what the customer reads is what is LEFT after subtracting the elapsed time.
+  const [etaMinutes, setEtaMinutes] = useState<number | null>(null);
+  const [elapsedMinutes, setElapsedMinutes] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [items, setItems] = useState<{ name: string; quantity: number }[]>([]);
   const [copied, setCopied] = useState(false);
   const notifiedRef = useRef(false);
   /** Opt-in state for «نناديك» — 'unknown' until the browser is inspected on mount. */
@@ -167,11 +174,19 @@ export function OrderSuccessState({
           status: OrderStatus;
           cancelReason?: string | null;
           avgMinutes?: number | null;
+          etaMinutes?: number | null;
+          elapsedMinutes?: number;
+          busy?: boolean;
+          items?: { name: string; quantity: number }[];
         };
         if (stopped) return;
         setStatus(data.status);
         setCancelReason(data.cancelReason ?? null);
         setAvgMinutes(typeof data.avgMinutes === 'number' ? data.avgMinutes : null);
+        setEtaMinutes(typeof data.etaMinutes === 'number' ? data.etaMinutes : null);
+        setElapsedMinutes(typeof data.elapsedMinutes === 'number' ? data.elapsedMinutes : 0);
+        setBusy(data.busy === true);
+        setItems(Array.isArray(data.items) ? data.items : []);
         setLost(false);
 
         const idx = stepIndex(data.status);
@@ -214,6 +229,8 @@ export function OrderSuccessState({
 
   const idx = status ? stepIndex(status) : 0;
   const cancelled = status === 'cancelled';
+  const remaining =
+    etaMinutes !== null ? remainingMinutes(etaMinutes, elapsedMinutes) : null;
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--color-bg)] px-6 text-center page-enter">
@@ -244,6 +261,28 @@ export function OrderSuccessState({
         </button>
       </p>
       <p className="mt-2 text-lg font-bold">{formatMoney(totalAmount, currency)}</p>
+
+      {/* «شنو طلبت وكم حسابه؟» — the lines the kitchen is working on, printed back to
+          the customer on the screen he already has open, so nobody has to ask the
+          counter what the order was. */}
+      {items.length > 0 ? (
+        <div className="mt-3 w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-start">
+          <p className="text-caption font-semibold text-[var(--color-text-secondary)]">طلبك</p>
+          <ul className="mt-1 divide-y divide-[var(--color-border)]">
+            {items.map((item, index) => (
+              <li
+                key={`${item.name}-${index}`}
+                className="flex items-center justify-between gap-3 py-1.5 text-sm"
+              >
+                <span className="min-w-0 flex-1">{item.name}</span>
+                <span className="flex-none text-caption font-semibold text-[var(--color-text-secondary)]">
+                  × <span dir="ltr" className="tabular-nums">{item.quantity}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {/* Guest identity — the running bill for THIS customer on the shared table,
           so five people at one table each see their own total, not the table's. */}
@@ -290,9 +329,23 @@ export function OrderSuccessState({
               );
             })}
           </div>
-          {avgMinutes !== null && (status === 'pending' || status === 'preparing') ? (
+          {(remaining !== null || avgMinutes !== null) &&
+          (status === 'pending' || status === 'preparing') ? (
             <p className="mt-3 text-caption font-semibold text-[var(--color-text-secondary)]">
-              عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
+              {remaining !== null ? (
+                <>
+                  متبقي ~<span dir="ltr">{remaining}</span> دقيقة
+                </>
+              ) : (
+                <>
+                  عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
+                </>
+              )}
+            </p>
+          ) : null}
+          {busy && (status === 'pending' || status === 'preparing') ? (
+            <p className="mx-auto mt-2 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-3 py-2 text-caption font-semibold text-[var(--color-primary)]">
+              شكراً على انتظارك — الضغط عالٍ علينا الآن، ونشتغل على طلبك بسرعة.
             </p>
           ) : null}
           <div className="mt-3 flex items-center justify-center gap-1.5 text-caption text-[var(--color-text-secondary)]">
