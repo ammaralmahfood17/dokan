@@ -55,13 +55,23 @@ export async function compressImage(file: File): Promise<File> {
   if (!ctx) return file;
   ctx.drawImage(bitmap, 0, 0, w, h);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/webp', 0.85)
-  );
+
+  // `toBlob(…, 'image/webp')` does NOT fail on a browser that cannot encode WebP — it hands
+  // back a PNG and the type was simply believed. That shipped 1.4–1.8MB PNGs named ".webp",
+  // and decoding them inside the image optimizer is what OOM-killed the 512MB free instance.
+  // Ask for WebP, then verify the answer before naming the file.
+  const encode = (type: string, quality: number) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+
+  let blob = await encode('image/webp', 0.85);
+  if (blob && blob.type !== 'image/webp') {
+    blob = (await encode('image/jpeg', 0.85)) ?? blob;
+  }
   if (!blob) return file;
-  return new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), {
-    type: 'image/webp',
-  });
+  // JPEG is the universal fallback: every canvas implementation can encode it.
+  const type = blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  const ext = type === 'image/webp' ? '.webp' : '.jpg';
+  return new File([blob], file.name.replace(/\.[^.]+$/, ext), { type });
 }
 
 /**
