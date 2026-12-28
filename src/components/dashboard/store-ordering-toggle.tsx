@@ -22,10 +22,15 @@ export function StoreOrderingToggle({
   projectId,
   initialAccepting,
   className,
+  compact = false,
 }: {
   projectId: string;
   initialAccepting: boolean;
   className?: string;
+  /** App-bar variant: at 320px the label steals the room the store name needs, and
+   *  the a11y gate reads the ellipsised name as clipped text. The switch keeps its
+   *  aria-label, so nothing is lost for a screen reader. */
+  compact?: boolean;
 }) {
   const [accepting, setAccepting] = useState(initialAccepting);
   const [busy, setBusy] = useState(false);
@@ -64,6 +69,7 @@ export function StoreOrderingToggle({
       <span
         className={cn(
           'text-caption font-semibold',
+          compact && 'hidden sm:inline',
           accepting
             ? 'text-[var(--color-text-secondary)]'
             : 'text-[var(--color-danger)]'

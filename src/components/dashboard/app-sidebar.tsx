@@ -328,6 +328,7 @@ export function AppSidebar({
               <StoreOrderingToggle
                 projectId={projectId}
                 initialAccepting={isAcceptingOrders}
+                compact
               />
             ) : null
           }
