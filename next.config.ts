@@ -52,9 +52,14 @@ const nextConfig: NextConfig = {
       process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN || '',
   },
   images: {
-    // AVIF first, WebP fallback. `qualities` must list every value a component
-    // passes — Next 16 rejects an unlisted quality at build time.
-    formats: ['image/avif', 'image/webp'],
+    // WebP only. AVIF encodes roughly 3–5× slower than WebP per image, and this service runs
+    // on a single 0.5-vCPU free instance: a cold menu page — a dozen product photos, and the
+    // optimizer cache is empty after every deploy — spent the whole CPU budget on AVIF and
+    // starved the event loop. That is what timed out the platform's 5s health check and got a
+    // healthy server restarted (server_failed ×2 in 24h). ~20% larger bytes beats a restart.
+    // `qualities` must list every value a component passes — Next 16 rejects an unlisted
+    // quality at build time.
+    formats: ['image/webp'],
     qualities: [60, 65, 75],
     // Defaults extended (not replaced): 360/420 are the Android widths the menu
     // cards actually request at 2 columns.
