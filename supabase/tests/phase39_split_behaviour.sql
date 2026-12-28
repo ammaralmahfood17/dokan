@@ -44,8 +44,8 @@ INSERT INTO public.products (id, project_id, name, price) VALUES
   ('b5000000-0000-4000-8000-000000000002', '55555555-5555-4555-8555-555555555555', 'عصير', 0.500);
 
 INSERT INTO public.orders (id, project_id, business_date, total_amount, order_number, status) VALUES
-  ('e5000000-0000-4000-8000-000000000001', '55555555-5555-4555-8555-555555555555', current_date, 3.500, 77, 'preparing'),
-  ('e5000000-0000-4000-8000-000000000002', '55555555-5555-4555-8555-555555555555', current_date, 2.000, 78, 'preparing');
+  ('e5000000-0000-4000-8000-000000000001', '55555555-5555-4555-8555-555555555555', (now() at time zone 'Asia/Bahrain')::date, 3.500, 77, 'preparing'),
+  ('e5000000-0000-4000-8000-000000000002', '55555555-5555-4555-8555-555555555555', (now() at time zone 'Asia/Bahrain')::date, 2.000, 78, 'preparing');
 
 INSERT INTO public.order_items (id, order_id, product_id, product_name, quantity, unit_price, status) VALUES
   ('f5000000-0000-4000-8000-000000000001','e5000000-0000-4000-8000-000000000001','b5000000-0000-4000-8000-000000000001','كبسة',2,1.500,'preparing'),
@@ -53,10 +53,15 @@ INSERT INTO public.order_items (id, order_id, product_id, product_name, quantity
   ('f5000000-0000-4000-8000-000000000003','e5000000-0000-4000-8000-000000000002','b5000000-0000-4000-8000-000000000001','كبسة',1,1.500,'preparing'),
   ('f5000000-0000-4000-8000-000000000004','e5000000-0000-4000-8000-000000000002','b5000000-0000-4000-8000-000000000002','عصير',1,0.500,'preparing');
 
+-- `next_order_number` keys the counter on the SHOP's day (Asia/Bahrain), not the
+-- session's UTC date: between 21:00 and 24:00 UTC the two differ and this fixture used
+-- to seed yesterday's counter, so «order 79» failed every night. Pin the same day the
+-- function uses.
+--
 -- Pin the daily counter so the new check's number is deterministic: orders inserted
 -- directly (as above) do not advance it.
 INSERT INTO public.daily_order_counters (project_id, date, counter)
-VALUES ('55555555-5555-4555-8555-555555555555', current_date, 78)
+VALUES ('55555555-5555-4555-8555-555555555555', (now() at time zone 'Asia/Bahrain')::date, 78)
 ON CONFLICT (project_id, date) DO UPDATE SET counter = 78;
 
 CREATE TEMP TABLE split_result (r jsonb) ON COMMIT DROP;
