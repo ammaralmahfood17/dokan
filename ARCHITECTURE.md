@@ -67,7 +67,7 @@ src/
 
 **القاعدة بعد الموجة 4:** كل **قاعدة** تعيش في `lib/` كدالة نقية مختبَرة، وكل **عرض** في `components/`. لا قاعدة داخل مكوّن عميل. أكبر ملف عميل اليوم ~666 سطرًا (كان 1048).
 
-## الـAPI Routes <!-- routes: 39 -->
+## الـAPI Routes <!-- routes: 40 -->
 
 <!-- الجدول محروس آليًا: scripts/check-architecture-doc.mjs -->
 
@@ -111,6 +111,7 @@ src/
 | `/api/super-admin/record-payment` | تسجيل دفع يدوي + تجديد ذرّي | ✅ |
 | `/api/super-admin/renew` | تجديد اشتراك | ✅ |
 | `/api/health` | فحص الحياة والاعتمادية | |
+| `/api/health/live` | فحص بقاء لا يلمس قاعدة البيانات (Render healthCheckPath) | |
 | `/api/vitals` | مغناطيس Core Web Vitals | ✅ |
 
 ### البوابة المشتركة للمسارات
