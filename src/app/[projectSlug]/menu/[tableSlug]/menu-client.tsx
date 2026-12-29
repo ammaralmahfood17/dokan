@@ -59,6 +59,13 @@ const MyOrdersSheet = dynamic(
   () => import('@/components/menu/my-orders-sheet').then((m) => m.MyOrdersSheet),
   { ssr: false }
 );
+// «فاتورتك» appears only after the shop accepts a bill request, so its sheet has
+// no business in the customer's first byte — same rule as the cart and success
+// screens above.
+const TableBillSheet = dynamic(
+  () => import('@/components/menu/table-bill-sheet').then((m) => m.TableBillSheet),
+  { ssr: false }
+);
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { pushSupported, subscribeGuestPush } from '@/lib/guest-push-client';
 import { MenuHeader } from '@/components/menu/menu-header';
@@ -67,7 +74,6 @@ import { MenuProductArea } from '@/components/menu/menu-product-area';
 import { MenuCartBar } from '@/components/menu/menu-cart-bar';
 
 import { MenuProductRow, type MenuProduct } from '@/components/menu/product-card';
-import { TableBillSheet } from '@/components/menu/table-bill-sheet';
 import type { BillSummary } from '@/lib/table-bill';
 import { billRequestKey, recallBillRequest, rememberBillRequest } from '@/lib/bill-request-store';
 // D7: offline indicator on the customer-facing menu (banner, not blocker).
