@@ -122,3 +122,4 @@
 20261227240000_invoiced_order_not_editable.sql 2026-12-27
 20261227250000_trial_fourteen_days.sql 2026-12-27
 20261227260000_close_day_single_snapshot.sql 2026-12-27
+20261229090000_table_autoclose_settled.sql 2026-12-29

@@ -1,0 +1,149 @@
+-- phase40_table_autoclose.sql — a settled table releases itself
+--
+-- The rule under test (migration 20261229090000_table_autoclose_settled.sql):
+-- a session that ASKED for the bill, has nothing live and nothing unpaid, closes
+-- itself — no staff tap and no 8h wait — while every other shape keeps today's
+-- behaviour (a staff member closes it).
+--
+-- The failure this prevents is the one that started the thread: three guests on
+-- one table, each paying their own order; after the last one the table used to
+-- stay «بانتظار الفاتورة» until somebody remembered to close it.
+
+BEGIN;
+
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+
+SELECT plan(9);
+
+-- ---------------------------------------------------------------------------
+-- Fixture: one project, four tables, one session per table.
+-- ---------------------------------------------------------------------------
+INSERT INTO public.projects (id, name, slug, currency, primary_color, is_active)
+VALUES ('c4000000-0000-4000-8000-000000000001', 'Autoclose', 'phase40-autoclose', 'BHD', '#B7234A', true);
+
+INSERT INTO public.tables (id, project_id, number, slug, is_active, qrcode) VALUES
+  ('c4000000-0000-4000-8000-000000000101', 'c4000000-0000-4000-8000-000000000001', 1, 't1', true, repeat('a', 32)),
+  ('c4000000-0000-4000-8000-000000000102', 'c4000000-0000-4000-8000-000000000001', 2, 't2', true, repeat('b', 32)),
+  ('c4000000-0000-4000-8000-000000000103', 'c4000000-0000-4000-8000-000000000001', 3, 't3', true, repeat('c', 32)),
+  ('c4000000-0000-4000-8000-000000000104', 'c4000000-0000-4000-8000-000000000001', 4, 't4', true, repeat('d', 32));
+
+SELECT public.ensure_table_session('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000001', now()) IS NOT NULL;
+
+-- ---------------------------------------------------------------------------
+-- Scenario 1 — two guests, bill requested, one has paid: stay open.
+-- ---------------------------------------------------------------------------
+INSERT INTO public.orders (id, project_id, table_id, total_amount, order_number, status)
+VALUES
+  ('c4000000-0000-4000-8000-000000000201', 'c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000101', 1.500, 41, 'delivered'),
+  ('c4000000-0000-4000-8000-000000000202', 'c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000101', 2.000, 42, 'delivered');
+
+INSERT INTO public.service_requests (project_id, table_id, type)
+VALUES ('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000101', 'bill');
+
+UPDATE public.orders SET paid_at = now() WHERE id = 'c4000000-0000-4000-8000-000000000201';
+
+SELECT is(
+  (SELECT s.closed_at FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000101'),
+  NULL::timestamptz,
+  'one of two guests paid — the table is still open'
+);
+
+SELECT isnt(
+  (SELECT s.bill_requested_at FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000101'),
+  NULL::timestamptz,
+  'the bill request still lights the whole table'
+);
+
+-- ---------------------------------------------------------------------------
+-- Scenario 1 (cont.) — the second guest pays: the table releases itself.
+-- ---------------------------------------------------------------------------
+UPDATE public.orders SET paid_at = now() WHERE id = 'c4000000-0000-4000-8000-000000000202';
+
+SELECT isnt(
+  (SELECT s.closed_at FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000101'),
+  NULL::timestamptz,
+  'the last payment closes the settled table without a staff tap'
+);
+
+SELECT is(
+  (SELECT s.closed_automatically FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000101'),
+  true,
+  'the close is recorded as automatic'
+);
+
+SELECT is(
+  (SELECT s.closed_by FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000101'),
+  NULL::uuid,
+  'no staff member is credited with an automatic close'
+);
+
+SELECT ok(
+  (SELECT s.close_reason FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000101') LIKE '%تلقائي%',
+  'the close reason says it was automatic'
+);
+
+-- ---------------------------------------------------------------------------
+-- Scenario 2 — everything paid up front, nobody asked for the bill: stay open.
+-- Two guests may still be sitting there; releasing is the staff's call.
+-- ---------------------------------------------------------------------------
+SELECT public.ensure_table_session('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000102', now()) IS NOT NULL;
+
+INSERT INTO public.orders (id, project_id, table_id, total_amount, order_number, status, paid_at)
+VALUES
+  ('c4000000-0000-4000-8000-000000000203', 'c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000102', 3.000, 43, 'delivered', now()),
+  ('c4000000-0000-4000-8000-000000000204', 'c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000102', 1.000, 44, 'delivered', now());
+
+SELECT is(
+  (SELECT s.closed_at FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000102'),
+  NULL::timestamptz,
+  'a fully paid table that never asked for the bill stays open'
+);
+
+-- ---------------------------------------------------------------------------
+-- Scenario 3 — bill requested, but an order is still in the kitchen: stay open.
+-- ---------------------------------------------------------------------------
+SELECT public.ensure_table_session('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000103', now()) IS NOT NULL;
+
+INSERT INTO public.orders (id, project_id, table_id, total_amount, order_number, status, paid_at)
+VALUES
+  ('c4000000-0000-4000-8000-000000000205', 'c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000103', 2.250, 45, 'preparing', now());
+
+INSERT INTO public.service_requests (project_id, table_id, type)
+VALUES ('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000103', 'bill');
+
+SELECT is(
+  (SELECT s.closed_at FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000103'),
+  NULL::timestamptz,
+  'an order still in the kitchen keeps the table open even after the bill request'
+);
+
+-- ---------------------------------------------------------------------------
+-- Scenario 4 — paid first, bill requested afterwards: release right then.
+-- ---------------------------------------------------------------------------
+SELECT public.ensure_table_session('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000104', now()) IS NOT NULL;
+
+INSERT INTO public.orders (id, project_id, table_id, total_amount, order_number, status, paid_at)
+VALUES
+  ('c4000000-0000-4000-8000-000000000206', 'c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000104', 1.750, 46, 'delivered', now());
+
+INSERT INTO public.service_requests (project_id, table_id, type)
+VALUES ('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000104', 'bill');
+
+SELECT is(
+  (SELECT s.closed_automatically FROM public.table_sessions s
+    WHERE s.table_id = 'c4000000-0000-4000-8000-000000000104'),
+  true,
+  'a table that pays first and asks for the bill afterwards is released immediately'
+);
+
+SELECT * FROM finish();
+
+ROLLBACK;

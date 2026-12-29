@@ -5,6 +5,7 @@ import { ArrowRightLeft, Receipt, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusChip } from '@/components/ui/status-chip';
 import { createClient } from '@/lib/supabase/client';
+import { sessionReleasedAutomatically } from '@/lib/table-session';
 import { formatMoney } from '@/lib/utils';
 import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
 import { Num } from '@/components/ui/money';
@@ -262,6 +263,9 @@ export function TableSessionDrawer({
     const marked = Number((data as { marked?: number } | null)?.marked ?? 0);
     toast.success(marked > 0 ? `تم تحصيل ${marked} طلب` : 'كل الطلبات محصّلة');
     await load();
+    if (await sessionReleasedAutomatically(supabase, row.session_id)) {
+      toast.success('اكتمل الحساب — الطاولة صارت متاحة');
+    }
     onChanged();
   }
 
@@ -285,6 +289,9 @@ export function TableSessionDrawer({
     const already = Boolean((data as { already_paid?: boolean } | null)?.already_paid);
     toast.success(already ? 'الطلب مدفوع أصلًا' : 'تم تحصيل الطلب');
     await load();
+    if (await sessionReleasedAutomatically(supabase, row.session_id)) {
+      toast.success('اكتمل الحساب — الطاولة صارت متاحة');
+    }
     onChanged();
   }
 
@@ -310,6 +317,11 @@ export function TableSessionDrawer({
       toast.success(`تم تحصيل حساب ${label}`);
     }
     await load();
+    // The DB releases a settled table that asked for its bill (migration
+    // 20261229090000). Say so: otherwise the cashier sees the drawer's own rows
+    // and assumes a staff close is still needed.
+    const released = await sessionReleasedAutomatically(supabase, row.session_id);
+    if (released) toast.success('اكتمل الحساب — الطاولة صارت متاحة');
     onChanged();
   }
 
