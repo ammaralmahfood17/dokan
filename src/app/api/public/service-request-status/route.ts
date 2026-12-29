@@ -75,9 +75,11 @@ export async function GET(request: NextRequest) {
     }
 
     const resolved = row.is_resolved === true;
-    // Resolved means the shop already handed the bill over; the customer keeps
-    // whatever the screen showed, but this endpoint stops serving it as pending.
-    const approved = row.type === 'bill' && row.approved_at !== null && !resolved;
+    // Resolving means the staff finished with the REQUEST (it leaves their board).
+    // It does NOT mean the guest stopped needing the bill: the guest may still be
+    // transferring the amount, and «تم» was tapped before they finished. So the
+    // bill keeps being served once it was accepted, resolved or not.
+    const approved = row.type === 'bill' && row.approved_at !== null;
 
     const body: {
       resolved: boolean;
