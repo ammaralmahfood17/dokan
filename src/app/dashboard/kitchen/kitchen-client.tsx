@@ -152,6 +152,11 @@ export function KitchenClient({
   // A kitchen tablet runs this screen all shift; the dashboard chrome (sidebar, header) is
   // pure overhead at the counter. Fullscreen keeps one surface on the glass (UX-22).
   const [isFull, setIsFull] = useState(false);
+  // 629fde6 hid this control below `sm` to shorten the phone header, which left the
+  // phone with no way to go fullscreen at all. It is back everywhere it can work:
+  // false on iOS Safari, where element fullscreen does not exist and the button
+  // would only be a dead target. Server render is `false`, so nothing shifts.
+  const [canFullscreen, setCanFullscreen] = useState(false);
 
   // A kitchen tablet must not dim mid-shift; no-op where the Wake Lock API is absent.
   useWakeLock();
@@ -159,7 +164,13 @@ export function KitchenClient({
   useEffect(() => {
     const sync = () => setIsFull(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', sync);
-    return () => document.removeEventListener('fullscreenchange', sync);
+    // Deferred, like the other capability probes here: a synchronous setState in an
+    // effect body is a cascade the repo's lint rule refuses.
+    const probe = window.setTimeout(() => setCanFullscreen(document.fullscreenEnabled === true), 0);
+    return () => {
+      window.clearTimeout(probe);
+      document.removeEventListener('fullscreenchange', sync);
+    };
   }, []);
 
   const toggleFullscreen = () => {
@@ -624,7 +635,7 @@ export function KitchenClient({
             onClick={toggleFullscreen}
             aria-label={isFull ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
             aria-pressed={isFull}
-            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] sm:flex"
+            className={`${canFullscreen ? 'flex' : 'hidden'} min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]`}
           >
             {isFull ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </button>
