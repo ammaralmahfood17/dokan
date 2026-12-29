@@ -31,6 +31,7 @@ import { LiveRefresh } from '@/components/dashboard/live-refresh';
 import { WeeklySalesChart } from '@/components/dashboard/weekly-sales-chart';
 import { TopProducts } from '@/components/dashboard/top-products';
 import { NotificationsBanner } from '@/components/dashboard/notifications-banner';
+import { AutoClosedUnpaidNotice } from '@/components/dashboard/auto-closed-unpaid-notice';
 
 export default async function DashboardPage() {
   const ctx = await getCurrentProject();
@@ -81,6 +82,7 @@ export default async function DashboardPage() {
     { count: telegramLinkCount },
     { count: pushDeviceCount },
     { count: unpaidOrderCount },
+    { data: autoClosedRows },
   ] = await Promise.all([
     supabase
       .from('orders')
@@ -139,7 +141,33 @@ export default async function DashboardPage() {
       .neq('status', 'cancelled')
       .is('service_type', null)
       .gt('total_amount', 0),
+    // Tables the 8-hour sweep released with money still on them. The sweep is
+    // silent by design (see auto-closed-unpaid-notice), so the overview has to
+    // say it out loud. Embedded filter = the same rule /dashboard/unpaid reads.
+    supabase
+      .from('table_sessions')
+      .select('id, orders!inner(total_amount, status, paid_at, service_type)')
+      .eq('project_id', ctx.project.id)
+      .eq('closed_automatically', true)
+      .gte('closed_at', new Date(now - 86_400_000).toISOString())
+      .is('orders.paid_at', null)
+      .is('orders.service_type', null)
+      .neq('orders.status', 'cancelled')
+      .limit(200),
   ]);
+
+  // Sessions the 8-hour sweep released with money still unpaid. A table that is
+  // gone from the board but still owes money is invisible without this.
+  const autoClosedSessions = (autoClosedRows ?? []).length;
+  const autoClosedAmount = (autoClosedRows ?? []).reduce(
+    (sum, row) =>
+      sum +
+      ((row as unknown as { orders?: { total_amount?: number | string }[] }).orders ?? []).reduce(
+        (inner, order) => inner + Number(order.total_amount ?? 0),
+        0
+      ),
+    0
+  );
 
   // Chart labels are locale work (Intl), aggregation is not — build the label
   // maps once here and hand them to the pure rollup.
@@ -269,6 +297,12 @@ export default async function DashboardPage() {
       <NotificationsBanner
         telegramLinked={(telegramLinkCount ?? 0) > 0}
         pushDevices={pushDeviceCount ?? 0}
+      />
+
+      <AutoClosedUnpaidNotice
+        sessions={autoClosedSessions}
+        amount={autoClosedAmount}
+        currency={ctx.project.currency}
       />
 
       {/* FIRST question first: what is waiting for the merchant right now, with

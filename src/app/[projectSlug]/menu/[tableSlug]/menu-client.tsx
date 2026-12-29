@@ -69,6 +69,7 @@ import { MenuCartBar } from '@/components/menu/menu-cart-bar';
 import { MenuProductRow, type MenuProduct } from '@/components/menu/product-card';
 import { TableBillSheet } from '@/components/menu/table-bill-sheet';
 import type { BillSummary } from '@/lib/table-bill';
+import { billRequestKey, recallBillRequest, rememberBillRequest } from '@/lib/bill-request-store';
 // D7: offline indicator on the customer-facing menu (banner, not blocker).
 import { OfflineBanner } from '@/components/ui/offline-banner';
 
@@ -292,6 +293,19 @@ export function MenuClient({
       if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
     };
   }, []);
+
+  // A reload — or the phone locking and the tab reloading itself — must not lose
+  // the bill the shop already accepted. The request id is remembered per table,
+  // and the poll that follows a fresh «طلب فاتورة» is reused to pick the bill up.
+  useEffect(() => {
+    const id = recallBillRequest(billRequestKey(project.slug, tableSlug));
+    if (!id) return;
+    const start = window.setTimeout(() => pollServiceRequest(id, 'bill'), 0);
+    return () => window.clearTimeout(start);
+    // pollServiceRequest is a per-render closure over refs; re-running this effect
+    // on every render would restart the poll loop forever.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.slug, tableSlug]);
   // بحث في المنتجات (فقط للمنيو الكبير — 12+ منتج)
   const [menuQuery, setMenuQuery] = useState('');
   // تبديل لغة العرض: عربي / English (يستخدم name_en عندما متاح)
@@ -1038,7 +1052,14 @@ export function MenuClient({
       toast.success(
         kind === 'waiter' ? 'تم استدعاء الموظف' : 'وصل طلبك — بانتظار موافقة المتجر'
       );
-      if (data?.id) pollServiceRequest(data.id, kind);
+      if (data?.id) {
+        // The id is the only key to the bill that will appear once the shop
+        // accepts it; losing it on a reload would lose the bill itself.
+        if (kind === 'bill') {
+          rememberBillRequest(billRequestKey(project.slug, tableSlug), data.id);
+        }
+        pollServiceRequest(data.id, kind);
+      }
     } catch {
       toast.error('تعذّر الاتصال');
     } finally {
