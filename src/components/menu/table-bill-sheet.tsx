@@ -1,29 +1,68 @@
 'use client';
 
-import { ReceiptText } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, ReceiptText, Wallet } from 'lucide-react';
 import { Sheet } from './sheet';
 import { formatMoney } from '@/lib/utils';
+import { formatIban } from '@/lib/benefitpay';
 import type { BillSummary } from '@/lib/table-bill';
 
 /**
- * «فاتورتك» — the bill the shop has ACCEPTED, shown to the guest.
+ * «فاتورتك» — the bill the shop ACCEPTED, shown to the guest.
  *
  * It only exists after a staff member accepts the «طلب فاتورة» (see
  * /api/public/service-request-status): the request is a question, this sheet is
- * the answer. Paying still happens at the counter, so the last line tells the
- * guest that instead of offering a payment control this screen cannot honour.
+ * the answer.
+ *
+ * Paying from this screen means a TRANSFER, so the sheet carries the account it
+ * goes to and a copy button per value. The IBAN arrives already validated by the
+ * server — a mistyped IBAN sends money to a stranger, so the check is not done
+ * in the browser. The amount is copyable too, so nobody re-types it off a
+ * screenshot.
  */
+type Bill = BillSummary & {
+  currency: string;
+  tableNumber: number | null;
+  iban: string | null;
+};
+
 export function TableBillSheet({
   bill,
   tableNumber,
   onClose,
 }: {
-  bill: BillSummary & { currency: string };
+  bill: Bill;
   tableNumber: number | null;
   onClose: () => void;
 }) {
   const currency = bill.currency;
   const items = bill.lines;
+  const [copied, setCopied] = useState<'iban' | 'amount' | null>(null);
+  const payable = bill.unpaid > 0 ? bill.unpaid : bill.total;
+
+  async function copy(value: string, what: 'iban' | 'amount') {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Older in-app browsers refuse the async clipboard; the textarea trick is
+      // the only thing that still works there, and a failed copy must not throw.
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // nothing left to try — the value is on screen and selectable
+      }
+      field.remove();
+    }
+    setCopied(what);
+    window.setTimeout(() => setCopied(null), 2000);
+  }
 
   return (
     <Sheet title="فاتورتك" onClose={onClose}>
@@ -35,12 +74,25 @@ export function TableBillSheet({
           <span>{bill.orderCount} طلب</span>
         </div>
 
+        {/* The number first: «كم الإجمالي» is the question that opened this sheet. */}
+        <div className="rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-3">
+          <p className="text-caption font-semibold text-[var(--color-text-secondary)]">الإجمالي</p>
+          <p className="mt-0.5 text-h2 font-bold tabular-nums text-[var(--color-text)]" dir="ltr">
+            {formatMoney(bill.total, currency)}
+          </p>
+          {bill.unpaid > 0 && bill.unpaid !== bill.total ? (
+            <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
+              المتبقي عليك <span dir="ltr">{formatMoney(bill.unpaid, currency)}</span>
+            </p>
+          ) : null}
+        </div>
+
         {items.length === 0 ? (
           <p className="py-6 text-center text-small text-[var(--color-text-secondary)]">
             ما فيه أصناف على هذي الطاولة
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+          <ul className="mt-3 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
             {items.map((line) => (
               <li
                 key={`${line.name}-${line.unitPrice}`}
@@ -49,10 +101,14 @@ export function TableBillSheet({
                 <div className="min-w-0">
                   <p className="text-small font-semibold text-[var(--color-text)]">{line.name}</p>
                   <p className="text-caption text-[var(--color-text-secondary)]">
-                    <span dir="ltr">{line.quantity}</span> × <span dir="ltr">{formatMoney(line.unitPrice, currency)}</span>
+                    <span dir="ltr">{line.quantity}</span> ×{' '}
+                    <span dir="ltr">{formatMoney(line.unitPrice, currency)}</span>
                   </p>
                 </div>
-                <p className="shrink-0 text-small font-bold tabular-nums text-[var(--color-text)]" dir="ltr">
+                <p
+                  className="shrink-0 text-small font-bold tabular-nums text-[var(--color-text)]"
+                  dir="ltr"
+                >
                   {formatMoney(line.total, currency)}
                 </p>
               </li>
@@ -60,22 +116,67 @@ export function TableBillSheet({
           </ul>
         )}
 
-        <div className="mt-3 space-y-1.5">
-          <div className="flex items-center justify-between text-label font-bold text-[var(--color-text)]">
-            <span>الإجمالي</span>
-            <span dir="ltr">{formatMoney(bill.total, currency)}</span>
-          </div>
-          {bill.unpaid > 0 && bill.unpaid !== bill.total ? (
-            <div className="flex items-center justify-between text-caption text-[var(--color-text-secondary)]">
-              <span>المتبقي عليك</span>
-              <span dir="ltr">{formatMoney(bill.unpaid, currency)}</span>
+        {/* Payment: transfer to the shop's account, or cash at the counter. */}
+        {bill.iban ? (
+          <section aria-label="الدفع بالتحويل" className="mt-4 space-y-2">
+            <p className="flex items-center gap-1.5 text-label font-bold text-[var(--color-text)]">
+              <Wallet className="h-4 w-4" aria-hidden="true" />
+              التحويل على الآيبان
+            </p>
+            <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 py-2">
+              <span
+                dir="ltr"
+                className="min-w-0 flex-1 select-all break-all text-small font-semibold tabular-nums text-[var(--color-text)]"
+              >
+                {formatIban(bill.iban)}
+              </span>
+              <button
+                type="button"
+                onClick={() => void copy(bill.iban ?? '', 'iban')}
+                aria-label="نسخ الآيبان"
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)]"
+              >
+                {copied === 'iban' ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+                {copied === 'iban' ? 'تم النسخ' : 'نسخ'}
+              </button>
             </div>
-          ) : null}
-        </div>
-
-        <p className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-3 py-2.5 text-caption font-semibold text-[var(--color-text)]">
-          الموظف مقبل عليك بالفاتورة — الدفع عند الكاشير.
-        </p>
+            <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2">
+              <span className="text-caption text-[var(--color-text-secondary)]">المبلغ</span>
+              <div className="flex items-center gap-2">
+                <span
+                  className="text-small font-bold tabular-nums text-[var(--color-text)]"
+                  dir="ltr"
+                >
+                  {formatMoney(payable, currency)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void copy(payable.toFixed(3), 'amount')}
+                  aria-label="نسخ المبلغ"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-caption font-semibold text-[var(--color-text)]"
+                >
+                  {copied === 'amount' ? (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {copied === 'amount' ? 'تم' : 'نسخ'}
+                </button>
+              </div>
+            </div>
+            <p className="text-caption text-[var(--color-text-secondary)]">
+              بعد التحويل، أرسل صورة التحويل للموظف — الموظف يقيّد المبلغ على طاولتك.
+            </p>
+          </section>
+        ) : (
+          <p className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-3 py-2.5 text-caption font-semibold text-[var(--color-text)]">
+            الموظف مقبل عليك بالفاتورة — الدفع نقدًا عند الكاشير.
+          </p>
+        )}
 
         <button type="button" onClick={onClose} className="btn btn-secondary mt-3 w-full">
           إغلاق

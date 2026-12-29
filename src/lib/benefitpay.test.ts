@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildBenefitPayPayload,
+  formatIban,
   isValidIban,
   normaliseIban,
   payloadAmount,
@@ -14,6 +15,14 @@ import {
  */
 const VALID_1 = 'BH67BMAG00001299123456';
 const VALID_2 = 'BH32AUBB00020470732300';
+
+describe('formatIban()', () => {
+  it('groups the account in fours for the screen, and copies the unspaced one', () => {
+    expect(formatIban('BH85 AAAA 1234 5678 9012 34')).toBe('BH85 AAAA 1234 5678 9012 34');
+    expect(formatIban('bh85aaaa12345678901234')).toBe('BH85 AAAA 1234 5678 9012 34');
+    expect(formatIban('BH85AAAA12345678901234').replace(/\s/g, '')).toHaveLength(22);
+  });
+});
 
 describe('normaliseIban()', () => {
   it('accepts what a paste from a bank app looks like', () => {

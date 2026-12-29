@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
 import { summarizeBill, type BillOrderInput } from '@/lib/table-bill';
+import { isValidIban, normaliseIban } from '@/lib/benefitpay';
 
 /**
  * GET /api/public/service-request-status?id=<uuid>&projectSlug=<slug>
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
 
     const { data: project } = await supabase
       .from('projects')
-      .select('id, currency')
+      .select('id, currency, iban')
       .eq('slug', projectSlug)
       .eq('is_active', true)
       .single();
@@ -84,6 +85,8 @@ export async function GET(request: NextRequest) {
       bill: ReturnType<typeof summarizeBill> & {
         currency: string;
         tableNumber: number | null;
+        /** The account the guest transfers to; null means the shop collects cash. */
+        iban: string | null;
       } | null;
     } = {
       resolved,
@@ -92,6 +95,9 @@ export async function GET(request: NextRequest) {
         ? {
             currency: project.currency,
             tableNumber: row.tables?.number ?? null,
+            // A malformed IBAN is worse than none: it would send money to an
+            // account nobody owns, so it is validated here, not in the browser.
+            iban: project.iban && isValidIban(project.iban) ? normaliseIban(project.iban) : null,
             ...summarizeBill(await loadSessionOrders(supabase, row.table_id)),
           }
         : null,

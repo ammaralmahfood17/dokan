@@ -20,6 +20,16 @@ export function normaliseIban(raw: string): string {
 }
 
 /**
+ * The IBAN as a human reads it off a bank app: groups of four.
+ * Display only — copying always uses the unspaced form, because a space inside
+ * an IBAN is a support ticket waiting to happen.
+ */
+export function formatIban(raw: string): string {
+  const iban = normaliseIban(raw);
+  return iban.replace(/(.{4})(?=.)/g, '$1 ');
+}
+
+/**
  * ISO 13616 mod-97. The regex alone is not enough: a single mistyped digit keeps
  * the shape and sends money to a stranger's account.
  */

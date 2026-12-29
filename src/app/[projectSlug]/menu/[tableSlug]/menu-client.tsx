@@ -283,7 +283,7 @@ export function MenuClient({
   // The bill the shop ACCEPTED. Null until a staff member approves the request:
   // the customer asks, the shop answers, and only then does this exist.
   const [tableBill, setTableBill] = useState<
-    (BillSummary & { currency: string; tableNumber: number | null }) | null
+    (BillSummary & { currency: string; tableNumber: number | null; iban: string | null }) | null
   >(null);
   const [billOpen, setBillOpen] = useState(false);
 
@@ -940,7 +940,9 @@ export function MenuClient({
           const data = (await res.json().catch(() => null)) as {
             resolved?: boolean;
             approved?: boolean;
-            bill?: (BillSummary & { currency: string; tableNumber: number | null }) | null;
+            bill?:
+              | (BillSummary & { currency: string; tableNumber: number | null; iban: string | null })
+              | null;
           } | null;
           if (kind === 'bill' && data?.approved && data.bill) {
             setTableBill(data.bill);
