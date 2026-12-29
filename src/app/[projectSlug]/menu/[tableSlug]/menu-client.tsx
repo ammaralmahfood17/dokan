@@ -943,8 +943,15 @@ export function MenuClient({
    * shop handled the request — it must not fake a bill the shop never approved.
    */
   function pollServiceRequest(id: string, kind: 'waiter' | 'bill') {
-    const deadline = Date.now() + (kind === 'bill' ? 10 * 60 * 1000 : 2 * 60 * 1000);
+    // A bill can be accepted long after the request (a busy shift, a table that
+    // asked early). The first minutes poll fast; after that the interval relaxes
+    // instead of giving up, so the guest who keeps the menu open still receives
+    // the bill 40 minutes later.
+    const startedAt = Date.now();
+    const deadline = startedAt + (kind === 'bill' ? 45 * 60 * 1000 : 2 * 60 * 1000);
+    const nextDelay = (elapsed: number) => (elapsed < 5 * 60 * 1000 ? 5000 : elapsed < 15 * 60 * 1000 ? 15000 : 30000);
     const tick = async () => {
+      const elapsed = Date.now() - startedAt;
       if (Date.now() > deadline) return;
       try {
         const res = await fetch(
@@ -978,7 +985,7 @@ export function MenuClient({
       } catch {
         // network error — try again next tick
       }
-      pollTimerRef.current = setTimeout(tick, 5000);
+      pollTimerRef.current = setTimeout(tick, nextDelay(elapsed));
     };
     // M7 (audit 2026-11-30): a second «نداء النادل» / «طلب الفاتورة» replaced pollTimerRef
     // without clearing the running loop, leaving the first poll cycling in the background.
