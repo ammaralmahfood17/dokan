@@ -23,6 +23,8 @@ export function MenuHeader({
   onCallService,
   hasOrders,
   onOpenOrders,
+  hasBill = false,
+  onOpenBill,
 }: {
   projectName: string;
   /** null on the pickup page. */
@@ -36,6 +38,9 @@ export function MenuHeader({
   /** The device has a guest id (it has placed at least one order). */
   hasOrders: boolean;
   onOpenOrders: () => void;
+  /** The shop accepted this table's bill, so the guest can reopen it. */
+  hasBill?: boolean;
+  onOpenBill?: () => void;
 }) {
   const [serviceOpen, setServiceOpen] = useState(false);
 
@@ -56,6 +61,17 @@ export function MenuHeader({
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            {hasBill && onOpenBill && (
+              <button
+                type="button"
+                onClick={onOpenBill}
+                aria-label="فاتورتي"
+                title="فاتورتي"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-primary)] hover:bg-[var(--color-hover)]"
+              >
+                <ReceiptText className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             {hasOrders && (
               <button
                 type="button"

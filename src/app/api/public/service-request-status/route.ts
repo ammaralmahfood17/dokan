@@ -2,18 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
+import { summarizeBill, type BillOrderInput } from '@/lib/table-bill';
 
 /**
  * GET /api/public/service-request-status?id=<uuid>&projectSlug=<slug>
  *
  * Polled by the customer's table menu after they send «طلب موظف / طلب فاتورة».
- * Returns whether the staff has resolved that request, so the customer can see
- * «الموظف قادم» instead of waiting blind.
+ *
+ * The bill is a REQUEST, not a receipt: the shop decides. Until a staff member
+ * accepts it (`service_requests.approved_at`), this endpoint answers
+ * `approved: false` and NO bill data — the customer's bundle cannot talk itself
+ * into seeing a bill the shop has not accepted.
  *
  * The request id is the credential: it is a 256-bit random UUID returned only
  * to the caller by POST /api/public/{waiter,bill}, so an id cannot be guessed
- * and the project scoping is defense-in-depth. Read-only, no rate limit (a
- * poll is cheap and the id is unforgeable).
+ * and the project scoping is defense-in-depth.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -31,16 +34,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'معرّف الطلب غير صالح' }, { status: 400 });
     }
 
-    // M4 (audit 2026-11-30): this endpoint runs a service-role read per call and the customer's
-    // menu polls it — the sibling /api/public/order-status has three limits, this one had none.
-    // 60/min per IP is well above a real poll (every 5-12s) and caps a scrape.
-    const limit = await rateLimit(`srs:${getClientIp(request)}`, {
+    // M4 (audit 2026-11-30): this endpoint runs a service-account query per call
+    // and the customer's menu polls it, so it carries the same per-IP budget as
+    // its sibling /api/public/order-status.
+    const gate = await rateLimit(`srs:${getClientIp(request)}`, {
       limit: 60,
       windowMs: 60 * 1000,
       keyPrefix: 'service-request-status',
     });
-    if (!limit.allowed) {
-      const res = createRateLimitResponse(limit.resetIn);
+    if (!gate.allowed) {
+      const res = createRateLimitResponse(gate.resetIn);
       return NextResponse.json({ error: res.error }, { status: res.status });
     }
 
@@ -48,24 +51,87 @@ export async function GET(request: NextRequest) {
 
     const { data: project } = await supabase
       .from('projects')
-      .select('id')
+      .select('id, currency')
       .eq('slug', projectSlug)
       .eq('is_active', true)
       .single();
     if (!project) {
-      return NextResponse.json({ error: 'المتجر غير موجود' }, { status: 404 });
+      return NextResponse.json({ error: 'بيانات الطلب غير موجودة' }, { status: 404 });
     }
 
-    const { data } = await supabase
+    const { data: row } = await supabase
       .from('service_requests')
-      .select('is_resolved')
+      .select('type, is_resolved, approved_at, table_id, tables(number)')
       .eq('id', id)
       .eq('project_id', project.id)
       .maybeSingle();
 
-    return NextResponse.json({ resolved: data?.is_resolved === true });
+    if (!row) {
+      return NextResponse.json(
+        { resolved: false, approved: false, bill: null },
+        { headers: { 'Cache-Control': 'private, no-store' } }
+      );
+    }
+
+    const resolved = row.is_resolved === true;
+    // Resolved means the shop already handed the bill over; the customer keeps
+    // whatever the screen showed, but this endpoint stops serving it as pending.
+    const approved = row.type === 'bill' && row.approved_at !== null && !resolved;
+
+    const body: {
+      resolved: boolean;
+      approved: boolean;
+      bill: ReturnType<typeof summarizeBill> & {
+        currency: string;
+        tableNumber: number | null;
+      } | null;
+    } = {
+      resolved,
+      approved,
+      bill: approved
+        ? {
+            currency: project.currency,
+            tableNumber: row.tables?.number ?? null,
+            ...summarizeBill(await loadSessionOrders(supabase, row.table_id)),
+          }
+        : null,
+    };
+
+    return NextResponse.json(body, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err) {
     console.error('service-request-status error:', err);
     return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });
   }
+}
+
+/**
+ * Everything the table ordered in its CURRENT sitting.
+ *
+ * Scoped to the open session so the bill cannot inherit last night's dinner;
+ * cancelled orders are dropped and paid ones are kept (they were eaten) while
+ * the summary keeps them out of «المتبقي».
+ */
+async function loadSessionOrders(
+  supabase: ReturnType<typeof createAdminClient>,
+  tableId: string
+): Promise<BillOrderInput[]> {
+  const { data: session } = await supabase
+    .from('table_sessions')
+    .select('opened_at')
+    .eq('table_id', tableId)
+    .is('closed_at', null)
+    .order('opened_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  let query = supabase
+    .from('orders')
+    .select('total_amount, paid_at, status, order_items(product_name, quantity, unit_price, addons)')
+    .eq('table_id', tableId)
+    .neq('status', 'cancelled');
+
+  if (session?.opened_at) query = query.gte('created_at', session.opened_at);
+
+  const { data: orders } = await query.order('created_at', { ascending: true });
+  return (orders ?? []) as unknown as BillOrderInput[];
 }

@@ -82,7 +82,7 @@ export default async function KitchenPage() {
     // signed-in staff session, not the service role.
     supabase
       .from('service_requests')
-      .select('id,type,created_at,table_id,tables(number)')
+      .select('id,type,created_at,table_id,approved_at,tables(number)')
       .eq('project_id', ctx.project.id)
       .eq('is_resolved', false)
       .order('created_at', { ascending: true }),

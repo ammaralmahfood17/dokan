@@ -13,6 +13,7 @@ import {
   Bell,
   BellRing,
   Check,
+  Eye,
   Inbox,
   Maximize2,
   Minimize2,
@@ -224,8 +225,11 @@ export function KitchenClient({
     [soundOn, playChime]
   );
 
-  const { requests: serviceRequests, resolve: resolveServiceRequest } =
-    useKitchenServiceRequests({
+  const {
+    requests: serviceRequests,
+    resolve: resolveServiceRequest,
+    approve: approveServiceRequest,
+  } = useKitchenServiceRequests({
       projectId,
       initialRequests: initialServiceRequests,
       onNewRequest: notifyServiceRequest,
@@ -750,14 +754,34 @@ export function KitchenClient({
                     </span>
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void resolveServiceRequest(r.id)}
-                  className="min-h-12 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
-                >
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  تم
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {/* A bill is the customer's REQUEST: nothing reaches their screen until
+                      a staff member accepts it here. Once accepted the row stays on the
+                      board — «تم» still means collected. */}
+                  {r.type === 'bill' &&
+                    (r.approved_at ? (
+                      <span className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)]">
+                        مقبولة
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void approveServiceRequest(r.id)}
+                        className="min-h-12 rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-tint)]"
+                      >
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                        قبول الفاتورة
+                      </button>
+                    ))}
+                  <button
+                    type="button"
+                    onClick={() => void resolveServiceRequest(r.id)}
+                    className="min-h-12 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+                  >
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    تم
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

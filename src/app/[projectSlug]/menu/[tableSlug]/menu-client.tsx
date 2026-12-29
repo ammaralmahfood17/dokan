@@ -67,6 +67,8 @@ import { MenuProductArea } from '@/components/menu/menu-product-area';
 import { MenuCartBar } from '@/components/menu/menu-cart-bar';
 
 import { MenuProductRow, type MenuProduct } from '@/components/menu/product-card';
+import { TableBillSheet } from '@/components/menu/table-bill-sheet';
+import type { BillSummary } from '@/lib/table-bill';
 // D7: offline indicator on the customer-facing menu (banner, not blocker).
 import { OfflineBanner } from '@/components/ui/offline-banner';
 
@@ -278,6 +280,12 @@ export function MenuClient({
   // the server every few seconds whether the staff resolved it, so the customer
   // sees «الموظف قادم» instead of waiting blind.
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The bill the shop ACCEPTED. Null until a staff member approves the request:
+  // the customer asks, the shop answers, and only then does this exist.
+  const [tableBill, setTableBill] = useState<
+    (BillSummary & { currency: string; tableNumber: number | null }) | null
+  >(null);
+  const [billOpen, setBillOpen] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -912,9 +920,16 @@ export function MenuClient({
     }
   }
 
-  /** Poll the request status until the staff resolves it or ~2 minutes pass. */
+  /**
+   * Poll the request until the server says something definitive.
+   *
+   * A waiter call ends when the staff resolves it. A bill has two steps the old
+   * poll collapsed into one: the shop must ACCEPT it first, and only then does
+   * the bill itself arrive (lines + total). «تم» without an acceptance means the
+   * shop handled the request — it must not fake a bill the shop never approved.
+   */
   function pollServiceRequest(id: string, kind: 'waiter' | 'bill') {
-    const deadline = Date.now() + 2 * 60 * 1000;
+    const deadline = Date.now() + (kind === 'bill' ? 10 * 60 * 1000 : 2 * 60 * 1000);
     const tick = async () => {
       if (Date.now() > deadline) return;
       try {
@@ -922,9 +937,25 @@ export function MenuClient({
           `/api/public/service-request-status?projectSlug=${encodeURIComponent(project.slug)}&id=${encodeURIComponent(id)}`
         );
         if (res.ok) {
-          const data = (await res.json().catch(() => null)) as { resolved?: boolean } | null;
+          const data = (await res.json().catch(() => null)) as {
+            resolved?: boolean;
+            approved?: boolean;
+            bill?: (BillSummary & { currency: string; tableNumber: number | null }) | null;
+          } | null;
+          if (kind === 'bill' && data?.approved && data.bill) {
+            setTableBill(data.bill);
+            setBillOpen(true);
+            toast.success('وافق المتجر — هذي فاتورتك');
+            return;
+          }
           if (data?.resolved) {
-            toast.success(kind === 'waiter' ? 'الموظف قادم' : 'الفاتورة قادمة');
+            // Waiter: the staff is on the way. Bill resolved without approval:
+            // the shop handled it at the counter, so say that instead of «الفاتورة قادمة».
+            toast.success(
+              kind === 'waiter'
+                ? 'الموظف قادم'
+                : 'المتجر استلم طلبك — الفاتورة عند الكاشير'
+            );
             return;
           }
         }
@@ -1002,7 +1033,9 @@ export function MenuClient({
         toast.error(data?.error || 'تعذّر إرسال الطلب');
         return;
       }
-      toast.success(kind === 'waiter' ? 'تم استدعاء الموظف' : 'تم طلب الفاتورة');
+      toast.success(
+        kind === 'waiter' ? 'تم استدعاء الموظف' : 'وصل طلبك — بانتظار موافقة المتجر'
+      );
       if (data?.id) pollServiceRequest(data.id, kind);
     } catch {
       toast.error('تعذّر الاتصال');
@@ -1104,6 +1137,8 @@ export function MenuClient({
         onCallService={callService}
         hasOrders={Boolean(guestId)}
         onOpenOrders={() => setOrdersOpen(true)}
+        hasBill={tableBill !== null}
+        onOpenBill={() => setBillOpen(true)}
       />
 
       {/* «طلبك #52 · قيد التحضير» — the device's open order, one tap to the pager. */}
@@ -1225,6 +1260,15 @@ export function MenuClient({
           currency={currency}
           onReorder={reorderPastOrder}
           onClose={() => setOrdersOpen(false)}
+        />
+      )}
+
+      {/* فاتورتي — exists only after the shop accepted the request */}
+      {billOpen && tableBill && (
+        <TableBillSheet
+          bill={tableBill}
+          tableNumber={tableBill.tableNumber}
+          onClose={() => setBillOpen(false)}
         />
       )}
 

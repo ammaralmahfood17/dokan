@@ -1236,6 +1236,8 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          approved_at: string | null
+          approved_by: string | null
           is_resolved: boolean
           project_id: string
           table_id: string
@@ -1244,6 +1246,8 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          approved_at?: string | null
+          approved_by?: string | null
           is_resolved?: boolean
           project_id: string
           table_id: string
@@ -1252,6 +1256,8 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          approved_at?: string | null
+          approved_by?: string | null
           is_resolved?: boolean
           project_id?: string
           table_id?: string

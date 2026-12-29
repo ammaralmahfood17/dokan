@@ -24,10 +24,15 @@ export type ServiceRequestRow = {
   type: ServiceRequestKind;
   created_at: string;
   table_id: string;
+  /**
+   * Set when a staff member ACCEPTED a bill request. The customer's screen shows
+   * nothing until this is set — the request is a question, the bill is the answer.
+   */
+  approved_at: string | null;
   tables?: { number: number } | null;
 };
 
-const SELECT = 'id,type,created_at,table_id,tables(number)';
+const SELECT = 'id,type,created_at,table_id,approved_at,tables(number)';
 
 export function useKitchenServiceRequests({
   projectId,
@@ -119,5 +124,29 @@ export function useKitchenServiceRequests({
     [refresh]
   );
 
-  return { requests, resolve, refresh, status };
+  /**
+   * Accept a bill request. Unlike `resolve` (the request is handled), this one
+   * leaves the row on the board: it publishes the bill to the guest and the
+   * staff still has to collect. Optimistic, and rolled back by `refresh` on error.
+   */
+  const approve = useCallback(
+    async (id: string): Promise<boolean> => {
+      const stamp = new Date().toISOString();
+      setRequests((rows) => rows.map((r) => (r.id === id ? { ...r, approved_at: stamp } : r)));
+      const supabase = createClient();
+      const { data: userData } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from('service_requests')
+        .update({ approved_at: stamp, approved_by: userData.user?.id ?? null })
+        .eq('id', id);
+      if (error) {
+        await refresh();
+        return false;
+      }
+      return true;
+    },
+    [refresh]
+  );
+
+  return { requests, resolve, approve, refresh, status };
 }
