@@ -104,6 +104,13 @@ begin
   return null;
 end $$;
 
+-- Trigger functions still inherit PUBLIC EXECUTE from this database's default
+-- privileges; phase12_function_grants pins that surface to one documented
+-- function, so close ours here rather than making an exception.
+revoke all on function public.orders_maybe_autoclose_session() from public;
+revoke all on function public.orders_maybe_autoclose_session() from anon;
+revoke all on function public.orders_maybe_autoclose_session() from authenticated;
+
 drop trigger if exists orders_autoclose_settled_session on public.orders;
 create trigger orders_autoclose_settled_session
   after update of paid_at, status on public.orders

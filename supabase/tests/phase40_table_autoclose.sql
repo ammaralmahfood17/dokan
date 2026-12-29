@@ -16,8 +16,22 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SELECT plan(9);
 
 -- ---------------------------------------------------------------------------
--- Fixture: one project, four tables, one session per table.
+-- Fixture: an owner (ensure_table_session authorises the caller), one project and
+-- four tables. The auth schema is not writable from a test, so the user row is
+-- inserted directly with the marker the admin provisioning route sets.
 -- ---------------------------------------------------------------------------
+INSERT INTO auth.users (
+  id, instance_id, aud, role, email, encrypted_password,
+  email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) VALUES (
+  'c4000000-0000-4000-8000-000000000009',
+  '00000000-0000-0000-0000-000000000000',
+  'authenticated', 'authenticated', 'table-autoclose@dokan.test', '',
+  now(),
+  '{"provider":"email","providers":["email"],"provisioned_by":"dokan-admin-api"}',
+  '{}', now(), now()
+);
+
 INSERT INTO public.projects (id, name, slug, currency, primary_color, is_active)
 VALUES ('c4000000-0000-4000-8000-000000000001', 'Autoclose', 'phase40-autoclose', 'BHD', '#B7234A', true);
 
@@ -27,7 +41,16 @@ INSERT INTO public.tables (id, project_id, number, slug, is_active, qrcode) VALU
   ('c4000000-0000-4000-8000-000000000103', 'c4000000-0000-4000-8000-000000000001', 3, 't3', true, repeat('c', 32)),
   ('c4000000-0000-4000-8000-000000000104', 'c4000000-0000-4000-8000-000000000001', 4, 't4', true, repeat('d', 32));
 
-SELECT public.ensure_table_session('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000001', now()) IS NOT NULL;
+INSERT INTO public.staff_members (project_id, user_id, role)
+VALUES ('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000009', 'owner');
+
+SELECT set_config(
+  'request.jwt.claims',
+  '{"sub":"c4000000-0000-4000-8000-000000000009","role":"authenticated"}',
+  true
+);
+
+SELECT public.ensure_table_session('c4000000-0000-4000-8000-000000000001', 'c4000000-0000-4000-8000-000000000101', now()) IS NOT NULL;
 
 -- ---------------------------------------------------------------------------
 -- Scenario 1 — two guests, bill requested, one has paid: stay open.
