@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { urlBase64ToUint8Array } from '@/lib/order-pager';
 
 /**
@@ -41,6 +42,20 @@ export function pushSupported(): boolean {
  * 12h old and is not finished, so a stale screen cannot register a dead order.
  */
 export async function subscribeGuestPush(orderId: string): Promise<GuestPushOutcome> {
+  const outcome = await runSubscribe(orderId);
+  // The pager's ceiling is often the PLATFORM, not the code: iOS delivers Web Push
+  // only to an installed app, and a denied permission cannot be re-asked. Recording
+  // the outcome is the only way to tell «nobody tapped» from «tapping is broken» —
+  // production sat at zero subscriptions with no signal either way.
+  if (outcome === 'failed') {
+    Sentry.captureMessage('[Pager] opt-in failed', 'warning');
+  } else {
+    Sentry.addBreadcrumb({ category: 'pager', message: `opt-in ${outcome}`, level: 'info' });
+  }
+  return outcome;
+}
+
+async function runSubscribe(orderId: string): Promise<GuestPushOutcome> {
   if (!pushSupported()) return 'unsupported';
   try {
     const permission = await Notification.requestPermission();

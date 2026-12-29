@@ -81,9 +81,9 @@ export function OrderSuccessState({
   const [copied, setCopied] = useState(false);
   const notifiedRef = useRef(false);
   /** Opt-in state for «نناديك» — 'unknown' until the browser is inspected on mount. */
-  const [pushState, setPushState] = useState<'unknown' | 'offer' | 'install' | 'done' | 'busy'>(
-    'unknown'
-  );
+  const [pushState, setPushState] = useState<
+    'unknown' | 'offer' | 'install' | 'denied' | 'done' | 'busy'
+  >('unknown');
 
   // The menu promises «بترن لما يجهز», which is only true once the customer
   // allows notifications. Ask HERE, on the screen they are still looking at,
@@ -105,7 +105,10 @@ export function OrderSuccessState({
         void subscribeGuestPush(orderId).then((o) => setPushState(o === 'done' ? 'done' : 'offer'));
         return;
       }
-      if (Notification.permission === 'default') setPushState('offer');
+      if (Notification.permission === 'default') { setPushState('offer'); return; }
+      // 'denied' used to leave the state at 'unknown' — the page then said «بتقدر
+      // تسكّر المنيو» while the promise to call him was already impossible. Say it.
+      if (Notification.permission === 'denied') setPushState('denied');
     });
     return () => cancelAnimationFrame(raf);
   }, [orderId]);
@@ -262,6 +265,66 @@ export function OrderSuccessState({
       </p>
       <p className="mt-2 text-lg font-bold">{formatMoney(totalAmount, currency)}</p>
 
+      {/* The pager — the page this state cannot be: close the tab and the order
+          still has somewhere to live, and the push notification has a target. */}
+      {orderId && projectSlug && !cancelled ? (
+        <div className="mt-6 w-full max-w-xs">
+          {/* «نناديك» leads when the browser can offer it: production showed
+              thousands of orders and ZERO customer subscriptions while the ask
+              sat as a quiet secondary button. The pager link stays one tap away
+              as the secondary action. */}
+          {pushState === 'offer' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void enablePush()}
+                className="btn btn-primary w-full justify-center gap-2"
+              >
+                <Bell className="h-4 w-4" />
+                نناديك لما يجهز
+              </button>
+              <Link
+                href={`/${projectSlug}/order/${orderId}`}
+                className="btn btn-secondary mt-2 w-full"
+              >
+                افتح صفحة الطلب
+              </Link>
+            </>
+          ) : (
+            <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
+              افتح صفحة الطلب
+            </Link>
+          )}
+          {pushState === 'busy' ? (
+            <p className="mt-3 text-center text-small font-bold text-[var(--color-text-muted)]">
+              جاري التفعيل…
+            </p>
+          ) : null}
+          {pushState === 'done' ? (
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-small font-bold text-[var(--color-primary)]">
+              <Check className="h-4 w-4" />
+              بنناديك لما يجهز
+            </p>
+          ) : null}
+          {pushState === 'install' ? (
+            <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
+              على الآيفون: شارك ← «إضافة إلى الشاشة الرئيسية»، وبعدها يناديك المتصفح لما يجهز.
+            </p>
+          ) : null}
+          {pushState === 'denied' ? (
+            <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
+              الإشعارات مقفلة لهذا الموقع من إعدادات المتصفح — أبقِ هذه الصفحة مفتوحة وبنرن لك
+              هنا، أو افتحها من جديد عند الجاهزية.
+            </p>
+          ) : null}
+          {pushState === 'unknown' ? (
+            <p className="mt-2 text-center text-xs text-[var(--color-text-muted)]">
+              بتقدر تسكّر المنيو — صفحة الطلب بتحفظ لك مكانك.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* «شنو طلبت وكم حسابه؟» — the lines the kitchen is working on, printed back to
           the customer on the screen he already has open, so nobody has to ask the
           counter what the order was. */}
@@ -366,60 +429,6 @@ export function OrderSuccessState({
           يمكنك طلب الموظف أو الفاتورة من الأزرار أدناه
         </p>
       )}
-
-      {/* The pager — the page this state cannot be: close the tab and the order
-          still has somewhere to live, and the push notification has a target. */}
-      {orderId && projectSlug && !cancelled ? (
-        <div className="mt-6 w-full max-w-xs">
-          {/* «نناديك» leads when the browser can offer it: production showed
-              thousands of orders and ZERO customer subscriptions while the ask
-              sat as a quiet secondary button. The pager link stays one tap away
-              as the secondary action. */}
-          {pushState === 'offer' ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void enablePush()}
-                className="btn btn-primary w-full justify-center gap-2"
-              >
-                <Bell className="h-4 w-4" />
-                نناديك لما يجهز
-              </button>
-              <Link
-                href={`/${projectSlug}/order/${orderId}`}
-                className="btn btn-secondary mt-2 w-full"
-              >
-                افتح صفحة الطلب
-              </Link>
-            </>
-          ) : (
-            <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
-              افتح صفحة الطلب
-            </Link>
-          )}
-          {pushState === 'busy' ? (
-            <p className="mt-3 text-center text-small font-bold text-[var(--color-text-muted)]">
-              جاري التفعيل…
-            </p>
-          ) : null}
-          {pushState === 'done' ? (
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-small font-bold text-[var(--color-primary)]">
-              <Check className="h-4 w-4" />
-              بنناديك لما يجهز
-            </p>
-          ) : null}
-          {pushState === 'install' ? (
-            <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
-              على الآيفون: شارك ← «إضافة إلى الشاشة الرئيسية»، وبعدها يناديك المتصفح لما يجهز.
-            </p>
-          ) : null}
-          {pushState === 'unknown' ? (
-            <p className="mt-2 text-center text-xs text-[var(--color-text-muted)]">
-              بتقدر تسكّر المنيو — صفحة الطلب بتحفظ لك مكانك.
-            </p>
-          ) : null}
-        </div>
-      ) : null}
 
       {showService && (
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
