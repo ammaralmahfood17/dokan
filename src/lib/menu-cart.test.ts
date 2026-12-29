@@ -111,6 +111,11 @@ describe('cart maths', () => {
 
   it('counts units, not lines', () => {
     expect(cartItemCount([line({ quantity: 2 }), line({ key: 'p2::', productId: 'p2', quantity: 3 })])).toBe(5);
+    // A restored cart is external data. Production logged `e.reduce is not a
+    // function` here when the stored payload was an object; the menu must survive
+    // it instead of crashing on the customer's phone.
+    expect(cartTotal({} as unknown as CartLine[], 'BHD')).toBe(0);
+    expect(cartItemCount(null as unknown as CartLine[])).toBe(0);
   });
 
   it('buckets units per product for the grid', () => {

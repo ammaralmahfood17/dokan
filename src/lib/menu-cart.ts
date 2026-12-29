@@ -50,6 +50,11 @@ export function lineKey(productId: string, optionIds: readonly string[], notes: 
  * must not grow a second, drifting definition of "total".
  */
 export function cartTotal(lines: { unitPrice: number; quantity: number }[], currency: string): number {
+  // A restored cart is external data (localStorage, an older schema): production
+  // logged `e.reduce is not a function` in this exact function when the stored
+  // payload was not an array. A cart total must never be able to crash the menu —
+  // an empty cart is the honest answer to a shape this code cannot read.
+  if (!Array.isArray(lines)) return 0;
   return money(
     lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0),
     currencyDecimals(currency)
@@ -58,6 +63,7 @@ export function cartTotal(lines: { unitPrice: number; quantity: number }[], curr
 
 /** Number of units in the cart (not lines). */
 export function cartItemCount(lines: { quantity: number }[]): number {
+  if (!Array.isArray(lines)) return 0;
   return lines.reduce((sum, l) => sum + l.quantity, 0);
 }
 
