@@ -477,7 +477,19 @@ export function PosClient({
     }
   }
 
-  async function submit(method: PaymentMethod, cashTendered?: number, payments?: PaymentTender[]) {
+  /**
+   * `method` is OPTIONAL on purpose. A dine-in order goes to the kitchen first and
+   * is settled at the END (when the guest asks for the bill), so pressing «أرسل
+   * إلى الطاولة» must not interrogate the cashier about cash vs. BenefitPay: the
+   * order is stored unpaid and collected later from the table drawer. Every other
+   * order type still pays at the counter and passes a method.
+   */
+  async function sendOrder(
+    payment: { method: PaymentMethod; cashTendered?: number; payments?: PaymentTender[] } | null
+  ) {
+    const method = payment?.method;
+    const cashTendered = payment?.cashTendered;
+    const payments = payment?.payments;
     // Re-entrancy guard: a double-tap on a touchscreen used to mint two
     // clientRequestIds (so the server correctly created TWO sales) because the
     // sheet's buttons stayed enabled until the response landed.
@@ -499,7 +511,12 @@ export function PosClient({
       notes: notes.trim() || undefined,
       // A split sale names its tenders instead of one method: `paymentMethod` would
       // claim a single way of paying for money that arrived two ways.
-      ...(payments && payments.length > 1 ? { payments } : { paymentMethod: method }),
+      // A split sale has several methods; a table order has none until the bill.
+      ...(payments && payments.length > 1
+        ? { payments }
+        : method
+          ? { paymentMethod: method }
+          : {}),
       items: lines.map((l) => ({
         productId: l.productId,
         quantity: l.quantity,
@@ -539,7 +556,9 @@ export function PosClient({
       }
 
       toast.success(
-        `تم الطلب order-${result.order.orderNumber} — ${formatMoney(result.order.totalAmount, currency)}`
+        method
+          ? `تم الطلب order-${result.order.orderNumber} — ${formatMoney(result.order.totalAmount, currency)}`
+          : `أُرسل إلى الطاولة order-${result.order.orderNumber} — ${formatMoney(result.order.totalAmount, currency)} · يُحصّل لاحقًا`
       );
       setLines([]);
       setNotes('');
@@ -594,8 +613,18 @@ export function PosClient({
         toast.error('السلة فارغة');
         return;
       }
+      // A dine-in order is not a sale yet: it is food going to a table that will
+      // be settled at the END, when the guest asks for the bill. Asking «كاش أم
+      // BenefitPay؟» at this point is the slowest possible moment to ask.
+      if (type === 'dinein' && tableId) {
+        void sendOrder(null);
+        return;
+      }
       setPaymentOpen(true);
     },
+    submitLabel: type === 'dinein' && tableId ? 'أرسل إلى الطاولة' : undefined,
+    submitHint:
+      type === 'dinein' && tableId ? 'الحساب يُحصّل لاحقًا من طاولة الزبون' : undefined,
     submitting,
   };
 
@@ -795,7 +824,9 @@ export function PosClient({
           total={total}
           currency={currency}
           busy={submitting}
-          onSelect={(method, tendered, payments) => void submit(method, tendered, payments)}
+          onSelect={(method, tendered, payments) =>
+            void sendOrder({ method, cashTendered: tendered, payments })
+          }
           onClose={() => setPaymentOpen(false)}
         />
       )}

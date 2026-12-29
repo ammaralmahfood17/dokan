@@ -47,6 +47,8 @@ export function CartPanel({
   onSubmit,
   submitting,
   className,
+  submitLabel,
+  submitHint,
 }: {
   lines: PosLine[];
   products: (Product & { option_groups?: { id: string }[] })[];
@@ -67,6 +69,10 @@ export function CartPanel({
   onSubmit: () => void;
   submitting: boolean;
   className?: string;
+  /** Overrides «تأكيد الطلب» — a table order is sent, not paid (see pos-client). */
+  submitLabel?: string;
+  /** One line above the CTA explaining where the money is collected. */
+  submitHint?: string;
 }) {
   // CartPanel is mounted TWICE at once (the desktop column and the mobile sheet),
   // so a literal id made `label htmlFor` point at the hidden copy on every screen
@@ -212,8 +218,12 @@ export function CartPanel({
           />
         </div>
 
+        {submitHint ? (
+          <p className="mb-2 text-caption text-[var(--color-text-secondary)]">{submitHint}</p>
+        ) : null}
+
         <CheckoutButton loading={submitting} disabled={!lines.length} onClick={onSubmit}>
-          {submitting ? 'جاري الإرسال…' : 'تأكيد الطلب'}
+          {submitting ? 'جاري الإرسال…' : (submitLabel ?? 'تأكيد الطلب')}
         </CheckoutButton>
       </footer>
 
