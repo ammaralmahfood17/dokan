@@ -110,14 +110,15 @@ export function CartSheet({
 
       <div className="mb-4">
         <label htmlFor="guest-name" className="label">
-          اسمك <span className="text-[var(--color-danger)]">*</span>
+          اسمك{' '}
+          {pickup ? <span className="text-[var(--color-danger)]">*</span> : null}
         </label>
         <input
           id="guest-name"
           className="input"
-          required
-          aria-required="true"
-          aria-invalid={guestLabel.trim().length === 0}
+          required={pickup}
+          aria-required={pickup}
+          aria-invalid={pickup && guestLabel.trim().length === 0}
           value={guestLabel}
           onChange={(e) => {
             if (e.target.value.length <= 40) onGuestLabelChange(e.target.value);
@@ -132,7 +133,7 @@ export function CartSheet({
               : 'مطلوب قبل إرسال الطلب — بناديك باسمك عند الاستلام'
             : guestLabel.trim()
               ? 'يظهر لطاقم المطعم — ينادى به طلبك على الطاولة'
-              : 'مطلوب قبل إرسال الطلب — ينادى به طلبك على الطاولة'}
+              : 'اختياري — ننادي طلبك برقم الطاولة'}
         </p>
       </div>
 

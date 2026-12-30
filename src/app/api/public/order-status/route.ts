@@ -41,6 +41,21 @@ import { waitEstimate, type WaitEstimate } from '@/lib/wait-estimate';
 const PREP_TTL_MS = 60_000;
 const prepCache = new Map<string, { at: number; minutes: number | null }>();
 
+/**
+ * Caps a per-project cache (audit #7, 2026-12-30). Both maps are keyed by project
+ * id and only written on a miss, so their ceiling is the number of tenants — small
+ * today, unbounded by construction. Trim the oldest entry once the map is past the
+ * cap so a long-lived instance cannot accumulate one entry per store ever seen.
+ */
+const MAX_CACHE_ENTRIES = 200;
+function trimCache<V>(cache: Map<string, V>) {
+  while (cache.size > MAX_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.delete(oldest);
+  }
+}
+
 async function avgPrepMinutes(
   admin: ReturnType<typeof createAdminClient>,
   projectId: string
@@ -87,6 +102,7 @@ async function avgPrepMinutes(
     minutes = null;
   }
   prepCache.set(projectId, { at: Date.now(), minutes });
+  trimCache(prepCache);
   return minutes;
 }
 
@@ -143,6 +159,7 @@ async function queueSnapshot(
   }
 
   queueCache.set(projectId, { at: Date.now(), openCreated, served });
+  trimCache(queueCache);
   return { openCreated, served };
 }
 

@@ -267,11 +267,13 @@ export async function POST(request: NextRequest) {
     }
 
     // 3. Server-side pricing + insert (core security)
-    // The customer's name is REQUIRED (owner decision 2026-12-05) and is checked
-    // here — after the store, subscription and table-token gates — so a missing
-    // name never hides «المتجر موقوف» or a 404. The kitchen calls an order by its
-    // name; an anonymous ticket is one nobody can hand over.
-    if (!guestLabel) {
+    // The customer's name is REQUIRED for pickup (owner decision 2026-12-05) and is
+    // checked here — after the store, subscription and table-token gates — so a
+    // missing name never hides «المتجر موقوف» or a 404. Pickup has no table, so the
+    // name is the only thing the counter can call.
+    // 2026-12-30 (audit, product decision): on a TABLE the number calls the order,
+    // so the name is optional there — an empty label is accepted for dine-in.
+    if (!guestLabel && isPickup) {
       return NextResponse.json({ error: 'الاسم مطلوب' }, { status: 400 });
     }
 
