@@ -127,3 +127,4 @@
 20261229160000_bill_resolve_releases_table.sql 2026-12-29
 20261230120000_collect_tender_first_and_amount_paid.sql 2026-12-30
 20261230120100_autoclose_open_bills_scoped_to_session.sql 2026-12-30
+20261230160000_indexes_for_guest_orders_and_vitals.sql 2026-12-30
