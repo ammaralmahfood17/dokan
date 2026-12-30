@@ -66,17 +66,41 @@ open after the shop accepts a bill request, so it has no place in the guest's fi
 because it is consistent with the other sheets and removes a component the guest cannot reach
 from the initial graph; it is *not* reported as a speedup.
 
-## 5. Deliberately not changed
+## 5. Tried and reverted (measured, then undone)
 
-- **Preloading three Arabic faces (124 KB)** — with `font-display: optional` the first visit
-  paints in the system face anyway, so the preload mostly warms the cache for the second visit
-  while competing with JS on a 1.6 Mbps link. Trimming it to the body face is the single
-  biggest remaining lever on the customer menu, but it is an identity decision (ADR-0007) and
-  needs the owner's call, not a silent edit.
+**Trimming the font preloads from three to one** (`32b70a4`, reverted in `7a77b81`).
+
+Hypothesis: 124 KB of preloaded Arabic faces were racing the JS on a 1.6 Mbps link, so
+removing two of them should move FCP.
+
+What the live probe actually showed (median of 3, same URL, same throttle):
+
+| | before | after |
+|---|---|---|
+| fonts (`link`) | 138 KB | 63 KB |
+| css-initiated fetches | 69 KB | 145 KB |
+| **total** | **445 KB** | **445 KB** |
+| FCP | 1940 ms | 1828 ms |
+
+The bytes did not move, they were re-attributed: the page renders bold prices and a heading,
+so the @font-face rules fetched the same two faces anyway — just after the CSS instead of
+before it. The 112 ms FCP delta sits inside the run-to-run spread (TTFB itself moved 619 →
+690 ms between the two sets), and the cost is real: with `font-display: optional` a face that
+misses its window never swaps in, so a fast first visit would have lost the brand face for
+nothing. Reverted.
+
+## 5b. Not changed, and why
+
+- **Dashboard `<Suspense>` boundaries.** The suspicion was that `/dashboard`'s 2.3 s FCP was
+  blocked on data. Measured instead: its heaviest query (a week of orders with their items)
+  runs in **3.0 ms** and returns **70 KB of JSON over 250 rows**, and both charts plus the top
+  products list are **server components with no client JS at all**. There is no fetch to
+  stream around; splitting the page would add boundaries and change nothing on a phone.
+  What is left on that route is TTFB (Render free tier, Singapore) and CSS parse on low-end
+  devices — infrastructure and CSS weight, not React.
 - **Font subsetting beyond per-script** — would trade Latin brand names for ~20 KB.
-- **Dashboard streaming boundaries** — `/dashboard`'s FCP p75 of 2.3 s is the worst field
-  number, but proving a `<Suspense>` split helps needs an authenticated production measurement,
-  which this run did not have. Do it with a real login before changing the page.
+- **Render plan** — the service is on `free` (Singapore, Docker). Starter removes the sleep
+  and gives a dedicated CPU; that is a billing change only the owner can make.
 
 ## 6. How to re-measure
 
