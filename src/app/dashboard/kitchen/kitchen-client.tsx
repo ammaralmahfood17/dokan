@@ -27,6 +27,7 @@ import {
 import Link from 'next/link';
 import type { OrderStatus } from '@/lib/types';
 import { belongsToStation, roundsForStation } from '@/lib/kitchen-stations';
+import { serviceRequestAction } from '@/lib/service-request-action';
 import { arabicNewOrders } from '@/lib/arabic';
 
 /* ========== FIX-C-002: Audio System (extracted hook) ========== */
@@ -767,31 +768,37 @@ export function KitchenClient({
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
                   {/* A bill is the customer's REQUEST: nothing reaches their screen until
-                      a staff member accepts it here. Once accepted the row stays on the
-                      board — «تم» still means collected. */}
-                  {r.type === 'bill' &&
-                    (r.approved_at ? (
-                      <span className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)]">
-                        مقبولة
-                      </span>
-                    ) : (
+                      a staff member accepts it here. «تم» used to sit next to
+                      «قبول الفاتورة» as the FILLED button, so a tap on it resolved the
+                      request with approved_at NULL — the guest was told «الفاتورة عند
+                      الكاشير» and the bill never appeared. A bill therefore offers ONE
+                      action at a time: accept, then (once accepted) «تم». */}
+                  {serviceRequestAction(r.type, r.approved_at) === 'accept' ? (
+                    <button
+                      type="button"
+                      onClick={() => void approveServiceRequest(r.id)}
+                      className="min-h-12 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+                    >
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                      قبول الفاتورة
+                    </button>
+                  ) : (
+                    <>
+                      {r.type === 'bill' ? (
+                        <span className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)]">
+                          مقبولة
+                        </span>
+                      ) : null}
                       <button
                         type="button"
-                        onClick={() => void approveServiceRequest(r.id)}
-                        className="min-h-12 rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-tint)]"
+                        onClick={() => void resolveServiceRequest(r.id)}
+                        className="min-h-12 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
                       >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                        قبول الفاتورة
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        تم
                       </button>
-                    ))}
-                  <button
-                    type="button"
-                    onClick={() => void resolveServiceRequest(r.id)}
-                    className="min-h-12 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    تم
-                  </button>
+                    </>
+                  )}
                 </div>
               </li>
             ))}

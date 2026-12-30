@@ -242,10 +242,12 @@ export async function handleServiceRequest(
       .maybeSingle();
 
     if (recent) {
-      return NextResponse.json(
-        { error: kind === 'waiter' ? 'تم إرسال طلب موظف مؤخراً' : 'تم إرسال طلب الفاتورة مؤخراً' },
-        { status: 429 }
-      );
+      // 2026-12-30 (audit #2): a repeat inside the window is the SAME request, not an
+      // error. The 429 carried no id, so a guest who reloaded or opened a second tab
+      // never started the poll for the request that already exists — a dead end where
+      // the staff sees the request and the guest's screen never shows it. Idempotent:
+      // hand back the open request (no second insert, no second notification).
+      return NextResponse.json({ ok: true, id: recent.id, existing: true });
     }
 
     const { data: created, error } = await supabase

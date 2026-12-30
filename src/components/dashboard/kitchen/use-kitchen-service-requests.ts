@@ -13,6 +13,7 @@
 // is allowed to render.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { usePostgresSubscription } from '@/lib/realtime/use-postgres-subscription';
 import { isForeignProjectRow, reportRealtimeLeak } from '@/lib/realtime-guard';
@@ -118,8 +119,13 @@ export function useKitchenServiceRequests({
         .from('service_requests')
         .update({ is_resolved: true })
         .eq('id', id);
-      // A failed write must not hide a request the staff still has to handle.
-      if (error) void refresh();
+      // A failed write must not hide a request the staff still has to handle —
+      // and it must not be silent either (2026-12-30: a 401 from an expired
+      // session removed the row with no message, so the request looked handled).
+      if (error) {
+        toast.error('تعذّر تحديث الطلب — حاول مرة ثانية');
+        void refresh();
+      }
     },
     [refresh]
   );
@@ -140,6 +146,7 @@ export function useKitchenServiceRequests({
         .update({ approved_at: stamp, approved_by: userData.user?.id ?? null })
         .eq('id', id);
       if (error) {
+        toast.error('تعذّر قبول الفاتورة — حاول مرة ثانية');
         await refresh();
         return false;
       }

@@ -1053,6 +1053,8 @@ export function MenuClient({
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean;
         id?: string;
+        /** The open request already existed — same id, nothing new was sent. */
+        existing?: boolean;
         error?: string;
       } | null;
       if (!res.ok) {
@@ -1063,7 +1065,13 @@ export function MenuClient({
         return;
       }
       toast.success(
-        kind === 'waiter' ? 'تم استدعاء الموظف' : 'وصل طلبك — بانتظار موافقة المتجر'
+        kind === 'waiter'
+          ? data?.existing
+            ? 'طلب الموظف مسجّل — في الطريق'
+            : 'تم استدعاء الموظف'
+          : data?.existing
+            ? 'طلبك مسجّل — بانتظار موافقة المتجر'
+            : 'وصل طلبك — بانتظار موافقة المتجر'
       );
       if (data?.id) {
         // The id is the only key to the bill that will appear once the shop
