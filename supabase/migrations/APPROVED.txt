@@ -129,3 +129,4 @@
 20261230120100_autoclose_open_bills_scoped_to_session.sql 2026-12-30
 20261230160000_indexes_for_guest_orders_and_vitals.sql 2026-12-30
 20261230170000_credit_note_role_gate.sql 2026-12-30
+20261230180000_collect_resolves_bill_requests.sql 2026-12-30
