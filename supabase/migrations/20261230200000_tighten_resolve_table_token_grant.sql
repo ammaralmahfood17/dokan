@@ -1,0 +1,11 @@
+-- Tighten resolve_table_by_token to service_role only (backend audit, least privilege).
+--
+-- Every caller of this RPC uses the service-role client (api/public/order/route.ts,
+-- lib/service-request.ts). The customer menu page resolves its table through a normal
+-- RLS-guarded select on `slug`, never this RPC. anon/authenticated therefore have no
+-- legitimate caller, so the grant to them is dead attack surface.
+--
+-- The function is safe on its own (it requires the 128-bit scan token as input and returns
+-- only id/number/slug — all public on the storefront page), so this is hygiene, not a
+-- vulnerability fix. Reversible: GRANT EXECUTE ... TO anon, authenticated if ever needed.
+REVOKE EXECUTE ON FUNCTION public.resolve_table_by_token(text, text) FROM anon, authenticated;

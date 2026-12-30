@@ -136,8 +136,8 @@
   /* Six-role fluid scale (Wave 2). Arabic needs a taller body line (1.65) than
      Latin 1.5: diacritics and dots need vertical room. No negative tracking.
      `text-caption` is the 12px floor — nothing in the UI may render smaller. */
-  /* Design System v2.0 typography — Display 56/40 · H1 32 · H2 24 · H3 18 ·
-     Body 16 · Small 14 · Caption 12. Weights 400/600/700 only. */
+  /* Design System v2.0 typography — Display 56/40 · H1/H2 22 · H3/Body 15 ·
+     Small/Label/Caption 13. Weights 400/600/700 only. */
   --text-display: clamp(2.5rem, 7vw, 3.5rem);
   --text-display--line-height: 1.25;
   --text-display--font-weight: 700;
