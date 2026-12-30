@@ -88,6 +88,17 @@ jobs:
           # runner image change fails loudly here instead of picking a random
           # Chromium build with different throttling.
           CHROME_PATH: /usr/bin/google-chrome
+      # 2026-12-30: LCP in the lab run is a warning (same sha measured 2677–3245ms in CI
+      # and 2146/2349ms locally — runner variance, not a regression). The bound that can
+      # fail the nightly is the FIELD p75: menu <= 2500ms, landing <= 1800ms, INP <= 200ms.
+      # 30 days because web-vitals samples 1 in 10 since 2026-12-21 — the 7-day window has
+      # no path above the >20-sample floor yet (it says so and judges nothing). Needs the
+      # DATABASE_URL repository secret; without it the step fails instead of silently passing.
+      - name: Core Web Vitals (field p75)
+        run: node scripts/cwv-report.mjs
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CWV_WINDOW_DAYS: '30'
 
   # Wave 6 — iOS. The only gate that runs WebKit; Chromium cannot see Safari's
   # collapsing toolbar, the 16px zoom rule, or dvh behaviour. Public routes
