@@ -125,3 +125,4 @@
 20261229090000_table_autoclose_settled.sql 2026-12-29
 20261229130000_bill_request_approval.sql 2026-12-29
 20261229160000_bill_resolve_releases_table.sql 2026-12-29
+20261230120000_collect_tender_first_and_amount_paid.sql 2026-12-30
