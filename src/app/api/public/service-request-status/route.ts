@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/ip';
 import { summarizeBill, type BillOrderInput } from '@/lib/table-bill';
+import { pickBillSession, sessionOrderBounds } from '@/lib/table-bill-orders';
 import { isValidIban, normaliseIban } from '@/lib/benefitpay';
 
 /**
@@ -62,7 +63,7 @@ export async function GET(request: NextRequest) {
 
     const { data: row } = await supabase
       .from('service_requests')
-      .select('type, is_resolved, approved_at, table_id, tables(number)')
+      .select('type, is_resolved, approved_at, table_id, created_at, tables(number)')
       .eq('id', id)
       .eq('project_id', project.id)
       .maybeSingle();
@@ -100,7 +101,9 @@ export async function GET(request: NextRequest) {
             // A malformed IBAN is worse than none: it would send money to an
             // account nobody owns, so it is validated here, not in the browser.
             iban: project.iban && isValidIban(project.iban) ? normaliseIban(project.iban) : null,
-            ...summarizeBill(await loadSessionOrders(supabase, row.table_id)),
+            ...summarizeBill(
+              await loadSessionOrders(supabase, row.table_id, project.id, row.created_at)
+            ),
           }
         : null,
     };
@@ -113,32 +116,43 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * Everything the table ordered in its CURRENT sitting.
+ * Everything the table ordered in the sitting the bill request belongs to.
  *
- * Scoped to the open session so the bill cannot inherit last night's dinner;
- * cancelled orders are dropped and paid ones are kept (they were eaten) while
- * the summary keeps them out of «المتبقي».
+ * The request carries only a table and a time, so the sitting is resolved by
+ * THAT time — see `pickBillSession`. Resolving it as "the newest open session"
+ * broke the moment the staff closed a settled table: there was no open session
+ * left, and the fallback returned every order the table had ever had (a settled
+ * 2.8 BHD table answered 56.6 BHD on 2026-12-30). No matching sitting means an
+ * empty bill, never the table's history. Cancelled orders are dropped and paid
+ * ones are kept (they were eaten) while the summary keeps them out of «المتبقي».
  */
 async function loadSessionOrders(
   supabase: ReturnType<typeof createAdminClient>,
-  tableId: string
+  tableId: string,
+  projectId: string,
+  requestCreatedAt: string
 ): Promise<BillOrderInput[]> {
-  const { data: session } = await supabase
+  const { data: sessions } = await supabase
     .from('table_sessions')
-    .select('opened_at')
+    .select('opened_at, closed_at')
     .eq('table_id', tableId)
-    .is('closed_at', null)
+    .lte('opened_at', requestCreatedAt)
     .order('opened_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(5);
 
+  const session = pickBillSession(sessions, requestCreatedAt);
+  if (!session) return [];
+
+  const bounds = sessionOrderBounds(session);
   let query = supabase
     .from('orders')
     .select('total_amount, paid_at, status, order_items(product_name, quantity, unit_price, addons)')
     .eq('table_id', tableId)
-    .neq('status', 'cancelled');
+    .eq('project_id', projectId)
+    .neq('status', 'cancelled')
+    .gte('created_at', bounds.from);
 
-  if (session?.opened_at) query = query.gte('created_at', session.opened_at);
+  if (bounds.to) query = query.lte('created_at', bounds.to);
 
   const { data: orders } = await query.order('created_at', { ascending: true });
   return (orders ?? []) as unknown as BillOrderInput[];
