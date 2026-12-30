@@ -120,29 +120,16 @@ export default function RootLayout({
          from /fonts/ (see the @font-face block in globals.css), so no variable class is needed. */
     >
       <head>
-        {/* Arabic faces, preloaded: the LCP element on every screen is a heading set in
-            Alexandria (display), with body copy in IBM Plex Sans Arabic. Both are variable
-            files carrying every weight the design system uses (100-900), so no weight in
-            the CSS resolves to a face that does not exist. The Latin ranges are not
-            preloaded; unicode-range fetches them only when a Latin glyph is used.
-            crossOrigin is required: fonts are always fetched in CORS mode. */}
-        <link
-          rel="preload"
-          href="/fonts/alexandria-arabic.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
+        {/* ONE preload, not three (measured 2026-12-30). The body face at 400 covers the
+            text a guest reads on the menu; the 600 face and Alexandria are fetched through
+            their @font-face rules when a bold price or a heading actually needs them.
+            Why the other two stopped being preloaded: `font-display: optional` already
+            paints the fallback when a face misses its ~100ms window, and 124KB of the
+            guest's 445KB total was racing the JS that paints the menu on a 1.6Mbps link.
+            The faces are still cached for the second visit — see docs/performance-run-2026-12-30.md. */}
         <link
           rel="preload"
           href="/fonts/ibm-plex-sans-arabic-arabic-400.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-sans-arabic-arabic-600.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
