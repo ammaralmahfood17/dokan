@@ -826,12 +826,11 @@ export function MenuClient({
       void submitQueued(queuedOrder);
       return;
     }
-    // The name is required for PICKUP only (owner decision 2026-12-05, narrowed
-    // 2026-12-30): pickup has no table, so the name is the only thing the counter
-    // can call. On a table the number calls the order, so the name is optional —
-    // the server accepts an empty label for dine-in and still refuses pickup.
-    if (isPickup && !guestLabel.trim()) {
-      setOrderError('اكتب اسمك أولاً — ينادى به طلبك عند الاستلام');
+    // The name is required (owner decision 2026-12-05) — the server rejects a
+    // nameless order with 400 «الاسم مطلوب», so refuse here with the same words
+    // and keep the sheet open on the field instead of round-tripping a failure.
+    if (!guestLabel.trim()) {
+      setOrderError('اكتب اسمك أولاً — ينادى به طلبك على الطاولة');
       return;
     }
     setSubmitting(true);
