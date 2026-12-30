@@ -1,18 +1,20 @@
 /**
  * Font-delivery gate. Proves, from a real browser, the properties the typeface
- * decision depends on today (IBM Plex Sans Arabic, SIL OFL 1.1 — owner decision
- * 2026-10-26, see docs/adr/0007-font-delivery.md):
+ * decision depends on today (identity 2026-12-21: IBM Plex Sans Arabic for body,
+ * Alexandria for display — two self-hosted SIL OFL 1.1 families, see
+ * docs/adr/0007-font-delivery.md):
  *
  *   1. No request ever goes to fonts.googleapis.com / fonts.gstatic.com. The face
  *      is SELF-HOSTED: the build must never depend on a third-party font host, and
  *      `check-hermetic-build.mjs` exists because fetching at build time broke CI twice.
  *   2. Every .woff2 that IS fetched comes from our own /fonts/ directory — and the
- *      Arabic file is preloaded, because the LCP element is a heading in that face.
+ *      Arabic files of both families are preloaded, because the LCP element is a
+ *      heading in Alexandria and the body copy is IBM Plex Sans Arabic.
  *      Under the previous licence a .woff2 at any URL was a breach; under OFL it is
  *      the intended design, so the assertion is "ours, and preloaded", not "none".
- *   3. Every text node resolves to "IBM Plex Sans Arabic" — the ONE family the product
- *      uses. A serif or system face sneaking into a CSS variable shows up here as a
- *      computed family we do not ship.
+ *   3. Every text node resolves to "IBM Plex Sans Arabic" or "Alexandria" — the TWO
+ *      families the product ships. A serif or system face sneaking into a CSS
+ *      variable shows up here as a computed family we do not ship.
  *
  * Run: E2E_BASE_URL=http://localhost:3100 node scripts/check-font-delivery.mjs
  */
@@ -20,7 +22,9 @@ import { chromium } from 'playwright';
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000';
 const PATHS = (process.env.E2E_FONT_PATHS || '/login').split(',');
-const FAMILY = /ibm plex sans arabic/i;
+const FAMILY = /(ibm plex sans arabic|alexandria)/i;
+// Both shipped families live in /fonts/ under these prefixes. Anything else is off-budget.
+const SHIPPED = /\/fonts\/(ibm-plex-sans-arabic-|alexandria-)/;
 
 const browser = await chromium.launch();
 let ok = true;
@@ -35,7 +39,7 @@ for (const p of PATHS) {
 
   const google = requests.filter((u) => /fonts\.(googleapis|gstatic)\.com/.test(u));
   const woff2 = requests.filter((u) => /\.woff2?(\?|$)/i.test(u));
-  const offOrigin = woff2.filter((u) => !u.startsWith(BASE) || !/\/fonts\/ibm-plex-sans-arabic-/.test(u));
+  const offOrigin = woff2.filter((u) => !u.startsWith(BASE) || !SHIPPED.test(u));
   const familiesUsed = await page.evaluate(() => {
     const out = new Set();
     for (const el of document.querySelectorAll('body *')) {
@@ -85,6 +89,7 @@ for (const p of PATHS) {
     offOrigin.length === 0 &&
     woff2.length > 0 &&
     preloaded.some((h) => /ibm-plex-sans-arabic-arabic-400\.woff2$/.test(h || '')) &&
+    preloaded.some((h) => /alexandria-arabic\.woff2$/.test(h || '')) &&
     offFamily.length === 0;
   if (!pass) {
     console.log(
@@ -96,5 +101,5 @@ for (const p of PATHS) {
 }
 
 await browser.close();
-console.log(ok ? '\nPASS: self-hosted, preloaded, one family.' : '\nFAIL');
+console.log(ok ? '\nPASS: self-hosted, preloaded, both families.' : '\nFAIL');
 process.exit(ok ? 0 : 1);

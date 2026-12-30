@@ -41,6 +41,19 @@ test.describe('@webkit iOS', () => {
     // Safari's toolbar.)
     const add = page.locator('button[aria-label^="إضافة"]').first();
     await expect(add).toBeVisible();
+    // Hydration, not paint: the server HTML paints the add button (and passes the text check
+    // above) while the client bundle is still downloading. A click that lands in that window is
+    // simply dropped — the nightly gate failed on 2026-12-22, 12-28 and 12-30 with "dialog not
+    // found", on nights where the same build passed. React attaches its props store to a host
+    // node only once the fiber is hydrated, so that store is the signal.
+    await page.waitForFunction(
+      () => {
+        const btn = document.querySelector('button[aria-label^="إضافة"]');
+        return !!btn && Object.keys(btn).some((k) => k.startsWith('__reactProps$'));
+      },
+      undefined,
+      { timeout: 15_000 }
+    );
     await add.click();
 
     const dialog = page.getByRole('dialog').first();

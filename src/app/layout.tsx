@@ -15,6 +15,7 @@ import type { Metadata, Viewport } from 'next';
 //      returns to the critical path; the @font-face rules live in globals.css and point at
 //      /fonts/*.woff2.
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
+import { preload } from 'react-dom';
 import { WebVitals } from '@/components/web-vitals';
 import { getSiteUrl } from '@/lib/site-url';
 // D15: install-to-homescreen prompt (beforeinstallprompt on Android/Chrome).
@@ -111,6 +112,20 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Arabic faces, preloaded: the LCP element on every screen is a heading set in
+  // Alexandria (display), with body copy in IBM Plex Sans Arabic. Both are variable
+  // files carrying every weight the design system uses (100-900). The Latin ranges are
+  // not preloaded; unicode-range fetches them only when a Latin glyph is used.
+  // crossOrigin is required: fonts are always fetched in CORS mode.
+  //
+  // preload() instead of <link rel="preload"> in <head>: the static routes (/, the QR
+  // menu) emitted the three links TWICE — once in the prerendered <head> and again at
+  // the end of the stream when React re-rendered the layout's head children on
+  // hydration. React's resource API emits each link once and dedupes by href.
+  preload('/fonts/alexandria-arabic.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  preload('/fonts/ibm-plex-sans-arabic-arabic-400.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  preload('/fonts/ibm-plex-sans-arabic-arabic-600.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+
   return (
     <html
       lang="ar"
@@ -120,33 +135,6 @@ export default function RootLayout({
          from /fonts/ (see the @font-face block in globals.css), so no variable class is needed. */
     >
       <head>
-        {/* Arabic faces, preloaded: the LCP element on every screen is a heading set in
-            Alexandria (display), with body copy in IBM Plex Sans Arabic. Both are variable
-            files carrying every weight the design system uses (100-900), so no weight in
-            the CSS resolves to a face that does not exist. The Latin ranges are not
-            preloaded; unicode-range fetches them only when a Latin glyph is used.
-            crossOrigin is required: fonts are always fetched in CORS mode. */}
-        <link
-          rel="preload"
-          href="/fonts/alexandria-arabic.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-sans-arabic-arabic-400.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-sans-arabic-arabic-600.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         {/* Supabase: early connect */}
         {supabaseUrl && (
           <>

@@ -19,9 +19,12 @@ describe('typeface payload', () => {
   });
 
   it('preloads the Arabic body face and the Arabic display face', () => {
-    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}ibm-plex-sans-arabic-arabic-400\.woff2/);
-    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}alexandria-arabic\.woff2/);
-    expect(LAYOUT).toMatch(/as="font"/);
+    // React's resource API (preload), not <link rel="preload"> in <head>: on the prerendered
+    // routes the head links were emitted twice — once in the static shell, again at the end of
+    // the stream on re-render (see layout.tsx). preload() dedupes by href.
+    expect(LAYOUT).toMatch(/preload\(\s*'\/fonts\/ibm-plex-sans-arabic-arabic-400\.woff2'[\s\S]{0,60}as:\s*'font'/);
+    expect(LAYOUT).toMatch(/preload\(\s*'\/fonts\/alexandria-arabic\.woff2'[\s\S]{0,60}as:\s*'font'/);
+    expect(LAYOUT).toMatch(/type:\s*'font\/woff2'/);
   });
 
   it('covers every weight from 100 to 900 for both families', () => {

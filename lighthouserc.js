@@ -96,8 +96,14 @@ module.exports = {
             // The FIELD budget (scripts/cwv-report.mjs, p75 1800/2500) remains the real target.
             'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
             // Bytes are deterministic: same build, same number, every run. Bounds sit ~15% above
-            // today's measurements (stylesheet 170KB, font 155KB) and are regression guards, not
-            // targets — the targets live in docs/performance.md.
+            // today's measurements and are regression guards, not targets — the targets live in
+            // docs/performance.md.
+            //
+            // Fonts are 190KB since the 2026-12-21 identity: two self-hosted SIL OFL families
+            // (IBM Plex Sans Arabic body 43+46KB Arabic / 19+20KB Latin, Alexandria display
+            // 31+30KB) — six subset files, measured 192KB on every watched route. The old 170KB
+            // bound described the ONE-family era (IBM Plex only, 155KB) and stayed red on every
+            // nightly run from 2026-12-22 until this number was re-derived from the files.
             //
             // NO script assertion here, deliberately. `resource-summary:script:size` counts every
             // script the trace loads, including chunks fetched AFTER window.load — which is exactly
@@ -106,7 +112,7 @@ module.exports = {
             // scripts/check-js-budget.mjs, which reads the build manifest and cannot see lazy chunks
             // as initial ones.
             'resource-summary:stylesheet:size': ['error', { maxNumericValue: 220_000 }],
-            'resource-summary:font:size': ['error', { maxNumericValue: 170_000 }],
+            'resource-summary:font:size': ['error', { maxNumericValue: 215_000 }],
             'cumulative-layout-shift': ['error', { maxNumericValue: 0.05 }],
             'total-blocking-time': ['warn', { maxNumericValue: 600 }],
             'total-byte-weight': ['warn', { maxNumericValue: 600000 }],
