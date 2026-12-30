@@ -3,6 +3,7 @@ import {
   BUSY_ETA_MINUTES,
   MAX_ETA_MINUTES,
   FALLBACK_MINUTES_PER_ORDER,
+  aheadLine,
   remainingMinutes,
   waitEstimate,
 } from './wait-estimate';
@@ -72,5 +73,25 @@ describe('remainingMinutes', () => {
     expect(remainingMinutes(12, 2.2)).toBe(10);
     expect(remainingMinutes(12, 30)).toBe(1);
     expect(remainingMinutes(12, Number.NaN)).toBe(12);
+  });
+});
+
+describe('aheadLine', () => {
+  it('says «دورك الحين» when nobody is in the kitchen before this order', () => {
+    expect(aheadLine(0)).toBe('دورك الحين');
+  });
+
+  it('uses the Arabic count forms 1 / 2 / 3–10 / 11+', () => {
+    expect(aheadLine(1)).toBe('قبلك طلب واحد');
+    expect(aheadLine(2)).toBe('قبلك طلبان');
+    expect(aheadLine(3)).toBe('قبلك 3 طلبات');
+    expect(aheadLine(10)).toBe('قبلك 10 طلبات');
+    expect(aheadLine(11)).toBe('قبلك 11 طلباً');
+    expect(aheadLine(23)).toBe('قبلك 23 طلباً');
+  });
+
+  it('refuses an impossible count instead of printing it', () => {
+    expect(aheadLine(-1)).toBeNull();
+    expect(aheadLine(Number.NaN)).toBeNull();
   });
 });

@@ -286,13 +286,16 @@ export async function GET(request: NextRequest) {
     );
 
     let wait: WaitEstimate | null = null;
+    // Orders still in the kitchen before this one (pending + preparing). Returned
+    // to the screen as «قبلك N طلب» — the same number the ETA is derived from.
+    let ahead: number | null = null;
     if (waiting) {
       const [baseMinutes, snapshot] = await Promise.all([
         avgPrepMinutes(admin, projectId),
         queueSnapshot(admin, projectId),
       ]);
       const placedAt = Date.parse(order.created_at);
-      const ahead = snapshot.openCreated.filter((at) => {
+      ahead = snapshot.openCreated.filter((at) => {
         const t = Date.parse(at);
         return Number.isFinite(t) && t < placedAt;
       }).length;
@@ -308,6 +311,7 @@ export async function GET(request: NextRequest) {
       cancelReason: order.status === 'cancelled' ? order.cancel_reason ?? null : null,
       avgMinutes: wait ? wait.etaMinutes : null,
       etaMinutes: wait ? wait.etaMinutes : null,
+      ahead,
       busy: wait ? wait.busy : false,
       elapsedMinutes: Math.round(elapsedMinutes * 10) / 10,
       items: summary.items,

@@ -15,7 +15,7 @@ import {
 } from '@/lib/order-pager';
 import { isIosDevice, isStandalone, subscribeGuestPush } from '@/lib/guest-push-client';
 import { formatMoney } from '@/lib/utils';
-import { remainingMinutes } from '@/lib/wait-estimate';
+import { aheadLine, remainingMinutes } from '@/lib/wait-estimate';
 
 /**
  * شاشة «المنادي» — the page the customer keeps open (or returns to) while his
@@ -39,6 +39,8 @@ type StatusPayload = {
   cancelReason?: string | null;
   avgMinutes?: number | null;
   etaMinutes?: number | null;
+  /** Orders still in the kitchen before this one (pending + preparing). */
+  ahead?: number | null;
   elapsedMinutes?: number;
   busy?: boolean;
   items?: { name: string; quantity: number }[];
@@ -75,6 +77,7 @@ export function OrderStatusClient({
   const [pushBusy, setPushBusy] = useState(false);
   const [avgMinutes, setAvgMinutes] = useState<number | null>(null);
   const [etaMinutes, setEtaMinutes] = useState<number | null>(null);
+  const [ahead, setAhead] = useState<number | null>(null);
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<{ name: string; quantity: number }[]>([]);
@@ -132,6 +135,7 @@ export function OrderStatusClient({
         setCancelReason(data.cancelReason ?? null);
         setAvgMinutes(typeof data.avgMinutes === 'number' ? data.avgMinutes : null);
         setEtaMinutes(typeof data.etaMinutes === 'number' ? data.etaMinutes : null);
+        setAhead(typeof data.ahead === 'number' ? data.ahead : null);
         setElapsedMinutes(typeof data.elapsedMinutes === 'number' ? data.elapsedMinutes : 0);
         setBusy(data.busy === true);
         setItems(Array.isArray(data.items) ? data.items : []);
@@ -415,6 +419,14 @@ export function OrderStatusClient({
                 عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
               </>
             )}
+          </p>
+        ) : null}
+
+        {/* «قبلك N طلب» — the same `ahead` the ETA is computed from: orders still
+            pending/preparing before this one. 0 reads «دورك الحين». */}
+        {!lost && waiting && ahead !== null && aheadLine(ahead) ? (
+          <p className="mt-1 text-caption font-semibold text-[var(--color-text-secondary)]">
+            {aheadLine(ahead)}
           </p>
         ) : null}
 

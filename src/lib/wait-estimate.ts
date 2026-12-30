@@ -71,3 +71,21 @@ export function remainingMinutes(etaMinutes: number, elapsedMinutes: number): nu
   const eta = Number.isFinite(etaMinutes) ? etaMinutes : 0;
   return Math.max(1, Math.ceil(eta - elapsed));
 }
+
+/**
+ * «قبلك N طلب» — how many orders are ahead of this one, in words the customer reads.
+ *
+ * Only orders still in the kitchen count (pending + preparing), i.e. the same
+ * `ahead` the ETA is computed from: a ready order sitting on the counter is not
+ * "before" this one in the kitchen. 0 → «دورك الحين».
+ */
+export function aheadLine(ahead: number): string | null {
+  const n = Number.isFinite(ahead) ? Math.trunc(ahead) : NaN;
+  if (!Number.isFinite(n) || n < 0) return null;
+  if (n === 0) return 'دورك الحين';
+  if (n === 1) return 'قبلك طلب واحد';
+  if (n === 2) return 'قبلك طلبان';
+  const lastTwo = n % 100;
+  if (lastTwo >= 3 && lastTwo <= 10) return `قبلك ${n} طلبات`;
+  return `قبلك ${n} طلباً`;
+}

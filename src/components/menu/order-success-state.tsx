@@ -6,7 +6,7 @@
 import { Bell, Check, Copy, FileText, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { formatMoney } from '@/lib/utils';
-import { remainingMinutes } from '@/lib/wait-estimate';
+import { aheadLine, remainingMinutes } from '@/lib/wait-estimate';
 import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -75,6 +75,7 @@ export function OrderSuccessState({
   // Queue-aware wait: `etaMinutes` is measured from the moment the order was placed,
   // so what the customer reads is what is LEFT after subtracting the elapsed time.
   const [etaMinutes, setEtaMinutes] = useState<number | null>(null);
+  const [ahead, setAhead] = useState<number | null>(null);
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<{ name: string; quantity: number }[]>([]);
@@ -178,6 +179,7 @@ export function OrderSuccessState({
           cancelReason?: string | null;
           avgMinutes?: number | null;
           etaMinutes?: number | null;
+          ahead?: number | null;
           elapsedMinutes?: number;
           busy?: boolean;
           items?: { name: string; quantity: number }[];
@@ -187,6 +189,7 @@ export function OrderSuccessState({
         setCancelReason(data.cancelReason ?? null);
         setAvgMinutes(typeof data.avgMinutes === 'number' ? data.avgMinutes : null);
         setEtaMinutes(typeof data.etaMinutes === 'number' ? data.etaMinutes : null);
+        setAhead(typeof data.ahead === 'number' ? data.ahead : null);
         setElapsedMinutes(typeof data.elapsedMinutes === 'number' ? data.elapsedMinutes : 0);
         setBusy(data.busy === true);
         setItems(Array.isArray(data.items) ? data.items : []);
@@ -404,6 +407,11 @@ export function OrderSuccessState({
                   عادةً يجهز خلال ~<span dir="ltr">{avgMinutes}</span> دقيقة
                 </>
               )}
+            </p>
+          ) : null}
+          {ahead !== null && (status === 'pending' || status === 'preparing') && aheadLine(ahead) ? (
+            <p className="mt-2 text-caption font-semibold text-[var(--color-text-secondary)]">
+              {aheadLine(ahead)}
             </p>
           ) : null}
           {busy && (status === 'pending' || status === 'preparing') ? (
