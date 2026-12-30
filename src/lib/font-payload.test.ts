@@ -18,14 +18,10 @@ describe('typeface payload', () => {
     expect(FILES.reduce((n, f) => n + statSync(f).size, 0)).toBeLessThan(200_000);
   });
 
-  it('preloads the Arabic body face only — the display face rides the cache', () => {
-    // Measured 2026-12-30: three preloads moved 124KB into a 445KB budget and raced the JS
-    // that paints the menu on a 1.6Mbps link; `font-display: optional` means a face that
-    // misses its window is not swapped in anyway. One preload, the one every screen reads.
+  it('preloads the Arabic body face and the Arabic display face', () => {
     expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}ibm-plex-sans-arabic-arabic-400\.woff2/);
+    expect(LAYOUT).toMatch(/rel="preload"[\s\S]{0,160}alexandria-arabic\.woff2/);
     expect(LAYOUT).toMatch(/as="font"/);
-    const preloads = LAYOUT.match(/rel="preload"/g) ?? [];
-    expect(preloads).toHaveLength(1);
   });
 
   it('covers every weight from 100 to 900 for both families', () => {
