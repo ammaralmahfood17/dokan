@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 import { buildCsp, buildStaticCsp, isNoncePath, siteIsHttps } from '@/lib/csp';
+import { getClientIp } from '@/lib/ip';
 
 /**
  * Next.js 16 proxy (replaces middleware.ts).
@@ -116,11 +117,7 @@ export async function proxy(request: NextRequest) {
   // Anonymous read budget (see anonOverBudget). Only the public surface: the QR menu and
   // /api/public. Signed-in pages and the POS are never throttled here.
   if ((request.method === 'GET' || request.method === 'HEAD') && isPublicRead(pathname)) {
-    const ip =
-      request.headers.get('cf-connecting-ip')?.trim() ||
-      request.headers.get('true-client-ip')?.trim() ||
-      request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ||
-      'unknown';
+    const ip = getClientIp(request);
     if (anonOverBudget(ip)) {
       return new NextResponse(null, {
         status: 429,

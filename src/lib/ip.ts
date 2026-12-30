@@ -7,16 +7,13 @@ type WithHeaders = { headers: Headers };
  * NEVER trust the leftmost value of `x-forwarded-for` — it is client-controllable (an attacker
  * can prepend any value and rotate it to defeat every IP-based limiter).
  *
- * `cf-connecting-ip` wins when present: Cloudflare sets it from the
- * connection it terminated, so it cannot be forged by the caller. `true-client-ip` is the same
- * signal under its other name. Only then does XFF get read, right to left, skipping empties —
- * proxies append, so the rightmost entry is the one closest to us.
+ * Production runs on Vercel, which overwrites `x-forwarded-for` with the real client IP before
+ * the request reaches us — so the rightmost XFF entry is the one value the caller cannot forge.
+ * We deliberately do NOT trust `cf-connecting-ip` or `true-client-ip`: those are Cloudflare/Akamai
+ * headers, and with no such proxy in front a caller can send either and rotate it to reset every
+ * IP bucket.
  */
 export function getClientIp(request: WithHeaders): string {
-  for (const header of ['cf-connecting-ip', 'true-client-ip'] as const) {
-    const value = request.headers.get(header)?.trim();
-    if (value) return value;
-  }
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const parts = forwarded.split(',');

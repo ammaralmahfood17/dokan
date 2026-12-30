@@ -57,7 +57,15 @@ export function checkTenders(
     }
   }
 
-  const { roundedTotal, delta } = roundTotal(total, profile);
+  const cardShare = tenders
+    .filter((t) => t.method !== 'cash')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const cashShare = Math.max(0, total - cardShare);
+  const { roundedTotal, delta } = roundTotal(
+    total,
+    profile,
+    profile?.onlyCash ? { method: cashShare > 0 ? 'cash' : tenders[0].method, cashShare } : {}
+  );
   const paidFils = tenders.reduce((sum, t) => sum + toFils(t.amount), 0);
   const dueFils = toFils(roundedTotal);
   const changeFils = paidFils - dueFils;

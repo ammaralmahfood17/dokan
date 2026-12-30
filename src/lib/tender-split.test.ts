@@ -72,4 +72,28 @@ describe('checkTenders', () => {
     const r = checkTenders(0.32, [{ method: 'cash', amount: 0.3 }], fiveFils);
     expect(r).toMatchObject({ ok: true, roundedTotal: 0.3, delta: -0.02, change: 0 });
   });
+
+  it('honours onlyCash: a card-only payment of the raw total is accepted, unrounded', () => {
+    // Regression (audit 2026-12-31): checkTenders used to call roundTotal(total, profile)
+    // without the cash share, so with onlyCash=true the WHOLE total was rounded and a card
+    // payment of the exact raw total was rejected as SHORT.
+    const onlyCash = { precision: 0.005 as const, mode: 'half_up' as const, onlyCash: true };
+    const r = checkTenders(1.003, [{ method: 'benefitpay', amount: 1.003 }], onlyCash);
+    expect(r).toMatchObject({ ok: true, roundedTotal: 1.003, delta: 0, change: 0 });
+  });
+
+  it('honours onlyCash: a mixed tender rounds only the cash share', () => {
+    const onlyCash = { precision: 0.005 as const, mode: 'half_up' as const, onlyCash: true };
+    // 1.003 total: 0.003 cash + 1.000 card. Cash 0.003 rounds up to 0.005; card stays 1.000,
+    // so the customer owes 1.005 — paying 1.003 (0.003 + 1.000) is short by 0.002.
+    const r = checkTenders(
+      1.003,
+      [
+        { method: 'cash', amount: 0.003 },
+        { method: 'benefitpay', amount: 1.0 },
+      ],
+      onlyCash
+    );
+    expect(r).toEqual({ ok: false, code: 'SHORT', shortfall: 0.002 });
+  });
 });

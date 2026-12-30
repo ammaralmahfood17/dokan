@@ -62,6 +62,15 @@ export function KitchenTablesStrip({
     timer.current = setTimeout(() => void load(), 400);
   }, [load]);
 
+  // The realtime debounce outlives the page otherwise: navigating away within 400ms of a
+  // realtime event still fired load() and set state on an unmounted tree (same class of bug
+  // tables-client.tsx already guards against).
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+
   usePostgresSubscription('kitchen-tables', [
     { table: 'table_sessions', event: '*', filter: `project_id=eq.${projectId}`, handler: schedule },
     { table: 'orders', event: '*', filter: `project_id=eq.${projectId}`, handler: schedule },
