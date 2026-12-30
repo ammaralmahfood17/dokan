@@ -63,16 +63,25 @@ test.describe('@webkit iOS', () => {
     // 656px viewport, which is 656 + the panel still translated down by ~100%. A fixed
     // 350ms sleep is not a synchronisation primitive — on a loaded CI runner the wall
     // clock and the animation clock diverge, and the assertion measures a frame that
-    // never exists for a user. Wait for the animation itself to finish.
-    await page.waitForFunction(
-      () => {
-        const panel = document.querySelector('[role="dialog"] > div');
-        if (!panel) return false;
-        return panel.getAnimations().every((a) => a.playState === 'finished');
-      },
-      undefined,
-      { timeout: 5_000 }
-    );
+    // never exists for a user. Wait for the panel to stop moving.
+    //
+    // Not getAnimations(): on the frame the panel is inserted, the CSS animation has not
+    // been created yet, so the list is EMPTY and `every()` is vacuously true — the wait
+    // returned at once and measured the pre-animation frame (bottom 995px, 2026-12-30).
+    // Two boxes 100ms apart that agree mean the slide-up is over (and also covers
+    // prefers-reduced-motion, where there is no animation at all).
+    const panel = page.locator('[role="dialog"] > div').first();
+    await expect
+      .poll(
+        async () => {
+          const a = await panel.boundingBox();
+          await page.waitForTimeout(100);
+          const b = await panel.boundingBox();
+          return a && b ? Math.max(Math.abs(a.y - b.y), Math.abs(a.height - b.height)) < 1 : false;
+        },
+        { timeout: 5_000, intervals: [150] }
+      )
+      .toBe(true);
     // No arbitrary sleep after this point: the geometry below is measured once the
     // animation has actually finished, so the assertion is about the resting layout.
 
