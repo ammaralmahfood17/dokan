@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getCurrentProject } from '@/lib/project';
+import { getSiteUrl } from '@/lib/site-url';
 import { createClient } from '@/lib/supabase/server';
 import { LoyaltyClient, type LoyaltyEventRow } from './loyalty-client';
 
@@ -23,7 +24,9 @@ export default async function LoyaltyPage() {
   return (
     <LoyaltyClient
       projectId={ctx.project.id}
+      projectSlug={ctx.project.slug}
       initialEvents={(events ?? []) as unknown as LoyaltyEventRow[]}
+      siteUrl={getSiteUrl()}
     />
   );
 }

@@ -30,9 +30,13 @@ const KIND_LABEL: Record<LoyaltyEventRow['kind'], string> = {
 
 export function LoyaltyClient({
   projectId,
+  projectSlug,
+  siteUrl,
   initialEvents,
 }: {
   projectId: string;
+  projectSlug: string;
+  siteUrl: string;
   initialEvents: LoyaltyEventRow[];
 }) {
   const router = useRouter();
@@ -40,6 +44,10 @@ export function LoyaltyClient({
   const [name, setName] = useState('');
   const [busy, setBusy] = useState<'stamp' | 'redeem' | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
+  // PROD-05 — the read-only card link/QR a cashier hands to one customer.
+  const [cardLink, setCardLink] = useState<string | null>(null);
+  const [cardQr, setCardQr] = useState<string | null>(null);
+  const [cardBusy, setCardBusy] = useState<'issue' | 'revoke' | null>(null);
 
   const run = useCallback(
     async (mode: 'stamp' | 'redeem') => {
@@ -90,6 +98,73 @@ export function LoyaltyClient({
     },
     [name, phone, projectId, router]
   );
+
+  /** Issue (or re-issue) the customer's card link. The token comes back once. */
+  const issueCard = useCallback(async () => {
+    if (!isValidPhone(phone)) {
+      toast.error('رقم الجوال غير صحيح');
+      return;
+    }
+    setCardBusy('issue');
+    const supabase = createClient();
+    try {
+      const { data, error } = await supabase.rpc('loyalty_issue_card_token', {
+        p_project_id: projectId,
+        p_phone: normalisePhone(phone),
+      });
+      if (error) {
+        toast.error(
+          error.message.includes('CUSTOMER_NOT_FOUND')
+            ? 'لا توجد بطاقة لهذا الرقم — اختم أول ختم ثم أصدر الرابط'
+            : 'ما قدرنا نصدر الرابط'
+        );
+        return;
+      }
+      const token = (data as { token?: string } | null)?.token;
+      if (!token) {
+        toast.error('ما قدرنا نصدر الرابط');
+        return;
+      }
+      const link = `${siteUrl}/${projectSlug}/loyalty/${token}`;
+      setCardLink(link);
+      try {
+        const QRCode = (await import('qrcode')).default;
+        setCardQr(
+          // No colour options: the default black-on-white QR is what scanners like,
+          // and a hard-coded hex here would be a design-gate violation.
+          await QRCode.toDataURL(link, { width: 280, margin: 2 })
+        );
+      } catch {
+        setCardQr(null);
+      }
+    } catch {
+      toast.error('تعذّر الاتصال');
+    } finally {
+      setCardBusy(null);
+    }
+  }, [phone, projectId, projectSlug, siteUrl]);
+
+  const revokeCard = useCallback(async () => {
+    setCardBusy('revoke');
+    const supabase = createClient();
+    try {
+      const { error } = await supabase.rpc('loyalty_revoke_card_token', {
+        p_project_id: projectId,
+        p_phone: normalisePhone(phone),
+      });
+      if (error) {
+        toast.error('ما قدرنا نلغي الرابط');
+        return;
+      }
+      setCardLink(null);
+      setCardQr(null);
+      toast.success('انلغى الرابط — البطاقة القديمة ما تفتح');
+    } catch {
+      toast.error('تعذّر الاتصال');
+    } finally {
+      setCardBusy(null);
+    }
+  }, [phone, projectId]);
 
   const progress = rewardProgress(balance ?? 0);
 
@@ -170,6 +245,54 @@ export function LoyaltyClient({
           </div>
         )}
       </div>
+
+      {/* PROD-05 — a read-only link/QR the cashier gives one customer. */}
+      <section className="card mb-4" aria-label="رابط بطاقة الزبون">
+        <h2 className="mb-1 text-h3 font-bold">بطاقة الزبون (رابط للعرض فقط)</h2>
+        <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
+          يعطيه الكاشير للزبون — يفتح أختامه فقط. الختم واستبدال المكافأة يبقون عند الكاشير.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => void issueCard()}
+            disabled={cardBusy !== null || !isValidPhone(phone)}
+          >
+            {cardBusy === 'issue' ? 'جارٍ…' : cardLink ? 'أصدر رابطًا جديدًا' : 'أصدر رابط البطاقة'}
+          </Button>
+          {cardLink ? (
+            <Button variant="ghost" onClick={() => void revokeCard()} disabled={cardBusy !== null}>
+              {cardBusy === 'revoke' ? 'جارٍ…' : 'إلغاء الرابط'}
+            </Button>
+          ) : null}
+        </div>
+        {cardLink ? (
+          <div className="mt-3 flex flex-wrap items-start gap-3">
+            {cardQr ? (
+              // eslint-disable-next-line @next/next/no-img-element -- data: URL generated in the browser
+              <img
+                src={cardQr}
+                alt="رمز QR لبطاقة الولاء"
+                width={112}
+                height={112}
+                className="h-28 w-28 rounded-[var(--radius-md)] border border-[var(--color-border)]"
+              />
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <p className="break-all text-caption text-[var(--color-text-secondary)]" dir="ltr">
+                {cardLink}
+              </p>
+              <button
+                type="button"
+                onClick={() => void navigator.clipboard.writeText(cardLink).then(() => toast.success('نسخنا الرابط'))}
+                className="btn btn-ghost btn-sm mt-1 min-h-[44px]"
+              >
+                نسخ الرابط
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </section>
 
       <section className="card" aria-label="آخر عمليات الولاء">
         <h2 className="mb-3 text-h3 font-bold">آخر العمليات</h2>
