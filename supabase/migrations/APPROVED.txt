@@ -133,3 +133,4 @@
 20261230200000_tighten_resolve_table_token_grant.sql 2026-12-30
 20261231030000_orders_updated_at.sql 2026-12-31
 20261231120000_opening_hours.sql 2026-12-31
+20261231150000_collect_tendered.sql 2026-12-31
