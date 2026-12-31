@@ -771,7 +771,6 @@ export function MenuClient({
     const { line } = built;
     const editing = editingKey;
     const alreadyInCart = !editing && cart.some((l) => l.key === line.key);
-    const wasEmpty = cart.length === 0;
 
     // An edit removes the old line first: its identity may have changed (size,
     // note), and adding without removing would leave a ghost of the old one.
@@ -779,10 +778,6 @@ export function MenuClient({
     setPicker(null);
     setEditingKey(null);
     setPickerQty(1);
-
-    // Auto-open the cart on the FIRST item so the customer can review + send.
-    // Later adds only toast (don't interrupt multi-item ordering).
-    if (wasEmpty && !editing) setCartOpen(true);
 
     // Visual feedback: flash badge on the product card + toast
     setLastAddedKey(picker.id);
@@ -820,10 +815,7 @@ export function MenuClient({
     // picker-add of the same product land on the SAME cart line.
     const line = buildQuickLine(p, currency);
     const alreadyInCart = current.some((l) => l.key === line.key);
-    const wasEmpty = current.length === 0;
     setCart((prev) => addLine(prev, line).lines);
-    // Auto-open the cart on the FIRST item (same UX as confirmAdd)
-    if (wasEmpty) setCartOpen(true);
     // Visual feedback
     setLastAddedKey(p.id);
     if (lastAddedTimer.current) clearTimeout(lastAddedTimer.current);
@@ -1057,7 +1049,9 @@ export function MenuClient({
     // M7 (audit 2026-11-30): a second «نداء النادل» / «طلب الفاتورة» replaced pollTimerRef
     // without clearing the running loop, leaving the first poll cycling in the background.
     if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-    pollTimerRef.current = setTimeout(tick, 5000);
+    // First look 1.5s in: the staff often accepts within a second or two, and the
+    // old flat 5s head start was pure dead air on the guest's screen.
+    pollTimerRef.current = setTimeout(tick, 1500);
   }
 
   /**

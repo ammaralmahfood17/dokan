@@ -19,7 +19,13 @@
 // cadences) moved with the code they explain.
 import { useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { WifiOff } from 'lucide-react';
+import { ServiceRequestsStrip } from '@/components/dashboard/service-requests-strip';
+import {
+  useKitchenServiceRequests,
+  type ServiceRequestRow,
+} from '@/components/dashboard/kitchen/use-kitchen-service-requests';
 import { PageHeader } from '@/components/ui/page-header';
 import { Money } from '@/components/ui/money';
 import { Button } from '@/components/ui/button';
@@ -36,14 +42,29 @@ export function OrdersClient({
   projectId,
   currency,
   initialOrders,
+  initialRequests = [],
   dayEndHour = 0,
 }: {
   projectId: string;
   currency: string;
   initialOrders: OrderRow[];
+  /** Open «طلب موظف / طلب فاتورة» rows, seeded by the server render. */
+  initialRequests?: ServiceRequestRow[];
   dayEndHour?: number;
 }) {
   const feed = useOrdersFeed({ projectId, initialOrders, dayEndHour });
+  // The customer's requests arrive here the same instant they hit the kitchen
+  // board (realtime INSERT + toast); «قبول الفاتورة» is what pushes the bill to
+  // the guest's phone, so this screen must not miss it.
+  const requests = useKitchenServiceRequests({
+    projectId,
+    initialRequests,
+    onNewRequest: (kind, tableNumber) => {
+      toast.message(kind === 'waiter' ? 'طلب موظف' : 'طلب فاتورة', {
+        description: tableNumber !== null ? `طاولة ${tableNumber}` : undefined,
+      });
+    },
+  });
   // The sheet holds an ID, not a row: a realtime status change must land inside
   // the open sheet. The snapshot is only the fallback for the moment the chosen
   // order drops out of the current filter.
@@ -79,6 +100,12 @@ export function OrdersClient({
             انقطع الاتصال المباشر — تحديث تلقائي كل 15 ثانية
           </div>
         )}
+
+        <ServiceRequestsStrip
+          requests={requests.requests}
+          onApprove={requests.approve}
+          onResolve={requests.resolve}
+        />
 
         <OrdersToolbar
           dateKey={feed.dateKey}

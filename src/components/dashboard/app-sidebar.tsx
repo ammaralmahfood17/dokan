@@ -80,7 +80,7 @@ const NAV_BAR: NavItem[] = [
   // QR/table management controls behind it are owner/manager. Hiding the whole tab cut waiters
   // off from the session bill on their own phone, which is the screen they need most.
   { href: '/dashboard/tables', label: 'الطاولات و QR', icon: QrCode },
-  { href: '/dashboard/unpaid', label: 'المستحقات', icon: HandCoins },
+  { href: '/dashboard/products', label: 'المنتجات', icon: Package, roles: ['owner', 'manager'] },
 ];
 
 const ROLE_LABEL: Record<StaffRole, string> = {

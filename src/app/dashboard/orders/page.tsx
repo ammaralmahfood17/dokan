@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { OrdersClient } from './orders-client';
 import { bahrainDayStart } from '@/lib/order-filters';
 import type { OrderRow } from '@/components/dashboard/orders/use-orders-feed';
+import type { ServiceRequestRow } from '@/components/dashboard/kitchen/use-kitchen-service-requests';
 
 export default async function OrdersPage() {
   const ctx = await getCurrentProject();
@@ -41,6 +42,16 @@ export default async function OrdersPage() {
     if (page.length < 1000) break;
   }
 
+  // «طلب موظف / طلب فاتورة» — the same open requests the kitchen board shows.
+  // They used to exist ONLY on the kitchen screen, so a staff member on the orders
+  // page never saw a bill request and the guest waited for nothing.
+  const { data: openRequests } = await supabase
+    .from('service_requests')
+    .select('id,type,created_at,table_id,approved_at,tables(number)')
+    .eq('project_id', ctx.project.id)
+    .eq('is_resolved', false)
+    .order('created_at', { ascending: true });
+
   async function fetchOrderPage(
     client: Awaited<ReturnType<typeof createClient>>,
     projectId: string,
@@ -64,6 +75,7 @@ export default async function OrdersPage() {
       currency={ctx.project.currency}
       dayEndHour={ctx.project.day_end_hour ?? 0}
       initialOrders={orders as unknown as OrderRow[]}
+      initialRequests={(openRequests ?? []) as unknown as ServiceRequestRow[]}
     />
   );
 }
