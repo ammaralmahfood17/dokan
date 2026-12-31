@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CalendarX } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'انتهى الاشتراك',
+  robots: { index: false, follow: false },
+  alternates: { canonical: '/subscription-expired' },
+};
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';

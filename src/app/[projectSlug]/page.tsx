@@ -94,7 +94,13 @@ export async function generateMetadata({
       title: project.name,
       description,
       url,
-      ...(project.logo_url ? { images: [{ url: project.logo_url, alt: project.name }] } : {}),
+      // 2026-12-31 (T1 #3): a store without a logo got NO og:image at all — the
+      // spread dropped the layout's default too, so a shared link was imageless.
+      images: [
+        project.logo_url
+          ? { url: project.logo_url, alt: project.name }
+          : { url: `${getSiteUrl()}/og-image.png`, width: 1024, height: 576, alt: project.name },
+      ],
     },
     // 2026-11-01: `twitter` is its OWN tag family, so the layout's generic card used to win over a
     // store-specific og:* — a shared store link previewed as the platform. Mirror og: here.
@@ -102,7 +108,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: project.name,
       description,
-      ...(project.logo_url ? { images: [project.logo_url] } : {}),
+      images: [project.logo_url ?? `${getSiteUrl()}/og-image.png`],
     },
   };
 }

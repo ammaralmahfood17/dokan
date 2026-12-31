@@ -100,7 +100,13 @@ export async function generateMetadata({
       title,
       description,
       url,
-      ...(project.logo_url ? { images: [{ url: project.logo_url, alt: project.name }] } : {}),
+      // 2026-12-31 (T1 #3): a store without a logo got NO og:image at all — the
+      // spread dropped the layout's default too, so a shared link was imageless.
+      images: [
+        project.logo_url
+          ? { url: project.logo_url, alt: project.name }
+          : { url: `${getSiteUrl()}/og-image.png`, width: 1024, height: 576, alt: project.name },
+      ],
     },
     // Same inheritance, one tag family over: without this a shared menu link showed the generic
     // platform card on X/Twitter even though og:* was correct (measured 2026-11-01).
@@ -108,7 +114,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      ...(project.logo_url ? { images: [project.logo_url] } : {}),
+      images: [project.logo_url ?? `${getSiteUrl()}/og-image.png`],
     },
   };
 }

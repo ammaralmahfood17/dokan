@@ -1,5 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Ban } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'المتجر غير متاح',
+  // Utility screen: never index, and stop inheriting the homepage canonical.
+  robots: { index: false, follow: false },
+  alternates: { canonical: '/store-unavailable' },
+};
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
