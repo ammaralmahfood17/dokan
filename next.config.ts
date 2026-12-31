@@ -137,6 +137,13 @@ const nextConfig: NextConfig = {
         source: '/:projectSlug/menu/:path*',
         headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
+      // PROD-05: the loyalty card URL carries the customer's token. Same rule as the
+      // menu's ?k= — a Referer would hand a personal credential to anything the page
+      // links to.
+      {
+        source: '/:projectSlug/loyalty/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
       // Fonts are immutable: the filename carries a content hash, so a changed face is a
       // changed URL. Without this, Next served them `max-age=0, must-revalidate`, which made
       // every return visit spend a round trip revalidating 71KB before the face could apply —

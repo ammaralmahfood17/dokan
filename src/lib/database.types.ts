@@ -979,6 +979,10 @@ export type Database = {
           name: string | null
           phone: string
           project_id: string
+          // Hand-added 2026-12-31 with 20261231230000_loyalty_card.sql (PROD-05).
+          card_token_hash: string | null
+          card_token_issued_at: string | null
+          card_token_revoked_at: string | null
         }
         Insert: {
           created_at?: string
@@ -986,6 +990,9 @@ export type Database = {
           name?: string | null
           phone: string
           project_id: string
+          card_token_hash?: string | null
+          card_token_issued_at?: string | null
+          card_token_revoked_at?: string | null
         }
         Update: {
           created_at?: string
@@ -993,6 +1000,9 @@ export type Database = {
           name?: string | null
           phone?: string
           project_id?: string
+          card_token_hash?: string | null
+          card_token_issued_at?: string | null
+          card_token_revoked_at?: string | null
         }
         Relationships: []
       }
@@ -1706,6 +1716,15 @@ export type Database = {
       // Hand-added 2026-12-10 with the pending phase-6 loyalty migration.
       loyalty_add_stamp: {
         Args: { p_project_id: string; p_phone: string; p_name?: string | null; p_caller_user_id?: string | null }
+        Returns: Json
+      }
+      // Hand-added 2026-12-31 with 20261231230000_loyalty_card.sql (PROD-05).
+      loyalty_issue_card_token: {
+        Args: { p_project_id: string; p_phone: string }
+        Returns: Json
+      }
+      loyalty_revoke_card_token: {
+        Args: { p_project_id: string; p_phone: string }
         Returns: Json
       }
       loyalty_redeem: {
