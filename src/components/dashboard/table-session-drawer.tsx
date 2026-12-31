@@ -246,18 +246,26 @@ export function TableSessionDrawer({
     }
   }
 
-  async function collect(method: CollectMethod) {
+  async function collect(method: CollectMethod, tendered?: number) {
     if (!row.session_id) return;
     setBusy(true);
     const supabase = createClient();
     const { data, error } = await supabase.rpc('collect_table_session', {
       p_session_id: row.session_id,
       p_payment_method: method,
+      // PROD-03: NULL = exact amount (the pre-2026-12-31 behaviour).
+      p_tendered: tendered ?? null,
     });
     setBusy(false);
     setCollectFor(null);
     if (error) {
-      toast.error(error.message.includes('NOT_AUTHORIZED') ? 'ما عندك صلاحية' : 'فشل التحصيل');
+      toast.error(
+        error.message.includes('NOT_AUTHORIZED')
+          ? 'ما عندك صلاحية'
+          : error.message.includes('SHORT_TENDER')
+            ? 'المبلغ المستلم أقل من المستحق'
+            : 'فشل التحصيل'
+      );
       return;
     }
     const marked = Number((data as { marked?: number } | null)?.marked ?? 0);
@@ -886,9 +894,11 @@ export function TableSessionDrawer({
             collectFor.kind === 'session' ? unpaid : collectFor.amount,
             currency
           )}
+          totalAmount={collectFor.kind === 'session' ? unpaid : collectFor.amount}
+          allowTender={collectFor.kind === 'session'}
           busy={busy}
-          onPick={(method) => {
-            if (collectFor.kind === 'session') void collect(method);
+          onPick={(method, tendered) => {
+            if (collectFor.kind === 'session') void collect(method, tendered);
             else if (collectFor.kind === 'order') void payOrder(collectFor.orderId, method);
             else void payOrders(collectFor.orderIds, method, collectFor.label);
           }}

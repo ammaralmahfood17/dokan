@@ -1718,7 +1718,8 @@ export type Database = {
         Returns: Json
       }
       collect_table_session: {
-        Args: { p_session_id: string; p_payment_method?: string | null }
+        // p_tendered added 2026-12-31 with 20261231150000_collect_tendered.sql (PROD-03).
+        Args: { p_session_id: string; p_payment_method?: string | null; p_tendered?: number | null }
         Returns: Json
       }
       mark_order_paid: {
