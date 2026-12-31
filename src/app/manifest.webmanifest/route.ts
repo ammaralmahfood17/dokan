@@ -1,7 +1,14 @@
-import type { MetadataRoute } from 'next';
+import { NextResponse } from 'next/server';
 
-export default function manifest(): MetadataRoute.Manifest {
-  return {
+/**
+ * The MERCHANT app manifest: served at /manifest.webmanifest but only LINKED from
+ * the dashboard (dashboard/layout.tsx metadata). It is a route handler, not the
+ * app/manifest.ts convention, because Next links that convention from every page
+ * — which would make the customer menu installable too. A guest orders in
+ * seconds; installing is for the merchant.
+ */
+export async function GET() {
+  const manifest = {
     name: 'دكان',
     short_name: 'دكان',
     description: 'إدارة طلبات المطاعم والمقاهي',
@@ -82,4 +89,10 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
   };
+  return new NextResponse(JSON.stringify(manifest), {
+    headers: {
+      'content-type': 'application/manifest+json',
+      'cache-control': 'public, max-age=3600',
+    },
+  });
 }
