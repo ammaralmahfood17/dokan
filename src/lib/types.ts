@@ -236,6 +236,13 @@ export interface Order {
   guest_label?: string | null;
   /** M10 (audit 2026-11-30): how a POS sale was collected — cash | benefitpay. */
   payment_method?: string | null;
+  /** PROD-02b: car pickup fields. NULL on every table/POS order. */
+  guest_phone?: string | null;
+  car_plate?: string | null;
+  car_description?: string | null;
+  payment_preference?: string | null;
+  /** PROD-02b: when the customer tapped «وصلت» (set once, idempotent). */
+  arrived_at?: string | null;
 }
 
 /** One occupancy of a table — the source of truth for «مشغولة». */

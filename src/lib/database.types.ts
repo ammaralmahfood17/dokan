@@ -753,6 +753,12 @@ export type Database = {
           payment_method: string | null
           guest_id: string | null
           guest_label: string | null
+          // Hand-added 2026-12-31 with 20261231180000_car_pickup.sql (PROD-02b).
+          guest_phone: string | null
+          car_plate: string | null
+          car_description: string | null
+          payment_preference: string | null
+          arrived_at: string | null
           cancel_reason: string | null
           cancelled_at: string | null
           cancelled_by: string | null
@@ -780,6 +786,11 @@ export type Database = {
           payment_method?: string | null
           guest_id?: string | null
           guest_label?: string | null
+          guest_phone?: string | null
+          car_plate?: string | null
+          car_description?: string | null
+          payment_preference?: string | null
+          arrived_at?: string | null
           cancel_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
@@ -804,6 +815,11 @@ export type Database = {
           payment_method?: string | null
           guest_id?: string | null
           guest_label?: string | null
+          guest_phone?: string | null
+          car_plate?: string | null
+          car_description?: string | null
+          payment_preference?: string | null
+          arrived_at?: string | null
           cancel_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
