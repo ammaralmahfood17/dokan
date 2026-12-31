@@ -3,6 +3,8 @@
  * Money values use 3 decimal places (BHD).
  */
 
+import type { OpeningHours } from './opening-hours';
+
 export type Currency = 'BHD' | 'SAR' | 'KWD' | 'AED' | 'OMR' | 'QAR';
 
 export type OrderType = 'dinein' | 'walkin' | 'drivethru';
@@ -36,6 +38,8 @@ export interface Project {
   ready_ttl_minutes?: number;
   /** false = the menu is browsable but ordering/waiter/bill are refused (F1). */
   is_accepting_orders?: boolean;
+  /** PROD-02a: opening hours (Asia/Bahrain). null/undefined = always open. */
+  opening_hours?: OpeningHours | null;
   subscription_expires_at: string | null;
   deleted_at: string | null;
   /** Platform suspension (super-admin). Non-null = store + dashboard are cut;

@@ -6,9 +6,22 @@
 import { createAnonClient } from '@/lib/supabase/anon';
 import type { Project } from '@/lib/types';
 
-export async function getPublicProject(
-  slug: string,
-): Promise<(Pick<Project, 'id' | 'name' | 'slug' | 'currency' | 'primary_color' | 'logo_url' | 'is_active' | 'is_accepting_orders' | 'day_end_hour'>) | null> {
+/** The columns the public storefront/menu may read (anon column-scoped grant). */
+type PublicProject = Pick<
+  Project,
+  | 'id'
+  | 'name'
+  | 'slug'
+  | 'currency'
+  | 'primary_color'
+  | 'logo_url'
+  | 'is_active'
+  | 'is_accepting_orders'
+  | 'day_end_hour'
+  | 'opening_hours'
+>;
+
+export async function getPublicProject(slug: string): Promise<PublicProject | null> {
   const supabase = createAnonClient();
 
   // The availability RPC and the row read are independent (both take only the
@@ -23,7 +36,7 @@ export async function getPublicProject(
     // Explicit column list: anon has column-scoped grants on projects (0006).
     supabase
       .from('projects')
-      .select('id, name, slug, currency, primary_color, logo_url, is_active, is_accepting_orders, day_end_hour')
+      .select('id, name, slug, currency, primary_color, logo_url, is_active, is_accepting_orders, day_end_hour, opening_hours')
       .eq('slug', slug)
       .eq('is_active', true)
       .maybeSingle(),

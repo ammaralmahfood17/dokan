@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isOpenAt, parseOpeningHours } from '@/lib/opening-hours';
 import { createSecureOrder } from '@/lib/order-pricing';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { tooLargeBody } from '@/lib/api/handler';
@@ -197,7 +198,7 @@ export async function POST(request: NextRequest) {
     // The token only ever enters the SECURITY DEFINER RPC — never this process.
     const [availableRes, projectRes, resolvedRes] = await Promise.all([
       supabase.rpc('is_project_publicly_available', { p_slug: projectSlug }),
-      supabase.from('projects').select('id, currency, is_accepting_orders').eq('slug', projectSlug).single(),
+      supabase.from('projects').select('id, currency, is_accepting_orders, opening_hours').eq('slug', projectSlug).single(),
       isPickup
         ? Promise.resolve({ data: null })
         : supabase.rpc('resolve_table_by_token', {
@@ -217,6 +218,17 @@ export async function POST(request: NextRequest) {
     if (project.is_accepting_orders === false) {
       return NextResponse.json(
         { error: 'المتجر مسكّر الحين — تقدر تتصفح القائمة' },
+        { status: 409 }
+      );
+    }
+
+    // PROD-02a: outside the shop's opening hours ordering is closed for BOTH the
+    // table QR flow and the pickup flow — the menu stays browsable. POS does not
+    // come through here. A store with no hours configured is always open.
+    const openingHours = parseOpeningHours(project.opening_hours);
+    if (openingHours && !isOpenAt(openingHours, new Date())) {
+      return NextResponse.json(
+        { error: 'المتجر مغلق حاليًا حسب ساعات العمل — تقدر تتصفح القائمة' },
         { status: 409 }
       );
     }

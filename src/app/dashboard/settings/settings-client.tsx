@@ -12,6 +12,9 @@ import { NotificationPrefs } from '@/components/notification-prefs';
 import { toast } from 'sonner';
 import { revalidateMenuCache } from '@/lib/products-utils';
 import { isValidIban, normaliseIban } from '@/lib/benefitpay';
+import { parseOpeningHours, type OpeningPeriod } from '@/lib/opening-hours';
+
+const DAY_SHORT = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 import { useRouter } from 'next/navigation';
 
 type FieldErrors = {
@@ -173,6 +176,10 @@ export function SettingsClient({
     rounding?.mode === 'up' ? 'up' : 'half_up'
   );
   const [roundingOnlyCash, setRoundingOnlyCash] = useState<boolean>(rounding?.onlyCash ?? true);
+  // PROD-02a: opening hours (Asia/Bahrain). Empty list = always open (old behaviour).
+  const [openingPeriods, setOpeningPeriods] = useState<OpeningPeriod[]>(
+    () => parseOpeningHours(project.opening_hours)?.periods ?? []
+  );
   // Phase 1: the supplier identity every invoice prints. Empty means "not set",
   // never a guessed value — a wrong VAT number on a receipt is worse than none.
   const [legalNameAr, setLegalNameAr] = useState(project.legal_name_ar ?? '');
@@ -213,6 +220,12 @@ export function SettingsClient({
     }
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
+    // PROD-02a: a period with no days or with identical times would read as "always
+    // closed" for that day — refuse it before it hits the row.
+    if (openingPeriods.some((x) => x.days.length === 0 || x.open === x.close)) {
+      toast.error('ساعات العمل: كل فترة تحتاج يومًا واحدًا على الأقل ووقت بداية مختلفًا عن النهاية');
+      return;
+    }
 
     setLoading(true);
     const supabase = createClient();
@@ -225,6 +238,7 @@ export function SettingsClient({
           primary_color: primaryColor,
           is_active: isActive,
           is_accepting_orders: isAcceptingOrders,
+          opening_hours: openingPeriods.length > 0 ? { periods: openingPeriods } : null,
           iban: nextIban || null,
           day_end_hour: dayEndHour,
           ready_ttl_minutes: readyTtl,
@@ -711,6 +725,90 @@ export function SettingsClient({
               </label>
             </div>
           )}
+        </div>
+
+        {/* PROD-02a — opening hours in Asia/Bahrain. No periods = always open. */}
+        <div className="mb-6">
+          <h3 className="mb-1 text-sm font-semibold">ساعات العمل</h3>
+          <p className="text-caption text-[var(--color-text-secondary)]">
+            خارج هذه الساعات يُقفل الطلب (الطاولة والسيارة) وتبقى القائمة للتصفح. بلا فترات = المتجر مفتوح دائمًا.
+          </p>
+          <div className="mt-3 space-y-3">
+            {openingPeriods.map((period, index) => (
+              <div key={index} className="rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
+                <div className="flex flex-wrap gap-x-1">
+                  {DAY_SHORT.map((day, di) => (
+                    <label key={di} className="inline-flex min-h-11 items-center gap-1.5 px-1 text-caption">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4"
+                        checked={period.days.includes(di)}
+                        onChange={(e) =>
+                          setOpeningPeriods((prev) =>
+                            prev.map((p, i) =>
+                              i === index
+                                ? {
+                                    ...p,
+                                    days: e.target.checked
+                                      ? [...new Set([...p.days, di])].sort((a, b) => a - b)
+                                      : p.days.filter((d) => d !== di),
+                                  }
+                                : p
+                            )
+                          )
+                        }
+                      />
+                      {day}
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <label className="flex items-center gap-2 text-caption">
+                    من
+                    <input
+                      type="time"
+                      value={period.open}
+                      onChange={(e) =>
+                        setOpeningPeriods((prev) =>
+                          prev.map((p, i) => (i === index ? { ...p, open: e.target.value } : p))
+                        )
+                      }
+                      className="input min-h-11 w-auto px-2"
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-caption">
+                    إلى
+                    <input
+                      type="time"
+                      value={period.close}
+                      onChange={(e) =>
+                        setOpeningPeriods((prev) =>
+                          prev.map((p, i) => (i === index ? { ...p, close: e.target.value } : p))
+                        )
+                      }
+                      className="input min-h-11 w-auto px-2"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setOpeningPeriods((prev) => prev.filter((_, i) => i !== index))}
+                    className="btn btn-secondary btn-sm ms-auto"
+                  >
+                    حذف الفترة
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setOpeningPeriods((prev) => [...prev, { days: [1, 2, 3, 4, 5], open: '09:00', close: '23:00' }])
+            }
+            className="btn btn-secondary btn-sm mt-3"
+          >
+            أضف فترة
+          </button>
         </div>
 
         {/* The state the merchant actually uses at closing time: menu stays up,

@@ -78,6 +78,7 @@ import type { BillSummary } from '@/lib/table-bill';
 import { billRequestKey, recallBillRequest, rememberBillRequest } from '@/lib/bill-request-store';
 // D7: offline indicator on the customer-facing menu (banner, not blocker).
 import { OfflineBanner } from '@/components/ui/offline-banner';
+import { isOpenAt, parseOpeningHours, todayHoursSummary } from '@/lib/opening-hours';
 
 // stable identity: useSyncExternalStore re-subscribes when this function changes
 const subscribeNever = () => () => {};
@@ -128,6 +129,8 @@ export function MenuClient({
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
+  // PROD-02a — the queue estimate shown BEFORE ordering (same arithmetic as after).
+  const [waitInfo, setWaitInfo] = useState<{ etaMinutes: number | null; busy: boolean; ahead: number } | null>(null);
   const [picker, setPicker] = useState<ProductWithOptions | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [itemNotes, setItemNotes] = useState('');
@@ -377,7 +380,36 @@ export function MenuClient({
   // Two independent gates: the merchant closed the shop (browsable, not
   // orderable), and this visitor has a scanned table token.
   const acceptingOrders = project.is_accepting_orders !== false;
-  const orderingEnabled = acceptingOrders && (isPickup || !requireToken || Boolean(tableToken));
+  // PROD-02a: the shop's clock (Asia/Bahrain) can close ordering while the menu stays
+  // browsable. Computed on the client because the menu HTML is cached; the API
+  // (/api/public/order) is the enforcement, this is the message.
+  const openingHours = useMemo(() => parseOpeningHours(project.opening_hours), [project.opening_hours]);
+  const openByHours = openingHours ? isOpenAt(openingHours, new Date()) : true;
+  const hoursSummary = openingHours ? todayHoursSummary(openingHours, new Date()) : null;
+  const orderingOpen = acceptingOrders && openByHours;
+  const orderingEnabled = orderingOpen && (isPickup || !requireToken || Boolean(tableToken));
+  useEffect(() => {
+    if (!orderingOpen) return;
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch(
+          `/api/public/wait-estimate?projectSlug=${encodeURIComponent(project.slug)}`
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { etaMinutes: number | null; busy: boolean; ahead: number };
+        if (alive) setWaitInfo(data);
+      } catch {
+        /* the estimate is a courtesy — the menu still works without it */
+      }
+    };
+    void load();
+    const timer = window.setInterval(load, 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [orderingOpen, project.slug]);
   // The server snapshot above is '' for every visitor, so `orderingEnabled` is
   // false during SSR — which baked «امسح رمز الطاولة» into the cached HTML for
   // customers who HAD scanned, until hydration replaced it. The scan banner is
@@ -1033,9 +1065,11 @@ export function MenuClient({
     // the two gates is closed (shop closed, or no QR token on this device).
     if (!orderingEnabled) {
       toast.error(
-        acceptingOrders
-          ? 'امسح رمز الطاولة (QR) لطلب خدمة'
-          : 'المتجر مسكّر الحين — تقدر تتصفح القائمة'
+        !acceptingOrders
+          ? 'المتجر مسكّر الحين — تقدر تتصفح القائمة'
+          : !openByHours
+            ? 'المتجر مغلق حاليًا حسب ساعات العمل — تقدر تتصفح القائمة'
+            : 'امسح رمز الطاولة (QR) لطلب خدمة'
       );
       return;
     }
@@ -1220,16 +1254,26 @@ export function MenuClient({
         </div>
       )}
 
-      {!acceptingOrders ? (
+      {!orderingOpen ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
-            المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.
+            {acceptingOrders
+              ? `المتجر مغلق حاليًا حسب ساعات العمل${hoursSummary ? ` (${hoursSummary})` : ''} — تفضّل القائمة، والطلب يتاح أول ما يفتح.`
+              : 'المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.'}
           </p>
         </div>
       ) : clientReady && !orderingEnabled ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
             للطلب، امسح رمز الطاولة (QR) الموجود على طاولتك.
+          </p>
+        </div>
+      ) : null}
+
+      {orderingOpen && waitInfo && waitInfo.etaMinutes !== null ? (
+        <div className="menu-shell px-4 pt-2" role="status">
+          <p className="text-caption text-[var(--color-text-secondary)]">
+            {waitInfo.busy ? 'المطبخ مشغول حاليًا' : 'المطبخ هادي'} — الانتظار الحالي ~{waitInfo.etaMinutes} دقيقة
           </p>
         </div>
       ) : null}

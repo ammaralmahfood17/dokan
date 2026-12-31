@@ -1104,6 +1104,9 @@ export type Database = {
           is_accepting_orders: boolean
           is_active: boolean
           logo_url: string | null
+          // Hand-added 2026-12-31 with 20261231120000_opening_hours.sql (PROD-02a):
+          // { periods: [{ days: [0..6], open: "HH:MM", close: "HH:MM" }] } | null
+          opening_hours: Json | null
           name: string
           primary_color: string
           // Hand-added 2026-10-06 with 20261006094000_qr_reprint_flag.sql (gen types needs Docker).
@@ -1134,6 +1137,7 @@ export type Database = {
           iban?: string | null
           id?: string
           is_accepting_orders?: boolean
+          opening_hours?: Json | null
           is_active?: boolean
           logo_url?: string | null
           name: string
@@ -1153,6 +1157,7 @@ export type Database = {
           iban?: string | null
           id?: string
           is_accepting_orders?: boolean
+          opening_hours?: Json | null
           is_active?: boolean
           logo_url?: string | null
           name?: string
