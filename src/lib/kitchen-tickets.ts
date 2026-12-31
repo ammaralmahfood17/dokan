@@ -58,6 +58,15 @@ export const STAGE_RANK: Record<OrderStatus, number> = {
   cancelled: 4,
 };
 
+// PROD-04: the guest said «أرسلت التحويل» and the money is not recorded yet —
+// staff confirm it arrived before handover / closing the bill.
+export function needsPaymentConfirm(o: {
+  payment_claimed_at?: string | null;
+  paid_at?: string | null;
+}): boolean {
+  return Boolean(o.payment_claimed_at) && !o.paid_at;
+}
+
 // Build tickets — one per order, identical lines merged inside.
 export function buildTicket(o: OrderRow): Ticket {
   const lines = new Map<string, TicketLine>();

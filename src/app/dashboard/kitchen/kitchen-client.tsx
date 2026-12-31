@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildTicket,
+  needsPaymentConfirm,
   STAGE_RANK,
   STAGE_TAB_LABELS,
   TAB_LABELS,
@@ -893,7 +894,12 @@ export function KitchenClient({
                   onUnbump={unbump}
                   onVoidItem={voidItem}
                   onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
-                  onDeliver={() => deliverOrder(t.order.id)}
+                  onDeliver={() =>
+                    // PROD-04: a «أرسلت التحويل» claim asks «تأكيد وصول المبلغ» first.
+                    needsPaymentConfirm(t.order)
+                      ? setDeliverClaim({ id: t.order.id, number: t.order.order_number })
+                      : deliverOrder(t.order.id)
+                  }
                   onCancel={() => setCancelTarget({ id: t.order.id, number: t.order.order_number })}
                   disabled={!isOnline}
                 />

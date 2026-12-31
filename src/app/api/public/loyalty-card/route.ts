@@ -57,25 +57,40 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'البطاقة غير صالحة أو ملغاة' }, { status: 404, headers: NO_STORE });
     }
 
-    const { data: rows } = await admin
-      .from('loyalty_events')
-      .select('kind, stamps, created_at')
-      .eq('customer_id', customer.id)
-      .order('created_at', { ascending: false })
-      .limit(100);
-
-    const events = (rows ?? []).map((r) => ({
-      kind: r.kind as 'earn' | 'redeem' | 'adjust',
-      stamps: Number(r.stamps ?? 0),
-      created_at: r.created_at as string,
-    }));
-    const balance = events.reduce((sum, e) => sum + e.stamps, 0);
+    // The balance is the sum of the WHOLE ledger: paginate every event, keep the
+    // newest 10 for display. A single limited page (it used to be 100 rows) summed
+    // into a short balance for any card with more history than that.
+    const PAGE = 1000;
+    const recent: { kind: 'earn' | 'redeem' | 'adjust'; stamps: number; created_at: string }[] = [];
+    let balance = 0;
+    for (let from = 0; ; from += PAGE) {
+      const { data: page, error } = await admin
+        .from('loyalty_events')
+        .select('kind, stamps, created_at')
+        .eq('customer_id', customer.id)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (error || !page || page.length === 0) break;
+      for (const r of page) {
+        const stamps = Number(r.stamps ?? 0);
+        balance += stamps;
+        if (recent.length < 10) {
+          recent.push({
+            kind: r.kind as 'earn' | 'redeem' | 'adjust',
+            stamps,
+            created_at: r.created_at as string,
+          });
+        }
+      }
+      if (page.length < PAGE) break;
+    }
 
     return NextResponse.json(
       {
         name: customer.name ?? null,
         balance,
-        recent: events.slice(0, 10),
+        recent,
       },
       { headers: NO_STORE }
     );
