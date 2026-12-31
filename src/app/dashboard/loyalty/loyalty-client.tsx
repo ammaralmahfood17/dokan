@@ -177,7 +177,7 @@ export function LoyaltyClient({
         </div>
       </div>
 
-      <div className="card mb-4">
+      <div className="card card-body mb-4">
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
           <div className="field">
             <label className="label" htmlFor="loyalty-phone">
@@ -247,7 +247,7 @@ export function LoyaltyClient({
       </div>
 
       {/* PROD-05 — a read-only link/QR the cashier gives one customer. */}
-      <section className="card mb-4" aria-label="رابط بطاقة الزبون">
+      <section className="card card-body mb-4" aria-label="رابط بطاقة الزبون">
         <h2 className="mb-1 text-h3 font-bold">بطاقة الزبون (رابط للعرض فقط)</h2>
         <p className="mb-3 text-caption text-[var(--color-text-secondary)]">
           يعطيه الكاشير للزبون — يفتح أختامه فقط. الختم واستبدال المكافأة يبقون عند الكاشير.
@@ -294,7 +294,7 @@ export function LoyaltyClient({
         ) : null}
       </section>
 
-      <section className="card" aria-label="آخر عمليات الولاء">
+      <section className="card card-body" aria-label="آخر عمليات الولاء">
         <h2 className="mb-3 text-h3 font-bold">آخر العمليات</h2>
         {initialEvents.length === 0 ? (
           <p className="text-label text-[var(--color-text-tertiary)]">
