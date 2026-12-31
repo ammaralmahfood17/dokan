@@ -2,6 +2,12 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isOpenAt, parseOpeningHours } from '@/lib/opening-hours';
+import {
+  normaliseCarDescription,
+  normalisePaymentPreference,
+  normalisePhone,
+  normalisePlate,
+} from '@/lib/car-pickup';
 import { createSecureOrder } from '@/lib/order-pricing';
 import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { tooLargeBody } from '@/lib/api/handler';
@@ -42,8 +48,13 @@ export async function POST(request: NextRequest) {
       /** REQUIRED since 2026-12-05 (owner decision): the name the staff calls the
        *  order by. A blank/missing one is a 400, never an anonymous ticket. */
       guestLabel?: string;
-      /** `pickup` = order ahead and collect at the counter: no table, no QR token. */
+      /** `pickup` = car pickup: no table, no QR token (PROD-02b). */
       mode?: 'pickup';
+      /** PROD-02b — required on the pickup path; everything else is optional. */
+      guestPhone?: string;
+      carPlate?: string;
+      carDescription?: string;
+      paymentPreference?: string;
     };
 
     // `await request.json()` returns null for the literal body `null` — valid
@@ -288,6 +299,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'الاسم مطلوب' }, { status: 400 });
     }
 
+    // 4. Car pickup (PROD-02b): the phone is REQUIRED on this path — staff have to
+    //    reach the car, and the name alone is not enough in a parking lot. It is
+    //    checked here (after the store/table gates) for the same reason as the name:
+    //    a closed store must still answer 409 before a validation error. The plate,
+    //    the description and the payment preference are optional.
+    let guestPhone: string | null = null;
+    let carPlate: string | null = null;
+    let carDescription: string | null = null;
+    let paymentPreference: string | null = null;
+    if (isPickup) {
+      guestPhone = normalisePhone(body.guestPhone);
+      if (!guestPhone) {
+        return NextResponse.json({ error: 'رقم الجوال مطلوب لطلب السيارة' }, { status: 400 });
+      }
+      if (body.paymentPreference !== undefined && body.paymentPreference !== null && body.paymentPreference !== '') {
+        paymentPreference = normalisePaymentPreference(body.paymentPreference);
+        if (!paymentPreference) {
+          return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 });
+        }
+      }
+      carPlate = normalisePlate(body.carPlate);
+      carDescription = normaliseCarDescription(body.carDescription);
+    }
+
     const result = await createSecureOrder(supabase, {
       projectId: project.id,
       currency: project.currency,
@@ -344,6 +379,30 @@ export async function POST(request: NextRequest) {
           .neq('status', 'cancelled');
         const sum = (guestRows ?? []).reduce((s, o) => s + Number(o.total_amount ?? 0), 0);
         guestTotal = money(sum, currencyDecimals(project.currency));
+      }
+    }
+
+    // Car-pickup fields (PROD-02b): stamped on the fresh order only, best-effort
+    // exactly like the guest identity above — a failed stamp must never lose an
+    // order the kitchen already accepted.
+    if (!replayedOrder && isPickup && (guestPhone || carPlate || carDescription || paymentPreference)) {
+      const pickupFields: {
+        guest_phone?: string;
+        car_plate?: string;
+        car_description?: string;
+        payment_preference?: string;
+      } = {};
+      if (guestPhone) pickupFields.guest_phone = guestPhone;
+      if (carPlate) pickupFields.car_plate = carPlate;
+      if (carDescription) pickupFields.car_description = carDescription;
+      if (paymentPreference) pickupFields.payment_preference = paymentPreference;
+      const { error: pickupErr } = await supabase
+        .from('orders')
+        .update(pickupFields)
+        .eq('id', result.order.id);
+      if (pickupErr) {
+        console.warn('[order] failed to attach car-pickup fields', pickupErr);
+        Sentry.captureException(pickupErr, { tags: { area: 'public-order-car' } });
       }
     }
 
@@ -409,7 +468,7 @@ export async function POST(request: NextRequest) {
             project_id: project.id,
             event: 'created',
             new_status: result.order.status,
-            metadata: { type: 'dinein', item_count: items?.length || 0, token_present: tableToken !== '' },
+            metadata: { type: isPickup ? 'pickup' : 'dinein', item_count: items?.length || 0, token_present: tableToken !== '' },
           });
           if (auditErr) {
             console.warn('[Audit] Failed to write order audit log', auditErr);

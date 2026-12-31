@@ -142,7 +142,9 @@ export async function GET(request: NextRequest) {
 
     const { data: order, error } = await admin
       .from('orders')
-      .select('status, created_at, cancel_reason, order_number, total_amount')
+      // PROD-02b: `type/service_type/arrived_at` drive the «وصلت» button on the tracking
+      // page — booleans only, no phone, plate or car description leaves this route.
+      .select('status, created_at, cancel_reason, order_number, total_amount, type, service_type, arrived_at')
       .eq('id', orderId)
       .eq('project_id', projectId)
       .maybeSingle();
@@ -193,6 +195,9 @@ export async function GET(request: NextRequest) {
       elapsedMinutes: Math.round(elapsedMinutes * 10) / 10,
       items: summary.items,
       total: summary.total,
+      // PROD-02b: car pickup ⇒ the tracking page offers «وصلت».
+      pickup: order.type === 'walkin' && order.service_type === null,
+      arrived: Boolean(order.arrived_at),
     });
   } catch {
     return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });

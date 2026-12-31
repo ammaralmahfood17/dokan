@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import { Money, Num } from '@/components/ui/money';
 import { StatusBadge } from '@/components/ui/badge';
 import { ORDER_TYPE_LABELS } from '@/lib/types';
+import { carSummary } from '@/lib/car-pickup';
 import { BAHRAIN_TZ } from '@/lib/order-filters';
 import type { OrderRow } from '@/components/dashboard/orders/use-orders-feed';
 
@@ -62,6 +63,12 @@ export function OrderCard({
         <div className="flex flex-wrap items-center gap-2">
           <Num className="font-display text-body font-bold text-[var(--color-text)]">#{order.order_number}</Num>
           <StatusBadge status={order.status} />
+          {/* PROD-02b: the customer tapped «وصلت» — the car is parked, hand it over. */}
+          {order.arrived_at ? (
+            <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-1.5 py-0.5 text-caption font-bold text-[var(--color-success)]">
+              وصل للسيارة
+            </span>
+          ) : null}
         </div>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-small text-[var(--color-text-secondary)]">
           <span>
@@ -76,6 +83,13 @@ export function OrderCard({
               <>
                 <span aria-hidden="true"> · </span>
                 <span className="font-semibold text-[var(--color-text)]">{order.guest_label}</span>
+              </>
+            ) : null}
+            {/* PROD-02b: the car, so staff can match it in the lot. */}
+            {carSummary(order.car_plate, order.car_description) ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span>{carSummary(order.car_plate, order.car_description)}</span>
               </>
             ) : null}
           </span>

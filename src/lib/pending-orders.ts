@@ -14,6 +14,11 @@ export type PendingOrderPayload = {
   /** Device-scoped guest identity — replayed verbatim so an offline order keeps its owner. */
   guestId?: string;
   guestLabel?: string;
+  /** PROD-02b — car pickup: the same fields travel with the replay. */
+  guestPhone?: string;
+  carPlate?: string;
+  carDescription?: string;
+  paymentPreference?: string;
   items: Array<{
     productId: string;
     quantity: number;

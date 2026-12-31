@@ -19,6 +19,7 @@ type PublicProject = Pick<
   | 'is_accepting_orders'
   | 'day_end_hour'
   | 'opening_hours'
+  | 'address_ar'
 >;
 
 export async function getPublicProject(slug: string): Promise<PublicProject | null> {
@@ -36,7 +37,7 @@ export async function getPublicProject(slug: string): Promise<PublicProject | nu
     // Explicit column list: anon has column-scoped grants on projects (0006).
     supabase
       .from('projects')
-      .select('id, name, slug, currency, primary_color, logo_url, is_active, is_accepting_orders, day_end_hour, opening_hours')
+      .select('id, name, slug, currency, primary_color, logo_url, is_active, is_accepting_orders, day_end_hour, opening_hours, address_ar')
       .eq('slug', slug)
       .eq('is_active', true)
       .maybeSingle(),

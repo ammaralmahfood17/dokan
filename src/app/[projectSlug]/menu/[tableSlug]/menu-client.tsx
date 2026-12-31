@@ -79,6 +79,11 @@ import { billRequestKey, recallBillRequest, rememberBillRequest } from '@/lib/bi
 // D7: offline indicator on the customer-facing menu (banner, not blocker).
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { isOpenAt, parseOpeningHours, todayHoursSummary } from '@/lib/opening-hours';
+import {
+  normaliseCarDescription,
+  normalisePhone,
+  normalisePlate,
+} from '@/lib/car-pickup';
 
 // stable identity: useSyncExternalStore re-subscribes when this function changes
 const subscribeNever = () => () => {};
@@ -144,6 +149,13 @@ export function MenuClient({
   // first client render agree — the same pattern as the cart restore.
   const [guestId, setGuestId] = useState('');
   const [guestLabel, setGuestLabel] = useState('');
+  // PROD-02b — car pickup: phone is required, the plate/description are the staff's
+  // way to find the car in the lot, and the preference is what the customer expects
+  // to pay (it does not charge anything — money is still collected at the car).
+  const [guestPhone, setGuestPhone] = useState('');
+  const [carPlate, setCarPlate] = useState('');
+  const [carDescription, setCarDescription] = useState('');
+  const [paymentPreference, setPaymentPreference] = useState<'cash' | 'benefitpay'>('cash');
   // «طلبك الحالي» — the device's most recent order that is still open, shown as
   // a strip under the header so a customer who returns to the menu (a second
   // scan, a reload) sees its live state instead of hunting for the pager page.
@@ -862,7 +874,16 @@ export function MenuClient({
     // nameless order with 400 «الاسم مطلوب», so refuse here with the same words
     // and keep the sheet open on the field instead of round-tripping a failure.
     if (!guestLabel.trim()) {
-      setOrderError('اكتب اسمك أولاً — ينادى به طلبك على الطاولة');
+      setOrderError(
+        isPickup
+          ? 'اكتب اسمك أولاً — بناديك باسمك عند السيارة'
+          : 'اكتب اسمك أولاً — ينادى به طلبك على الطاولة'
+      );
+      return;
+    }
+    // PROD-02b: a car-pickup order without a phone is a car we cannot call.
+    if (isPickup && normalisePhone(guestPhone) === null) {
+      setOrderError('اكتب رقم جوالك — نحتاج نتصل عليك إذا احتجرنا طلبك');
       return;
     }
     setSubmitting(true);
@@ -890,6 +911,10 @@ export function MenuClient({
           notes: orderNotes.trim() || undefined,
           guestId: guestId || undefined,
           guestLabel: guestLabel.trim() || undefined,
+          guestPhone: isPickup ? normalisePhone(guestPhone) ?? undefined : undefined,
+          carPlate: isPickup ? normalisePlate(carPlate) ?? undefined : undefined,
+          carDescription: isPickup ? normaliseCarDescription(carDescription) ?? undefined : undefined,
+          paymentPreference: isPickup ? paymentPreference : undefined,
           items: cart.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
@@ -948,6 +973,10 @@ export function MenuClient({
           notes: orderNotes.trim() || undefined,
           guestId: guestId || undefined,
           guestLabel: guestLabel.trim() || undefined,
+          guestPhone: isPickup ? normalisePhone(guestPhone) ?? undefined : undefined,
+          carPlate: isPickup ? normalisePlate(carPlate) ?? undefined : undefined,
+          carDescription: isPickup ? normaliseCarDescription(carDescription) ?? undefined : undefined,
+          paymentPreference: isPickup ? paymentPreference : undefined,
           items: cart.map((l) => ({
             productId: l.productId,
             quantity: l.quantity,
@@ -1270,6 +1299,24 @@ export function MenuClient({
         </div>
       ) : null}
 
+      {/* PROD-02b — the car-pickup page shows where the store is, with a map link
+          generated from address_ar (no API key, a plain Maps search). */}
+      {isPickup && project.address_ar ? (
+        <div className="menu-shell px-4 pt-2">
+          <p className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
+            <span className="min-w-0 truncate">{project.address_ar}</span>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(project.address_ar)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost btn-sm min-h-[44px] shrink-0"
+            >
+              الخريطة
+            </a>
+          </p>
+        </div>
+      ) : null}
+
       {orderingOpen && waitInfo && waitInfo.etaMinutes !== null ? (
         <div className="menu-shell px-4 pt-2" role="status">
           <p className="text-caption text-[var(--color-text-secondary)]">
@@ -1371,6 +1418,14 @@ export function MenuClient({
           onOrderNotesChange={(v) => setOrderNotes(v)}
           guestLabel={guestLabel}
           onGuestLabelChange={updateGuestLabel}
+          guestPhone={guestPhone}
+          onGuestPhoneChange={setGuestPhone}
+          carPlate={carPlate}
+          onCarPlateChange={setCarPlate}
+          carDescription={carDescription}
+          onCarDescriptionChange={setCarDescription}
+          paymentPreference={paymentPreference}
+          onPaymentPreferenceChange={setPaymentPreference}
           pickup={isPickup}
           onQty={updateQty}
           onEdit={openEdit}

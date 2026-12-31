@@ -45,6 +45,9 @@ type StatusPayload = {
   busy?: boolean;
   items?: { name: string; quantity: number }[];
   total?: number;
+  /** PROD-02b: a car-pickup order (walkin, no service_type). */
+  pickup?: boolean;
+  arrived?: boolean;
 };
 
 /** The one line the customer reads at a glance. */
@@ -80,6 +83,11 @@ export function OrderStatusClient({
   const [ahead, setAhead] = useState<number | null>(null);
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [busy, setBusy] = useState(false);
+  // PROD-02b — car pickup: the «وصلت» button state.
+  const [pickup, setPickup] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const [arriving, setArriving] = useState(false);
+  const [arriveError, setArriveError] = useState<string | null>(null);
   const [items, setItems] = useState<{ name: string; quantity: number }[]>([]);
   const [total, setTotal] = useState<number | null>(null);
 
@@ -138,6 +146,8 @@ export function OrderStatusClient({
         setAhead(typeof data.ahead === 'number' ? data.ahead : null);
         setElapsedMinutes(typeof data.elapsedMinutes === 'number' ? data.elapsedMinutes : 0);
         setBusy(data.busy === true);
+        setPickup(data.pickup === true);
+        setArrived(data.arrived === true);
         setItems(Array.isArray(data.items) ? data.items : []);
         setTotal(typeof data.total === 'number' ? data.total : null);
 
@@ -323,6 +333,30 @@ export function OrderStatusClient({
     }
   }, [orderId]);
 
+  /** PROD-02b: «وصلت» — tells the shop the car is parked. Idempotent on the server. */
+  async function markArrived() {
+    if (!orderId || arriving || arrived) return;
+    setArriving(true);
+    setArriveError(null);
+    try {
+      const res = await fetch('/api/public/arrived', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectSlug, orderId }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !data?.ok) {
+        setArriveError(data?.error ?? 'تعذّر إرسال «وصلت» — جرّب مرة ثانية');
+        return;
+      }
+      setArrived(true);
+    } catch {
+      setArriveError('تعذّر الاتصال — جرّب مرة ثانية');
+    } finally {
+      setArriving(false);
+    }
+  }
+
   const dismissBanner = useCallback(() => {
     setBanner('hidden');
     try {
@@ -436,6 +470,35 @@ export function OrderStatusClient({
           <p className="mx-auto mt-3 max-w-sm rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)]">
             شكراً على انتظارك — الضغط عالٍ علينا الآن، ونشتغل على طلبك بأسرع ما نقدر.
           </p>
+        ) : null}
+
+        {/* PROD-02b — car pickup: the customer tells the shop he parked. One tap,
+            idempotent; the shop gets a single push and the orders board badges it. */}
+        {pickup && !cancelled && !missing ? (
+          <div className="mx-auto mt-4 max-w-sm">
+            {arrived ? (
+              <p
+                role="status"
+                className="rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-4 py-2.5 text-sm font-semibold text-[var(--color-success)]"
+              >
+                وصلت — بنطلع لك طلبك للسيارة
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={arriving}
+                onClick={() => void markArrived()}
+                className="btn btn-primary min-h-[52px] w-full disabled:opacity-45"
+              >
+                {arriving ? 'جاري الإرسال…' : 'وصلت للسيارة'}
+              </button>
+            )}
+            {arriveError ? (
+              <p role="alert" className="mt-2 text-caption text-[var(--color-danger)]">
+                {arriveError}
+              </p>
+            ) : null}
+          </div>
         ) : null}
 
         {cancelled && cancelReason ? (

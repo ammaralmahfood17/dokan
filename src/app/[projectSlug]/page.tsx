@@ -196,7 +196,7 @@ export default async function StorefrontPage({
           href={`/${projectSlug}/pickup`}
           className={`btn btn-lg w-full ${firstTable ? 'btn-ghost mt-2' : 'btn-primary mt-8'}`}
         >
-          اطلب واستلم
+          اطلب للسيارة
         </Link>
       </div>
 

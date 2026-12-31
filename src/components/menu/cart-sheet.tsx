@@ -7,6 +7,7 @@ import { Money, Num } from '@/components/ui/money';
 import type { CartLine } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/menu/sheet';
+import { normalisePhone } from '@/lib/car-pickup';
 
 export function CartSheet({
   open,
@@ -17,6 +18,14 @@ export function CartSheet({
   onOrderNotesChange,
   guestLabel,
   onGuestLabelChange,
+  guestPhone = '',
+  onGuestPhoneChange,
+  carPlate = '',
+  onCarPlateChange,
+  carDescription = '',
+  onCarDescriptionChange,
+  paymentPreference = 'cash',
+  onPaymentPreferenceChange,
   pickup = false,
   onQty,
   onEdit,
@@ -40,8 +49,19 @@ export function CartSheet({
   /** Optional guest name — shown to staff so orders on a shared table stay apart. */
   guestLabel: string;
   onGuestLabelChange: (v: string) => void;
-  /** pickup = no table; the name is called at the counter. */
+  /**
+   * pickup = car pickup (PROD-02b): the name is called at the car; the phone is
+   * required, the plate/description help the staff find the car in the lot.
+   */
   pickup?: boolean;
+  guestPhone?: string;
+  onGuestPhoneChange?: (v: string) => void;
+  carPlate?: string;
+  onCarPlateChange?: (v: string) => void;
+  carDescription?: string;
+  onCarDescriptionChange?: (v: string) => void;
+  paymentPreference?: 'cash' | 'benefitpay';
+  onPaymentPreferenceChange?: (v: 'cash' | 'benefitpay') => void;
   onQty: (key: string, delta: number) => void;
   /** Re-open the picker on this line (size, varieties, note, quantity). */
   onEdit: (line: CartLine) => void;
@@ -52,6 +72,8 @@ export function CartSheet({
   onClose: () => void;
 }) {
   const total = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+  // PROD-02b: on the car path a missing phone disables the submit button.
+  const phoneOk = normalisePhone(guestPhone) !== null;
 
   return (
     <Sheet onClose={onClose} title="سلتك">
@@ -136,6 +158,96 @@ export function CartSheet({
         </p>
       </div>
 
+      {pickup ? (
+        <>
+          <div className="mb-4">
+            <label htmlFor="guest-phone" className="label">
+              رقم الجوال <span className="text-[var(--color-danger)]">*</span>
+            </label>
+            <input
+              id="guest-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              aria-required="true"
+              aria-invalid={guestPhone.trim().length > 0 && !phoneOk}
+              value={guestPhone}
+              onChange={(e) => {
+                if (e.target.value.length <= 20) onGuestPhoneChange?.(e.target.value);
+              }}
+              placeholder="مثال: 36897959"
+              maxLength={20}
+              className="input"
+            />
+            <p className="hint">
+              {guestPhone.trim() && !phoneOk
+                ? 'أرقام بس — 8 أرقام على الأقل'
+                : 'نتصل عليك إذا احتجرنا طلبك عند السيارة'}
+            </p>
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="car-plate" className="label">
+              رقم اللوحة
+            </label>
+            <input
+              id="car-plate"
+              className="input"
+              value={carPlate}
+              onChange={(e) => {
+                if (e.target.value.length <= 16) onCarPlateChange?.(e.target.value);
+              }}
+              placeholder="مثال: 3869 68"
+              maxLength={16}
+            />
+            <p className="hint">اختياري — يساعدنا نلقى سيارتك بسرعة</p>
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="car-description" className="label">
+              نوع ولون السيارة
+            </label>
+            <input
+              id="car-description"
+              className="input"
+              value={carDescription}
+              onChange={(e) => {
+                if (e.target.value.length <= 80) onCarDescriptionChange?.(e.target.value);
+              }}
+              placeholder="مثال: كامري بيضا"
+              maxLength={80}
+            />
+            <p className="hint">اختياري — نعرفك من بعيد</p>
+          </div>
+
+          <fieldset className="mb-4">
+            <legend className="label">الدفع المتوقع</legend>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="طريقة الدفع المتوقعة">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={paymentPreference === 'cash'}
+                onClick={() => onPaymentPreferenceChange?.('cash')}
+                className={`btn min-h-[48px] ${paymentPreference === 'cash' ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                كاش
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={paymentPreference === 'benefitpay'}
+                onClick={() => onPaymentPreferenceChange?.('benefitpay')}
+                className={`btn min-h-[48px] ${paymentPreference === 'benefitpay' ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                بنفت باي
+              </button>
+            </div>
+            <p className="hint">ما نخصم شيء الحين — الدفع عند السيارة</p>
+          </fieldset>
+        </>
+      ) : null}
+
       <div className="mb-4">
         <label htmlFor="order-notes" className="label">ملاحظة</label>
         <input
@@ -161,7 +273,9 @@ export function CartSheet({
       {orderingEnabled ? (
         <Button
           block
-          disabled={submitting || !lines.length || guestLabel.trim().length === 0}
+          disabled={
+            submitting || !lines.length || guestLabel.trim().length === 0 || (pickup && !phoneOk)
+          }
           onClick={onPlaceOrder}
           className="min-h-[52px]"
         >
