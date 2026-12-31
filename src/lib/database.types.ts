@@ -759,6 +759,8 @@ export type Database = {
           car_description: string | null
           payment_preference: string | null
           arrived_at: string | null
+          // Hand-added 2026-12-31 with 20261231210000_payment_claim.sql (PROD-04).
+          payment_claimed_at: string | null
           cancel_reason: string | null
           cancelled_at: string | null
           cancelled_by: string | null
@@ -791,6 +793,7 @@ export type Database = {
           car_description?: string | null
           payment_preference?: string | null
           arrived_at?: string | null
+          payment_claimed_at?: string | null
           cancel_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
@@ -820,6 +823,7 @@ export type Database = {
           car_description?: string | null
           payment_preference?: string | null
           arrived_at?: string | null
+          payment_claimed_at?: string | null
           cancel_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null

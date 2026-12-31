@@ -24,6 +24,8 @@ const ALLOW = {
   'api/public/order-status': 'order uuid + tenant join; per-IP/per-order limits; returns status + the daily order number only, never amounts or identity',
   'api/public/my-orders': 'device guest uuid (v4, project-scoped) + per-guest/per-IP limits; read-only last 10 orders, no name, table or payment fields',
   'api/public/push/subscribe': 'order uuid as the only credential + 12h freshness + active store; 20/h per IP + 6/h per order; push-provider allow-list; writes a delivery address, reads nothing back',
+  // PROD-04: «أرسلت التحويل». Records a claim only; table needs the scan token, car the order uuid.
+  'api/public/payment-claim': 'table: scan token (requireTableToken + resolve_table_by_token + slug match, same rule as order) or car: order uuid; records payment_claimed_at only (no money state); per-IP 30/min + per-order/table 6/10min; idempotent',
   // PROD-02b: «وصلت». A one-way boolean transition on a car-pickup order, idempotent.
   'api/public/arrived': 'order uuid + project slug join (same unguessable uuid as order-status); fresh (12h) car-pickup order only; per-IP 30/min + per-order 10/10min; writes only arrived_at, returns {ok, already}',
   // PROD-02a: the pre-order wait estimate. Three aggregate numbers, nothing else.
