@@ -126,14 +126,15 @@ export default function OnboardingPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-dvh items-center justify-center text-sm text-[var(--color-text-secondary)]">
-        جاري التحميل…
-      </div>
+      <main className="flex min-h-dvh items-center justify-center px-4 text-sm text-[var(--color-text-secondary)]">
+        <h1 className="sr-only">تهيئة المتجر</h1>
+        <p role="status">جاري التحميل…</p>
+      </main>
     );
   }
 
   return (
-    <div className="storefront flex min-h-dvh items-center justify-center bg-[var(--color-bg)] px-4 py-10">
+    <main className="storefront flex min-h-dvh items-center justify-center bg-[var(--color-bg)] px-4 py-10">
       <div className="w-full max-w-md">
         {/* Progress indicator */}
         <Stepper step={step} total={3} className="mb-6" />
@@ -444,6 +445,6 @@ export default function OnboardingPage() {
           )}
         </form>
       </div>
-    </div>
+    </main>
   );
 }

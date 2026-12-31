@@ -109,7 +109,7 @@ export default async function ReceiptPage({
   const issued = new Date(meta.issued_at);
 
   return (
-    <div className="min-h-dvh bg-[var(--color-surface-sunken)] print:bg-white">
+    <main className="min-h-dvh bg-[var(--color-surface-sunken)] print:bg-white">
       <div className="mx-auto max-w-[440px] p-4 print:max-w-none print:p-0">
         <div className="mb-3 flex items-center justify-between print:hidden">
           <Link href="/dashboard/orders" className="text-small font-semibold text-[var(--color-text-secondary)]">
@@ -308,6 +308,6 @@ export default async function ReceiptPage({
           </footer>
         </article>
       </div>
-    </div>
+    </main>
   );
 }

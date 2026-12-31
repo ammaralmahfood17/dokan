@@ -105,6 +105,8 @@ export default async function BatchDocketPage({
         .docket { width: 72mm; padding: 3mm; }
       `}</style>
 
+      <h1 className="sr-only">طباعة تذاكر المطبخ — {tickets.length} تذكرة</h1>
+
       <div className="no-print mb-3 flex items-center justify-between gap-2 text-label">
         <Link href="/dashboard/kitchen" className="font-semibold text-[var(--color-primary)]">
           ← رجوع للشاشة

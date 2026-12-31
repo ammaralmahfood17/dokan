@@ -23,13 +23,13 @@ export function DocketPrint({ auto }: { auto: boolean }) {
       <button
         type="button"
         onClick={() => window.print()}
-        className="min-h-10 flex-1 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-white"
+        className="min-h-11 flex-1 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-label font-bold text-white"
       >
         طباعة
       </button>
       <Link
         href="/dashboard/kitchen"
-        className="flex min-h-10 flex-1 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-3 text-label font-bold"
+        className="flex min-h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-3 text-label font-bold"
       >
         إغلاق
       </Link>
