@@ -258,7 +258,7 @@ export function KitchenTicket({
                       href={`/ticket/${t.id}?print=1`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ms-auto inline-flex min-h-8 items-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-2 text-caption font-bold"
+                      className="ms-auto inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-3 text-caption font-bold"
                       aria-label={`طباعة تذكرة الدورة ${t.round}`}
                     >
                       طباعة
@@ -281,7 +281,7 @@ export function KitchenTicket({
                                   ? `التراجع عن ${it.name}`
                                   : `تعليم ${it.name} جاهزاً`
                             }
-                            className={`flex min-h-8 min-w-8 items-center justify-center rounded-[var(--radius-sm)] border ${
+                            className={`flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border ${
                               isDone
                                 ? 'border-[var(--color-success)] bg-[var(--color-success-tint)] text-[var(--color-success)]'
                                 : 'border-[var(--color-border-strong)] text-[var(--color-text-tertiary)]'
@@ -314,7 +314,7 @@ export function KitchenTicket({
                           ) : (
                             onVoidItem && !isDone && !disabled ? (
                               <details className="ms-auto shrink-0">
-                                <summary className="flex min-h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-sm)] px-1.5 text-caption text-[var(--color-text-tertiary)]">
+                                <summary className="flex min-h-11 cursor-pointer items-center gap-1 rounded-[var(--radius-sm)] px-2 text-caption text-[var(--color-text-tertiary)]">
                                   <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                                   إلغاء
                                 </summary>

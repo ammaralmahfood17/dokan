@@ -101,7 +101,7 @@ test('the load-more button is reachable UNDER a rare filter (FIX-PAGE-003)', asy
   // And it must actually do something rather than sit there looking fine.
   // `article.dashboard-card` no longer exists — order cards are buttons now, so
   // this counted 0 twice and 0 >= 0 could never fail. Count what the page renders.
-  const rows = page.locator('button[aria-label^="تفاصيل الطلب"]');
+  const rows = page.locator('button[data-order-number]');
   const before = await rows.count();
   await loadMore.click();
   await expect(page.getByText('جاري التحميل…')).toBeHidden();
@@ -144,7 +144,7 @@ test('a 60s refresh does not collapse pages 2+ back to the first page (FIX-PAGE-
   await expect(page.getByRole('heading', { name: 'الطلبات' })).toBeVisible();
 
   // Rows are buttons now (an order row IS an action); `article.dashboard-card` is gone.
-  const cards = page.locator('button[aria-label^="تفاصيل الطلب"]');
+  const cards = page.locator('button[data-order-number]');
   // The server component loops 1000/page up to 5 pages, so at 121 orders it
   // ships the WHOLE day in the RSC payload — the client pages at 50 only as a
   // safety net for stores past the 5000-row cap. So on THIS fixture the row

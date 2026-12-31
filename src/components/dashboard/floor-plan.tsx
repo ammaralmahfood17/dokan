@@ -465,10 +465,8 @@ export function FloorPlan({
                 if (editing || movedRef.current || !row) return;
                 onOpen(row);
               }}
-              aria-label={`طاولة ${t.number} — ${OCCUPANCY_LABEL[state]}${
-                row && row.session_id && row.total_amount > 0
-                  ? ` · ${row.total_amount.toFixed(3)}`
-                  : ''
+              aria-label={`${String(t.number).padStart(2, '0')} — طاولة ${t.number} — ${OCCUPANCY_LABEL[state]}${
+                sub ? ` · ${sub}` : ''
               }`}
               className="absolute flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border-2 text-center transition-colors"
               style={{

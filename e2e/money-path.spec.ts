@@ -82,9 +82,9 @@ test('money path: signup → store → product → table → order → kitchen',
   await page.goto('/dashboard/orders');
   // The orders list renders each row as a <button aria-label="تفاصيل الطلب رقم N">
   // (it is an action, not an article) and no longer prints the raw `order-N` id.
-  const orderCard = page.locator('button[aria-label^="تفاصيل الطلب"]').first();
+  const orderCard = page.locator('button[data-order-number]').first();
   await expect(orderCard).toBeVisible({ timeout: 20_000 });
-  const orderNumber = (await orderCard.getAttribute('aria-label'))?.match(/(\d+)\s*$/)?.[1];
+  const orderNumber = await orderCard.getAttribute('data-order-number');
   expect(orderNumber, 'order number should be on the card').toBeTruthy();
   console.log('✅ ORDER CREATED — order #', orderNumber);
 
@@ -99,7 +99,7 @@ test('money path: signup → store → product → table → order → kitchen',
 
   // ---------- 8) ORDERS BOARD: order auto-advanced to ready ----------
   await page.goto('/dashboard/orders');
-  const readyCard = page.locator('button[aria-label^="تفاصيل الطلب"]').first();
+  const readyCard = page.locator('button[data-order-number]').first();
   await expect(readyCard).toBeVisible({ timeout: 20_000 });
   await expect(readyCard.getByText('جاهز', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
 

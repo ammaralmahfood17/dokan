@@ -59,7 +59,7 @@ export function ProductCard({
           alt=""
           fill
           sizes="(max-width: 768px) 50vw, 200px"
-          className={`object-cover ${sold ? 'grayscale' : ''}`}
+          className={`object-cover ${sold ? 'opacity-60 grayscale' : ''}`}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-[var(--color-text-muted)]">
@@ -136,7 +136,7 @@ export function ProductCard({
       key={p.id}
       className={`dashboard-card card overflow-hidden text-start transition active:scale-[0.98] ${
         bulkMode && selected ? 'ring-2 ring-[var(--color-primary)]' : ''
-      } ${sold ? 'opacity-60' : ''}`}
+      }`}
     >
       {bulkMode ? (
         <div>

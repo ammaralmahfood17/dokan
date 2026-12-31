@@ -56,7 +56,7 @@ export function OrderCard({
       type="button"
       onClick={() => onOpen(order)}
       className="card flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-[var(--color-hover)]"
-      aria-label={`تفاصيل الطلب رقم ${order.order_number}`}
+      data-order-number={order.order_number}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
