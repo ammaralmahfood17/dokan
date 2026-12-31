@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { revalidateMenuCache } from '@/lib/products-utils';
@@ -32,8 +33,10 @@ export function StoreOrderingToggle({
    *  aria-label, so nothing is lost for a screen reader. */
   compact?: boolean;
 }) {
+  const router = useRouter();
   const [accepting, setAccepting] = useState(initialAccepting);
   const [busy, setBusy] = useState(false);
+
 
   async function change(next: boolean) {
     const previous = accepting;
@@ -53,6 +56,10 @@ export function StoreOrderingToggle({
       // The public menu is served from a tagged cache; without the purge the old
       // state can survive a full minute on the customer's phone.
       revalidateMenuCache(projectId);
+      // The same column is also a form field in Settings. Refresh so a prefetched
+      // or cached /dashboard/settings cannot show the previous value, and the app
+      // bar switch re-mounts from the new server prop (key={String(accepting)}).
+      router.refresh();
       toast.success(
         next ? 'المتجر يستقبل الطلبات' : 'تم إيقاف استقبال الطلبات — القائمة تبقى معروضة'
       );

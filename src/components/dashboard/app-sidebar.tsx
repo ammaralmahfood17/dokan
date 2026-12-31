@@ -20,7 +20,7 @@ import {
   ChevronsUpDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useFinePointer } from '@/lib/use-fine-pointer';
+import { useNavPrefetch } from '@/lib/use-nav-prefetch';
 import { AppBar } from '@/components/ui/app-bar';
 import { StoreOrderingToggle } from '@/components/dashboard/store-ordering-toggle';
 import { toast } from 'sonner';
@@ -110,7 +110,7 @@ export function AppSidebar({
   const [storeMenuOpen, setStoreMenuOpen] = useState(false);
   // Prefetch is a desktop affordance: on a phone/tablet it spends the waiter's
   // data on routes they may never open.
-  const canPrefetch = useFinePointer();
+  const canPrefetch = useNavPrefetch();
   // Close the drawer on navigation. Reset state during RENDER (not in an
   // effect) so a route change that re-renders this shell also folds the drawer
   // without a cascading second render.
@@ -226,7 +226,7 @@ export function AppSidebar({
     );
   }
 
-  const initial = projectName.trim().slice(0, 1) || 'د';
+  const initial = projectName.trim().slice(0, 1).toUpperCase() || '—';
 
   return (
     <>
@@ -236,11 +236,13 @@ export function AppSidebar({
         <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-small font-bold text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-small font-bold text-[var(--color-text)]"
           >
-            د
+            {initial}
           </span>
-          <span className="font-display text-h3 font-bold text-[var(--color-text)]">دكان</span>
+          <span className="truncate font-display text-h3 font-bold text-[var(--color-text)]">
+            {projectName}
+          </span>
         </div>
 
         {navList()}
@@ -251,6 +253,7 @@ export function AppSidebar({
         {role === 'owner' ? (
           <div className="border-t border-[var(--color-border)] px-3 py-2.5">
             <StoreOrderingToggle
+              key={String(isAcceptingOrders)}
               projectId={projectId}
               initialAccepting={isAcceptingOrders}
               className="justify-between"
@@ -326,6 +329,7 @@ export function AppSidebar({
           actions={
             role === 'owner' ? (
               <StoreOrderingToggle
+                key={String(isAcceptingOrders)}
                 projectId={projectId}
                 initialAccepting={isAcceptingOrders}
                 compact
@@ -410,7 +414,7 @@ export function AppSidebar({
               <li key={item.href} className="flex-1">
                 <Link
                   href={item.href}
-                  prefetch={false}
+                  prefetch={canPrefetch}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-16 w-full flex-col items-center justify-center gap-1 text-caption font-semibold transition-colors duration-[var(--motion-fast)]',
