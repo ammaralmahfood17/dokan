@@ -24,6 +24,8 @@ const ALLOW = {
   'api/public/order-status': 'order uuid + tenant join; per-IP/per-order limits; returns status + the daily order number only, never amounts or identity',
   'api/public/my-orders': 'device guest uuid (v4, project-scoped) + per-guest/per-IP limits; read-only last 10 orders, no name, table or payment fields',
   'api/public/push/subscribe': 'order uuid as the only credential + 12h freshness + active store; 20/h per IP + 6/h per order; push-provider allow-list; writes a delivery address, reads nothing back',
+  // PROD-02a: the pre-order wait estimate. Three aggregate numbers, nothing else.
+  'api/public/wait-estimate': 'project slug + public store; returns only {ahead, etaMinutes, busy} (no id, name, item or amount); per-IP 120/min + per-slug 600/min; read-only',
   'api/public/service-request-status': 'unforgeable request uuid (handed only to the caller) + project slug join + is_active; read-only boolean, no writes and no PII',
   // Phase 3: the pickup board. Public by design (a TV on a wall), numbers only.
   'api/public/status-board': 'project slug + public store; returns daily order NUMBERS and their state only (no name, phone, item or amount); per-IP + per-slug limits; same-day scope; read-only',

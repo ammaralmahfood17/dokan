@@ -103,7 +103,7 @@ SELECT is(
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.collect_table_session(uuid,text)', 'execute')
+  NOT has_function_privilege('anon', 'public.collect_table_session(uuid,text,numeric)', 'execute')
   AND NOT has_function_privilege('anon', 'public.mark_order_paid(uuid,text)', 'execute'),
   'anon cannot call either money function'
 );
