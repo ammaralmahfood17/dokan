@@ -465,9 +465,6 @@ export function FloorPlan({
                 if (editing || movedRef.current || !row) return;
                 onOpen(row);
               }}
-              aria-label={`${String(t.number).padStart(2, '0')} — طاولة ${t.number} — ${OCCUPANCY_LABEL[state]}${
-                sub ? ` · ${sub}` : ''
-              }`}
               className="absolute flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border-2 text-center transition-colors"
               style={{
                 left: `${(pos.x / GRID) * 100}%`,
@@ -485,6 +482,12 @@ export function FloorPlan({
                 background: style.background,
               }}
             >
+              {/* WCAG 2.5.3 (label in name): no aria-label — the accessible name is
+                  the content, so the visible «01» + «4»/«1.500» stay in it. The
+                  descriptive part is sr-only and read after the numbers. */}
+              <span className="sr-only">
+                طاولة {t.number} — {OCCUPANCY_LABEL[state]}
+              </span>
               <span className="text-label font-bold" dir="ltr">
                 {String(t.number).padStart(2, '0')}
               </span>

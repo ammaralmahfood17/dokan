@@ -222,9 +222,10 @@ for (const route of AUTHED_ROUTES) {
 // GUARD-01 (2026-12-31): the four Major a11y fixes live in states the plain dashboard
 // routes do not render. Each case asserts the state is actually on the page, then axe.
 for (const { route, label, ready } of [
-  { route: '/dashboard/products', label: 'sold-out product card', ready: 'خلص' },
-  { route: '/dashboard/tables', label: 'floor plan with a busy table', ready: 'طاولة 2' },
-  { route: '/dashboard/orders', label: 'order card in the list', ready: 'ضيف الاختبار' },
+  { route: '/dashboard/products', label: 'sold-out product card', ready: 'text=خلص' },
+  // The chip's visible text is «02» — the table's NAME only exists in its aria-label.
+  { route: '/dashboard/tables', label: 'floor plan with a busy table', ready: 'text=طاولة 2' },
+  { route: '/dashboard/orders', label: 'order card in the list', ready: 'button[data-order-number]' },
 ] as const) {
   test(`axe: ${label} @phone has no serious or critical violations`, async ({ page }) => {
     test.skip(!SEED, 'set A11Y_SEED=1 to seed a store and sign in');
@@ -235,7 +236,7 @@ for (const { route, label, ready } of [
     expect(status, `${route} must render (HTTP ${status})`).toBeLessThan(400);
     expect(errorPage, `${route} rendered an error page`).toBe(0);
     expect(
-      await page.getByText(ready).count(),
+      await page.locator(ready).count(),
       `state "${ready}" is not on ${route} — the guard would pass vacuously`
     ).toBeGreaterThan(0);
     const blocking = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''));
