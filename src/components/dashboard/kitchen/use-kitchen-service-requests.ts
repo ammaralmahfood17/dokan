@@ -39,11 +39,14 @@ export function useKitchenServiceRequests({
   projectId,
   initialRequests,
   onNewRequest,
+  enabled = true,
 }: {
   projectId: string;
   initialRequests: ServiceRequestRow[];
   /** Fired once per request that was not already on the board (chime/toast). */
   onNewRequest: (kind: ServiceRequestKind, tableNumber: number | null) => void;
+  /** false = this mount does nothing (another surface owns the feed on this page). */
+  enabled?: boolean;
 }) {
   const [requests, setRequests] = useState<ServiceRequestRow[]>(initialRequests);
   const knownIds = useRef(new Set(initialRequests.map((r) => r.id)));
@@ -100,15 +103,16 @@ export function useKitchenServiceRequests({
     [projectId]
   );
 
-  const status = usePostgresSubscription(`kds-service-${projectId}`, bindings, true);
+  const status = usePostgresSubscription(`kds-service-${projectId}`, bindings, enabled);
 
   // Fallback poll — fast until the socket is live, slow once it is (insurance,
   // not the path).
   useEffect(() => {
+    if (!enabled) return;
     const period = status === 'live' ? 120_000 : 15_000;
     const id = setInterval(() => void refresh(), period);
     return () => clearInterval(id);
-  }, [refresh, status]);
+  }, [refresh, status, enabled]);
 
   /** Mark a request handled. Optimistic: it leaves the strip immediately. */
   const resolve = useCallback(

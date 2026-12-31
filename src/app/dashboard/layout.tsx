@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { getCurrentProject } from '@/lib/project';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
+import { ServiceRequestsLayer } from '@/components/dashboard/service-requests-layer';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { getImpersonationById } from '@/lib/super-admin';
@@ -88,6 +89,9 @@ export default async function DashboardLayout({
           projectId={ctx.project.id}
           isAcceptingOrders={ctx.project.is_accepting_orders !== false}
         >
+          {/* Shell-level «طلب موظف / طلب فاتورة» feed: the request reaches staff on
+              whatever screen they are on (the kitchen board keeps its own). */}
+          <ServiceRequestsLayer projectId={ctx.project.id} />
           {children}
         </AppSidebar>
       </div>
