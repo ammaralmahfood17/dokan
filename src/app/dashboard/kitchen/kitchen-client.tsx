@@ -36,6 +36,7 @@ import { useKitchenAudio } from '@/components/dashboard/kitchen/use-kitchen-audi
 import { useOnline } from '@/components/ui/use-online';
 // FIX-C-002: بطاقة الطلب مستخرجة
 import { KitchenTicket } from '@/components/dashboard/kitchen/kitchen-ticket';
+import { Modal } from '@/components/ui/modal';
 import { useKitchenRounds, type TicketWithItems } from '@/components/dashboard/kitchen/use-kitchen-rounds';
 import { KitchenTablesStrip } from '@/components/dashboard/kitchen/kitchen-tables-strip';
 import { CancelOrderDialog } from '@/components/dashboard/orders/cancel-order-dialog';
@@ -100,6 +101,8 @@ export function KitchenClient({
   const [tableFilter, setTableFilter] = useState<string | null>(null);
   /** F2: the order a cook tapped «إلغاء» on — drives the reason dialog. */
   const [cancelTarget, setCancelTarget] = useState<{ id: string; number: number } | null>(null);
+  // PROD-04: «تم التسليم» on an order whose guest said «أرسلت التحويل» asks first.
+  const [deliverClaim, setDeliverClaim] = useState<{ id: string; number: number } | null>(null);
   // F8 (audit 2026-11-30): the board is a responsive grid of ALL tickets (oldest first), and
   // the stages are now a FILTER (الكل / جديد / تحضير / جاهز), not three fixed columns that left
   // two thirds of a wide screen empty when only one stage had orders.
@@ -907,6 +910,35 @@ export function KitchenClient({
           onClose={() => setCancelTarget(null)}
           onCancelled={() => setCancelTarget(null)}
         />
+      )}
+
+      {deliverClaim && (
+        <Modal title="تأكيد وصول المبلغ" onClose={() => setDeliverClaim(null)}>
+          <p className="mb-3 text-small text-[var(--color-text-secondary)]">
+            الزبون يقول إنه حوّل المبلغ (طلب #<span dir="ltr">{deliverClaim.number}</span>). تأكدت إن
+            المبلغ وصل الحساب؟
+          </p>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              className="btn btn-primary min-h-[52px]"
+              onClick={() => {
+                const id = deliverClaim.id;
+                setDeliverClaim(null);
+                deliverOrder(id);
+              }}
+            >
+              إي، وصل
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost min-h-[48px]"
+              onClick={() => setDeliverClaim(null)}
+            >
+              لاحقًا — راجع الحساب
+            </button>
+          </div>
+        </Modal>
       )}
 
       {stationsOpen && (

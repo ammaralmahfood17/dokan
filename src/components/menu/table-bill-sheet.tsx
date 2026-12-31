@@ -30,14 +30,48 @@ export function TableBillSheet({
   bill,
   tableNumber,
   onClose,
+  projectSlug,
+  tableSlug,
+  tableToken,
 }: {
   bill: Bill;
   tableNumber: number | null;
   onClose: () => void;
+  /** PROD-04 — «أرسلت التحويل» posts the claim with the table's scan token. */
+  projectSlug?: string;
+  tableSlug?: string;
+  tableToken?: string | null;
 }) {
   const currency = bill.currency;
   const items = bill.lines;
   const [copied, setCopied] = useState<'iban' | 'amount' | null>(null);
+  // PROD-04: the guest told us he sent the transfer. The server records only the
+  // claim — no money changes state; the staff confirm at the table.
+  const [claimState, setClaimState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
+  const [claimError, setClaimError] = useState<string | null>(null);
+
+  async function claimTransfer() {
+    if (!projectSlug || !tableSlug || claimState === 'busy' || claimState === 'done') return;
+    setClaimState('busy');
+    setClaimError(null);
+    try {
+      const res = await fetch('/api/public/payment-claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectSlug, tableSlug, tableToken: tableToken ?? '' }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !data?.ok) {
+        setClaimState('error');
+        setClaimError(data?.error ?? 'ما قدرنا نرسل الإشعار — قل للموظف');
+        return;
+      }
+      setClaimState('done');
+    } catch {
+      setClaimState('error');
+      setClaimError('تعذّر الاتصال — جرّب مرة ثانية');
+    }
+  }
   const payable = bill.unpaid > 0 ? bill.unpaid : bill.total;
 
   async function copy(value: string, what: 'iban' | 'amount') {
@@ -171,6 +205,28 @@ export function TableBillSheet({
             <p className="text-caption text-[var(--color-text-secondary)]">
               بعد التحويل، أرسل صورة التحويل للموظف — الموظف يقيّد المبلغ على طاولتك.
             </p>
+            {claimState === 'done' ? (
+              <p
+                role="status"
+                className="rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-3 py-2 text-caption font-semibold text-[var(--color-success)]"
+              >
+                وصلنا إشعارك — الموظف يتأكد من التحويل قبل ما يسكّر الحساب
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={claimState === 'busy' || !projectSlug || !tableSlug}
+                onClick={() => void claimTransfer()}
+                className="btn btn-primary min-h-[48px] w-full disabled:opacity-45"
+              >
+                {claimState === 'busy' ? 'جاري الإرسال…' : 'أرسلت التحويل'}
+              </button>
+            )}
+            {claimError ? (
+              <p role="alert" className="text-caption text-[var(--color-danger)]">
+                {claimError}
+              </p>
+            ) : null}
           </section>
         ) : (
           <p className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-3 py-2.5 text-caption font-semibold text-[var(--color-text)]">

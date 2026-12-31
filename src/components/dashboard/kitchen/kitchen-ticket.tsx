@@ -28,6 +28,9 @@ export type KitchenTicketData = {
     notes: string | null;
     guest_label?: string | null;
     tables?: { number: number } | null;
+    /** PROD-04: the guest said he transferred — staff confirm the money on handover. */
+    payment_claimed_at?: string | null;
+    paid_at?: string | null;
   };
   lines: KitchenTicketLine[];
   totalQty: number;

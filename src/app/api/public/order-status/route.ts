@@ -5,6 +5,7 @@ import { getClientIp } from '@/lib/ip';
 import { publicProjectId } from '@/lib/public-project-id';
 import { waitEstimate, type WaitEstimate } from '@/lib/wait-estimate';
 import { avgPrepMinutes, queueSnapshot } from '@/lib/queue-snapshot';
+import { isValidIban, normaliseIban } from '@/lib/benefitpay';
 
 // UX-U1: قراءة حالة الطلب العامة (polling خفيف من شاشة النجاح).
 // آمنة بحدود:
@@ -144,7 +145,7 @@ export async function GET(request: NextRequest) {
       .from('orders')
       // PROD-02b: `type/service_type/arrived_at` drive the «وصلت» button on the tracking
       // page — booleans only, no phone, plate or car description leaves this route.
-      .select('status, created_at, cancel_reason, order_number, total_amount, type, service_type, arrived_at')
+      .select('status, created_at, cancel_reason, order_number, total_amount, type, service_type, arrived_at, payment_claimed_at, payment_preference, paid_at')
       .eq('id', orderId)
       .eq('project_id', projectId)
       .maybeSingle();
@@ -158,6 +159,17 @@ export async function GET(request: NextRequest) {
     // the counter. It is gated by the SAME unguessable order UUID as the status —
     // no name, phone or payment detail is added. `avgMinutes` stays for older cached
     // bundles; the queue-aware number is `etaMinutes`.
+    // PROD-04 — a car pickup pays at the car: if the store has an IBAN the tracking
+    // page offers the transfer details and «أرسلت التحويل». The IBAN is the same
+    // public account the table bill sheet already shows. Table orders get null here
+    // (their bill sheet carries it).
+    const isPickup = order.type === 'walkin' && order.service_type === null;
+    let pickupIban: string | null = null;
+    if (isPickup) {
+      const { data: project } = await admin.from('projects').select('iban').eq('id', projectId).maybeSingle();
+      pickupIban = project?.iban && isValidIban(project.iban) ? normaliseIban(project.iban) : null;
+    }
+
     const waiting = order.status === 'pending' || order.status === 'preparing';
     const elapsedMinutes = Math.max(
       0,
@@ -196,8 +208,13 @@ export async function GET(request: NextRequest) {
       items: summary.items,
       total: summary.total,
       // PROD-02b: car pickup ⇒ the tracking page offers «وصلت».
-      pickup: order.type === 'walkin' && order.service_type === null,
+      pickup: isPickup,
       arrived: Boolean(order.arrived_at),
+      // PROD-04: the claim-state, the stated preference, and (pickup only) the IBAN.
+      paymentClaimed: Boolean(order.payment_claimed_at),
+      paymentPreference: isPickup ? (order.payment_preference ?? null) : null,
+      paid: Boolean(order.paid_at),
+      iban: pickupIban,
     });
   } catch {
     return NextResponse.json({ error: 'خطأ داخلي' }, { status: 500 });

@@ -69,6 +69,12 @@ export function OrderCard({
               وصل للسيارة
             </span>
           ) : null}
+          {/* PROD-04: the guest said he transferred — the money is NOT recorded yet. */}
+          {order.payment_claimed_at && !order.paid_at ? (
+            <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] px-1.5 py-0.5 text-caption font-bold text-[var(--color-primary)]">
+              قال حوّل
+            </span>
+          ) : null}
         </div>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-small text-[var(--color-text-secondary)]">
           <span>

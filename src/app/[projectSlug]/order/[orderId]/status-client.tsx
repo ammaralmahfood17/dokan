@@ -16,6 +16,7 @@ import {
 import { isIosDevice, isStandalone, subscribeGuestPush } from '@/lib/guest-push-client';
 import { formatMoney } from '@/lib/utils';
 import { aheadLine, remainingMinutes } from '@/lib/wait-estimate';
+import { formatIban } from '@/lib/benefitpay';
 
 /**
  * شاشة «المنادي» — the page the customer keeps open (or returns to) while his
@@ -48,6 +49,11 @@ type StatusPayload = {
   /** PROD-02b: a car-pickup order (walkin, no service_type). */
   pickup?: boolean;
   arrived?: boolean;
+  /** PROD-04 — the guest's «أرسلت التحويل» claim, the stated preference, payment state, IBAN. */
+  paymentClaimed?: boolean;
+  paymentPreference?: string | null;
+  paid?: boolean;
+  iban?: string | null;
 };
 
 /** The one line the customer reads at a glance. */
@@ -83,6 +89,13 @@ export function OrderStatusClient({
   const [ahead, setAhead] = useState<number | null>(null);
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [busy, setBusy] = useState(false);
+  // PROD-04 — «أرسلت التحويل» on a car-pickup order (IBAN shown, claim recorded).
+  const [iban, setIban] = useState<string | null>(null);
+  const [paid, setPaid] = useState(false);
+  const [claimed, setClaimed] = useState(false);
+  const [claimBusy, setClaimBusy] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const [ibanCopied, setIbanCopied] = useState(false);
   // PROD-02b — car pickup: the «وصلت» button state.
   const [pickup, setPickup] = useState(false);
   const [arrived, setArrived] = useState(false);
@@ -148,6 +161,9 @@ export function OrderStatusClient({
         setBusy(data.busy === true);
         setPickup(data.pickup === true);
         setArrived(data.arrived === true);
+        setIban(typeof data.iban === 'string' && data.iban.length > 0 ? data.iban : null);
+        setPaid(data.paid === true);
+        setClaimed(data.paymentClaimed === true);
         setItems(Array.isArray(data.items) ? data.items : []);
         setTotal(typeof data.total === 'number' ? data.total : null);
 
@@ -357,6 +373,40 @@ export function OrderStatusClient({
     }
   }
 
+  /** PROD-04: «أرسلت التحويل» — records the claim only; the staff verify the money. */
+  async function claimTransfer() {
+    if (!orderId || claimBusy || claimed) return;
+    setClaimBusy(true);
+    setClaimError(null);
+    try {
+      const res = await fetch('/api/public/payment-claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectSlug, orderId }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !data?.ok) {
+        setClaimError(data?.error ?? 'ما قدرنا نرسل الإشعار — قل للموظف');
+        return;
+      }
+      setClaimed(true);
+    } catch {
+      setClaimError('تعذّر الاتصال — جرّب مرة ثانية');
+    } finally {
+      setClaimBusy(false);
+    }
+  }
+
+  async function copyIban() {
+    if (!iban) return;
+    try {
+      await navigator.clipboard.writeText(iban);
+      setIbanCopied(true);
+    } catch {
+      /* the IBAN is on screen and selectable — a failed copy is not an error */
+    }
+  }
+
   const dismissBanner = useCallback(() => {
     setBanner('hidden');
     try {
@@ -496,6 +546,48 @@ export function OrderStatusClient({
             {arriveError ? (
               <p role="alert" className="mt-2 text-caption text-[var(--color-danger)]">
                 {arriveError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* PROD-04 — car pickup pays at the car. If the store has an IBAN the guest
+            can transfer and say so; the claim changes no money state. */}
+        {pickup && !cancelled && !missing && iban && !paid ? (
+          <div className="mx-auto mt-4 max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border)] p-3 text-start">
+            <p className="text-label font-bold text-[var(--color-text)]">الدفع بالتحويل على الآيبان</p>
+            <div className="mt-2 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 py-2">
+              <span dir="ltr" className="min-w-0 flex-1 select-all break-all text-small font-semibold tabular-nums">
+                {formatIban(iban)}
+              </span>
+              <button
+                type="button"
+                onClick={() => void copyIban()}
+                className="inline-flex min-h-12 shrink-0 items-center rounded-[var(--radius-md)] border border-[var(--color-primary)] px-3 text-caption font-bold text-[var(--color-primary)]"
+              >
+                {ibanCopied ? 'تم النسخ' : 'نسخ'}
+              </button>
+            </div>
+            {claimed ? (
+              <p
+                role="status"
+                className="mt-2 rounded-[var(--radius-md)] bg-[var(--color-success-tint)] px-3 py-2 text-caption font-semibold text-[var(--color-success)]"
+              >
+                وصلنا إشعارك — الموظف يتأكد من التحويل قبل التسليم
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={claimBusy}
+                onClick={() => void claimTransfer()}
+                className="btn btn-primary mt-2 min-h-[48px] w-full disabled:opacity-45"
+              >
+                {claimBusy ? 'جاري الإرسال…' : 'أرسلت التحويل'}
+              </button>
+            )}
+            {claimError ? (
+              <p role="alert" className="mt-2 text-caption text-[var(--color-danger)]">
+                {claimError}
               </p>
             ) : null}
           </div>

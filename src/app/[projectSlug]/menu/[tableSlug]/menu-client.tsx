@@ -1404,6 +1404,9 @@ export function MenuClient({
           bill={tableBill}
           tableNumber={tableBill.tableNumber}
           onClose={() => setBillOpen(false)}
+          projectSlug={project.slug}
+          tableSlug={tableSlug}
+          tableToken={tableToken}
         />
       )}
 

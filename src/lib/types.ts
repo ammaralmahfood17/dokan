@@ -243,6 +243,8 @@ export interface Order {
   payment_preference?: string | null;
   /** PROD-02b: when the customer tapped «وصلت» (set once, idempotent). */
   arrived_at?: string | null;
+  /** PROD-04: when the customer said «أرسلت التحويل» — a claim, not a payment. */
+  payment_claimed_at?: string | null;
 }
 
 /** One occupancy of a table — the source of truth for «مشغولة». */
