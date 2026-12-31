@@ -19,7 +19,6 @@ import { preload } from 'react-dom';
 import { WebVitals } from '@/components/web-vitals';
 import { getSiteUrl } from '@/lib/site-url';
 // D15: install-to-homescreen prompt (beforeinstallprompt on Android/Chrome).
-import { InstallPrompt } from '@/components/ui/install-prompt';
 import './globals.css';
 
 /*
@@ -74,7 +73,6 @@ export const metadata: Metadata = {
     { rel: 'icon', url: '/favicon.ico', sizes: '32x32' },
     { rel: 'icon', url: '/icon.svg', type: 'image/svg+xml' },
   ],
-  manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     title: 'دكان',
@@ -186,7 +184,6 @@ export default function RootLayout({
         </div>
         <ServiceWorkerRegister />
         <WebVitals />
-        <InstallPrompt />
       </body>
     </html>
   );

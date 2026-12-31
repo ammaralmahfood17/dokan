@@ -11,6 +11,11 @@ import { Toaster } from 'sonner';
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
 
+// The installable app is the MERCHANT's: the manifest is linked from the
+// dashboard only. Customer menu pages carry no manifest — a guest orders in
+// seconds and should never be asked to install anything.
+export const metadata = { manifest: '/manifest.webmanifest' };
+
 export default async function DashboardLayout({
   children,
 }: {

@@ -32,7 +32,7 @@ const STEPS = ['قيد الانتظار', 'قيد التحضير', 'جاهز'] a
 const PROMPT_KEY = 'dokan-pager-prompt';
 const SOUND_KEY = 'dokan-pager-sound';
 
-type Banner = 'hidden' | 'ask' | 'install' | 'done';
+type Banner = 'hidden' | 'ask' | 'done';
 
 type StatusPayload = {
   status: OrderStatus;
@@ -314,11 +314,7 @@ export function OrderStatusClient({
       const supported =
         'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
       const plan = permissionPlan({ isIos: isIosDevice(), installed: isStandalone(), supported });
-      if (plan.action === 'unsupported') return;
-      if (plan.action === 'install') {
-        setBanner('install');
-        return;
-      }
+      if (plan.action !== 'ask') return;
       if (Notification.permission === 'default') setBanner('ask');
     });
     return () => cancelAnimationFrame(raf);
@@ -701,18 +697,6 @@ export function OrderStatusClient({
               لاحقاً
             </button>
           </div>
-        </div>
-      ) : null}
-
-      {banner === 'install' ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <p className="text-sm font-bold">خلّنا نناديك حتى والتلفون مقفول</p>
-          <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
-            على الآيفون: اضغط زر المشاركة بالأعلى ← «إضافة إلى الشاشة الرئيسية»، بعدها بوصلك الإشعار.
-          </p>
-          <button type="button" onClick={dismissBanner} className="btn btn-ghost mt-3 w-full">
-            تمام
-          </button>
         </div>
       ) : null}
 

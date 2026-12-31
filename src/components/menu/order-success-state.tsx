@@ -83,7 +83,7 @@ export function OrderSuccessState({
   const notifiedRef = useRef(false);
   /** Opt-in state for «نناديك» — 'unknown' until the browser is inspected on mount. */
   const [pushState, setPushState] = useState<
-    'unknown' | 'offer' | 'install' | 'denied' | 'done' | 'busy'
+    'unknown' | 'offer' | 'denied' | 'done' | 'busy'
   >('unknown');
 
   // The menu promises «بترن لما يجهز», which is only true once the customer
@@ -93,14 +93,10 @@ export function OrderSuccessState({
   useEffect(() => {
     if (!orderId) return;
     const raf = requestAnimationFrame(() => {
-      if (!pushSupported()) {
-        setPushState('install');
-        return;
-      }
-      if (isIosDevice() && !isStandalone()) {
-        setPushState('install');
-        return;
-      }
+      // No push on this browser (incl. an iPhone Safari tab): say nothing about it.
+      // We never ask a customer to install the app — the pager stays quiet.
+      if (!pushSupported()) return;
+      if (isIosDevice() && !isStandalone()) return;
       if (Notification.permission === 'granted') {
         // Already allowed: subscribe this order quietly.
         void subscribeGuestPush(orderId).then((o) => setPushState(o === 'done' ? 'done' : 'offer'));
@@ -307,11 +303,6 @@ export function OrderSuccessState({
             <p className="mt-3 flex items-center justify-center gap-1.5 text-small font-bold text-[var(--color-primary)]">
               <Check className="h-4 w-4" />
               بنناديك لما يجهز
-            </p>
-          ) : null}
-          {pushState === 'install' ? (
-            <p className="mt-3 text-center text-caption text-[var(--color-text-muted)]">
-              على الآيفون: شارك ← «إضافة إلى الشاشة الرئيسية»، وبعدها يناديك المتصفح لما يجهز.
             </p>
           ) : null}
           {pushState === 'denied' ? (

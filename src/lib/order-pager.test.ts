@@ -84,9 +84,9 @@ describe('shouldAlert', () => {
 });
 
 describe('permissionPlan', () => {
-  it('never asks from a Safari tab on iOS — it would be denied forever', () => {
+  it('never asks from a Safari tab on iOS, and never asks the guest to install', () => {
     expect(permissionPlan({ isIos: true, installed: false, supported: true })).toEqual({
-      action: 'install',
+      action: 'unsupported',
     });
   });
 

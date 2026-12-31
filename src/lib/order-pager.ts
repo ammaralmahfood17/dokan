@@ -96,13 +96,14 @@ export function ringPattern(): number[] {
   return [300, 150, 300, 150, 600];
 }
 
-export type PermissionPlan = { action: 'ask' } | { action: 'install' } | { action: 'unsupported' };
+export type PermissionPlan = { action: 'ask' } | { action: 'unsupported' };
 
 /**
  * iOS delivers Web Push ONLY to a home-screen install. `Notification.requestPermission()`
  * from a Safari tab is answered "denied" permanently, and a denied prompt cannot be
- * re-asked — so asking there burns the one chance the customer had. Everything else can
- * ask inline.
+ * re-asked — so asking there burns the one chance the customer had. Installing the app
+ * is a merchant thing (the customer orders in seconds and is never asked to install),
+ * so an iPhone Safari tab simply gets no push prompt. Everything else asks inline.
  */
 export function permissionPlan(opts: {
   isIos: boolean;
@@ -110,7 +111,7 @@ export function permissionPlan(opts: {
   supported: boolean;
 }): PermissionPlan {
   if (!opts.supported) return { action: 'unsupported' };
-  if (opts.isIos && !opts.installed) return { action: 'install' };
+  if (opts.isIos && !opts.installed) return { action: 'unsupported' };
   return { action: 'ask' };
 }
 

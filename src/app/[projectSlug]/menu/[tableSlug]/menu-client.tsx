@@ -504,7 +504,7 @@ export function MenuClient({
         void subscribeGuestPush(order.id).catch(() => {});
       }
     } catch {
-      // Notification API unavailable — the screen's install hint covers iOS
+      // Notification API unavailable — no push promise is made on this screen
     }
     orderKeyRef.current = null;
     clearOrderKey(orderKeyStorage);
