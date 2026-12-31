@@ -21,11 +21,13 @@ SELECT has_function(
   'table scan-token resolver exists'
 );
 
--- 2. …and the public menu (anon) can call it. Without this the menu page would have to
---    read tables.qrcode, which is exactly what must never happen.
+-- 2. …and anon must NOT be able to call it: 20261230200000 tightened the grant to the
+--    one caller that exists — the order route, through service_role. An anon-callable
+--    resolver was a token oracle for anyone who guessed a slug.
 SELECT ok(
-  has_function_privilege('anon', 'public.resolve_table_by_token(text,text)', 'EXECUTE'),
-  'anon can resolve a table by token'
+  NOT has_function_privilege('anon', 'public.resolve_table_by_token(text,text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.resolve_table_by_token(text,text)', 'EXECUTE'),
+  'resolver is service_role-only (anon refused, service_role allowed)'
 );
 
 -- 3. The token itself stays invisible to anon — the whole point of the REVOKE.

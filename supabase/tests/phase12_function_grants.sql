@@ -73,8 +73,10 @@ SELECT ok(
 );
 
 -- ------------------------------------------------ 6. the exact anon-executable set
--- Two functions, and only two: the storefront's availability check and the table-token resolver.
--- A strict equality rather than a count, so a third one appearing fails with its name in the diff.
+-- ONE function now: after 20261230200000 tightened the table-token resolver to service_role
+-- (its only caller — the order route uses the admin client), the storefront's availability
+-- check is the single anon-executable one. A strict equality, not a count, so any new name
+-- fails with it in the diff.
 SELECT is(
   (SELECT coalesce(string_agg(p.proname, ',' ORDER BY p.proname), '(none)')
      FROM pg_proc p
@@ -82,8 +84,8 @@ SELECT is(
     WHERE n.nspname = 'public'
       AND p.prorettype <> 'trigger'::regtype
       AND has_function_privilege('anon', p.oid, 'EXECUTE')),
-  'is_project_publicly_available,resolve_table_by_token',
-  'exactly two public functions are anon-executable (the documented pair)'
+  'is_project_publicly_available',
+  'exactly one public function is anon-executable (the availability check)'
 );
 
 -- ------------------------------------------------ 7. the PUBLIC default grant, named exactly
