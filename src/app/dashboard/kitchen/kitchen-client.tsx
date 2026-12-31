@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  asksPaymentOnDeliver,
   buildTicket,
-  needsPaymentConfirm,
   STAGE_RANK,
   STAGE_TAB_LABELS,
   TAB_LABELS,
@@ -37,7 +37,8 @@ import { useKitchenAudio } from '@/components/dashboard/kitchen/use-kitchen-audi
 import { useOnline } from '@/components/ui/use-online';
 // FIX-C-002: بطاقة الطلب مستخرجة
 import { KitchenTicket } from '@/components/dashboard/kitchen/kitchen-ticket';
-import { Modal } from '@/components/ui/modal';
+import { CollectMethodDialog } from '@/components/dashboard/collect-method-dialog';
+import { formatMoney } from '@/lib/money';
 import { useKitchenRounds, type TicketWithItems } from '@/components/dashboard/kitchen/use-kitchen-rounds';
 import { KitchenTablesStrip } from '@/components/dashboard/kitchen/kitchen-tables-strip';
 import { CancelOrderDialog } from '@/components/dashboard/orders/cancel-order-dialog';
@@ -102,8 +103,10 @@ export function KitchenClient({
   const [tableFilter, setTableFilter] = useState<string | null>(null);
   /** F2: the order a cook tapped «إلغاء» on — drives the reason dialog. */
   const [cancelTarget, setCancelTarget] = useState<{ id: string; number: number } | null>(null);
-  // PROD-04: «تم التسليم» on an order whose guest said «أرسلت التحويل» asks first.
-  const [deliverClaim, setDeliverClaim] = useState<{ id: string; number: number } | null>(null);
+  // «تم التسليم» on a سفري/سيارة order asks the staff for the amount received
+  // (كاش / بنفت باي) before the order leaves the board.
+  const [deliverPay, setDeliverPay] = useState<{ id: string; total: number } | null>(null);
+  const [payBusy, setPayBusy] = useState(false);
   // F8 (audit 2026-11-30): the board is a responsive grid of ALL tickets (oldest first), and
   // the stages are now a FILTER (الكل / جديد / تحضير / جاهز), not three fixed columns that left
   // two thirds of a wide screen empty when only one stage had orders.
@@ -303,7 +306,7 @@ export function KitchenClient({
   // ---------- Ticket-level KDS ----------
 
   // FIX-C-003: advance/deliver/startAll extracted as-is
-  const { advanceOrder, deliverOrder, startAll, readyAll } = useKitchenActions({
+  const { advanceOrder, deliverOrder, payAndDeliver, startAll, readyAll } = useKitchenActions({
     orders,
     setOrders,
     fullRefresh,
@@ -895,9 +898,8 @@ export function KitchenClient({
                   onVoidItem={voidItem}
                   onReady={() => advanceOrder(t.order.id, 'ready', 'ready')}
                   onDeliver={() =>
-                    // PROD-04: a «أرسلت التحويل» claim asks «تأكيد وصول المبلغ» first.
-                    needsPaymentConfirm(t.order)
-                      ? setDeliverClaim({ id: t.order.id, number: t.order.order_number })
+                    asksPaymentOnDeliver(t.order)
+                      ? setDeliverPay({ id: t.order.id, total: Number(t.order.total_amount ?? 0) })
                       : deliverOrder(t.order.id)
                   }
                   onCancel={() => setCancelTarget({ id: t.order.id, number: t.order.order_number })}
@@ -918,33 +920,24 @@ export function KitchenClient({
         />
       )}
 
-      {deliverClaim && (
-        <Modal title="تأكيد وصول المبلغ" onClose={() => setDeliverClaim(null)}>
-          <p className="mb-3 text-small text-[var(--color-text-secondary)]">
-            الزبون يقول إنه حوّل المبلغ (طلب #<span dir="ltr">{deliverClaim.number}</span>). تأكدت إن
-            المبلغ وصل الحساب؟
-          </p>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              className="btn btn-primary min-h-[52px]"
-              onClick={() => {
-                const id = deliverClaim.id;
-                setDeliverClaim(null);
-                deliverOrder(id);
-              }}
-            >
-              إي، وصل
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost min-h-[48px]"
-              onClick={() => setDeliverClaim(null)}
-            >
-              لاحقًا — راجع الحساب
-            </button>
-          </div>
-        </Modal>
+      {deliverPay && (
+        <CollectMethodDialog
+          total={formatMoney(deliverPay.total, currency)}
+          totalAmount={deliverPay.total}
+          allowTender
+          busy={payBusy}
+          onClose={() => {
+            if (!payBusy) setDeliverPay(null);
+          }}
+          onPick={(method) => {
+            const id = deliverPay.id;
+            setPayBusy(true);
+            void payAndDeliver(id, method).finally(() => {
+              setPayBusy(false);
+              setDeliverPay(null);
+            });
+          }}
+        />
       )}
 
       {stationsOpen && (

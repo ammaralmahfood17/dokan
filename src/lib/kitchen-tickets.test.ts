@@ -1,42 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { needsPaymentConfirm } from './kitchen-tickets';
+import { asksPaymentOnDeliver } from './kitchen-tickets';
 
 /**
- * PROD-04: «أرسلت التحويل» records only a claim. The kitchen's «تم التسليم» asks
- * «تأكيد وصول المبلغ» for counter/takeaway (سفري) and car (سيارة) orders only —
- * a table (طاولة) order is settled at the table and never asks here.
+ * «تم التسليم» in the kitchen hands over سفري (walkin) and سيارة (drivethru) orders
+ * at the counter, so it asks the staff for the amount received (كاش / بنفت باي).
+ * A table (dinein) order is settled at the table and never asks; an order already
+ * marked paid is not asked twice.
  */
-describe('needsPaymentConfirm', () => {
-  it('asks on a takeaway (سفري) order with an unpaid claim', () => {
-    expect(
-      needsPaymentConfirm({ type: 'walkin', payment_claimed_at: '2026-12-31T10:00:00Z', paid_at: null })
-    ).toBe(true);
+describe('asksPaymentOnDeliver', () => {
+  it('asks on a takeaway (سفري) order that is not paid', () => {
+    expect(asksPaymentOnDeliver({ type: 'walkin', paid_at: null })).toBe(true);
   });
 
-  it('asks on a car (سيارة) order with an unpaid claim', () => {
-    expect(
-      needsPaymentConfirm({ type: 'drivethru', payment_claimed_at: '2026-12-31T10:00:00Z', paid_at: null })
-    ).toBe(true);
+  it('asks on a car (سيارة) order that is not paid', () => {
+    expect(asksPaymentOnDeliver({ type: 'drivethru', paid_at: null })).toBe(true);
   });
 
-  it('never asks on a table (طاولة) order, even with an unpaid claim', () => {
-    expect(
-      needsPaymentConfirm({ type: 'dinein', payment_claimed_at: '2026-12-31T10:00:00Z', paid_at: null })
-    ).toBe(false);
+  it('never asks on a table (طاولة) order', () => {
+    expect(asksPaymentOnDeliver({ type: 'dinein', paid_at: null })).toBe(false);
   });
 
-  it('does not ask once the money is recorded', () => {
-    expect(
-      needsPaymentConfirm({
-        type: 'walkin',
-        payment_claimed_at: '2026-12-31T10:00:00Z',
-        paid_at: '2026-12-31T10:05:00Z',
-      })
-    ).toBe(false);
-  });
-
-  it('does not ask on an order with no claim', () => {
-    expect(needsPaymentConfirm({ type: 'walkin', payment_claimed_at: null, paid_at: null })).toBe(false);
-    expect(needsPaymentConfirm({})).toBe(false);
+  it('does not ask on an order already marked paid', () => {
+    expect(asksPaymentOnDeliver({ type: 'walkin', paid_at: '2026-12-31T10:05:00Z' })).toBe(false);
+    expect(asksPaymentOnDeliver({ type: 'drivethru', paid_at: '2026-12-31T10:05:00Z' })).toBe(false);
   });
 });

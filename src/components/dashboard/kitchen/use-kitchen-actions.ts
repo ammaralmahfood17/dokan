@@ -140,6 +140,36 @@ export function useKitchenActions({
     [orders, setOrders, fullRefresh]
   );
 
+  // Hand-over of سفري/سيارة orders: record the money FIRST (mark_order_paid —
+  // paid_at, payment_method, ledger row), then deliver. A failed payment write
+  // leaves the order on the board so the cook does not hand it over unpaid.
+  const payAndDeliver = useCallback(
+    async (orderId: string, method: 'cash' | 'benefitpay') => {
+      if (busyRef.current.has(orderId)) return;
+      busyRef.current.add(orderId);
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.rpc('mark_order_paid', {
+          p_order_id: orderId,
+          p_payment_method: method,
+        });
+        if (error) {
+          toast.error('ما قدرنا نسجّل الدفع — الطلب ما تسلّم', { description: 'جرّب مرة ثانية' });
+          await fullRefresh();
+          return;
+        }
+      } catch {
+        toast.error('تعذّر تسجيل الدفع — تحقّق من الاتصال');
+        await fullRefresh();
+        return;
+      } finally {
+        busyRef.current.delete(orderId);
+      }
+      await deliverOrder(orderId);
+    },
+    [deliverOrder, fullRefresh]
+  );
+
   // Start EVERY pending order in one tap (fast-service flow).
   // Per-order RPC calls so a stale/cancelled order can't fail the whole
   // batch — failures are collected and surfaced, the rest still advance.
@@ -267,5 +297,5 @@ export function useKitchenActions({
     }
   }, [orders, setOrders, fullRefresh]);
 
-  return { advanceOrder, deliverOrder, startAll, readyAll };
+  return { advanceOrder, deliverOrder, payAndDeliver, startAll, readyAll };
 }

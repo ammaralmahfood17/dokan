@@ -58,15 +58,12 @@ export const STAGE_RANK: Record<OrderStatus, number> = {
   cancelled: 4,
 };
 
-// PROD-04: the guest said «أرسلت التحويل» and the money is not recorded yet —
-// the kitchen confirms it arrived before handover. Table (dinein) orders never ask
-// here: their bill is settled at the table, not handed over at the counter.
-export function needsPaymentConfirm(o: {
-  type?: string | null;
-  payment_claimed_at?: string | null;
-  paid_at?: string | null;
-}): boolean {
-  return o.type !== 'dinein' && Boolean(o.payment_claimed_at) && !o.paid_at;
+// The kitchen hands over سفري (walkin) and سيارة (drivethru) orders at the counter,
+// so «تم التسليم» asks the STAFF for the amount received and how it was paid
+// (كاش / بنفت باي). Table (dinein) orders are settled at the table and never ask
+// here; an order already marked paid is not asked twice.
+export function asksPaymentOnDeliver(o: { type?: string | null; paid_at?: string | null }): boolean {
+  return o.type !== 'dinein' && !o.paid_at;
 }
 
 // Build tickets — one per order, identical lines merged inside.
