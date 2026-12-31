@@ -30,7 +30,7 @@ SELECT ok(
 
 -- ---------------------------------------------------------------- 3. anon cannot call it
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.collect_table_session(uuid, text)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.collect_table_session(uuid, text, numeric)', 'EXECUTE'),
   'anon cannot collect a session'
 );
 
