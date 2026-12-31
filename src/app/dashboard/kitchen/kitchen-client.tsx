@@ -88,6 +88,18 @@ export function KitchenClient({
   };
 }) {
   const [soundOn, setSoundOn] = useState(true);
+  // Chrome desktop / Android grant an INSTALLED web app autoplay with sound
+  // (Chrome 73+), so after a reload the chime plays with no tap. The banner offers
+  // the browser's own install dialog when Chrome makes it available.
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
   const [newOrderCount, setNewOrderCount] = useState(0);
   // These two are rendered on the SERVER as well, so their initial values must be
   // identical on both sides of hydration. They were not: `new Date().toLocaleTimeString(…)`
@@ -724,18 +736,34 @@ export function KitchenClient({
             <span className="sm:hidden">صوت الطلبات معطّل</span>
             <span className="hidden sm:inline">
               صوت الطلبات معطّل حتى أول لمسة — الطلب الأول ممكن يوصلك صامت.
+              {installPrompt ? ' ثبّت دكان كتطبيق مرة وحدة، وصار الصوت يشتغل تلقائياً بعد كل تحديث.' : ''}
             </span>
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              ensureAudioReady();
-              playChime();
-            }}
-            className="min-h-12 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
-          >
-            تفعيل الصوت
-          </button>
+          <span className="flex shrink-0 items-center gap-2">
+            {installPrompt ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const p = installPrompt;
+                  setInstallPrompt(null);
+                  void p.prompt();
+                }}
+                className="min-h-12 shrink-0 rounded-[var(--radius-md)] border border-[var(--color-warn)] bg-[var(--color-surface)] px-3 text-caption font-bold text-[var(--color-warn)]"
+              >
+                تثبيت التطبيق
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                ensureAudioReady();
+                playChime();
+              }}
+              className="min-h-12 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-warn)] px-3 text-caption font-bold text-white"
+            >
+              تفعيل الصوت
+            </button>
+          </span>
         </div>
       )}
 
