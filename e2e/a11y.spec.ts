@@ -85,14 +85,48 @@ test.beforeAll(async () => {
   await admin.from('products').insert({
     project_id: proj.id, name: 'موهيتو', price: 1.5, category_id: cat!.id, is_available: true,
   });
-  await admin.from('tables').insert({ project_id: proj.id, name: 'طاولة 1', slug: 'table-1' });
+  // number is NOT NULL with no default — the old insert named a column that does not
+  // exist ('name') and silently failed, so the seeded store had no table at all.
+  const { data: table1 } = await admin
+    .from('tables')
+    .insert({ project_id: proj.id, number: 1, slug: 'table-1', seats: 4 })
+    .select('id')
+    .single();
+
+  // GUARD-01 (2026-12-31): the four Major a11y fixes are STATE-specific — a sold-out
+  // card, a busy table, an order row — and the plain routes never rendered those states.
+  // Seed them so the gate would fail if any of the four regressed.
+  await admin.from('products').insert({
+    project_id: proj.id, name: 'صنف منتهي', price: 1.2, category_id: cat!.id, is_available: true, stock: 0,
+  });
+  const { data: busyTable } = await admin
+    .from('tables')
+    .insert({ project_id: proj.id, number: 2, slug: 'table-2', seats: 2 })
+    .select('id')
+    .single();
+  if (busyTable) {
+    await admin.from('table_sessions').insert({ project_id: proj.id, table_id: busyTable.id });
+  }
+  const businessDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(new Date());
+  await admin.from('orders').insert({
+    project_id: proj.id,
+    business_date: businessDate,
+    status: 'pending',
+    total_amount: 1.5,
+    guest_label: 'ضيف الاختبار',
+    table_id: busyTable?.id ?? table1?.id ?? null,
+  });
 });
 
 test.afterAll(async () => {
   if (!SEED) return;
   // Project-scoped, children-first deletes, then the user - the same contract the other specs
   // rely on. Verified after the run: no e2e-a11y-* project and no e2e-*@dokan.test user remain.
-  if (seededProject) await admin.from('projects').select('id').eq('id', seededProject).maybeSingle();
+  // table_sessions has no project-scoped cascade path in cleanupTestUser — delete it
+  // first or the tables delete (and then the project delete) is blocked by the FK.
+  if (seededProject) {
+    await admin.from('table_sessions').delete().eq('project_id', seededProject);
+  }
   await cleanupTestUser(email);
 });
 
@@ -184,6 +218,45 @@ for (const route of AUTHED_ROUTES) {
 
 // Owner decision 6 names "checkout" alongside /dashboard/pos. In the POS that surface is the
 // cart drawer (where the T8 tab-role and T9 aria-busy work lives), so it is measured OPEN.
+
+// GUARD-01 (2026-12-31): the four Major a11y fixes live in states the plain dashboard
+// routes do not render. Each case asserts the state is actually on the page, then axe.
+for (const { route, label, ready } of [
+  { route: '/dashboard/products', label: 'sold-out product card', ready: 'خلص' },
+  { route: '/dashboard/tables', label: 'floor plan with a busy table', ready: 'طاولة 2' },
+  { route: '/dashboard/orders', label: 'order card in the list', ready: 'ضيف الاختبار' },
+] as const) {
+  test(`axe: ${label} @phone has no serious or critical violations`, async ({ page }) => {
+    test.skip(!SEED, 'set A11Y_SEED=1 to seed a store and sign in');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page);
+    const { landed, results, status, errorPage } = await analyze(page, route);
+    test.skip(!landed.startsWith(route), `not signed in - ${route} redirected to ${landed}`);
+    expect(status, `${route} must render (HTTP ${status})`).toBeLessThan(400);
+    expect(errorPage, `${route} rendered an error page`).toBe(0);
+    expect(
+      await page.getByText(ready).count(),
+      `state "${ready}" is not on ${route} — the guard would pass vacuously`
+    ).toBeGreaterThan(0);
+    const blocking = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''));
+    expect(
+      blocking,
+      JSON.stringify(blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 2)
+    ).toEqual([]);
+  });
+}
+
+// GUARD-02 (2026-12-31): a store without a logo used to drop og:image entirely on its
+// three public surfaces (the metadata spread removed the layout's card too).
+test('og:image is present on the storefront, menu and pickup of a logo-less store', async ({ page }) => {
+  test.skip(!SEED, 'set A11Y_SEED=1 to seed a store');
+  for (const route of [`/${seededSlug}`, `/${seededSlug}/menu/table-1`, `/${seededSlug}/pickup`]) {
+    await page.goto(route, { waitUntil: 'load' });
+    const content = await page.locator('meta[property="og:image"]').first().getAttribute('content');
+    expect(content, `${route} has no og:image`).toBeTruthy();
+  }
+});
+
 test('axe: the seeded store menu has no serious or critical violations', async ({ page }) => {
   test.skip(!SEED, 'set A11Y_SEED=1 to seed a store');
   await page.setViewportSize({ width: 390, height: 844 });
