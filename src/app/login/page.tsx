@@ -11,6 +11,7 @@ import { classifyAuthError } from '@/lib/auth-errors';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { ResendConfirmationButton } from '@/components/resend-confirmation-button';
 import { AuthShell } from '@/components/ui/auth-shell';
+import { SIGNUP_WHATSAPP_URL } from '@/lib/support';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -223,9 +224,16 @@ export default function LoginPage() {
       footer={
         <>
           ليس لديك حساب؟{' '}
-          <Link href="/register" className="inline-flex min-h-12 items-center font-semibold text-[var(--color-accent)] hover:underline">
-            إنشاء حساب
-          </Link>
+          {/* 2026-12-31: self-serve signup is closed (SIGNUP_ENABLED=false); a link
+              that promised «إنشاء حساب» led to the «متوقف مؤقتًا» page. */}
+          <a
+            href={SIGNUP_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center font-semibold text-[var(--color-accent)] hover:underline"
+          >
+            اطلب فتح متجرك
+          </a>
         </>
       }
     >
