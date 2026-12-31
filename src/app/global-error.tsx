@@ -39,7 +39,7 @@ export default function GlobalError({
           <h1 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>
             حدث خطأ غير متوقع
           </h1>
-          <p style={{ color: '#6B6F68', fontSize: 14, marginBottom: 16 }}>
+          <p style={{ color: '#5C6270', fontSize: 14, marginBottom: 16 }}>
             حاول إعادة تحميل الصفحة.
           </p>
           <button

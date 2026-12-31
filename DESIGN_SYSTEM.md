@@ -152,9 +152,14 @@
 
 ## 10. سجل التغييرات
 
+### 2026-12-31 — v3 (fluid)
+- السلّم الطباعي صار fluid: كل دور `clamp(min, rem + vi, max)` — body **16→18** (أرضية 16)، h1 22→28، h2 20→26، h3 16→19، small/label 13→15، caption 13→14، display 40→56.
+- طبقة container-query: `.cq` (`container-type: inline-size`) + `.t-title/.t-body/.t-meta` بـ`cqi` لبطاقات المنتج وKPI.
+- لا `font-size` بـpx في `globals.css`؛ الاختبار: `src/lib/type-scale.test.ts` (320/768/1024/1440 + 280/400/800).
+
 ### 2026-11-01 — v2.0
 - الرمّاني `#B4234A` هو لون الفعل والتركيز والتحديد.
-- سلّم طباعي جديد (Display 56/40 · H1 32 · H2 24 · H3 18 · Body 16/1.7 · Small 14 · Caption 12)، أوزان 400/600/700.
+- سلّم طباعي ~~جديد (Display 56/40 · H1 32 · H2 24 · H3 18 · Body 16/1.7 · Small 14 · Caption 12)~~ — **مُلغى**: الهوية 2026-12-21 صارت Display 56/40 · H1/H2 22 · H3/Body 15 · Small/Label/Caption 13 (وهذا السطر بقي يذكر السلّم القديم حتى صُحّح 2026-12-31)، أوزان 400/600/700.
 - أزرار 36/44/52، حقول 44px بحد قوي، حذف التتبع السالب، حذف تدرّج الهبوط.
 - مكوّنات جديدة: `Money`/`Num`، `SearchInput`، `DateField`، `Badge`/`StatusBadge`، `FilterChip`، `Segmented`، `Switch`، `Stepper`، `ChecklistProgress`، `PageHeader`، `AuthShell`، `UpdateBanner`.
 - `formatMoney` انتقل إلى `moneyParts` — لا تكرار للعملة.

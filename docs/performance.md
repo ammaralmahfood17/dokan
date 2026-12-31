@@ -1,5 +1,9 @@
 # Performance ledger
 
+> **Superseded (2026-12-30):** the numbers below are the October ledger. For the current
+> field p75 see `docs/performance-run-2026-12-30.md` (LCP **1436 ms** over 13,093 samples,
+> 2026-12-15→29; this file's 4670 ms is the old `/` measurement).
+
 Numbers, dates, and the experiment that produced each one. No estimates.
 
 **Method:** Lighthouse 12.6, mobile 360 px, 4× CPU, 1.6 Mbps, median of 3 unless stated.

@@ -292,16 +292,16 @@ export function TablesClient({
         <style>
           /* F-15: this window is a bare document with none of the app's CSS, so the palette is
              written as literals — the SHIPPED ones (ink --color-text #17191F, secondary
-             --color-text-secondary #6B6F68, border-strong composited on white #E1E1DF). It used to
+             --color-text-secondary #5C6270, border-strong composited on white #C9CDD5). It used to
              carry the retired slate set (#0F172A/#E2E8F0/#475569) while the product is warm. */
           body { font-family: system-ui, sans-serif; padding: 20px; background: #fff; }
           h1 { font-size: 18px; color: #17191F; margin-bottom: 16px; text-align: center; }
           .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-          .card { border: 1px solid #E1E1DF; border-radius: 8px; padding: 12px; text-align: center; break-inside: avoid; }
+          .card { border: 1px solid #C9CDD5; border-radius: 8px; padding: 12px; text-align: center; break-inside: avoid; }
           .card img { width: 160px; height: 160px; margin: 0 auto 8px; display: block; }
           .card .scan { font-size: 12px; font-weight: 700; color: #17191F; margin-bottom: 4px; }
           .card .label { font-weight: 700; font-size: 14px; color: #17191F; }
-          .card .slug { font-size: 11px; color: #6B6F68; direction: ltr; }
+          .card .slug { font-size: 12px; color: #5C6270; direction: ltr; }
           /* 15 tables in a 3-column grid spilled one row onto a second A4 page —
              a lone card on its own sheet. Four columns at print time (with a
              130px code, still ~34mm) fits them on one page. */
