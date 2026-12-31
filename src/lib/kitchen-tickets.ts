@@ -59,12 +59,14 @@ export const STAGE_RANK: Record<OrderStatus, number> = {
 };
 
 // PROD-04: the guest said «أرسلت التحويل» and the money is not recorded yet —
-// staff confirm it arrived before handover / closing the bill.
+// the kitchen confirms it arrived before handover. Table (dinein) orders never ask
+// here: their bill is settled at the table, not handed over at the counter.
 export function needsPaymentConfirm(o: {
+  type?: string | null;
   payment_claimed_at?: string | null;
   paid_at?: string | null;
 }): boolean {
-  return Boolean(o.payment_claimed_at) && !o.paid_at;
+  return o.type !== 'dinein' && Boolean(o.payment_claimed_at) && !o.paid_at;
 }
 
 // Build tickets — one per order, identical lines merged inside.
