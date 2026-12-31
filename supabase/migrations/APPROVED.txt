@@ -137,3 +137,4 @@
 20261231180000_car_pickup.sql 2026-12-31
 20261231210000_payment_claim.sql 2026-12-31
 20261231230000_loyalty_card.sql 2026-12-31
+20261231233000_revoke_set_order_business_date.sql 2026-12-31
