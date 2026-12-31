@@ -76,32 +76,34 @@ describe('containers', () => {
 });
 
 describe('Arabic type scale', () => {
-  it('v2.0 scale: display is fluid, the fixed roles carry the exact sizes', () => {
-    // Identity 2026-12-21: the board's four sizes — 56 (display) / 22 (titles) /
-    // 15 (body) / 13 (small + caption). The old v2.0 ladder (32/24/18/16/14/12)
-    // was built for desktop enterprise density and is retired.
-    expect(token('text-display'), '--text-display must be fluid').toContain('clamp(');
-    const fixed: [string, number][] = [
-      ['text-h1', 22],
-      ['text-h2', 22],
-      ['text-h3', 15],
-      ['text-body', 15],
-      ['text-small', 13],
-      ['text-caption', 13],
-    ];
-    for (const [name, sizePx] of fixed) {
-      const raw = token(name);
-      const m = raw.match(/^([\d.]+)(rem|px)$/);
-      expect(m, `--${name} must be a px/rem value, got "${raw}"`).not.toBeNull();
-      const px = m![2] === 'rem' ? Number(m![1]) * 16 : Number(m![1]);
-      expect(px, `--${name} must be ${sizePx}px, got ${px}px`).toBe(sizePx);
+  it('v3 fluid scale: every role is clamp(min, preferred, max) and the min is the floor', () => {
+    // 2026-12-31: the fixed ladder (22/15/13) became fluid. Every role is
+    // clamp(min, rem+vi, max): the min is the accessibility floor that may never
+    // be undercut, the preferred term lets the page scale with the screen, and the
+    // max caps wide desktops. See src/lib/type-scale.test.ts for the measured
+    // matrix at 320/768/1024/1440 and widget widths.
+    const roles = ['display', 'h1', 'h2', 'h3', 'body', 'small', 'label', 'caption'] as const;
+    for (const role of roles) {
+      const raw = token(`text-${role}`);
+      expect(raw, `--text-${role} must be a clamp()`).toContain('clamp(');
+      const m = raw.match(/^clamp\(\s*([\d.]+)rem\s*,/);
+      expect(m, `--text-${role} min must be a rem value, got "${raw}"`).not.toBeNull();
+      const minPx = Number(m![1]) * 16;
+      expect(minPx, `--text-${role} min (${minPx}px) is below the 13px Arabic floor`).toBeGreaterThanOrEqual(13);
     }
   });
 
-  it('caption is at least 12px — the Arabic legibility floor (11.5px was raised)', () => {
+  it('body floor is 16px — no body copy below it at any viewport', () => {
+    const raw = token('text-body');
+    const m = raw.match(/^clamp\(\s*([\d.]+)rem/);
+    expect(m).not.toBeNull();
+    expect(Number(m![1]) * 16, `--text-body min is ${Number(m![1]) * 16}px`).toBeGreaterThanOrEqual(16);
+  });
+
+  it('caption keeps the 12px floor (raised to 13 in v3)', () => {
     const caption = token('text-caption');
-    const m = caption.match(/^([\d.]+)rem$/);
-    expect(m, `--text-caption must be a rem value, got "${caption}"`).not.toBeNull();
+    const m = caption.match(/^clamp\(\s*([\d.]+)rem/);
+    expect(m, `--text-caption must start with a rem min, got "${caption}"`).not.toBeNull();
     expect(Number(m![1]) * 16).toBeGreaterThanOrEqual(12);
   });
 

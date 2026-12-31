@@ -16,9 +16,9 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <div className={cn('card p-6', className)}>
+    <div className={cn('card cq p-6', className)}>
       <p className="text-small text-[var(--color-text-secondary)]">{label}</p>
-      <p className="mt-1 text-h1 font-bold text-[var(--color-text)]">{value}</p>
+      <p className="t-title mt-1 text-[var(--color-text)]">{value}</p>
       {hint && <p className="mt-1 text-caption text-[var(--color-text-secondary)]">{hint}</p>}
     </div>
   );

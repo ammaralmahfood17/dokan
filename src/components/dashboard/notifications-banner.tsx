@@ -99,7 +99,7 @@ export function NotificationsBanner({
           type="button"
           onClick={dismiss}
           aria-label="إغلاق التنبيه"
-          className="-me-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[18px] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10 sm:-me-2 sm:-mt-1"
+          className="-me-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[1.125rem] font-bold text-[var(--color-warn)] transition-colors hover:bg-[var(--color-warn)]/10 sm:-me-2 sm:-mt-1"
         >
           ×
         </button>

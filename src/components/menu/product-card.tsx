@@ -52,7 +52,7 @@ function MenuProductRowBase({
   const addonHint = freeAddons.length === 0 && hasAddons(product.option_groups ?? []);
 
   return (
-    <div className="flex min-w-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2">
+    <div className="cq flex min-w-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2">
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)]">
         {product.image_url ? (
           <Image
@@ -83,7 +83,7 @@ function MenuProductRowBase({
           aria-disabled={soldOut}
           className={`min-h-12 text-start ${soldOut ? 'cursor-default' : ''}`}
         >
-          <h3 lang={langOfText(displayName)} className="text-body font-semibold leading-[1.4]">
+          <h3 lang={langOfText(displayName)} className="t-title">
             {displayName}
           </h3>
           {product.description && (
@@ -121,7 +121,7 @@ function MenuProductRowBase({
           <Money
             amount={Number(product.price)}
             currency={currency}
-            className="text-small font-semibold text-[var(--color-text)]"
+            className="t-body font-semibold text-[var(--color-text)]"
           />
           {/* «جديد» — added in the last 48h and not switched off by the merchant.
               It marks the product, never the price, so it cannot be mistaken for

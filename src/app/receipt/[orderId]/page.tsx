@@ -118,7 +118,7 @@ export default async function ReceiptPage({
           <PrintButton />
         </div>
 
-        <article className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-5 text-[13px] leading-relaxed text-[var(--color-text)] print:border-0 print:p-0">
+        <article className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-5 text-caption leading-relaxed text-[var(--color-text)] print:border-0 print:p-0">
           <header className="border-b border-dashed border-[var(--color-border)] pb-3 text-center">
             <h1 className="text-base font-bold">{title.ar}</h1>
             <p className="text-caption text-[var(--color-text-secondary)]" dir="ltr">
