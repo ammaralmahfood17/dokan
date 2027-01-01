@@ -5,15 +5,20 @@ import Link from 'next/link';
 import { Bell, Check, Clock, Volume2 } from 'lucide-react';
 import type { OrderStatus } from '@/lib/types';
 import {
+  keeperPlan,
+  keeperWatchdogDue,
+  KEEPER_WATCHDOG_MS,
   nextPollPlan,
   pagerPhase,
   pagerStepIndex,
   permissionPlan,
   ringPattern,
   shouldAlert,
+  type GuestReach,
   type PagerPhase,
 } from '@/lib/order-pager';
 import { isIosDevice, isStandalone, subscribeGuestPush } from '@/lib/guest-push-client';
+import { createKeeper, keeperWanted, rememberKeeper, type Keeper } from '@/lib/guest-keeper';
 import { formatMoney } from '@/lib/utils';
 import { aheadLine, remainingMinutes } from '@/lib/wait-estimate';
 import { formatIban } from '@/lib/benefitpay';
@@ -106,6 +111,12 @@ export function OrderStatusClient({
 
   const alertedRef = useRef(false);
   const prevPhaseRef = useRef<PagerPhase | null>(null);
+  const keeperRef = useRef<Keeper | null>(null);
+  /** The poll the keeper re-runs when the audio comes back — see the keeper block. */
+  const pollNowRef = useRef<() => void>(() => {});
+  /** Which channel this device has: push, the keeper, or none (order-pager.ts). */
+  const [reach, setReach] = useState<GuestReach>('none');
+  const [keeperOn, setKeeperOn] = useState(false);
 
   const phase = status ? pagerPhase(status) : null;
 
@@ -118,15 +129,19 @@ export function OrderStatusClient({
     let timer: ReturnType<typeof setTimeout> | null = null;
     let attempt = 0;
     let failures = 0;
+    let lastPollAt = 0;
+    let plannedMs = 0;
     const startedAt = Date.now();
 
     const schedule = () => {
       if (stopped) return;
       const plan = nextPollPlan(attempt, Date.now() - startedAt, failures);
+      plannedMs = plan.delayMs;
       timer = setTimeout(check, plan.delayMs);
     };
 
     const check = async () => {
+      lastPollAt = Date.now();
       try {
         const res = await fetch(
           `/api/public/order-status?orderId=${encodeURIComponent(orderId)}&projectSlug=${encodeURIComponent(projectSlug)}`,
@@ -192,14 +207,78 @@ export function OrderStatusClient({
     };
 
     document.addEventListener('visibilitychange', onVisible);
+    // The keeper is what makes a poll loop possible at all on a locked phone —
+    // and if that loop ever dies (a frozen tab, a killed timer) the lock screen
+    // would keep saying «قيد التحضير» forever. Re-ask on a slow tick.
+    const watchdog = setInterval(() => {
+      if (stopped) return;
+      if (keeperWatchdogDue(lastPollAt, plannedMs, Date.now(), true)) void check();
+    }, KEEPER_WATCHDOG_MS);
+
+    pollNowRef.current = () => {
+      void check();
+    };
     void check();
 
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
+      clearInterval(watchdog);
       document.removeEventListener('visibilitychange', onVisible);
+      pollNowRef.current = () => {};
     };
   }, [orderId, projectSlug]);
+
+  /* --------------------------------------------------------------- the keeper */
+
+  /**
+   * Why this exists: iOS delivers Web Push only to a home-screen install, so an
+   * iPhone Safari tab had NO channel at all — «نناديك حتى والتلفون مقفول» was a
+   * promise the page could not keep (order-pager.ts). A looping, near-silent
+   * audio element keeps the tab running after the screen locks, so the poll
+   * above keeps polling and the ring below can reach a locked phone.
+   */
+  useEffect(() => {
+    if (!orderId) return;
+    const keeper = createKeeper({
+      storeName,
+      // Called when the audio comes back (something else had taken it): the order
+      // may have turned ready while the page was muted.
+      onResume: () => pollNowRef.current(),
+    });
+    keeperRef.current = keeper;
+    return () => {
+      keeper?.stop();
+      keeperRef.current = null;
+    };
+  }, [orderId, storeName]);
+
+  /** The lock-screen text follows the state, number and all. */
+  useEffect(() => {
+    if (phase) keeperRef.current?.updateMedia(phase, orderNumber);
+  }, [phase, orderNumber]);
+
+  /** The chip's honesty is a browser fact, not a click we can trust. */
+  useEffect(() => {
+    const timer = setInterval(() => setKeeperOn(keeperRef.current?.isOn() ?? false), 2_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  /**
+   * Something paused the keeper (a video, a call, the lock screen's own button).
+   * The guest's next touch anywhere puts it back — he never has to find the button
+   * again.
+   */
+  useEffect(() => {
+    if (!orderId) return;
+    const onPointerDown = () => {
+      const keeper = keeperRef.current;
+      if (!keeperWanted(orderId) || !keeper || keeper.isOn()) return;
+      keeper.start();
+    };
+    document.addEventListener('pointerdown', onPointerDown, { capture: true });
+    return () => document.removeEventListener('pointerdown', onPointerDown, { capture: true });
+  }, [orderId]);
 
   /* --------------------------------------------------------------- ringing */
 
@@ -228,10 +307,14 @@ export function OrderStatusClient({
           // Vibration is a courtesy, never a requirement.
         }
       }
-      void playRing();
+      const keeper = keeperRef.current;
+      // One ring, from whichever channel this device has. The keeper is the only
+      // one that can reach a LOCKED phone, so it wins when it is running.
+      if (keeper?.isOn()) keeper.ring(phase, orderNumber);
+      else void playRing();
     }
     prevPhaseRef.current = phase;
-  }, [phase, playRing]);
+  }, [phase, orderNumber, playRing]);
 
   const unlockSound = useCallback(async () => {
     try {
@@ -306,14 +389,24 @@ export function OrderStatusClient({
     // One frame later, so the banner never appears during hydration and the
     // first client render matches the server's.
     const raf = requestAnimationFrame(() => {
+      const supported =
+        'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      const isIos = isIosDevice();
+      const installed = isStandalone();
+      const channel = keeperPlan({ isIos, supported });
+      setReach(channel);
       try {
         if (localStorage.getItem(PROMPT_KEY)) return;
       } catch {
         // storage blocked: show the banner rather than hide a feature
       }
-      const supported =
-        'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-      const plan = permissionPlan({ isIos: isIosDevice(), installed: isStandalone(), supported });
+      // An iPhone tab cannot be asked for push at all (permissionPlan says so),
+      // and it used to get nothing. It has the keeper — offer that.
+      if (channel === 'keeper') {
+        setBanner('ask');
+        return;
+      }
+      const plan = permissionPlan({ isIos, installed, supported });
       if (plan.action !== 'ask') return;
       if (Notification.permission === 'default') setBanner('ask');
     });
@@ -342,6 +435,29 @@ export function OrderStatusClient({
       }
     } finally {
       setPushBusy(false);
+    }
+  }, [orderId]);
+
+  /**
+   * «شغّل البيجر» — the one channel an iPhone Safari tab has. It MUST run inside
+   * this click: Safari refuses a `play()` it did not see a gesture for, and the
+   * keeper would then silently never exist.
+   */
+  const enableKeeper = useCallback(() => {
+    if (!orderId) return;
+    const keeper = keeperRef.current;
+    keeper?.start();
+    rememberKeeper(orderId);
+    setBanner('done');
+    // `play()` is asynchronous: ask the element itself shortly after, instead of
+    // claiming on its behalf.
+    const check = () => setKeeperOn(keeper?.isOn() ?? false);
+    check();
+    setTimeout(check, 600);
+    try {
+      localStorage.setItem(PROMPT_KEY, '1');
+    } catch {
+      // storage blocked: the keeper still works for this visit
     }
   }, [orderId]);
 
@@ -628,7 +744,7 @@ export function OrderStatusClient({
 
         {!ready && !cancelled ? (
           <p className="mt-4 text-small text-[var(--color-text-secondary)]">
-            خلّ الصفحة مفتوحة، وبنناديك أول ما يجهز طلبك.
+            خلّ الصفحة مفتوحة (تقدر تقفل جوالك)، وبنناديك أول ما يجهز طلبك.
           </p>
         ) : null}
 
@@ -671,7 +787,14 @@ export function OrderStatusClient({
         </section>
       ) : null}
 
-      {!soundReady && !cancelled ? (
+      {reach === 'keeper' && keeperOn && !cancelled ? (
+        <p className="flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-2.5 text-caption font-semibold text-[var(--color-primary)]">
+          <Bell className="h-4 w-4" aria-hidden="true" />
+          البيجر شغّال — بنناديك حتى والتلفون مقفول
+        </p>
+      ) : null}
+
+      {!soundReady && !cancelled && reach !== 'keeper' ? (
         <button type="button" onClick={() => void unlockSound()} className="btn btn-secondary w-full">
           <Volume2 className="h-4 w-4" aria-hidden="true" />
           شغّل الصوت عشان تسمع الرنّة
@@ -682,16 +805,18 @@ export function OrderStatusClient({
         <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <p className="text-sm font-bold">خلّنا نناديك حتى والتلفون مقفول</p>
           <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
-            إشعار واحد يوصل تلفونك لما يجهز الطلب — بدون تطبيق وبدون حساب.
+            {reach === 'keeper'
+              ? 'رنّة وحدة توصل تلفونك لما يجهز الطلب — بدون تطبيق وبدون حساب.'
+              : 'إشعار واحد يوصل تلفونك لما يجهز الطلب — بدون تطبيق وبدون حساب.'}
           </p>
           <div className="mt-3 flex gap-2">
             <button
               type="button"
-              onClick={() => void enablePush()}
-              disabled={pushBusy}
+              onClick={reach === 'keeper' ? enableKeeper : () => void enablePush()}
+              disabled={reach === 'keeper' ? false : pushBusy}
               className="btn btn-primary flex-1"
             >
-              فعّل الإشعارات
+              {reach === 'keeper' ? 'شغّل البيجر' : 'فعّل الإشعارات'}
             </button>
             <button type="button" onClick={dismissBanner} className="btn btn-ghost">
               لاحقاً
@@ -702,7 +827,7 @@ export function OrderStatusClient({
 
       {banner === 'done' ? (
         <p className="rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-primary)]">
-          تم — بنناديك على تلفونك.
+          {reach === 'keeper' ? 'تم — البيجر شغّال، بنناديك على تلفونك.' : 'تم — بنناديك على تلفونك.'}
         </p>
       ) : null}
 

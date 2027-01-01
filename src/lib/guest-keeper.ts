@@ -1,0 +1,258 @@
+/**
+ * The keeper — what makes «يناديك حتى والتلفون مقفول» true on an iPhone that
+ * never installed anything.
+ *
+ * WHY THIS FILE EXISTS. iOS delivers Web Push only to a home-screen install, so
+ * on a Safari tab `permissionPlan` correctly refuses to ask and the guest had no
+ * channel at all (production measured 117 ready orders with zero customer
+ * subscriptions). The workaround is older than the problem: a page that keeps an
+ * `<audio>` element playing — looped, near-silent — is treated as a media player,
+ * so Safari keeps the tab running after the screen locks. The tab keeps polling
+ * and, when the order turns ready, the SAME element switches to the ring sound.
+ * `navigator.mediaSession` puts the order number on the lock screen so the phone
+ * reads like a pager instead of a mystery chime.
+ *
+ * RULES THIS FILE DOES NOT BEND (each one was a bug somewhere else):
+ * - `start()` must run inside the guest's own tap. A bare `play()` is refused by
+ *   Safari's autoplay policy and the keeper silently never exists.
+ * - The element is never recreated to ring: swapping `src` keeps the audio
+ *   session (and the lock-screen widget) alive across the transition.
+ * - Every decision (which channel, when the poll is late, when to stop ringing)
+ *   lives in `src/lib/order-pager.ts` and is unit tested there. This file only
+ *   talks to the browser API.
+ */
+
+import {
+  KEEPER_RETRY_MS,
+  RING_MAX_MS,
+  pagerMediaText,
+  shouldStopRinging,
+  type PagerPhase,
+} from './order-pager';
+import { silentWav } from './keeper-wav';
+
+export type Keeper = {
+  /** Idempotent; call it from the guest's tap, never from an effect. */
+  start: () => void;
+  /** Refresh the lock-screen text when the state or the order number moves. */
+  updateMedia: (phase: PagerPhase, orderNumber: number | null) => void;
+  /** Switch the same element to the ring, and keep it ringing until claimed. */
+  ring: (phase: PagerPhase, orderNumber: number | null) => void;
+  stop: () => void;
+  isOn: () => boolean;
+};
+
+/** The ring asset the kitchen already plays — one sound for «جاهز», everywhere. */
+const RING_SRC = '/sounds/notification.wav';
+
+/**
+ * Every action the lock screen can offer. They are all swallowed: pressing
+ * «pause» on a locked phone must not be how the guest misses his call, and the
+ * seek/track buttons make the widget look like a podcast.
+ */
+const MEDIA_ACTIONS = [
+  'pause',
+  'stop',
+  'seekbackward',
+  'seekforward',
+  'seekto',
+  'previoustrack',
+  'nexttrack',
+] as const satisfies readonly MediaSessionAction[];
+
+const keeperKey = (orderId: string) => `dokan-keeper:${orderId}`;
+
+/** The guest tapped «شغّل البيجر» for this order — remembered across reloads. */
+export function rememberKeeper(orderId: string): void {
+  try {
+    localStorage.setItem(keeperKey(orderId), '1');
+  } catch {
+    // private mode: the keeper works for this visit, it just is not remembered
+  }
+}
+
+export function keeperWanted(orderId: string | null): boolean {
+  if (!orderId) return false;
+  try {
+    return localStorage.getItem(keeperKey(orderId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function createKeeper(opts: {
+  storeName: string;
+  /** A real URL. iOS draws an empty black square for a `blob:` artwork. */
+  logoUrl?: string | null;
+  /** The audio came back: the order may have moved while it was gone. */
+  onResume?: () => void;
+}): Keeper | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+
+  let audio: HTMLAudioElement | null = null;
+  let mode: '' | 'silent' | 'ring' = '';
+  let silentUrl = '';
+  let retryTimer: ReturnType<typeof setInterval> | null = null;
+  let ceilingTimer: ReturnType<typeof setTimeout> | null = null;
+  let ringStartedAt = 0;
+  let lastPhase: PagerPhase | null = null;
+  let lastNumber: number | null = null;
+
+  const mediaSession = () =>
+    typeof navigator !== 'undefined' && 'mediaSession' in navigator ? navigator.mediaSession : null;
+
+  const isOn = () => mode !== '' && audio !== null && !audio.paused;
+
+  function applyMedia() {
+    const session = mediaSession();
+    if (!session) return;
+    try {
+      const text = pagerMediaText(lastPhase ?? 'waiting', lastNumber, opts.storeName);
+      session.metadata = new MediaMetadata({
+        title: text.title,
+        artist: text.artist,
+        album: text.album,
+        artwork: opts.logoUrl ? [{ src: opts.logoUrl, sizes: '512x512' }] : [],
+      });
+      session.playbackState = 'playing';
+    } catch {
+      // Private browsing hides the widget; the ring still comes from the element.
+    }
+  }
+
+  function claimMedia() {
+    const session = mediaSession();
+    if (!session) return;
+    for (const action of MEDIA_ACTIONS) {
+      try {
+        session.setActionHandler(action, () => {
+          if (audio && audio.paused) void audio.play().catch(() => {});
+          applyMedia();
+          opts.onResume?.();
+        });
+      } catch {
+        // An action this platform does not know about — nothing to claim.
+      }
+    }
+  }
+
+  function releaseMedia() {
+    const session = mediaSession();
+    if (!session) return;
+    try {
+      session.metadata = null;
+      session.playbackState = 'none';
+    } catch {
+      // nothing to release
+    }
+    for (const action of MEDIA_ACTIONS) {
+      try {
+        session.setActionHandler(action, null);
+      } catch {
+        // nothing to release
+      }
+    }
+  }
+
+  /** The ring is over (claimed, or the ceiling): keep the page alive, drop the noise. */
+  function backToSilent() {
+    if (!audio || mode !== 'ring') return;
+    mode = 'silent';
+    audio.src = silentUrl;
+    void audio.play().catch(() => {});
+    applyMedia();
+  }
+
+  function start() {
+    if (audio) return;
+    try {
+      silentUrl = URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' }));
+      const element = new Audio();
+      element.loop = true;
+      element.setAttribute('playsinline', '');
+      element.hidden = true;
+      element.src = silentUrl;
+
+      element.addEventListener('playing', () => {
+        if (retryTimer) {
+          clearInterval(retryTimer);
+          retryTimer = null;
+        }
+        if (mode === 'silent') opts.onResume?.();
+        applyMedia();
+      });
+
+      element.addEventListener('pause', () => {
+        if (!mode || !audio || retryTimer) return;
+        // Another app took the audio session (a video, a call). iOS hands it back
+        // when that ends; ask again, quietly, until it does.
+        retryTimer = setInterval(() => {
+          if (audio && audio.paused) void audio.play().catch(() => {});
+        }, KEEPER_RETRY_MS);
+      });
+
+      document.body.appendChild(element);
+      audio = element;
+      mode = 'silent';
+      claimMedia();
+      applyMedia();
+      void element.play().catch(() => {
+        // Refused: the tap was not the guest's, or autoplay is blocked entirely.
+        mode = '';
+        audio = null;
+        element.remove();
+      });
+    } catch {
+      audio = null;
+      mode = '';
+    }
+  }
+
+  function updateMedia(phase: PagerPhase, orderNumber: number | null) {
+    lastPhase = phase;
+    lastNumber = orderNumber;
+    applyMedia();
+  }
+
+  function ring(phase: PagerPhase, orderNumber: number | null) {
+    lastPhase = phase;
+    lastNumber = orderNumber;
+    applyMedia();
+    if (!audio || mode === '') return;
+    mode = 'ring';
+    audio.src = RING_SRC;
+    void audio.play().catch(() => {});
+    ringStartedAt = Date.now();
+    if (ceilingTimer) clearTimeout(ceilingTimer);
+    ceilingTimer = setTimeout(() => {
+      ceilingTimer = null;
+      if (shouldStopRinging({ elapsedMs: Date.now() - ringStartedAt, claimed: false, maxMs: RING_MAX_MS })) {
+        backToSilent();
+      }
+    }, RING_MAX_MS);
+  }
+
+  function stop() {
+    if (retryTimer) clearInterval(retryTimer);
+    if (ceilingTimer) clearTimeout(ceilingTimer);
+    retryTimer = null;
+    ceilingTimer = null;
+    if (audio) {
+      try {
+        audio.pause();
+      } catch {
+        // already gone
+      }
+      audio.removeAttribute('src');
+      audio.load();
+      audio.remove();
+    }
+    if (silentUrl) URL.revokeObjectURL(silentUrl);
+    audio = null;
+    mode = '';
+    silentUrl = '';
+    releaseMedia();
+  }
+
+  return { start, updateMedia, ring, stop, isOn };
+}

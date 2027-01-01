@@ -124,3 +124,79 @@ export function urlBase64ToUint8Array(base64: string): Uint8Array {
   for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
   return out;
 }
+
+/* ------------------------------------------------------------------ the keeper */
+
+export type GuestReach = 'push' | 'keeper' | 'none';
+
+/**
+ * Which channel can reach the guest once he stops looking at the page.
+ *
+ * `permissionPlan` above answers «may we ask for Web Push here», and on an
+ * iPhone Safari tab the answer is no — which used to read as «no channel at
+ * all». It is not: a tab that keeps a looping (near-silent) audio element
+ * alive stays running after the phone locks, so it can poll and ring like a
+ * pager. That is the keeper, and this is the one place that decides between the
+ * two. Web Push wins wherever it exists: it survives the tab being closed,
+ * which the keeper cannot. An iPhone is therefore NEVER channel-less — whether
+ * the app is installed does not enter into it, because the keeper works either
+ * way.
+ */
+export function keeperPlan(opts: { isIos: boolean; supported: boolean }): GuestReach {
+  if (opts.supported) return 'push';
+  if (opts.isIos) return 'keeper';
+  return 'none';
+}
+
+/** Retry cadence for an audio element something else has paused (a video, a call). */
+export const KEEPER_RETRY_MS = 2_000;
+/** How often the screen re-checks that the poll loop is still alive. */
+export const KEEPER_WATCHDOG_MS = 4_000;
+/**
+ * How late a poll has to be before the watchdog repeats it. The poll plans its
+ * own next tick, so anything within its plan plus this slack is on time.
+ */
+export const KEEPER_STALE_MS = 9_000;
+/** A ready order rings until it is claimed, but not forever: the element loops. */
+export const RING_MAX_MS = 10 * 60_000;
+
+/**
+ * `true` when the poll loop has gone quiet past its own next tick — a frozen
+ * page that would otherwise show «قيد التحضير» for the rest of the evening.
+ * No token means no order, and no order means nothing to poll for.
+ */
+export function keeperWatchdogDue(
+  lastPollAt: number,
+  plannedDelayMs: number,
+  now: number,
+  hasToken: boolean
+): boolean {
+  if (!hasToken || lastPollAt <= 0) return false;
+  return now - lastPollAt > plannedDelayMs + KEEPER_STALE_MS;
+}
+
+/** The ring stops on the claim, and on nothing else but its own ceiling. */
+export function shouldStopRinging(opts: {
+  elapsedMs: number;
+  claimed: boolean;
+  maxMs: number;
+}): boolean {
+  return opts.claimed || opts.elapsedMs >= opts.maxMs;
+}
+
+/**
+ * What the lock screen says. No emoji — `check-design-gates.mjs` refuses them in
+ * `src/`, and a lock-screen title is not the place to make an exception.
+ */
+export function pagerMediaText(
+  phase: PagerPhase,
+  orderNumber: number | null,
+  storeName: string
+): { title: string; artist: string; album: string } {
+  const label = orderNumber ? `طلبك رقم ${orderNumber}` : 'طلبك';
+  return {
+    title: phase === 'ready' ? `${label} جاهز` : `${label} — قيد التجهيز`,
+    artist: storeName,
+    album: storeName,
+  };
+}

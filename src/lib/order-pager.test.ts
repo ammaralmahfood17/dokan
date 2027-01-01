@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  keeperPlan,
+  keeperWatchdogDue,
   nextPollPlan,
+  pagerMediaText,
   pagerPhase,
   pagerStepIndex,
   permissionPlan,
@@ -10,6 +13,7 @@ import {
   POLL_STEADY_MS,
   ringPattern,
   shouldAlert,
+  shouldStopRinging,
   urlBase64ToUint8Array,
 } from './order-pager';
 
@@ -124,5 +128,77 @@ describe('ringPattern', () => {
   it('returns a non-empty vibrate pattern', () => {
     expect(ringPattern().length).toBeGreaterThan(0);
     expect(ringPattern().every((ms) => ms > 0)).toBe(true);
+  });
+});
+
+describe('keeperPlan', () => {
+  it('uses the keeper on an iPhone Safari tab, where push does not exist', () => {
+    expect(keeperPlan({ isIos: true, supported: false })).toBe('keeper');
+  });
+
+  it('prefers push wherever push exists — it survives the tab being closed', () => {
+    expect(keeperPlan({ isIos: true, supported: true })).toBe('push');
+    expect(keeperPlan({ isIos: false, supported: true })).toBe('push');
+  });
+
+  it('has no channel when the browser supports neither', () => {
+    expect(keeperPlan({ isIos: false, supported: false })).toBe('none');
+  });
+
+  it('never leaves an iPhone with no channel at all', () => {
+    // The defect this whole file exists to kill: «push is not supported here»
+    // being read as «the guest cannot be reached». On an iPhone there is always
+    // the keeper, whatever the push support says.
+    for (const supported of [false, true]) {
+      expect(keeperPlan({ isIos: true, supported })).not.toBe('none');
+    }
+  });
+});
+
+describe('keeperWatchdogDue', () => {
+  it('leaves an on-time poll alone', () => {
+    expect(keeperWatchdogDue(1_000, 10_000, 10_800, true)).toBe(false);
+  });
+
+  it('repeats a poll that is late past its own tick plus slack', () => {
+    expect(keeperWatchdogDue(1_000, 10_000, 20_001, true)).toBe(true);
+  });
+
+  it('never fires without a token, or before a first poll', () => {
+    expect(keeperWatchdogDue(1_000, 10_000, 99_999, false)).toBe(false);
+    expect(keeperWatchdogDue(0, 2_500, 99_999, true)).toBe(false);
+  });
+});
+
+describe('shouldStopRinging', () => {
+  it('keeps ringing an unclaimed order inside the ceiling', () => {
+    expect(shouldStopRinging({ elapsedMs: 2_000, claimed: false, maxMs: 60_000 })).toBe(false);
+  });
+
+  it('stops the moment the guest claims it', () => {
+    expect(shouldStopRinging({ elapsedMs: 2_000, claimed: true, maxMs: 60_000 })).toBe(true);
+  });
+
+  it('stops at the ceiling even if nobody claims it', () => {
+    expect(shouldStopRinging({ elapsedMs: 60_000, claimed: false, maxMs: 60_000 })).toBe(true);
+  });
+});
+
+describe('pagerMediaText', () => {
+  it('names the order and its state on the lock screen', () => {
+    expect(pagerMediaText('waiting', 13, 'استكانة').title).toBe('طلبك رقم 13 — قيد التجهيز');
+    expect(pagerMediaText('ready', 13, 'استكانة').title).toBe('طلبك رقم 13 جاهز');
+    expect(pagerMediaText('ready', 13, 'استكانة').artist).toBe('استكانة');
+  });
+
+  it('says «طلبك» while the number is still unknown', () => {
+    expect(pagerMediaText('waiting', null, 'استكانة').title).toBe('طلبك — قيد التجهيز');
+  });
+
+  it('carries no emoji and no Arabic-Indic digits (design gates and i18n)', () => {
+    const text = pagerMediaText('ready', 13, 'استكانة');
+    const all = `${text.title}${text.artist}${text.album}`;
+    expect(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(all)).toBe(false);
+    expect(/[\u{0660}-\u{0669}]/u.test(all)).toBe(false);
   });
 });
