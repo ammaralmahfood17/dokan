@@ -724,7 +724,8 @@ export function OrderStatusClient({
         {!cancelled ? (
           <ol className="mt-5 flex items-start justify-between gap-1">
             {STEPS.map((label, index) => {
-              const done = index < stepIndex;
+              // A delivered order is finished: its last step is a tick, not a number.
+              const done = index < stepIndex || (delivered && index === stepIndex);
               const active = index === stepIndex;
               return (
                 <li key={label} className="flex flex-1 flex-col items-center gap-1.5">
