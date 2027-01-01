@@ -133,16 +133,24 @@ describe('ringPattern', () => {
 
 describe('keeperPlan', () => {
   it('uses the keeper on an iPhone Safari tab, where push does not exist', () => {
-    expect(keeperPlan({ isIos: true, supported: false })).toBe('keeper');
+    expect(keeperPlan({ isIos: true, installed: false, supported: false })).toBe('keeper');
   });
 
-  it('prefers push wherever push exists — it survives the tab being closed', () => {
-    expect(keeperPlan({ isIos: true, supported: true })).toBe('push');
-    expect(keeperPlan({ isIos: false, supported: true })).toBe('push');
+  it('prefers push wherever push exists AND can be asked for', () => {
+    expect(keeperPlan({ isIos: true, installed: true, supported: true })).toBe('push');
+    expect(keeperPlan({ isIos: false, installed: false, supported: true })).toBe('push');
   });
 
   it('has no channel when the browser supports neither', () => {
-    expect(keeperPlan({ isIos: false, supported: false })).toBe('none');
+    expect(keeperPlan({ isIos: false, installed: false, supported: false })).toBe('none');
+  });
+
+  it('gives an iPad in a tab the keeper — PushManager there is a trap', () => {
+    // iPadOS 16.4+ exposes `PushManager` inside Safari (an ordinary tab, not the
+    // Home Screen), while `Notification.requestPermission()` can never be granted
+    // there. Reading that as push offered the guest a button that does nothing and
+    // no keeper at all — the door the iPad mini test walked into (2027-01-01).
+    expect(keeperPlan({ isIos: true, installed: false, supported: true })).toBe('keeper');
   });
 
   it('never leaves an iPhone with no channel at all', () => {
@@ -150,7 +158,23 @@ describe('keeperPlan', () => {
     // being read as «the guest cannot be reached». On an iPhone there is always
     // the keeper, whatever the push support says.
     for (const supported of [false, true]) {
-      expect(keeperPlan({ isIos: true, supported })).not.toBe('none');
+      for (const installed of [false, true]) {
+        expect(keeperPlan({ isIos: true, installed, supported })).not.toBe('none');
+      }
+    }
+  });
+
+  it('agrees with permissionPlan about which platform asks for push', () => {
+    // «push» must mean «we may ask for push here», or the banner offers a channel
+    // the browser will refuse — the two functions are one decision, kept apart
+    // only because one speaks of prompts and the other of reach.
+    for (const isIos of [false, true]) {
+      for (const installed of [false, true]) {
+        for (const supported of [false, true]) {
+          const c = { isIos, installed, supported };
+          expect(keeperPlan(c) === 'push').toBe(permissionPlan(c).action === 'ask');
+        }
+      }
     }
   });
 });

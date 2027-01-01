@@ -393,7 +393,7 @@ export function OrderStatusClient({
         'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
       const isIos = isIosDevice();
       const installed = isStandalone();
-      const channel = keeperPlan({ isIos, supported });
+      const channel = keeperPlan({ isIos, installed, supported });
       setReach(channel);
       try {
         if (localStorage.getItem(PROMPT_KEY)) return;

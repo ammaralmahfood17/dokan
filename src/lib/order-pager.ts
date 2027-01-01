@@ -137,15 +137,21 @@ export type GuestReach = 'push' | 'keeper' | 'none';
  * all». It is not: a tab that keeps a looping (near-silent) audio element
  * alive stays running after the phone locks, so it can poll and ring like a
  * pager. That is the keeper, and this is the one place that decides between the
- * two. Web Push wins wherever it exists: it survives the tab being closed,
- * which the keeper cannot. An iPhone is therefore NEVER channel-less — whether
- * the app is installed does not enter into it, because the keeper works either
- * way.
+ * two. Web Push wins wherever it exists AND can actually be asked for — which is
+ * what `permissionPlan` decides, and the reason the install flag is back in the
+ * signature: Safari on iPadOS 16.4+ exposes `PushManager` inside an ordinary tab,
+ * where `Notification.requestPermission()` can never be granted. Reading that as
+ * «push» left an iPad with no channel and no button at all — the exact iPad that
+ * reported it (2026-01-01). An iPhone is therefore NEVER channel-less: a tab it
+ * cannot be notified in gets the keeper.
  */
-export function keeperPlan(opts: { isIos: boolean; supported: boolean }): GuestReach {
-  if (opts.supported) return 'push';
-  if (opts.isIos) return 'keeper';
-  return 'none';
+export function keeperPlan(opts: {
+  isIos: boolean;
+  installed: boolean;
+  supported: boolean;
+}): GuestReach {
+  if (permissionPlan(opts).action === 'ask') return 'push';
+  return opts.isIos ? 'keeper' : 'none';
 }
 
 /** Retry cadence for an audio element something else has paused (a video, a call). */
