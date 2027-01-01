@@ -170,6 +170,14 @@ describe('keeperPlan', () => {
     }
   });
 
+  it('gives an Android guest who blocked notifications the keeper', () => {
+    // «Block» is final — there is no prompt left to give. Before this the guest
+    // was simply unreachable on Android: push was the plan and the plan had died.
+    expect(
+      keeperPlan({ isIos: false, installed: false, supported: true, pushBlocked: true })
+    ).toBe('keeper');
+  });
+
   it('agrees with permissionPlan about which platform asks for push', () => {
     // «push» must mean «we may ask for push here», or the banner offers a channel
     // the browser will refuse — the two functions are one decision, kept apart

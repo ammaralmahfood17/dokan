@@ -436,7 +436,13 @@ export function OrderStatusClient({
         'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
       const isIos = isIosDevice();
       const installed = isStandalone();
-      const channel = keeperPlan({ isIos, installed, supported });
+      const channel = keeperPlan({
+        isIos,
+        installed,
+        supported,
+        // Blocked is final: no prompt can come back. The keeper is the channel.
+        pushBlocked: supported && Notification.permission === 'denied',
+      });
       setReach(channel);
       // An iPhone tab cannot be asked for push at all (permissionPlan says so),
       // and it used to get nothing. It has the keeper — and the keeper is

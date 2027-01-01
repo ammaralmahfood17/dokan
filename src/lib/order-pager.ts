@@ -174,7 +174,17 @@ export function keeperPlan(opts: {
   isIos: boolean;
   installed: boolean;
   supported: boolean;
+  /** The guest pressed «Block» (or the OS did): push can never arrive here again. */
+  pushBlocked?: boolean;
 }): GuestReach {
+  // A blocked notification prompt is not the end of the road. On Android Chrome
+  // — and any desktop browser — the keeper (an audible tab) still works, and it
+  // is the only channel left once notifications are denied for good. Chrome
+  // exempts audible tabs from timer throttling, which is the same property the
+  // iOS tab relies on. Before this, a guest who blocked notifications on
+  // Android was simply unreachable (estikana: ~20% of the poll traffic is
+  // Android, and the banner asked them for a push they had already refused).
+  if (opts.pushBlocked) return 'keeper';
   if (permissionPlan(opts).action === 'ask') return 'push';
   return opts.isIos ? 'keeper' : 'none';
 }
