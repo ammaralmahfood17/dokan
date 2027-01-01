@@ -163,7 +163,13 @@ test('4. cart: add → quantity up → subtotal recomputes → down', async ({ p
   await add.scrollIntoViewIfNeeded();
   await add.click();
 
-  // The cart sheet opens on the first add and shows the line + the subtotal.
+  // The cart sheet is opened by the CART BAR, not by the add itself (the add only
+  // shows the card's stepper and the bar). This spec used to assume the auto-open and
+  // waited 90s for a stepper that was not on screen — the very failure that left the
+  // job red for a week (2027-01-01).
+  await page.getByRole('button').filter({ hasText: 'إتمام الطلب' }).first().click();
+
+  // The cart sheet shows the line + the subtotal.
   await expect(page.getByText(PRICE_TEXT).first()).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'زيادة الكمية' }).first().click();
@@ -184,6 +190,9 @@ test('5. checkout submits, reaches the success state, and the order exists in th
   const add = page.getByRole('button', { name: `إضافة ${PRODUCT} إلى السلة` }).first();
   await add.scrollIntoViewIfNeeded();
   await add.click();
+
+  // Checkout lives in the cart sheet: open it from the cart bar (see test 4).
+  await page.getByRole('button').filter({ hasText: 'إتمام الطلب' }).first().click();
 
   const orderPost = page.waitForResponse(
     (r) => r.url().includes('/api/public/order') && r.request().method() === 'POST',
