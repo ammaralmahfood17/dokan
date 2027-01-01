@@ -8,6 +8,8 @@ export type ProjectContext = {
   project: Project;
   membership: StaffMember;
   userId: string;
+  /** The signed-in person's display name (auth metadata), when they have one. */
+  userName: string | null;
   /** Whole days until subscription expiry, or null for perpetual. Computed
    *  here (a plain function) so server components never call Date.now()
    *  during render (react-hooks/purity). */
@@ -92,6 +94,7 @@ async function loadCurrentProject(): Promise<ProjectContext | null> {
     project: project as Project,
     membership: membership as StaffMember,
     userId: user.id,
+    userName: (user.user_metadata?.full_name as string | undefined)?.trim() || null,
     subscriptionDaysLeft,
   };
 }

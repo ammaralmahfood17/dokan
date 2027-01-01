@@ -1285,12 +1285,6 @@ export function MenuClient({
               : 'المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.'}
           </p>
         </div>
-      ) : clientReady && !orderingEnabled ? (
-        <div className="menu-shell px-4 pt-2" role="status">
-          <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-caption text-[var(--color-text-secondary)]">
-            للطلب، امسح رمز الطاولة (QR) الموجود على طاولتك.
-          </p>
-        </div>
       ) : null}
 
       {/* PROD-02b — the car-pickup page shows where the store is, with a map link

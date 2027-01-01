@@ -309,6 +309,13 @@ export function CartSheet({
             </p>
           </div>
         )}
+        {orderingEnabled && lines.length > 0 && (guestLabel.trim().length === 0 || (pickup && !phoneOk)) ? (
+          <p className="mt-2 text-center text-caption text-[var(--color-text-secondary)]">
+            {guestLabel.trim().length === 0
+              ? 'اكتب اسمك في الأعلى لإتمام الطلب'
+              : 'رقم الجوال مطلوب للاستلام من السيارة'}
+          </p>
+        ) : null}
       </div>
 
       {/* D10: retry — persistent error with a one-tap retry button */}

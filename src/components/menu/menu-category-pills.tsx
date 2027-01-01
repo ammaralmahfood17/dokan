@@ -21,7 +21,7 @@ export function MenuCategoryPills({
   onSelect: (categoryId: string | 'all') => void;
 }) {
   return (
-    <div className="sticky top-[64px] z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+    <div className="sticky top-[var(--menu-header-h,64px)] z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
       {/* FIX-R-003: fade على الحواف يشير لوجود محتوى إضافي (scrollbar مخفي) */}
       <div
         className="menu-shell flex gap-2 overflow-x-auto px-4 py-2"

@@ -278,10 +278,11 @@ export default async function DashboardPage() {
       {/* Topbar — greeting + today chip */}
       <div className="mb-7">
         <h1 className="font-display text-h1 font-bold">
-          مرحبًا، {ctx.project.name}
+          مرحبًا، {ctx.userName ?? ctx.project.name}
         </h1>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="text-caption text-[var(--color-text-secondary)]">
+            {ctx.userName ? `${ctx.project.name} · ` : null}
             {todayLabel}
           </p>
           <div

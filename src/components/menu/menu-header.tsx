@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { History, Languages, ReceiptText, UserRound } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
 import { Sheet } from './sheet';
@@ -43,10 +43,25 @@ export function MenuHeader({
   onOpenBill?: () => void;
 }) {
   const [serviceOpen, setServiceOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // The category strip is sticky under this header. Its offset used to be a
+  // hard-coded 64px that broke when the store name wrapped to two lines — the
+  // header now measures itself into a CSS variable the strip reads.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const apply = () =>
+      document.documentElement.style.setProperty('--menu-header-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
+      <header ref={headerRef} className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
         <div className="menu-shell flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <h1
@@ -137,6 +152,32 @@ export function MenuHeader({
               <ReceiptText className="h-5 w-5" aria-hidden="true" />
               طلب الفاتورة
             </button>
+            {hasOrders && (
+              <button
+                type="button"
+                onClick={() => {
+                  setServiceOpen(false);
+                  onOpenOrders();
+                }}
+                className="btn btn-secondary btn-lg w-full justify-start"
+              >
+                <History className="h-5 w-5" aria-hidden="true" />
+                طلباتي
+              </button>
+            )}
+            {hasBill && onOpenBill && (
+              <button
+                type="button"
+                onClick={() => {
+                  setServiceOpen(false);
+                  onOpenBill();
+                }}
+                className="btn btn-secondary btn-lg w-full justify-start"
+              >
+                <ReceiptText className="h-5 w-5" aria-hidden="true" />
+                فاتورتي
+              </button>
+            )}
           </div>
         </Sheet>
       )}

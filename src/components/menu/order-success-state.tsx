@@ -319,42 +319,42 @@ export function OrderSuccessState({
         </div>
       ) : null}
 
-      {/* «شنو طلبت وكم حسابه؟» — the lines the kitchen is working on, printed back to
-          the customer on the screen he already has open, so nobody has to ask the
-          counter what the order was. */}
-      {items.length > 0 ? (
+      {/* The bill: what was ordered and whose it is, in ONE receipt — the screen used
+          to print this as two separate cards (critique 2027-01-01). */}
+      {items.length > 0 || guestLabel || (guestTotal != null && guestTotal > 0) ? (
         <div className="mt-3 w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-start">
-          <p className="text-caption font-semibold text-[var(--color-text-secondary)]">طلبك</p>
-          <ul className="mt-1 divide-y divide-[var(--color-border)]">
-            {items.map((item, index) => (
-              <li
-                key={`${item.name}-${index}`}
-                className="flex items-center justify-between gap-3 py-1.5 text-sm"
-              >
-                <span className="min-w-0 flex-1">{item.name}</span>
-                <span className="flex-none text-caption font-semibold text-[var(--color-text-secondary)]">
-                  × <span dir="ltr" className="tabular-nums">{item.quantity}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {/* Guest identity — the running bill for THIS customer on the shared table,
-          so five people at one table each see their own total, not the table's. */}
-      {guestLabel || (guestTotal != null && guestTotal > 0) ? (
-        <div className="mt-3 w-full max-w-sm rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
-          {guestLabel ? (
-            <p className="text-small font-bold text-[var(--color-text)]">باسم {guestLabel}</p>
+          {items.length > 0 ? (
+            <>
+              <p className="text-caption font-semibold text-[var(--color-text-secondary)]">طلبك</p>
+              <ul className="mt-1 divide-y divide-[var(--color-border)]">
+                {items.map((item, index) => (
+                  <li
+                    key={`${item.name}-${index}`}
+                    className="flex items-center justify-between gap-3 py-1.5 text-sm"
+                  >
+                    <span className="min-w-0 flex-1">{item.name}</span>
+                    <span className="flex-none text-caption font-semibold text-[var(--color-text-secondary)]">
+                      × <span dir="ltr" className="tabular-nums">{item.quantity}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : null}
-          {guestTotal != null && guestTotal > 0 ? (
-            <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
-              إجمالي حسابك على هذه الطاولة:{' '}
-              <span className="font-bold text-[var(--color-text)]">
-                {formatMoney(guestTotal, currency)}
-              </span>
-            </p>
+          {guestLabel || (guestTotal != null && guestTotal > 0) ? (
+            <div className={`${items.length > 0 ? 'mt-2 border-t border-[var(--color-border)] pt-2' : ''}`}>
+              {guestLabel ? (
+                <p className="text-small font-bold text-[var(--color-text)]">باسم {guestLabel}</p>
+              ) : null}
+              {guestTotal != null && guestTotal > 0 ? (
+                <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
+                  إجمالي حسابك على هذه الطاولة:{' '}
+                  <span className="font-bold text-[var(--color-text)]">
+                    {formatMoney(guestTotal, currency)}
+                  </span>
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -421,12 +421,6 @@ export function OrderSuccessState({
                   : 'طلبك قيد الانتظار — يتم تحديث الحالة تلقائيًا'}
           </div>
         </div>
-      )}
-
-      {showService && (
-        <p className="mt-4 text-xs text-[var(--color-text-muted)]">
-          يمكنك طلب الموظف أو الفاتورة من الأزرار أدناه
-        </p>
       )}
 
       {showService && (
