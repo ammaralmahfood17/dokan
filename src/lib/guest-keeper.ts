@@ -171,11 +171,19 @@ export function createKeeper(opts: {
     if (!session) return;
     for (const action of MEDIA_ACTIONS) {
       try {
-        session.setActionHandler(action, () => {
-          if (audio && audio.paused) void audio.play().catch(() => {});
-          applyMedia();
-          opts.onResume?.();
-        });
+        session.setActionHandler(
+          action,
+          action === 'pause' || action === 'stop'
+            ? () => {
+                // The guest stopped it deliberately — the ring is over, the page stays alive.
+                if (armed && mode === 'ring') backToSilent();
+              }
+            : () => {
+                if (audio && audio.paused) void audio.play().catch(() => {});
+                applyMedia();
+                opts.onResume?.();
+              }
+        );
       } catch {
         // An action this platform does not know about — nothing to claim.
       }

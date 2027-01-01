@@ -186,7 +186,7 @@ export const KEEPER_WATCHDOG_MS = 4_000;
  */
 export const KEEPER_STALE_MS = 9_000;
 /** A ready order rings until it is claimed, but not forever: the element loops. */
-export const RING_MAX_MS = 10 * 60_000;
+export const RING_MAX_MS = 10_000;
 
 /**
  * `true` when the poll loop has gone quiet past its own next tick — a frozen
