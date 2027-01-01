@@ -12,3 +12,6 @@ export const SUPPORT_WHATSAPP_URL = waUrl('مرحبا، عندي سؤال عن �
 
 /** Signups are closed (SIGNUP_ENABLED=false) — this CTA replaces the signup form's dead end. */
 export const SIGNUP_WHATSAPP_URL = waUrl('أبغى أفتح متجر على دكان');
+
+/** The renewal path for an expired subscription — the page had no way forward at all. */
+export const RENEW_WHATSAPP_URL = waUrl('أبغى أجدد اشتراك متجري على دكان');

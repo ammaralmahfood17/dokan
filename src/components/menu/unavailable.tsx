@@ -15,14 +15,19 @@ import Link from 'next/link';
  * caching away for a status code is not worth it — the landing page (`/[slug]`)
  * still 404s correctly because it is not force-static.
  */
-export function Unavailable({ kind }: { kind: 'store' | 'table' }) {
+export function Unavailable({ kind, storeHref }: { kind: 'store' | 'table'; storeHref?: string }) {
   const msg = kind === 'table'
-    ? 'رمز الطاولة غير صالح أو الطاولة غير مفعّلة — امسح رمز QR الموجود على طاولتك'
+    ? 'ما لقينا طاولتك — قرّب الجوال من رمز QR الموجود على الطاولة وحاول مرة ثانية'
     : 'هذا المتجر غير متاح حاليًا';
   return (
     <main dir="rtl" className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="text-lg font-bold">{msg}</h1>
       <p className="text-sm text-[var(--color-text-secondary)]">اسأل موظف المطعم للمساعدة</p>
+      {kind === 'table' && storeHref ? (
+        <Link className="btn btn-primary" href={storeHref}>
+          تصفّح قائمة المتجر
+        </Link>
+      ) : null}
       {/* `<Link>`, not `<a>`: the repo's eslint config runs with --max-warnings 0 and
           `@next/next/no-html-link-for-pages` rejects a raw anchor for an internal route.
           Link renders the same <a class="btn">. */}

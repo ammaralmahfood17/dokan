@@ -79,7 +79,7 @@ function MenuProductRowBase({
         <button
           type="button"
           onClick={() => (soldOut ? undefined : onQuickAdd(product))}
-          aria-label={soldOut ? `${displayName} — غير متوفر` : `إضافة ${displayName} إلى السلة`}
+          aria-label={soldOut ? `${displayName} — غير متوفر` : displayName}
           aria-disabled={soldOut}
           className={`min-h-12 text-start ${soldOut ? 'cursor-default' : ''}`}
         >

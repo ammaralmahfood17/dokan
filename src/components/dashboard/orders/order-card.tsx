@@ -114,7 +114,7 @@ export function OrderCard({
         className="shrink-0 text-body font-bold text-[var(--color-text)]"
       />
       <ChevronLeft
-        className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)] rtl:-scale-x-100"
+        className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)]"
         aria-hidden="true"
       />
     </button>

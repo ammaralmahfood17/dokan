@@ -754,7 +754,9 @@
     /* v2.0: the ring is the ACCENT, the only place indigo is allowed outside links. */
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-  border-radius: 4px;
+  /* No border-radius here: an outline already follows the element's own radius,
+     and forcing 4px turned every round «+» into a square when focused (2027-01-01). */
+  transition-property: none;
 }
 
 /* ==========================================================================

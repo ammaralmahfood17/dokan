@@ -11,12 +11,12 @@ import {
 import { SUPPORT_WHATSAPP_URL, SIGNUP_WHATSAPP_URL } from '@/lib/support';
 import { serializeJsonLd } from '@/lib/jsonld';
 import { getSiteUrl } from '@/lib/site-url';
-import { Num } from '@/components/ui/money';
+import { Num, Money } from '@/components/ui/money';
 import { Badge } from '@/components/ui/badge';
 import { DokanMark } from '@/components/brand/dokan-mark';
 
-/** A real, publicly readable menu. Browse-only (a table token is required to order). */
-const DEMO_MENU = '/estikana/menu/table-1';
+/** One public, ORDERABLE demo: the table token turns browse into a real order. */
+const DEMO_MENU = '/demo/menu/table-1#k=31c9c2aba39e9dd673d819718de1081f';
 
 /** Landing page: prerendered (force-static) and CDN-served, with the static CSP for this path.
  *  It has no data reads — the per-request render existed only for the nonce (F-7) and became the
@@ -144,7 +144,7 @@ export default function LandingPage() {
               href={SIGNUP_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary"
+              className="btn btn-ghost"
             >
               اطلب متجرك
             </a>
@@ -191,7 +191,7 @@ export default function LandingPage() {
               <div>
                 <dt className="text-caption text-[var(--color-text-muted)]">الاشتراك</dt>
                 <dd className="mt-0.5 text-h3 font-bold">
-                  <Num>11</Num> د.ب شهريًا
+                  <Money amount={11} /> شهريًا
                 </dd>
               </div>
               <div>
@@ -254,7 +254,7 @@ export default function LandingPage() {
                   </ul>
                   <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-small font-semibold">
                     <span>طاولة {ticket.table}</span>
-                    <span className="tabular-nums">{ticket.total} د.ب</span>
+                    <span><Money amount={Number(ticket.total)} /></span>
                   </div>
                 </article>
               ))}
@@ -267,7 +267,7 @@ export default function LandingPage() {
                 متوسط التحضير <b className="font-semibold text-[var(--color-text)]"><Num>6</Num> دقائق</b>
               </span>
               <span>
-                المبيعات <b className="font-semibold text-[var(--color-text)]"><Num>412.500</Num> د.ب</b>
+                المبيعات <b className="font-semibold text-[var(--color-text)]"><Money amount={412.5} /></b>
               </span>
             </div>
           </div>
@@ -376,11 +376,9 @@ export default function LandingPage() {
               <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-8">
                 <p className="text-small font-semibold text-[var(--color-text-secondary)]">اشتراك شهري</p>
                 <p className="mt-2 flex items-baseline gap-2">
-                  <span className="text-display font-bold leading-none">
-                    <Num>11</Num>
-                  </span>
+                  <Money amount={11} className="text-display font-bold leading-none" />
                   <span className="text-body font-semibold text-[var(--color-text-secondary)]">
-                    د.ب / شهريًا
+                    / شهريًا
                   </span>
                 </p>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">

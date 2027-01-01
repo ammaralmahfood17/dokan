@@ -30,9 +30,11 @@ export function pagerPhase(status: OrderStatus): PagerPhase {
 export type PollPlan = { delayMs: number };
 
 /**
- * Which of the three progress steps this phase lights up; -1 means the stepper
+ * Which of the four progress steps this phase lights up; -1 means the stepper
  * has nothing to say (a cancelled order is not "step 0"). Kept here so the
  * pager and the success screen cannot disagree about what "ready" looks like.
+ * `done` has a step of its own: a delivered order that still lights «جاهز» is
+ * an order the product never lets end.
  */
 export function pagerStepIndex(phase: PagerPhase): number {
   switch (phase) {
@@ -41,8 +43,9 @@ export function pagerStepIndex(phase: PagerPhase): number {
     case 'preparing':
       return 1;
     case 'ready':
-    case 'done':
       return 2;
+    case 'done':
+      return 3;
     case 'cancelled':
       return -1;
   }

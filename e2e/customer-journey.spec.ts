@@ -352,7 +352,7 @@ test('2. two different products (one with options) → qty controls → total = 
   const before = await cartTotal(cust);
   expect(before.value).toBeCloseTo(optionUnit() + plainPrice, 3);
 
-  await cart.getByRole('button', { name: 'زيادة الكمية' }).first().click();
+  await cart.getByRole('button', { name: /^زيادة كمية/ }).first().click();
   const after = await cartTotal(cust);
   // +1 × 1.500 — the stepper must multiply the option-inclusive unit price.
   expect(after.value).toBeCloseTo(before.value + optionUnit(), 3);
@@ -649,7 +649,7 @@ test('6. an empty cart has no confirm button, and a emptied cart disables it', a
   const confirm = cart.getByRole('button', { name: 'تأكيد الطلب', exact: true });
   await expect(confirm).toBeEnabled();
 
-  await cart.getByRole('button', { name: 'إنقاص الكمية' }).first().click(); // line removed (qty hits 0)
+  await cart.getByRole('button', { name: /^إنقاص كمية/ }).first().click(); // line removed (qty hits 0)
   await expect(cart.getByText(optionProductName)).toHaveCount(0);
   await expect(confirm).toBeDisabled();
 

@@ -105,10 +105,7 @@ export function KitchenTicket({
   // the Arabic word's reading order).
   const typeLabel =
     ORDER_TYPE_LABELS[order.tables ? 'dinein' : (order.type as OrderType)] ?? order.type;
-  const labelNumber = String(order.tables ? order.tables.number : order.order_number).padStart(
-    2,
-    '0'
-  );
+  const labelNumber = String(order.tables ? order.tables.number : order.order_number);
   // When the order was placed — the elapsed pill says «how late», this says
   // «since when», which is what a shift handover needs. Pinned to the shop's zone
   // so the server HTML and the browser render the same string (React #418).

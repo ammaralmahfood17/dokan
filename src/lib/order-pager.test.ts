@@ -30,11 +30,11 @@ describe('pagerPhase', () => {
 });
 
 describe('pagerStepIndex', () => {
-  it('lights the first step while waiting, the third once ready', () => {
+  it('lights the first step while waiting, the third once ready, the fourth when delivered', () => {
     expect(pagerStepIndex('waiting')).toBe(0);
     expect(pagerStepIndex('preparing')).toBe(1);
     expect(pagerStepIndex('ready')).toBe(2);
-    expect(pagerStepIndex('done')).toBe(2);
+    expect(pagerStepIndex('done')).toBe(3);
   });
 
   it('has no step for a cancelled order', () => {

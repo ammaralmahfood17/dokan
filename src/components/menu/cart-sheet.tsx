@@ -94,7 +94,16 @@ export function CartSheet({
                 <p className="text-xs text-[var(--color-text-secondary)]">{l.notes}</p>
               )}
               <p className="mt-0.5 text-small font-semibold">
-                <Money amount={l.unitPrice} currency={currency} />
+                {l.quantity > 1 ? (
+                  <>
+                    <Money amount={l.unitPrice * l.quantity} currency={currency} />
+                    <span className="ms-1 text-caption font-normal text-[var(--color-text-secondary)]">
+                      (<Num>{l.quantity}</Num> × <Money amount={l.unitPrice} currency={currency} />)
+                    </span>
+                  </>
+                ) : (
+                  <Money amount={l.unitPrice} currency={currency} />
+                )}
               </p>
               <button
                 type="button"
@@ -108,7 +117,7 @@ export function CartSheet({
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                aria-label="إنقاص الكمية"
+                aria-label={`إنقاص كمية ${l.productName}`}
                 className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
                 onClick={() => onQty(l.key, -1)}
               >
@@ -119,7 +128,7 @@ export function CartSheet({
               </span>
               <button
                 type="button"
-                aria-label="زيادة الكمية"
+                aria-label={`زيادة كمية ${l.productName}`}
                 className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
                 onClick={() => onQty(l.key, 1)}
               >
@@ -257,7 +266,7 @@ export function CartSheet({
           onChange={(e) => {
             if (e.target.value.length <= 500) onOrderNotesChange(e.target.value);
           }}
-          placeholder="مثال: تحساسية من المكسرات"
+          placeholder="مثال: عندي حساسية من المكسرات"
           maxLength={500}
         />
         <p className="hint">
@@ -265,40 +274,42 @@ export function CartSheet({
         </p>
       </div>
 
-      <div className="mb-4 flex items-center justify-between">
-        <span className="font-semibold">الإجمالي</span>
-        <Money amount={total} currency={currency} className="text-h3 font-bold" />
-      </div>
-
-      {orderingEnabled ? (
-        <Button
-          block
-          disabled={
-            submitting || !lines.length || guestLabel.trim().length === 0 || (pickup && !phoneOk)
-          }
-          onClick={onPlaceOrder}
-          className="min-h-[52px]"
-        >
-          {submitting ? (
-            <span className="flex items-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent motion-reduce:hidden" />
-              جاري الإرسال…
-            </span>
-          ) : (
-            'تأكيد الطلب'
-          )}
-        </Button>
-      ) : (
-        /* Audit T2 #1: ordering requires the table's scan token. The customer reached this
-           menu without scanning (or with a stale link), so tell them exactly what to do
-           rather than failing at the server with a 403. */
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 text-center">
-          <p className="text-sm font-bold">امسح رمز QR الموجود على طاولتك</p>
-          <p className="mt-1 text-caption leading-relaxed text-[var(--color-text-secondary)]">
-            تقدر تتصفّح القائمة وتجهّز سلتك الآن — ولإتمام الطلب امسح الرمز الموجود على طاولتك.
-          </p>
+      <div className="sticky bottom-0 z-[1] -mx-4 -mb-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 pb-4 pt-3">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="font-semibold">الإجمالي</span>
+          <Money amount={total} currency={currency} className="text-h3 font-bold" />
         </div>
-      )}
+
+        {orderingEnabled ? (
+          <Button
+            block
+            disabled={
+              submitting || !lines.length || guestLabel.trim().length === 0 || (pickup && !phoneOk)
+            }
+            onClick={onPlaceOrder}
+            className="min-h-[52px]"
+          >
+            {submitting ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent motion-reduce:hidden" />
+                جاري الإرسال…
+              </span>
+            ) : (
+              'تأكيد الطلب'
+            )}
+          </Button>
+        ) : (
+          /* Audit T2 #1: ordering requires the table's scan token. The customer reached this
+             menu without scanning (or with a stale link), so tell them exactly what to do
+             rather than failing at the server with a 403. */
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 text-center">
+            <p className="text-sm font-bold">امسح رمز QR الموجود على طاولتك</p>
+            <p className="mt-1 text-caption leading-relaxed text-[var(--color-text-secondary)]">
+              تقدر تتصفّح القائمة وتجهّز سلتك الآن — ولإتمام الطلب امسح الرمز الموجود على طاولتك.
+            </p>
+          </div>
+        )}
+      </div>
 
       {/* D10: retry — persistent error with a one-tap retry button */}
       {orderError && (

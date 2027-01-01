@@ -2,9 +2,9 @@
 
 // D2: Bottom sheet with drag-to-dismiss — extracted from menu-client.tsx.
 // Generic dialog surface used by the product picker + cart on the public menu.
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
 import { lockBodyScroll } from '@/lib/use-body-scroll-lock';
-import { GripHorizontal, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export function Sheet({
   title,
@@ -16,6 +16,8 @@ export function Sheet({
   onClose: () => void;
 }) {
   const sheetRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleId = useId();
   const startY = useRef(0);
   const currentY = useRef(0);
 
@@ -61,10 +63,9 @@ export function Sheet({
     // Focus trap: move focus INTO the sheet on open so the first Tab lands
     // inside the dialog, not on background controls behind the overlay.
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const panel = sheetRef.current?.querySelector<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    panel?.focus();
+    // Name the dialog by its heading and start focus on the heading itself: a
+    // screen reader then hears «سلتك، حوار» instead of the first button's label.
+    titleRef.current?.focus();
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
@@ -103,7 +104,7 @@ export function Sheet({
       className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={titleId}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
     >
@@ -114,16 +115,26 @@ export function Sheet({
         {/* Drag handle + header */}
         <div className="sticky top-0 z-[var(--z-sticky)] flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
           <div className="flex items-center gap-2">
-            {/* Drag handle indicator */}
+            {/* Drag handle: a 32×4 bar with a 44px hit area — the old 16px grip read as «⋯». */}
             <div
-              className="flex cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+              className="flex h-11 w-11 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
             >
-              <GripHorizontal className="h-4 w-4 text-[var(--color-text-muted)]" />
+              <span
+                aria-hidden="true"
+                className="h-1 w-8 rounded-full bg-[var(--color-border-strong)]"
+              />
             </div>
-            <h3 className="text-sm font-bold">{title}</h3>
+            <h3
+              id={titleId}
+              ref={titleRef}
+              tabIndex={-1}
+              className="text-h3 font-bold"
+            >
+              {title}
+            </h3>
           </div>
           <button
             type="button"

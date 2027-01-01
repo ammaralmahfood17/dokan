@@ -33,7 +33,7 @@ import { formatIban } from '@/lib/benefitpay';
  * still rings on the transition it observes.
  */
 
-const STEPS = ['قيد الانتظار', 'قيد التحضير', 'جاهز'] as const;
+const STEPS = ['قيد الانتظار', 'قيد التحضير', 'جاهز', 'تم التسليم'] as const;
 const PROMPT_KEY = 'dokan-pager-prompt';
 const SOUND_KEY = 'dokan-pager-sound';
 
@@ -66,7 +66,7 @@ const PHASE_LABEL: Record<PagerPhase, string> = {
   waiting: 'طلبك قيد الانتظار',
   preparing: 'طلبك قيد التحضير',
   ready: 'طلبك جاهز',
-  done: 'تم استلام طلبك',
+  done: 'تم التسليم',
   cancelled: 'تم إلغاء الطلب',
 };
 
@@ -555,6 +555,7 @@ export function OrderStatusClient({
 
   const stepIndex = phase ? pagerStepIndex(phase) : 0;
   const cancelled = phase === 'cancelled';
+  const delivered = phase === 'done';
   const ready = phase === 'ready' || phase === 'done';
   const waiting = !ready && !cancelled;
   const remaining =
@@ -757,9 +758,15 @@ export function OrderStatusClient({
           </p>
         ) : null}
 
-        {ready ? (
+        {phase === 'ready' ? (
           <p className="mt-4 text-small font-semibold text-[var(--color-text)]">
             تفضّل استلمه من الكاونتر.
+          </p>
+        ) : null}
+
+        {delivered ? (
+          <p className="mt-4 text-small font-semibold text-[var(--color-text)]">
+            بالعافية — نتمنى لك وجبة طيبة.
           </p>
         ) : null}
       </div>
@@ -796,21 +803,21 @@ export function OrderStatusClient({
         </section>
       ) : null}
 
-      {reach === 'keeper' && keeperOn && !cancelled ? (
+      {reach === 'keeper' && keeperOn && !ready && !cancelled ? (
         <p className="flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-2.5 text-caption font-semibold text-[var(--color-primary)]">
           <Bell className="h-4 w-4" aria-hidden="true" />
           البيجر شغّال — بنناديك حتى والتلفون مقفول
         </p>
       ) : null}
 
-      {!soundReady && !cancelled && reach !== 'keeper' ? (
+      {!soundReady && !cancelled && !ready && reach !== 'keeper' ? (
         <button type="button" onClick={() => void unlockSound()} className="btn btn-secondary w-full">
           <Volume2 className="h-4 w-4" aria-hidden="true" />
           شغّل الصوت عشان تسمع الرنّة
         </button>
       ) : null}
 
-      {banner === 'ask' ? (
+      {banner === 'ask' && !ready && !cancelled ? (
         <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <p className="text-sm font-bold">خلّنا نناديك حتى والتلفون مقفول</p>
           <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
@@ -834,14 +841,17 @@ export function OrderStatusClient({
         </div>
       ) : null}
 
-      {banner === 'done' ? (
+      {banner === 'done' && !ready && !cancelled ? (
         <p className="rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-primary)]">
           {reach === 'keeper' ? 'تم — البيجر شغّال، بنناديك على تلفونك.' : 'تم — بنناديك على تلفونك.'}
         </p>
       ) : null}
 
-      <Link className="btn btn-ghost w-full" href={`/${projectSlug}`}>
-        الرجوع للمتجر
+      <Link
+        className={`${delivered ? 'btn btn-primary' : 'btn btn-ghost'} w-full`}
+        href={`/${projectSlug}`}
+      >
+        {delivered ? 'اطلب مرة ثانية' : 'الرجوع للمتجر'}
       </Link>
     </main>
   );

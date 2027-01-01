@@ -135,7 +135,7 @@ export default async function PublicMenuPage({
   // so a cold render does not add an extra PostgREST round trip per scan.
   const table = await getMenuTable(project.id, tableSlug);
 
-  if (!table) return <Unavailable kind="table" />;
+  if (!table) return <Unavailable kind="table" storeHref={`/${projectSlug}`} />;
 
   // D3: the token is NOT resolved here any more - resolving it would make the render depend on the
   // request. The client reads it from the URL and the order endpoint enforces it. What the page

@@ -94,7 +94,7 @@ export function MenuHeader({
                 className="inline-flex h-12 items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >
                 <Languages className="h-4 w-4" aria-hidden="true" />
-                {lang === 'ar' ? 'EN' : 'عربي'}
+                {lang === 'ar' ? 'English' : 'عربي'}
               </button>
             )}
             {showService && (
