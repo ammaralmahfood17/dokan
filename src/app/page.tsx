@@ -7,6 +7,7 @@ import {
   MessageCircle,
   ArrowLeft,
   Check,
+  Plus,
 } from 'lucide-react';
 import { SUPPORT_WHATSAPP_URL, SIGNUP_WHATSAPP_URL } from '@/lib/support';
 import { serializeJsonLd } from '@/lib/jsonld';
@@ -157,7 +158,7 @@ export default function LandingPage() {
         <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-16 md:py-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div>
             <h1 className="max-w-[18ch] text-display font-bold leading-[1.25] text-[var(--color-text)] [text-wrap:balance]">
-              من فتح المتجر إلى أول طلب في أقل من <Num>7</Num> دقائق
+              من رسالة واتساب إلى أول طلب في نفس اليوم
             </h1>
             <p className="mt-5 max-w-[34em] text-body text-[var(--color-text-secondary)]">
               دكان منصة إدارة مطاعم ومقاهي: قائمة QR لكل طاولة، طلبات تصل لحظيًا، شاشة مطبخ
@@ -413,12 +414,10 @@ export default function LandingPage() {
                     <details key={item.q} className="group">
                       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-body font-semibold">
                         {item.q}
-                        <span
+                        <Plus
                           aria-hidden="true"
-                          className="text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
-                        >
-                          +
-                        </span>
+                          className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
+                        />
                       </summary>
                       <p className="mb-3 mt-1 max-w-[60ch] text-small text-[var(--color-text-secondary)]">
                         {item.a}

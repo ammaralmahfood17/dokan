@@ -157,7 +157,7 @@ function MenuProductRowBase({
             type="button"
             onClick={() => onQuickAdd(product)}
             aria-label={`إضافة ${displayName} إلى السلة`}
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] active:scale-[0.98]"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] active:scale-[0.98]"
           >
             {lastAdded ? (
               <Check className="h-5 w-5" aria-hidden="true" />

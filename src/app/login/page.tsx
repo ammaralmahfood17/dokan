@@ -220,7 +220,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="تسجيل الدخول"
-      subtitle="مرحبًا بك في دكان"
+      subtitle="أدخل بياناتك للوصول إلى لوحة متجرك"
       footer={
         <>
           ليس لديك حساب؟{' '}

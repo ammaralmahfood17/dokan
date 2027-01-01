@@ -4,19 +4,12 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { generateSlug } from '@/lib/utils';
 import { getSiteHost } from '@/lib/site-url';
-import { CURRENCIES, DEFAULT_PRIMARY_COLOR } from '@/lib/types';
+import { CURRENCIES } from '@/lib/types';
 import { MENU_TEMPLATES, MENU_TEMPLATE_IDS, type MenuTemplateId } from '@/lib/menu-templates';
 import { Button } from '@/components/ui/button';
-import { StorePreviewHeader } from '@/components/onboarding/store-preview-header';
-import { resolveLegibleFill } from '@/lib/contrast';
 import { createClient } from '@/lib/supabase/client';
 import { Store, Globe, Palette, Check } from 'lucide-react';
 import { Stepper } from '@/components/ui/stepper';
-
-/** D2: 8 merchant brand presets — neutral default + a spread; free hex stays. */
-const BRAND_PRESETS = [
-  '#B4234A', '#4F46E5', '#0F766E', '#B45309', '#C2362B', '#334155', '#7C3AED', '#047857',
-];
 
 type Step = 1 | 2 | 3;
 
@@ -27,7 +20,6 @@ export default function OnboardingPage() {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [currency, setCurrency] = useState('BHD');
-  const [primaryColor, setPrimaryColor] = useState(DEFAULT_PRIMARY_COLOR);
   // Optional starter menu. 'list' = no template, keep the store empty.
   const [template, setTemplate] = useState<MenuTemplateId | ''>('');
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +27,6 @@ export default function OnboardingPage() {
   const [checking, setChecking] = useState(true);
 
   const autoSlug = useMemo(() => generateSlug(name), [name]);
-  // The 48px preview bar below paints the same tenant fill; resolve it once per render.
-  const previewBrand = resolveLegibleFill(primaryColor);
 
   const effectiveSlug = slugTouched ? slug : autoSlug;
 
@@ -92,7 +82,6 @@ export default function OnboardingPage() {
           name: name.trim(),
           slug: effectiveSlug.trim(),
           currency,
-          primaryColor,
           template: template || undefined,
         }),
       });
@@ -183,10 +172,18 @@ export default function OnboardingPage() {
                 </p>
               </div>
 
-              {/* Live store preview */}
+              {/* Live store preview — neutral: Dokan has one brand colour, set once. */}
               {name.trim().length >= 2 && (
                 <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] transition-colors">
-                  <StorePreviewHeader name={name} color={primaryColor} />
+                  <div className="flex items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] text-sm font-bold text-[var(--color-primary)]">
+                      {name.trim().slice(0, 1)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">{name.trim()}</p>
+                      <p className="text-caption text-[var(--color-text-secondary)]">طاولة 1</p>
+                    </div>
+                  </div>
                   <div className="flex gap-1 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
                     <span className="rounded-full bg-[var(--color-primary-tint)] px-3 py-1 text-caption font-bold text-[var(--color-primary)]">الكل</span>
                     <span className="rounded-full border border-[var(--color-border)] px-3 py-1 text-caption font-bold text-[var(--color-text-secondary)]">مشروبات</span>
@@ -208,7 +205,7 @@ export default function OnboardingPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-center text-caption font-semibold" style={{ color: primaryColor }}>
+                  <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-center text-caption font-semibold text-[var(--color-text-secondary)]">
                     معاينة حية — القائمة العامة
                   </div>
                 </div>
@@ -291,52 +288,6 @@ export default function OnboardingPage() {
                 </select>
               </div>
 
-              <div className="field">
-                <label htmlFor="brand-color" className="label">اللون الأساسي</label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="brand-color"
-                    type="color"
-                    value={primaryColor}
-                    onChange={(e) => setPrimaryColor(e.target.value)}
-                    className="h-12 w-12 cursor-pointer rounded border border-[var(--color-border)]"
-                  />
-                  <input
-                    id="brand-color-hex"
-                    aria-label="رمز اللون (HEX)"
-                    className="input flex-1"
-                    dir="ltr"
-                    value={primaryColor}
-                    maxLength={7}
-                    onChange={(e) => setPrimaryColor(e.target.value)}
-                    pattern="^#[0-9A-Fa-f]{6}$"
-                  />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="ألوان جاهزة">
-                  {BRAND_PRESETS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setPrimaryColor(c)}
-                      aria-pressed={primaryColor.toLowerCase() === c.toLowerCase()}
-                      aria-label={`اللون ${c}`}
-                      className={`h-12 w-12 rounded-full border-2 transition-transform ${
-                        primaryColor.toLowerCase() === c.toLowerCase()
-                          ? 'border-[var(--color-ink)]'
-                          : 'border-transparent'
-                      }`}
-                      style={{ background: c }}
-                    />
-                  ))}
-                </div>
-                <div
-                  className="mt-3 h-12 rounded-[var(--radius-md)] flex items-center justify-center text-sm font-bold transition-colors"
-                  style={{ background: previewBrand.fill, color: previewBrand.ink }}
-                >
-                  معاينة: رأس القائمة
-                </div>
-                <p className="hint">اختر لوناً يظهر في رأس القائمة للعملاء</p>
-              </div>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" onClick={() => setStep(1)}>
                   السابق

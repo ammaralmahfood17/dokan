@@ -34,15 +34,12 @@ function hourLabel(h: number): string {
   return h < 12 ? `${h} صباحاً` : `${h - 12} مساءً`;
 }
 
-function validateSettings(name: string, color: string): FieldErrors {
+function validateSettings(name: string): FieldErrors {
   const errors: FieldErrors = {};
   if (!name.trim()) {
     errors.name = 'اسم المتجر مطلوب';
   } else if (name.trim().length < 2) {
     errors.name = 'الاسم يجب أن يكون حرفين على الأقل';
-  }
-  if (!/^#[0-9A-Fa-f]{6}$/.test(color)) {
-    errors.color = 'اللون غير صالح — اختر لوناً من المنتقي';
   }
   return errors;
 }
@@ -151,9 +148,6 @@ export function SettingsClient({
   const router = useRouter();
   const [name, setName] = useState(project.name);
   const [currency, setCurrency] = useState(project.currency);
-  const [primaryColor, setPrimaryColor] = useState(
-    project.primary_color || DEFAULT_PRIMARY_COLOR
-  );
   const [isActive, setIsActive] = useState(project.is_active);
   // Closing the shop used to mean turning off 41 products one by one (or hiding
   // the whole store). This keeps the menu browsable and refuses only ordering.
@@ -201,7 +195,7 @@ export function SettingsClient({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const errs = validateSettings(name, primaryColor);
+    const errs = validateSettings(name);
     const nextIban = normaliseIban(iban);
     // Shape + checksum: a single mistyped digit keeps the shape and sends the
     // merchant's money to a stranger, so the IBAN is checked here, not at the QR.
@@ -235,7 +229,6 @@ export function SettingsClient({
         .update({
           name: name.trim(),
           currency,
-          primary_color: primaryColor,
           is_active: isActive,
           is_accepting_orders: isAcceptingOrders,
           opening_hours: openingPeriods.length > 0 ? { periods: openingPeriods } : null,
@@ -354,7 +347,7 @@ export function SettingsClient({
               if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             onBlur={() => {
-              const err = validateSettings(name, primaryColor);
+              const err = validateSettings(name);
               if (err.name) setErrors((prev) => ({ ...prev, name: err.name }));
             }}
           />
@@ -381,37 +374,6 @@ export function SettingsClient({
               </option>
             ))}
           </select>
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor="primary-color">اللون الأساسي</label>
-          <div className="flex items-center gap-3">
-            <input
-              id="primary-color"
-              type="color"
-              value={primaryColor}
-              onChange={(e) => {
-                setPrimaryColor(e.target.value);
-                if (errors.color) setErrors((prev) => ({ ...prev, color: undefined }));
-              }}
-              /* 44px on touch: a colour swatch is a target, and 40px failed the
-                 house floor the authed matrix now enforces at 768/640. */
-              className="h-12 w-12 cursor-pointer rounded border border-[var(--color-border)]"
-            />
-            <input
-              id="store-color-hex"
-              aria-label="رمز اللون (HEX)"
-              className={`input flex-1 ${errors.color ? 'input-error' : ''}`}
-              dir="ltr"
-              aria-invalid={!!errors.color}
-              aria-describedby={errors.color ? 'store-color-error' : undefined}
-              value={primaryColor}
-              maxLength={7}
-              onChange={(e) => setPrimaryColor(e.target.value)}
-              pattern="^#[0-9A-Fa-f]{6}$"
-            />
-          </div>
-          {errors.color && <p id="store-color-error" className="error-text" role="alert">{errors.color}</p>}
         </div>
 
         <div className="mb-4 flex items-center justify-between gap-3 [&>div:first-child]:min-w-0">

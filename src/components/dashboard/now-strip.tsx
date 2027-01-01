@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ORDER_STATUS_LABELS } from '@/lib/types';
 
 /**
  * «ما يحتاج انتباهك الآن» — the dashboard's first question, answered before any chart.
@@ -64,7 +65,7 @@ export function NowStrip({
       key: 'ready',
       tone: 'ready',
       count: ready,
-      label: 'جاهزة للتسليم',
+      label: ORDER_STATUS_LABELS.ready,
       hint: 'خرجت من المطبخ — قد تبرد',
       cta: 'افتح الطلبات',
       href: '/dashboard/orders',
@@ -75,7 +76,7 @@ export function NowStrip({
       key: 'pending',
       tone: 'new',
       count: pending,
-      label: 'طلبات جديدة',
+      label: ORDER_STATUS_LABELS.pending,
       hint: 'لم تُقبل بعد — راجعها وابدأ التحضير',
       cta: 'راجع الجديد',
       href: '/dashboard/orders',
@@ -86,7 +87,7 @@ export function NowStrip({
       key: 'preparing',
       tone: 'kitchen',
       count: preparing,
-      label: 'قيد التحضير',
+      label: ORDER_STATUS_LABELS.preparing,
       hint: 'شاشة المطبخ تتابعها لحظياً',
       cta: 'افتح المطبخ',
       href: '/dashboard/kitchen',

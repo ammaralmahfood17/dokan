@@ -8,6 +8,7 @@ import { getSiteUrl } from '@/lib/site-url';
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { Unavailable } from '@/components/menu/unavailable';
+import { ChevronLeft } from 'lucide-react';
 
 /**
  * Prerendered + CDN-served (2026-12-22). This page used to render per request for the CSP nonce
@@ -181,9 +182,7 @@ export default async function StorefrontPage({
                       className="flex min-h-12 items-center justify-between px-4 text-small hover:bg-[var(--color-hover)]"
                     >
                       <span>طاولة {table.number}</span>
-                      <span aria-hidden="true" className="text-[var(--color-text-secondary)]">
-                        ←
-                      </span>
+                      <ChevronLeft aria-hidden="true" className="h-4 w-4 text-[var(--color-text-secondary)]" />
                     </Link>
                   </li>
                 ))}

@@ -359,6 +359,9 @@
 /* Controls carry their own size classes, so lift them with the body copy or the
    customer's buttons would read smaller than their own text. */
 .storefront .btn { font-size: var(--text-body); }
+/* The guest reads this on a phone, in a noisy shop: the small step never drops
+   under 16px here, whatever the viewport clamp says (2027-01-01 critique). */
+.storefront .text-small { font-size: max(1rem, var(--text-small)); }
 
 /* Menu shell — ONE width source for the four pieces of the customer menu
    (header, category pills, product area, cart bar). The menu is phone-first:

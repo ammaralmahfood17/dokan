@@ -679,8 +679,8 @@ export function MenuClient({
     [products, activeCategory, deferredQuery]
   );
 
-  // البحث يظهر فقط للمنيو الكبير (12+ منتج) — لا يزحم المنيو الصغير
-  const showMenuSearch = products.length >= 12;
+  // البحث يظهر لأي منيو فيه 4 أصناف أو أكثر — حدّ 12 كان قاعدة خفية
+  const showMenuSearch = products.length >= 4;
 
   const total = useMemo(() => cartTotal(cart, currency), [cart, currency]);
   const itemCount = useMemo(() => cartItemCount(cart), [cart]);

@@ -95,7 +95,7 @@ export function KpiCards({
       <Link href="/dashboard/kitchen" className={LINK_CLASS}>
         <StatCard
           className="h-full p-4 lg:p-6"
-          label="قيد التنفيذ"
+          label="قيد التحضير"
           value={<Num className="font-display">{pendingCount ?? 0}</Num>}
           hint={(pendingCount ?? 0) > 0 ? 'شاشة المطبخ' : 'كل شيء جاهز'}
         />
