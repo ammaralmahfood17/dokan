@@ -172,12 +172,15 @@ test('4. cart: add → quantity up → subtotal recomputes → down', async ({ p
   // The cart sheet shows the line + the subtotal.
   await expect(page.getByText(PRICE_TEXT).first()).toBeVisible({ timeout: 20_000 });
 
-  await page.getByRole('button', { name: /^زيادة كمية/ }).first().click();
+  // Scoped to the dialog: the product card behind it carries the same «زيادة كمية …»
+  // names now, and .first() would pick the card whose click the overlay blocks.
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /^زيادة كمية/ }).first().click();
   await expect(page.getByText('1.000 BHD').first(), 'subtotal must double with quantity 2').toBeVisible({
     timeout: 20_000,
   });
 
-  await page.getByRole('button', { name: /^إنقاص كمية/ }).first().click();
+  await dialog.getByRole('button', { name: /^إنقاص كمية/ }).first().click();
   await expect(page.getByText(PRICE_TEXT).first(), 'subtotal must fall back to one unit').toBeVisible({
     timeout: 20_000,
   });
