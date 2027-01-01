@@ -59,6 +59,28 @@ export const POLL_SLOW_AFTER_MS = 30 * 60_000;
 export const POLL_BACKOFF_MAX_MS = 60_000;
 
 /**
+ * The devmenu cadence while the screen is off: ask every 5 s because that is
+ * exactly when «جاهز» has to ring — a poll that wakes half a minute late has
+ * broken the promise (app.js:579).
+ */
+export const KEEPER_POLL_HIDDEN_MS = 5_000;
+
+/**
+ * Which interval the poll asks: the normal plan when the page is visible; a
+ * fixed 5 s behind a locked screen — the keeper is the channel whose whole
+ * reason to exist is that moment.
+ */
+export function keeperPollDelayMs(
+  hidden: boolean,
+  attempt: number,
+  elapsedMs: number,
+  failures: number
+): number {
+  if (hidden) return KEEPER_POLL_HIDDEN_MS;
+  return nextPollPlan(attempt, elapsedMs, failures).delayMs;
+}
+
+/**
  * The pager plans ONE poll at a time and NEVER stops: this page is the customer's
  * place in the queue, and a frozen «قيد التحضير» is worse than no page at all.
  * (The success screen's 108-attempt cap is correct there — the screen is

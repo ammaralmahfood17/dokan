@@ -6,9 +6,9 @@ import { Bell, Check, Clock, Volume2 } from 'lucide-react';
 import type { OrderStatus } from '@/lib/types';
 import {
   keeperPlan,
+  keeperPollDelayMs,
   keeperWatchdogDue,
   KEEPER_WATCHDOG_MS,
-  nextPollPlan,
   pagerPhase,
   pagerStepIndex,
   permissionPlan,
@@ -135,9 +135,9 @@ export function OrderStatusClient({
 
     const schedule = () => {
       if (stopped) return;
-      const plan = nextPollPlan(attempt, Date.now() - startedAt, failures);
-      plannedMs = plan.delayMs;
-      timer = setTimeout(check, plan.delayMs);
+      const plan = keeperPollDelayMs(document.hidden, attempt, Date.now() - startedAt, failures);
+      plannedMs = plan;
+      timer = setTimeout(check, plan);
     };
 
     const check = async () => {
@@ -280,7 +280,9 @@ export function OrderStatusClient({
     if (!orderId) return;
     const onPointerDown = () => {
       const keeper = keeperRef.current;
-      if (!keeperWanted(orderId) || !keeper || keeper.isOn()) return;
+      if (!keeperWanted(orderId) || !keeper) return;
+      keeper.rearm();                // the ring is armed and silent: the guest's touch is try two
+      if (keeper.isOn()) return;
       keeper.start();
     };
     document.addEventListener('pointerdown', onPointerDown, { capture: true });

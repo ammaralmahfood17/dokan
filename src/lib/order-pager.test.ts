@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   keeperPlan,
+  keeperPollDelayMs,
   keeperRingDue,
   keeperWatchdogDue,
   nextPollPlan,
@@ -224,6 +225,17 @@ describe('keeperRingDue', () => {
   it('never rings without an armed order or a live keeper', () => {
     expect(keeperRingDue({ armed: false, mode: 'ring', paused: true })).toBe(false);
     expect(keeperRingDue({ armed: true, mode: '', paused: true })).toBe(false);
+  });
+});
+
+describe('keeperPollDelayMs', () => {
+  it('asks every 5 s while hidden — the reason the keeper exists', () => {
+    expect(keeperPollDelayMs(true, 100, 2 * 60_000, 0)).toBe(5_000);
+  });
+
+  it('follows the normal plan while visible', () => {
+    expect(keeperPollDelayMs(false, 0, 0, 0)).toBe(2_500);
+    expect(keeperPollDelayMs(false, 100, 2 * 60_000, 0)).toBe(10_000);
   });
 });
 

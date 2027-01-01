@@ -41,6 +41,12 @@ export type Keeper = {
   ring: (phase: PagerPhase, orderNumber: number | null) => void;
   stop: () => void;
   isOn: () => boolean;
+  /**
+   * The guest touched the page: if the ring is armed and silent, fire it now.
+   * Safe to call from any pointerdown and when the keeper is off — the call is
+   * a no-op when there is nothing to re-arm.
+   */
+  rearm: () => void;
 };
 
 /**
@@ -106,6 +112,37 @@ export function createKeeper(opts: {
   let ringStartedAt = 0;
   let lastPhase: PagerPhase | null = null;
   let lastNumber: number | null = null;
+
+  /** Screen wake lock: on a platform that keeps the screen on, spend the request. */
+  let wakeLockSentinel: WakeLockSentinel | null = null;
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          // Something else released it (the page went to background for a while,
+          // or the OS reclaimed it). The keeper itself keeps the page alive; this
+          // is a courtesy for platforms that can use it.
+          if (mode !== '') void requestWakeLock();
+        });
+      }
+    } catch {
+      // Not supported here — the plan never counts on a wake lock.
+    }
+  }
+
+  function releaseWakeLock() {
+    if (wakeLockSentinel) {
+      try {
+        void wakeLockSentinel.release();
+      } catch {
+        // already gone
+      }
+      wakeLockSentinel = null;
+    }
+  }
 
   const mediaSession = () =>
     typeof navigator !== 'undefined' && 'mediaSession' in navigator ? navigator.mediaSession : null;
@@ -213,6 +250,8 @@ export function createKeeper(opts: {
         element.remove();
       });
 
+      void requestWakeLock();
+
       // Why a loop of its own: the ring is ARMED from the poll (a fetch callback)
       // and this interval — plain, short, and proven to keep ticking on a locked
       // iPhone (the same technique the probe measured: 15 beacons, screen off) —
@@ -282,6 +321,7 @@ export function createKeeper(opts: {
     dutyTimer = null;
     ceilingTimer = null;
     armed = false;
+    releaseWakeLock();
     if (audio) {
       try {
         audio.pause();
@@ -301,5 +341,15 @@ export function createKeeper(opts: {
     releaseMedia();
   }
 
-  return { start, updateMedia, ring, stop, isOn };
+  /**
+   * The guest touched: if the ring is armed, fire it. When the element is
+   * playing the ring, the call is a no-op — the one thing it cannot do is
+   * make matters worse.
+   */
+  function rearm() {
+    if (!armed || !audio || mode === '') return;
+    fireRing();
+  }
+
+  return { start, updateMedia, ring, stop, isOn, rearm };
 }
