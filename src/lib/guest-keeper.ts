@@ -47,6 +47,8 @@ export type Keeper = {
    * a no-op when there is nothing to re-arm.
    */
   rearm: () => void;
+  /** «I heard you»: stop the ring, keep the page and the poll alive. */
+  silence: () => void;
 };
 
 /**
@@ -242,8 +244,25 @@ export function createKeeper(opts: {
     applyMedia();
   }
 
+  /**
+   * iOS routes a page's audio through the ringer switch: with the phone on
+   * silent the pager is mute, and a muted pager is a complaint. Safari 17+
+   * exposes `navigator.audioSession`; `'playback'` puts the element on the
+   * media route (the one the lock-screen widget is already on), which ignores
+   * the switch.
+   */
+  function honourSilentSwitch() {
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type?: string } };
+      if (nav.audioSession) nav.audioSession.type = 'playback';
+    } catch {
+      // a browser without the API: nothing to switch
+    }
+  }
+
   function start() {
     if (audio) return;
+    honourSilentSwitch();
     try {
       silentUrl = URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' }));
       ringUrl = URL.createObjectURL(new Blob([chimeWav()], { type: 'audio/wav' }));
@@ -334,6 +353,7 @@ export function createKeeper(opts: {
     lastNumber = orderNumber;
     applyMedia();
     if (!audio || mode === '') return;
+    honourSilentSwitch();
     armed = true;
     fireRing();
     ringStartedAt = Date.now();
@@ -374,15 +394,22 @@ export function createKeeper(opts: {
     releaseMedia();
   }
 
-  /**
-   * The guest touched: if the ring is armed, fire it. When the element is
-   * playing the ring, the call is a no-op — the one thing it cannot do is
-   * make matters worse.
-   */
+  /** The guest touched: if the ring is armed it fires; when the element is already
+   *  ringing this is a no-op — the one thing it cannot do is make matters worse. */
   function rearm() {
     if (!armed || !audio || mode === '') return;
     fireRing();
   }
 
-  return { start, updateMedia, ring, stop, isOn, rearm };
+  /** The guest says «I heard you»: drop the noise, keep the page and its poll alive. */
+  function silence() {
+    armed = false;
+    if (ceilingTimer) {
+      clearTimeout(ceilingTimer);
+      ceilingTimer = null;
+    }
+    backToSilent();
+  }
+
+  return { start, updateMedia, ring, stop, isOn, rearm, silence };
 }

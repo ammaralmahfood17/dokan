@@ -190,6 +190,27 @@ export const KEEPER_WATCHDOG_MS = 4_000;
 export const KEEPER_STALE_MS = 9_000;
 /** A ready order rings until it is claimed, but not forever: the element loops. */
 export const RING_MAX_MS = 10_000;
+/** Silence between repeated rings while the order still waits at the counter. */
+export const RING_GAP_MS = 12_000;
+/**
+ * How long one ready order keeps ringing before the pager gives up. A guest who
+ * stepped outside still hears it; a forgotten order is not a ringing phone all
+ * evening.
+ */
+export const RING_WINDOW_MS = 5 * 60_000;
+
+/**
+ * How long from now until the next ring while the order is still `ready`, or
+ * `null` once the window is over. One ring lasts RING_MAX_MS and the silence
+ * between two rings is RING_GAP_MS: 10 s on, 12 s off, for five minutes
+ * (measured 2027-01-01: estikana hands a ready order over in 15–115 s, so a
+ * single 10 s ring is easy to miss and a ring that never ends is a complaint
+ * of its own).
+ */
+export function nextRingIn(elapsedMs: number): number | null {
+  if (elapsedMs >= RING_WINDOW_MS) return null;
+  return RING_MAX_MS + RING_GAP_MS;
+}
 
 /**
  * `true` when the poll loop has gone quiet past its own next tick — a frozen

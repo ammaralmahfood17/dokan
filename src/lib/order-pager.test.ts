@@ -5,6 +5,7 @@ import {
   keeperRingDue,
   keeperWatchdogDue,
   nextPollPlan,
+  nextRingIn,
   pagerMediaText,
   pagerPhase,
   pagerStepIndex,
@@ -13,6 +14,9 @@ import {
   POLL_FAST_MS,
   POLL_SLOW_MS,
   POLL_STEADY_MS,
+  RING_GAP_MS,
+  RING_MAX_MS,
+  RING_WINDOW_MS,
   ringPattern,
   shouldAlert,
   shouldStopRinging,
@@ -255,5 +259,17 @@ describe('pagerMediaText', () => {
     const all = `${text.title}${text.artist}${text.album}`;
     expect(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(all)).toBe(false);
     expect(/[\u{0660}-\u{0669}]/u.test(all)).toBe(false);
+  });
+});
+
+describe('nextRingIn', () => {
+  it('rings again after one ring plus the gap while the order is ready', () => {
+    expect(nextRingIn(0)).toBe(RING_MAX_MS + RING_GAP_MS);
+    expect(nextRingIn(RING_WINDOW_MS - 1)).toBe(RING_MAX_MS + RING_GAP_MS);
+  });
+
+  it('gives up once the window is over — a forgotten order must not ring all evening', () => {
+    expect(nextRingIn(RING_WINDOW_MS)).toBeNull();
+    expect(nextRingIn(RING_WINDOW_MS + 60_000)).toBeNull();
   });
 });

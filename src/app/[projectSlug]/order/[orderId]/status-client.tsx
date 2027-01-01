@@ -9,9 +9,13 @@ import {
   keeperPollDelayMs,
   keeperWatchdogDue,
   KEEPER_WATCHDOG_MS,
+  nextRingIn,
   pagerPhase,
   pagerStepIndex,
   permissionPlan,
+  POLL_SLOW_MS,
+  RING_GAP_MS,
+  RING_MAX_MS,
   ringPattern,
   shouldAlert,
   type GuestReach,
@@ -119,6 +123,9 @@ export function OrderStatusClient({
   const alertedRef = useRef(false);
   const prevPhaseRef = useRef<PagerPhase | null>(null);
   const keeperRef = useRef<Keeper | null>(null);
+  /** The guest pressed «أوقفت التنبيه»: no more rings for this order, poll stays slow. */
+  const silencedRef = useRef(false);
+  const [ringSilenced, setRingSilenced] = useState(false);
   /** The poll the keeper re-runs when the audio comes back — see the keeper block. */
   const pollNowRef = useRef<() => void>(() => {});
   /** Which channel this device has: push, the keeper, or none (order-pager.ts). */
@@ -138,6 +145,8 @@ export function OrderStatusClient({
     let failures = 0;
     let lastPollAt = 0;
     let plannedMs = 0;
+    /** When this page first saw the order as ready — the ring window starts here. */
+    let readyAt = 0;
     const startedAt = Date.now();
 
     const schedule = () => {
@@ -190,14 +199,29 @@ export function OrderStatusClient({
         setTotal(typeof data.total === 'number' ? data.total : null);
 
         const next = pagerPhase(data.status);
-        if (next === 'ready' || next === 'done' || next === 'cancelled') {
-          // The ring is armed from HERE, not only from a React effect: this is a
-          // fetch callback the living page is already running, and the keeper's
-          // own interval starts the sound (guest-keeper.ts). An effect React
-          // schedules is the link that can be late on a locked page.
-          if (next === 'ready') {
-            keeperRef.current?.ring(next, typeof data.orderNumber === 'number' ? data.orderNumber : null);
+        if (next === 'ready') {
+          // Ring, and come back while the order still stands at the counter:
+          // 10 s on, 12 s off, for five minutes (order-pager.ts). One 10 s ring
+          // was easy to miss — estikana hands a ready order over in 15–115 s and
+          // the guest may have stepped away; the window ends by itself so a
+          // forgotten order is not a ringing phone all evening.
+          const number = typeof data.orderNumber === 'number' ? data.orderNumber : null;
+          if (readyAt === 0) readyAt = Date.now();
+          if (silencedRef.current || nextRingIn(Date.now() - readyAt) === null) {
+            // No more rings: the guest pressed «أوقفت التنبيه», or the five-minute
+            // window is over. Still watch slowly so the delivered tick lands.
+            plannedMs = POLL_SLOW_MS;
+            timer = setTimeout(check, plannedMs);
+            return;
           }
+          keeperRef.current?.ring(next, number);
+          plannedMs = RING_MAX_MS + RING_GAP_MS;
+          timer = setTimeout(check, plannedMs);
+          return;
+        }
+        if (next === 'done' || next === 'cancelled') {
+          // The guest has the order (or the shop cancelled it): silence the pager.
+          keeperRef.current?.stop();
           stopped = true;
           return;
         }
@@ -285,6 +309,9 @@ export function OrderStatusClient({
    */
   useEffect(() => {
     if (!orderId) return;
+    // Once the order is delivered (or cancelled) — or the guest silenced the
+    // pager — a stray tap must not wake the keeper back up.
+    if (phase === 'done' || phase === 'cancelled' || silencedRef.current) return;
     const onPointerDown = () => {
       const keeper = keeperRef.current;
       if (!keeperWanted(orderId) || !keeper) return;
@@ -294,7 +321,7 @@ export function OrderStatusClient({
     };
     document.addEventListener('pointerdown', onPointerDown, { capture: true });
     return () => document.removeEventListener('pointerdown', onPointerDown, { capture: true });
-  }, [orderId]);
+  }, [orderId, phase]);
 
   /* --------------------------------------------------------------- ringing */
 
@@ -418,6 +445,29 @@ export function OrderStatusClient({
       // hid this ask forever after the first order (or the first «لاحقاً»),
       // leaving repeat guests with no pager and no button — 2027-01-01.
       if (channel === 'keeper') {
+        // A guest who switched the pager on before: try to bring it back with no
+        // tap at all. Safari may refuse a sound nobody touched — then we ask,
+        // exactly like a first visit.
+        let remembered = false;
+        try {
+          remembered = localStorage.getItem(PROMPT_KEY) === '1';
+        } catch {
+          // storage blocked: fall through to the ask
+        }
+        if (remembered && !keeperWanted(orderId) && !keeperDismissed(orderId)) {
+          const keeper = keeperRef.current;
+          keeper?.start();
+          window.setTimeout(() => {
+            if (keeper?.isOn()) {
+              rememberKeeper(orderId);
+              setKeeperOn(true);
+              setBanner('done');
+            } else if (!keeperDismissed(orderId)) {
+              setBanner('ask');
+            }
+          }, 800);
+          return;
+        }
         if (!keeperWanted(orderId) && !keeperDismissed(orderId)) setBanner('ask');
         return;
       }
@@ -771,6 +821,20 @@ export function OrderStatusClient({
           <p className="mt-4 text-small font-semibold text-[var(--color-text)]">
             تفضّل استلمه من الكاونتر.
           </p>
+        ) : null}
+
+        {phase === 'ready' && reach === 'keeper' && !ringSilenced ? (
+          <button
+            type="button"
+            onClick={() => {
+              silencedRef.current = true;
+              setRingSilenced(true);
+              keeperRef.current?.silence();
+            }}
+            className="btn btn-ghost mt-2 w-full"
+          >
+            أوقفت التنبيه — أنا هنا
+          </button>
         ) : null}
 
         {delivered ? (
