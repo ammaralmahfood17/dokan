@@ -18,7 +18,14 @@ import {
   type PagerPhase,
 } from '@/lib/order-pager';
 import { isIosDevice, isStandalone, subscribeGuestPush } from '@/lib/guest-push-client';
-import { createKeeper, keeperWanted, rememberKeeper, type Keeper } from '@/lib/guest-keeper';
+import {
+  createKeeper,
+  dismissKeeperOrder,
+  keeperDismissed,
+  keeperWanted,
+  rememberKeeper,
+  type Keeper,
+} from '@/lib/guest-keeper';
 import { formatMoney } from '@/lib/utils';
 import { aheadLine, remainingMinutes } from '@/lib/wait-estimate';
 import { formatIban } from '@/lib/benefitpay';
@@ -404,16 +411,20 @@ export function OrderStatusClient({
       const installed = isStandalone();
       const channel = keeperPlan({ isIos, installed, supported });
       setReach(channel);
+      // An iPhone tab cannot be asked for push at all (permissionPlan says so),
+      // and it used to get nothing. It has the keeper — and the keeper is
+      // per-page: it needs a touch to start and does not survive a reload, so
+      // EVERY new order needs its own «شغّل البيجر». The old global prompt key
+      // hid this ask forever after the first order (or the first «لاحقاً»),
+      // leaving repeat guests with no pager and no button — 2027-01-01.
+      if (channel === 'keeper') {
+        if (!keeperWanted(orderId) && !keeperDismissed(orderId)) setBanner('ask');
+        return;
+      }
       try {
         if (localStorage.getItem(PROMPT_KEY)) return;
       } catch {
         // storage blocked: show the banner rather than hide a feature
-      }
-      // An iPhone tab cannot be asked for push at all (permissionPlan says so),
-      // and it used to get nothing. It has the keeper — offer that.
-      if (channel === 'keeper') {
-        setBanner('ask');
-        return;
       }
       const plan = permissionPlan({ isIos, installed, supported });
       if (plan.action !== 'ask') return;
@@ -530,12 +541,9 @@ export function OrderStatusClient({
 
   const dismissBanner = useCallback(() => {
     setBanner('hidden');
-    try {
-      localStorage.setItem(PROMPT_KEY, 'dismissed');
-    } catch {
-      // ignore
-    }
-  }, []);
+    // Per order: tomorrow's order deserves its own ask, not a silent evening.
+    dismissKeeperOrder(orderId);
+  }, [orderId]);
 
   /* ------------------------------------------------------------------ render */
 

@@ -91,6 +91,31 @@ export function keeperWanted(orderId: string | null): boolean {
   }
 }
 
+const dismissKey = (orderId: string) => `dokan-keeper-dismissed:${orderId}`;
+
+/**
+ * «لاحقاً» belongs to THIS order only. The keeper cannot start without a touch
+ * and dies with the page, so a dismissal kept forever (the old global prompt
+ * key) left a repeat customer with no pager and no way to ask for one.
+ */
+export function dismissKeeperOrder(orderId: string | null): void {
+  if (!orderId) return;
+  try {
+    localStorage.setItem(dismissKey(orderId), '1');
+  } catch {
+    // private mode: the ask returns on the next order, which is the safe side
+  }
+}
+
+export function keeperDismissed(orderId: string | null): boolean {
+  if (!orderId) return false;
+  try {
+    return localStorage.getItem(dismissKey(orderId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function createKeeper(opts: {
   storeName: string;
   /** A real URL. iOS draws an empty black square for a `blob:` artwork. */
