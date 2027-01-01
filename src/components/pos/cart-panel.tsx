@@ -200,15 +200,8 @@ export function CartPanel({
         </div>
 
         {/* Tax/discount rows intentionally omitted: pricing is server-side
-            (/api/pos/order recomputes totals); client only shows subtotal. */}
-        <div className="flex items-center justify-between text-small">
-          <span className="text-[var(--color-text-secondary)]">المجموع الفرعي</span>
-          <Money
-            amount={subtotal}
-            currency={currency}
-            className="font-semibold text-[var(--color-text)]"
-          />
-        </div>
+            (/api/pos/order recomputes totals); the client shows one total row —
+            the old «المجموع الفرعي» printed the same number twice. */}
         <div className="flex items-baseline justify-between border-t border-[var(--color-border)] pt-3">
           <span className="text-body font-bold text-[var(--color-text)]">الإجمالي</span>
           <Money

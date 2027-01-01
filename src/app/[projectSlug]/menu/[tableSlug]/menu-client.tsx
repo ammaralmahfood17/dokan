@@ -820,7 +820,7 @@ export function MenuClient({
     setLastAddedKey(p.id);
     if (lastAddedTimer.current) clearTimeout(lastAddedTimer.current);
     lastAddedTimer.current = setTimeout(() => setLastAddedKey(null), 800);
-    toast.success(alreadyInCart ? 'زادت الكمية' : 'أُضيف إلى السلة', { duration: 1200 });
+    toast.success(alreadyInCart ? 'زادت الكمية' : 'أُضيف إلى السلة', { duration: 2000 });
   }, [currency, openProduct]);
 
   const updateQty = useCallback(

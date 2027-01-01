@@ -76,10 +76,11 @@ typography:
 
 rounded:
   xs: 4px
-  sm: 6px
-  md: 10px
-  lg: 14px
-  xl: 20px
+  sm: 8px
+  md: 14px
+  lg: 18px
+  xl: 24px
+  full: 999px
 
 spacing:
   "2xs": 4px
@@ -181,7 +182,7 @@ components:
 
 # Dokan
 
-**The idea in one line:** a calm interface, ink for action, and one violet for focus only.
+**The idea in one line:** a calm interface, one pomegranate for action, focus and selection.
 Every element either answers a question or performs an action.
 
 This file is the agent-readable spec. The canonical Arabic document is
@@ -282,20 +283,20 @@ the Dokan logomark SVG.
 
 Source of truth: `src/components/ui`.
 
-- **Button / ButtonLink** — `primary` (ink), `secondary` (border), `ghost`.
+- **Button / ButtonLink** — `primary` (pomegranate fill), `secondary` (border), `ghost`.
   Sizes 36/44/52. Loading shows a spinner with `aria-busy` and disables the button.
   One primary button per screen.
-- **Input** — label above, 48px tall, strong border, 2px violet focus ring with a
+- **Input** — label above, 48px tall, strong border, 2px pomegranate focus ring with a
   2px offset. `hint` and `error` are wired to `aria-describedby`; errors set
   `aria-invalid`. Latin-only fields get `dir="ltr"`.
 - **SearchInput** — 18px `Search` icon in a `padding-inline-start: 44px` lane; the
   icon never overlaps the text in RTL.
-- **Card / StatCard** — 14px radius, 24px padding, label / value / hint.
-- **Badge / StatusBadge** — pill; the word is always present. New = violet,
+- **Card / StatCard** — 18px radius, 24px padding, label / value / hint.
+- **Badge / StatusBadge** — pill; the word is always present. New = pomegranate,
   preparing = warn, ready = success, delivered = neutral, cancelled = danger.
-- **FilterChip** — 48px pill; selected is filled ink, with the count inside `Num`.
+- **FilterChip** — 48px pill; selected is filled primary, with the count inside `Num`.
 - **Segmented** — `role="radiogroup"`, used for the POS order type.
-- **Switch** — `role="switch"`, 48×28, ink when on, thumb positioned logically.
+- **Switch** — `role="switch"`, 48×28, primary when on, thumb positioned logically.
 - **Stepper** — «الخطوة n من m» plus a segmented bar.
 - **Modal / Sheet** — focus trap, ESC, `aria-modal`, scroll lock, bottom sheet on
   phones and centred dialog on desktop.
@@ -307,7 +308,7 @@ Source of truth: `src/components/ui`.
 
 **Do**
 
-- Use ink for the primary action and keep violet for focus, links and selection.
+- Use one pomegranate primary action per screen; focus, links and selection use it too.
 - Pair every status colour with its Arabic word.
 - Use logical properties and test the mirrored layout.
 - Keep every interactive target at least 48px.
@@ -316,7 +317,7 @@ Source of truth: `src/components/ui`.
 
 **Don't**
 
-- Don't fill a button or background with violet.
+- Don't fill a button or background with any colour other than the pomegranate primary.
 - Don't add a shadow to a static card.
 - Don't use gradients, gradient text, emoji as icons, or decorative coloured icon tiles.
 - Don't use `ml/mr/pl/pr/left/right/text-left/rounded-l`.
@@ -355,8 +356,8 @@ When asked to build a Dokan screen, start from these facts:
 
 - Canvas `#F4F5F7`, surface `#FFFFFF`, ink `#17191F`, pomegranate `#B4234A` — one filled action per screen.
 - Font: Alexandria (display) + IBM Plex Sans Arabic (body); body 16/1.7, H1 32/700, caption floor 12px.
-- Buttons: 48px tall, 10px radius; one pomegranate primary per screen.
-- Cards: 14px radius, 1px hairline border, no shadow.
+- Buttons: 48px tall, 14px radius; one pomegranate primary per screen.
+- Cards: 18px radius, 1px hairline border, no shadow.
 - Every status has a word; every amount uses `formatMoney`.
 - Build RTL-first: `ms/me/ps/pe`, never `ml/mr/left/right`.
 - Phone-first: 48px targets, bottom sheets, sticky action bars.

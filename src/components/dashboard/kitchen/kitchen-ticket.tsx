@@ -4,7 +4,7 @@
 // One kitchen order card. Calm Surface v1.1: thin neutral border normally,
 // 2px danger border + red timer + "متأخر" badge when overdue (the 3-layer
 // overdue rule), timing badge (warn ≥5min), qty boxes, stage actions.
-import { ORDER_TYPE_LABELS, type OrderStatus, type OrderType } from '@/lib/types';
+import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, type OrderStatus, type OrderType } from '@/lib/types';
 import { Ban, Check, Clock, RotateCcw, Send } from 'lucide-react';
 import { VOID_REASONS, type TicketWithItems } from './use-kitchen-rounds';
 import { Num } from '@/components/ui/money';
@@ -144,12 +144,19 @@ export function KitchenTicket({
       {/* Head — mockup: big order number + table label, ⏱ timer */}
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
-          <p
-            className="font-display text-display font-bold leading-none tabular-nums text-[var(--color-text)]"
-            dir="ltr"
-          >
-            #<Num>{String(order.order_number).padStart(3, '0')}</Num>
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              className="font-display text-h1 font-bold leading-none tabular-nums text-[var(--color-text)]"
+              dir="ltr"
+            >
+              #<Num>{String(order.order_number).padStart(3, '0')}</Num>
+            </p>
+            {/* The state as a word next to the number: a cook reads the column by
+                colour, but colour alone is not a label (critique 2027-01-01). */}
+            <span className="rounded-full bg-[var(--color-bg)] px-2 py-0.5 text-caption font-bold text-[var(--color-text-secondary)]">
+              {ORDER_STATUS_LABELS[status]}
+            </span>
+          </div>
           <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-h3 font-semibold text-[var(--color-text-secondary)]">
             <span>
               {typeLabel}{' '}
@@ -202,7 +209,7 @@ export function KitchenTicket({
       {/* Items — mockup: qty box + name, addons/notes indented under */}
       <ul className="mb-3 list-none space-y-1.5 p-0">
         {lines.map((l) => (
-          <li key={l.key} className="text-h3 leading-7">
+          <li key={l.key} className="text-h2 leading-8">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] text-caption font-extrabold text-[var(--color-text)]">
                 <Num>{l.quantity}×</Num>

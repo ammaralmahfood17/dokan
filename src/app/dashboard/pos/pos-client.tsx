@@ -653,7 +653,7 @@ export function PosClient({
           setCloseYesterday(false);
           setCloseDayOpen(true);
         }}
-        className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-label font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
+        className="flex min-h-12 shrink-0 items-center gap-1.5 px-2 text-label font-semibold text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-danger)]"
       >
         إغلاق اليوم
       </button>
