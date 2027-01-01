@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   keeperPlan,
+  keeperRingDue,
   keeperWatchdogDue,
   nextPollPlan,
   pagerMediaText,
@@ -205,6 +206,24 @@ describe('shouldStopRinging', () => {
 
   it('stops at the ceiling even if nobody claims it', () => {
     expect(shouldStopRinging({ elapsedMs: 60_000, claimed: false, maxMs: 60_000 })).toBe(true);
+  });
+});
+
+describe('keeperRingDue', () => {
+  it('asks again while the ring is armed and the element is silent', () => {
+    // The locked-phone case: the swap happened, play() was refused, and the sound
+    // must be attempted again rather than left as silence.
+    expect(keeperRingDue({ armed: true, mode: 'ring', paused: true })).toBe(true);
+    expect(keeperRingDue({ armed: true, mode: 'silent', paused: true })).toBe(true);
+  });
+
+  it('leaves a ring that is already playing alone', () => {
+    expect(keeperRingDue({ armed: true, mode: 'ring', paused: false })).toBe(false);
+  });
+
+  it('never rings without an armed order or a live keeper', () => {
+    expect(keeperRingDue({ armed: false, mode: 'ring', paused: true })).toBe(false);
+    expect(keeperRingDue({ armed: true, mode: '', paused: true })).toBe(false);
   });
 });
 

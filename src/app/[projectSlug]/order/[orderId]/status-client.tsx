@@ -184,6 +184,13 @@ export function OrderStatusClient({
 
         const next = pagerPhase(data.status);
         if (next === 'ready' || next === 'done' || next === 'cancelled') {
+          // The ring is armed from HERE, not only from a React effect: this is a
+          // fetch callback the living page is already running, and the keeper's
+          // own interval starts the sound (guest-keeper.ts). An effect React
+          // schedules is the link that can be late on a locked page.
+          if (next === 'ready') {
+            keeperRef.current?.ring(next, typeof data.orderNumber === 'number' ? data.orderNumber : null);
+          }
           stopped = true;
           return;
         }

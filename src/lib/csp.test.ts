@@ -40,6 +40,12 @@ describe('buildCsp — the page policy', () => {
     expect(d.get('font-src')).toEqual(["'self'", 'data:']);
   });
 
+  it('allows blob media, because the keeper IS a blob — silence and ring alike', () => {
+    // default-src 'self' does not cover blob: in Chromium: the keeper's own
+    // play() rejected with NotSupportedError and the whole channel vanished.
+    expect(d.get('media-src')).toEqual(["'self'", 'blob:']);
+  });
+
   it('refuses to build a policy without a nonce', () => {
     // A nonce-less policy is exactly the `unsafe-inline` regression F-18 closed.
     expect(() => buildCsp({ nonce: '' })).toThrow(/nonce/i);
@@ -86,6 +92,7 @@ describe('buildStaticCsp — the cached menu and the 404 shell', () => {
       'form-action',
       'connect-src',
       'img-src',
+      'media-src',
       'font-src',
       'worker-src',
       'style-src',

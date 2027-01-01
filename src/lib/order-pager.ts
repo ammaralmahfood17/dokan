@@ -191,6 +191,22 @@ export function shouldStopRinging(opts: {
 }
 
 /**
+ * What the keeper's duty loop asks every tick: is the ring armed and still
+ * silent? `armed` is set from the poll and cleared only when `play()` resolves,
+ * so a locked phone that refuses the first attempt is asked again a second
+ * later instead of being left in silence — the failure mode a guest reported
+ * after the ready flip (2027-01-01).
+ */
+export function keeperRingDue(opts: {
+  armed: boolean;
+  mode: '' | 'silent' | 'ring';
+  paused: boolean;
+}): boolean {
+  if (!opts.armed || opts.mode === '') return false;
+  return opts.paused;
+}
+
+/**
  * What the lock screen says. No emoji — `check-design-gates.mjs` refuses them in
  * `src/`, and a lock-screen title is not the place to make an exception.
  */

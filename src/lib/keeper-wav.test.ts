@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { KEEPER_SILENT_SECONDS, silentWav, WAV_RATE, wavBytes } from './keeper-wav';
+import {
+  CHIME_SECONDS,
+  chimeWav,
+  KEEPER_SILENT_SECONDS,
+  silentWav,
+  WAV_RATE,
+  wavBytes,
+} from './keeper-wav';
 
 /** The header a browser's decoder insists on before it will play a blob. */
 function header(bytes: Uint8Array) {
@@ -71,5 +78,41 @@ describe('silentWav', () => {
 
   it('defaults to the keeper length', () => {
     expect(silentWav().length).toBe(44 + KEEPER_SILENT_SECONDS * WAV_RATE * 2);
+  });
+});
+
+describe('chimeWav', () => {
+  it('is the ring, at a length the element can loop', () => {
+    expect(chimeWav().length).toBe(44 + CHIME_SECONDS * WAV_RATE * 2);
+  });
+
+  it('is AUDIBLE — the opposite of the silence it replaces', () => {
+    // The whole point: this buffer is what the guest hears after the screen locks,
+    // so a quiet-by-mistake file (the failure that is invisible in a test run) has
+    // to fail here instead.
+    const peak = Math.max(...samples(chimeWav()).map(Math.abs));
+    expect(peak).toBeGreaterThan(32_767 * 0.3);
+  });
+
+  it('starts and ends in silence, so the loop does not click', () => {
+    const s = samples(chimeWav());
+    expect(Math.abs(s[0])).toBeLessThan(50);
+    expect(Math.abs(s[s.length - 1])).toBeLessThan(50);
+  });
+
+  it('carries the two pager tones, not a single flat one', () => {
+    // 1567.98 Hz and 1174.66 Hz, each three times: both must be present.
+    const s = samples(chimeWav());
+    const energy = (from: number, to: number) => {
+      let sum = 0;
+      for (let i = from; i < to; i += 1) sum += s[i] * s[i];
+      return sum;
+    };
+    const first = energy(Math.floor(0.03 * WAV_RATE), Math.floor(0.12 * WAV_RATE));
+    const second = energy(Math.floor(0.18 * WAV_RATE), Math.floor(0.27 * WAV_RATE));
+    const quiet = energy(Math.floor(1.35 * WAV_RATE), Math.floor(CHIME_SECONDS * WAV_RATE) - 1);
+    expect(first).toBeGreaterThan(1e5);
+    expect(second).toBeGreaterThan(1e5);
+    expect(quiet).toBe(0); // after the last tone the buffer is silent
   });
 });

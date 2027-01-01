@@ -80,6 +80,11 @@ function assemble(scriptSrc: string, https: boolean): string {
     // React style props are inline by design; the audit item was script-src.
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${supabase}`,
+    // Blob media is REQUIRED: the keeper's silent WAV and its ring are generated in
+    // the page (`keeper-wav.ts`), and `default-src 'self'` does NOT cover `blob:`
+    // in Chromium — measured: the element's own `play()` rejected with
+    // NotSupportedError and the keeper silently never existed (2027-01-01).
+    "media-src 'self' blob:",
     // The Sentry DSN host is region-scoped (…ingest.us.sentry.io), so the
     // wildcard must be *.sentry.io, not *.ingest.sentry.io.
     `connect-src 'self' ${supabase} https://*.sentry.io https://challenges.cloudflare.com`,

@@ -59,3 +59,49 @@ export function wavBytes(
 export function silentWav(seconds = KEEPER_SILENT_SECONDS, rate = WAV_RATE): Uint8Array<ArrayBuffer> {
   return wavBytes(seconds, () => (Math.random() - 0.5) * SILENT_AMPLITUDE, rate);
 }
+
+/* ---------------------------------------------------------------- the ring */
+
+export const CHIME_SECONDS = 2;
+
+/** Two soft tones, three times: the pager chime. */
+const CHIME: readonly (readonly [number, number])[] = [
+  [0, 1567.98],
+  [0.15, 1174.66],
+  [0.42, 1567.98],
+  [0.57, 1174.66],
+  [0.84, 1567.98],
+  [0.99, 1174.66],
+];
+
+/**
+ * The ring, generated in the page instead of fetched.
+ *
+ * WHY NOT `/sounds/notification.wav`: the ring fires while the phone is LOCKED,
+ * and swapping a playing element's `src` to a file that first has to come over
+ * the network is the one step of the whole mechanism that a hidden page may
+ * refuse — the silent loop keeps running (proven on a locked iPad: 15 beacons
+ * with the audio alive) while the ring never starts, which is exactly what a
+ * guest reported after the ready flip. A buffer already in memory has nothing to
+ * load, and it is what the vendor's shipped pager does for both sounds.
+ */
+export function chimeWav(rate = WAV_RATE): Uint8Array<ArrayBuffer> {
+  return wavBytes(
+    CHIME_SECONDS,
+    (t) => {
+      let v = 0;
+      for (const [delay, freq] of CHIME) {
+        const x = t - delay;
+        if (x < 0 || x > 0.34) continue;
+        const env = Math.min(1, x / 0.006) * Math.exp(-x * 9); // a soft click that fades fast
+        v +=
+          env *
+          (0.7 * Math.sin(2 * Math.PI * freq * x) +
+            0.18 * Math.sin(2 * Math.PI * 2 * freq * x) +
+            0.06 * Math.sin(2 * Math.PI * 3 * freq * x));
+      }
+      return Math.max(-1, Math.min(1, v * 0.75));
+    },
+    rate
+  );
+}

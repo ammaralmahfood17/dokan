@@ -25,11 +25,12 @@
 import {
   KEEPER_RETRY_MS,
   RING_MAX_MS,
+  keeperRingDue,
   pagerMediaText,
   shouldStopRinging,
   type PagerPhase,
 } from './order-pager';
-import { silentWav } from './keeper-wav';
+import { chimeWav, silentWav } from './keeper-wav';
 
 export type Keeper = {
   /** Idempotent; call it from the guest's tap, never from an effect. */
@@ -42,8 +43,12 @@ export type Keeper = {
   isOn: () => boolean;
 };
 
-/** The ring asset the kitchen already plays — one sound for «جاهز», everywhere. */
-const RING_SRC = '/sounds/notification.wav';
+/**
+ * The ring is generated in the page, not fetched — see `chimeWav`. It is built
+ * once, at `start()`, so the ring itself never waits on the network: the moment
+ * that matters happens with the screen locked.
+ */
+const RING_RETRY_MS = 1_500;
 
 /**
  * Every action the lock screen can offer. They are all swallowed: pressing
@@ -92,7 +97,11 @@ export function createKeeper(opts: {
   let audio: HTMLAudioElement | null = null;
   let mode: '' | 'silent' | 'ring' = '';
   let silentUrl = '';
+  let ringUrl = '';
   let retryTimer: ReturnType<typeof setInterval> | null = null;
+  /** The ring is armed but not heard yet — the duty loop below keeps asking. */
+  let armed = false;
+  let dutyTimer: ReturnType<typeof setInterval> | null = null;
   let ceilingTimer: ReturnType<typeof setTimeout> | null = null;
   let ringStartedAt = 0;
   let lastPhase: PagerPhase | null = null;
@@ -167,6 +176,7 @@ export function createKeeper(opts: {
     if (audio) return;
     try {
       silentUrl = URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' }));
+      ringUrl = URL.createObjectURL(new Blob([chimeWav()], { type: 'audio/wav' }));
       const element = new Audio();
       element.loop = true;
       element.setAttribute('playsinline', '');
@@ -202,10 +212,39 @@ export function createKeeper(opts: {
         audio = null;
         element.remove();
       });
+
+      // Why a loop of its own: the ring is ARMED from the poll (a fetch callback)
+      // and this interval — plain, short, and proven to keep ticking on a locked
+      // iPhone (the same technique the probe measured: 15 beacons, screen off) —
+      // is what actually starts it. An effect that React schedules is the link
+      // that can be late exactly when it matters.
+      dutyTimer = setInterval(() => {
+        if (!audio || mode === '') return;
+        if (!armed) return;
+        if (keeperRingDue({ armed, mode, paused: audio.paused })) fireRing();
+        else armed = false; // already ringing
+      }, RING_RETRY_MS);
     } catch {
       audio = null;
       mode = '';
     }
+  }
+
+  /** Swap the SAME element onto the ring buffer and start it. */
+  function fireRing() {
+    if (!audio || mode === '') return;
+    if (mode !== 'ring') {
+      mode = 'ring';
+      audio.src = ringUrl;
+    }
+    void audio
+      .play()
+      .then(() => {
+        armed = false;
+      })
+      .catch(() => {
+        // Still armed: the duty loop asks again in a moment.
+      });
   }
 
   function updateMedia(phase: PagerPhase, orderNumber: number | null) {
@@ -214,14 +253,17 @@ export function createKeeper(opts: {
     applyMedia();
   }
 
+  /**
+   * Arm the ring. The state is written here (so the lock screen names the order
+   * even if the sound is late), the sound follows from the duty loop.
+   */
   function ring(phase: PagerPhase, orderNumber: number | null) {
     lastPhase = phase;
     lastNumber = orderNumber;
     applyMedia();
     if (!audio || mode === '') return;
-    mode = 'ring';
-    audio.src = RING_SRC;
-    void audio.play().catch(() => {});
+    armed = true;
+    fireRing();
     ringStartedAt = Date.now();
     if (ceilingTimer) clearTimeout(ceilingTimer);
     ceilingTimer = setTimeout(() => {
@@ -234,9 +276,12 @@ export function createKeeper(opts: {
 
   function stop() {
     if (retryTimer) clearInterval(retryTimer);
+    if (dutyTimer) clearInterval(dutyTimer);
     if (ceilingTimer) clearTimeout(ceilingTimer);
     retryTimer = null;
+    dutyTimer = null;
     ceilingTimer = null;
+    armed = false;
     if (audio) {
       try {
         audio.pause();
@@ -248,9 +293,11 @@ export function createKeeper(opts: {
       audio.remove();
     }
     if (silentUrl) URL.revokeObjectURL(silentUrl);
+    if (ringUrl) URL.revokeObjectURL(ringUrl);
     audio = null;
     mode = '';
     silentUrl = '';
+    ringUrl = '';
     releaseMedia();
   }
 
