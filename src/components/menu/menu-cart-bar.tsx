@@ -3,7 +3,8 @@
 import { Money, Num } from '@/components/ui/money';
 
 /**
- * The sticky cart bar («{count} · الإجمالي · إتمام الطلب»), v2.0 §5.
+ * The sticky cart bar («{count} · الإجمالي · عرض السلة»), v2.0 §5. The CTA opens
+ * the cart sheet — it never submits — so it names that, not checkout.
  *
  * The bar sets --dk-bottom-offset so the update banner and any other bottom
  * affordance clear it, and the page reserves its height (pb-32) so the last
@@ -13,13 +14,11 @@ export function MenuCartBar({
   itemCount,
   total,
   currency,
-  orderingEnabled,
   onOpen,
 }: {
   itemCount: number;
   total: number;
   currency: string;
-  orderingEnabled: boolean;
   onOpen: () => void;
 }) {
   return (
@@ -37,12 +36,11 @@ export function MenuCartBar({
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/15 px-1.5 text-caption font-bold">
               <Num>{itemCount}</Num>
             </span>
-            <span className="text-small font-semibold text-white/80">السلة</span>
           </span>
           <span className="flex items-center gap-3">
             <Money amount={total} currency={currency} className="text-small font-bold text-white" />
             <span className="rounded-[var(--radius-md)] bg-white px-4 py-2.5 text-small font-bold text-[var(--color-primary)]">
-              {orderingEnabled ? 'إتمام الطلب' : 'مسح الرمز'}
+              عرض السلة
             </span>
           </span>
         </button>

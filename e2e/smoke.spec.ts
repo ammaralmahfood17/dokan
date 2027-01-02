@@ -22,7 +22,8 @@ import { admin, createTestUser, cleanupTestUser, E2E_BASE_URL, makeEmail } from 
  * NOTE ON ROUTE NAMING: this app's public routes are `/<projectSlug>` and
  * `/<projectSlug>/menu/<tableSlug>` — there is no `/s/<slug>/table/<id>` shape in Dokan.
  * Ordering requires the table's scan token (`?k=<tables.qrcode>`); without it the menu renders
- * browse-only («مسح الرمز» instead of «إتمام الطلب»), which is asserted in scenario 2.
+ * browse-only (the cart bar still says «عرض السلة» — ordering is gated in the cart sheet), which is
+ * asserted in scenario 2.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -135,11 +136,11 @@ test('2. public storefront renders RTL with real content, and its browse link wo
   await expect(browse).toBeVisible();
   await browse.click();
   await page.waitForURL(new RegExp(`/${slug}/menu/table-1$`));
-  // Browsing without a token is allowed but ordering is not. The confirm CTA («إتمام الطلب» /
-  // «مسح الرمز») lives in the CART BAR, which only renders once the cart has items — so the
-  // assertion for a token-less visit is the repo's own: the CTA does not exist.
+  // Browsing without a token is allowed but ordering is not. The CART BAR («عرض السلة») only
+  // renders once the cart has items — so the assertion for a fresh token-less visit is that no
+  // cart bar exists.
   await expect(page.getByRole('heading', { name: CATEGORY }).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('button').filter({ hasText: 'إتمام الطلب' })).toHaveCount(0);
+  await expect(page.getByRole('button').filter({ hasText: 'عرض السلة' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toHaveCount(0);
 });
 
@@ -167,7 +168,7 @@ test('4. cart: add → quantity up → subtotal recomputes → down', async ({ p
   // shows the card's stepper and the bar). This spec used to assume the auto-open and
   // waited 90s for a stepper that was not on screen — the very failure that left the
   // job red for a week (2027-01-01).
-  await page.getByRole('button').filter({ hasText: 'إتمام الطلب' }).first().click();
+  await page.getByRole('button').filter({ hasText: 'عرض السلة' }).first().click();
 
   // The cart sheet shows the line + the subtotal.
   await expect(page.getByText(PRICE_TEXT).first()).toBeVisible({ timeout: 20_000 });
@@ -195,7 +196,7 @@ test('5. checkout submits, reaches the success state, and the order exists in th
   await add.click();
 
   // Checkout lives in the cart sheet: open it from the cart bar (see test 4).
-  await page.getByRole('button').filter({ hasText: 'إتمام الطلب' }).first().click();
+  await page.getByRole('button').filter({ hasText: 'عرض السلة' }).first().click();
 
   const orderPost = page.waitForResponse(
     (r) => r.url().includes('/api/public/order') && r.request().method() === 'POST',

@@ -109,9 +109,17 @@ test('with REQUIRE_TABLE_TOKEN=true the gate follows the URL, client-side', asyn
   await html(page, `${STRICT_BASE}${MENU}`);
   await expect(page.getByRole('button', { name: /إضافة .* إلى السلة/ }).first()).toBeVisible();
   await addFirstProduct();
-  await expect(page.getByText('مسح الرمز').first()).toBeVisible();
+  // The cart bar names the action it performs («عرض السلة») in both modes now; the token
+  // gate lives inside the sheet, so open it and read the gate there.
+  const bar = page.getByRole('button').filter({ hasText: 'عرض السلة' }).first();
+  await expect(bar).toBeVisible();
+  await bar.click();
+  await expect(page.getByText('امسح رمز QR الموجود على طاولتك')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toHaveCount(0);
 
   await html(page, `${STRICT_BASE}${MENU}?k=anything-at-all`);
   await addFirstProduct();
-  await expect(page.getByText('إتمام الطلب').first()).toBeVisible();
+  await expect(bar).toBeVisible();
+  await bar.click();
+  await expect(page.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toBeVisible();
 });

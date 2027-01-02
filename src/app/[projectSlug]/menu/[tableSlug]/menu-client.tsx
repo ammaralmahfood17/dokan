@@ -1350,7 +1350,6 @@ export function MenuClient({
           itemCount={itemCount}
           total={total}
           currency={currency}
-          orderingEnabled={orderingEnabled}
           onOpen={() => setCartOpen(true)}
         />
       )}

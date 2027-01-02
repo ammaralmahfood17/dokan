@@ -36,7 +36,7 @@ const TABLE_TOKEN = '78787878787878787878787878787878';
  *                                        (Button), «الإجمالي» (total label),
  *                                        aria-label «إنقاص الكمية» / «زيادة الكمية»
  *   src/app/[projectSlug]/menu/[tableSlug]/menu-client.tsx
- *                                        «السلة» + «إتمام الطلب» (cart bar),
+ *                                        count + total + «عرض السلة» (cart bar),
  *                                        «طلب المزيد» (success screen),
  *                                        «أضف إلى السلة» (picker confirm),
  *                                        aria-label «إغلاق» (Sheet close),
@@ -288,7 +288,7 @@ test('1. scanning the table QR opens the store menu with the seeded products', a
   await expect(cust.getByText(plainProductName).first()).toBeVisible();
   // Nothing sold out yet, and an empty cart shows no cart bar.
   await expect(cust.getByText('غير متوفر')).toHaveCount(0);
-  await expect(cust.getByRole('button').filter({ hasText: 'إتمام الطلب' })).toHaveCount(0);
+  await expect(cust.getByRole('button').filter({ hasText: 'عرض السلة' })).toHaveCount(0);
   await expect(cust.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toHaveCount(0);
 });
 
@@ -335,9 +335,9 @@ test('2. two different products (one with options) → qty controls → total = 
   await cart.getByRole('button', { name: 'إغلاق' }).click();
   await expect(cart).toBeHidden();
   await cust.locator(`[aria-label="إضافة ${plainProductName} إلى السلة"]`).first().click();
-  const cartBar = cust.getByRole('button').filter({ hasText: 'إتمام الطلب' });
+  const cartBar = cust.getByRole('button').filter({ hasText: 'عرض السلة' });
   await expect(cartBar).toBeVisible({ timeout: 15_000 });
-  await expect(cartBar.getByText('السلة')).toBeVisible();
+  await expect(cartBar.getByText('عرض السلة')).toBeVisible();
   // The floating bar's inner money span is not a stable contract across
   // layouts; the cart sheet's «الإجمالي» is the same number and is what the
   // customer actually pays from. It is asserted in the next block, after opening
@@ -583,7 +583,7 @@ test('5. a sold-out product cannot be added to the cart and orders for it 400 (n
     .select('id', { count: 'exact', head: true })
     .eq('project_id', projectId);
   await soldOutCard.click({ force: true });
-  await expect(menu2.getByRole('button').filter({ hasText: 'إتمام الطلب' })).toHaveCount(0);
+  await expect(menu2.getByRole('button').filter({ hasText: 'عرض السلة' })).toHaveCount(0);
   await expect(menu2.getByRole('dialog', { name: 'سلتك' })).toHaveCount(0);
   const ordersAfterClick = await admin
     .from('orders')
@@ -634,7 +634,7 @@ test('6. an empty cart has no confirm button, and a emptied cart disables it', a
   await page.goto(`/${slug}/menu/table-1?k=${TABLE_TOKEN}`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByText(plainProductName).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button').filter({ hasText: 'إتمام الطلب' })).toHaveCount(0);
+  await expect(page.getByRole('button').filter({ hasText: 'عرض السلة' })).toHaveCount(0);
 
   // Now the harder case: the cart is OPEN but the customer removed the last
   // line — the confirm button stays rendered and must be disabled.
@@ -659,7 +659,7 @@ test('6. an empty cart has no confirm button, and a emptied cart disables it', a
   expect(emptied.raw).toContain('BHD');
 
   // And the cart bar is gone, so there is no second path to checkout.
-  await expect(page.getByRole('button').filter({ hasText: 'إتمام الطلب' })).toHaveCount(0);
+  await expect(page.getByRole('button').filter({ hasText: 'عرض السلة' })).toHaveCount(0);
 });
 
 /* ====================================================================== *
