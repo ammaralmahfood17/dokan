@@ -67,7 +67,6 @@ const TableBillSheet = dynamic(
   { ssr: false }
 );
 import { DokanCredit } from '@/components/brand/dokan-credit';
-import { pushSupported, subscribeGuestPush } from '@/lib/guest-push-client';
 import { MenuHeader } from '@/components/menu/menu-header';
 import { MenuCategoryPills } from '@/components/menu/menu-category-pills';
 import { MenuProductArea } from '@/components/menu/menu-product-area';
@@ -502,18 +501,9 @@ export function MenuClient({
     } catch {
       // storage blocked — the shortcut just won't appear next visit
     }
-    // Same-tap opt-in: the submit press is the user gesture the browser
-    // honours, so asking for the notification permission here (instead of
-    // waiting for a second button on the success screen) is what turns
-    // «نناديك» into an actual subscription. The success screen still offers
-    // the button when this is skipped (iOS tab, earlier denial).
-    try {
-      if (pushSupported() && Notification.permission === 'default') {
-        void subscribeGuestPush(order.id).catch(() => {});
-      }
-    } catch {
-      // Notification API unavailable — no push promise is made on this screen
-    }
+    // No permission prompt here: it fired mid-transition on the customer's most
+    // reassuring moment (critique 2027-01-02, F7). The success screen's «نناديك لما
+    // يجهز» button is the gesture-based ask.
     orderKeyRef.current = null;
     clearOrderKey(orderKeyStorage);
     queuedCartRef.current = null;
@@ -1223,6 +1213,7 @@ export function MenuClient({
         quantity={cartQtyByProduct.get(p.id) ?? 0}
         displayName={displayName(p)}
         onQuickAdd={quickAdd}
+        onOpenDetails={openProduct}
         onAddWithChoice={addWithChoice}
         onDecrement={decrementProduct}
       />
@@ -1244,7 +1235,7 @@ export function MenuClient({
         onToggleLang={toggleLang}
         busyAction={busyAction}
         onCallService={callService}
-        hasOrders={Boolean(guestId)}
+        hasOrders={Boolean(activeOrder || lastOrder)}
         onOpenOrders={() => setOrdersOpen(true)}
         hasBill={tableBill !== null}
         onOpenBill={() => setBillOpen(true)}
@@ -1340,6 +1331,18 @@ export function MenuClient({
         />
       )}
 
+      {/* The cart bar sits BEFORE the grid in the DOM: it is fixed, so this changes nothing
+          on screen, but a keyboard user reaches «عرض السلة» before tabbing through 40 cards
+          instead of after them (critique 2027-01-02, F13). */}
+      {cartBadge && (
+        <MenuCartBar
+          itemCount={itemCount}
+          total={total}
+          currency={currency}
+          onOpen={() => setCartOpen(true)}
+        />
+      )}
+
       <MenuProductArea
         mainRef={productsRef}
         showSearch={showMenuSearch}
@@ -1361,16 +1364,6 @@ export function MenuClient({
       <footer className="menu-shell px-4 pb-8 pt-2 text-center">
         <DokanCredit />
       </footer>
-
-      {/* CART FLOATING BAR — extracted component (wave 4 phase b) */}
-      {cartBadge && (
-        <MenuCartBar
-          itemCount={itemCount}
-          total={total}
-          currency={currency}
-          onOpen={() => setCartOpen(true)}
-        />
-      )}
 
       {/* PRODUCT PICKER SHEET — extracted component (wave 4 phase b) */}
       {picker && (

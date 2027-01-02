@@ -268,32 +268,23 @@ export function OrderSuccessState({
           still has somewhere to live, and the push notification has a target. */}
       {orderId && projectSlug && !cancelled ? (
         <div className="mt-6 w-full max-w-xs">
-          {/* «نناديك» leads when the browser can offer it: production showed
-              thousands of orders and ZERO customer subscriptions while the ask
-              sat as a quiet secondary button. The pager link stays one tap away
-              as the secondary action. */}
+          {/* One primary action, always the same one: the order page. Switching the lead
+              button on the browser's notification permission made the customer's most
+              important screen reorder itself (critique 2027-01-02, F6). «نناديك» sits
+              right below as an optional secondary. */}
+          <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
+            افتح صفحة الطلب
+          </Link>
           {pushState === 'offer' ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void enablePush()}
-                className="btn btn-primary w-full justify-center gap-2"
-              >
-                <Bell className="h-4 w-4" />
-                نناديك لما يجهز
-              </button>
-              <Link
-                href={`/${projectSlug}/order/${orderId}`}
-                className="btn btn-secondary mt-2 w-full"
-              >
-                افتح صفحة الطلب
-              </Link>
-            </>
-          ) : (
-            <Link href={`/${projectSlug}/order/${orderId}`} className="btn btn-primary w-full">
-              افتح صفحة الطلب
-            </Link>
-          )}
+            <button
+              type="button"
+              onClick={() => void enablePush()}
+              className="btn btn-secondary mt-2 w-full justify-center gap-2"
+            >
+              <Bell className="h-4 w-4" />
+              نناديك لما يجهز
+            </button>
+          ) : null}
           {pushState === 'busy' ? (
             <p className="mt-3 text-center text-small font-bold text-[var(--color-text-muted)]">
               جاري التفعيل…

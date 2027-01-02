@@ -26,6 +26,7 @@ function MenuProductRowBase({
   quantity,
   displayName,
   onQuickAdd,
+  onOpenDetails,
   onAddWithChoice,
   onDecrement,
 }: {
@@ -38,6 +39,9 @@ function MenuProductRowBase({
   /** Name in the active language (ar default, en when available + toggled). */
   displayName: string;
   onQuickAdd: (p: MenuProduct) => void;
+  /** Open the product's sheet (photo, full description, options, qty) — the name is
+   *  not an add button: tapping a dish to read it used to put it in the cart. */
+  onOpenDetails: (p: MenuProduct) => void;
   /** Open the picker with one free variety already chosen (an add-on chip). */
   onAddWithChoice: (p: MenuProduct, choiceId: string) => void;
   onDecrement: (p: MenuProduct) => void;
@@ -78,8 +82,9 @@ function MenuProductRowBase({
       <div className="flex min-w-0 flex-1 flex-col px-1 pt-2">
         <button
           type="button"
-          onClick={() => (soldOut ? undefined : onQuickAdd(product))}
+          onClick={() => (soldOut ? undefined : onOpenDetails(product))}
           aria-label={soldOut ? `${displayName} — غير متوفر` : displayName}
+          aria-haspopup="dialog"
           aria-disabled={soldOut}
           className={`min-h-12 text-start ${soldOut ? 'cursor-default' : ''}`}
         >

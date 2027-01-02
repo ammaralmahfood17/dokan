@@ -31,6 +31,7 @@ const baseProps = {
   lastAdded: false,
   displayName: 'شاي كرك',
   onQuickAdd: () => {},
+  onOpenDetails: () => {},
   onAddWithChoice: () => {},
   onDecrement: () => {},
 };
