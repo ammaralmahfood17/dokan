@@ -377,7 +377,10 @@ export default function LandingPage() {
               <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-8">
                 <p className="text-small font-semibold text-[var(--color-text-secondary)]">اشتراك شهري</p>
                 <p className="mt-2 flex items-baseline gap-2">
-                  <Money amount={11} className="text-display font-bold leading-none" />
+                  {/* text-display here is 40px before any breakpoint: «11.000 BHD» in it is
+                      wider than the 320px card's inner box and scrolled the whole landing
+                      sideways (quality watch, 2027-01-02). h1 on phones, display from sm. */}
+                  <Money amount={11} className="text-h1 font-bold leading-none sm:text-display" />
                   <span className="text-body font-semibold text-[var(--color-text-secondary)]">
                     / شهريًا
                   </span>

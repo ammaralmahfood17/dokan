@@ -57,6 +57,16 @@ test.describe('@webkit iOS', () => {
     await add.click();
 
     const dialog = page.getByRole('dialog').first();
+    // A quick-add product (no option groups) opens no picker — the first demo item is one
+    // (2027-01-02). Either way the surface to measure is a bottom-anchored sheet, so open
+    // the cart's when the picker did not appear.
+    const pickerOpened = await dialog
+      .waitFor({ state: 'visible', timeout: 4_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!pickerOpened) {
+      await page.getByRole('button').filter({ hasText: 'عرض السلة' }).first().click();
+    }
     await expect(dialog).toBeVisible({ timeout: 5_000 });
     // The panel slides up over 240ms (--motion-modal). Measuring mid-flight reports a
     // half-height overflow that does not exist: this test failed at bottom 1305px on a
