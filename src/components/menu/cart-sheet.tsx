@@ -2,7 +2,7 @@
 
 // FIX-C-003: Cart sheet — extracted from menu-client.tsx. Renders the
 // customer's cart with qty steppers, order notes, total and submit + retry.
-import { Minus, Pencil, Plus } from 'lucide-react';
+import { Minus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Money, Num } from '@/components/ui/money';
 import type { CartLine } from '@/lib/types';
@@ -29,6 +29,7 @@ export function CartSheet({
   onPaymentPreferenceChange,
   pickup = false,
   onQty,
+  onRemove,
   onEdit,
   submitting,
   orderError,
@@ -64,6 +65,8 @@ export function CartSheet({
   paymentPreference?: 'cash' | 'benefitpay';
   onPaymentPreferenceChange?: (v: 'cash' | 'benefitpay') => void;
   onQty: (key: string, delta: number) => void;
+  /** Remove a whole line — used at qty 1 instead of silently decrementing to zero. */
+  onRemove: (line: CartLine) => void;
   /** Re-open the picker on this line (size, varieties, note, quantity). */
   onEdit: (line: CartLine) => void;
   submitting: boolean;
@@ -89,14 +92,14 @@ export function CartSheet({
             className="flex items-start justify-between gap-2 border-b border-[var(--color-border)] pb-3"
           >
             <div className="min-w-0">
-              <p className="text-sm font-bold">{l.productName}</p>
+              <p className="text-small font-bold">{l.productName}</p>
               {l.addons.length > 0 && (
-                <p className="text-xs text-[var(--color-text-muted)]">
+                <p className="text-caption text-[var(--color-text-muted)]">
                   {l.addons.map((a) => a.name).join(' · ')}
                 </p>
               )}
               {l.notes && (
-                <p className="text-xs text-[var(--color-text-secondary)]">{l.notes}</p>
+                <p className="text-caption text-[var(--color-text-secondary)]">{l.notes}</p>
               )}
               <p className="mt-0.5 text-small font-semibold">
                 {l.quantity > 1 ? (
@@ -120,14 +123,27 @@ export function CartSheet({
               </button>
             </div>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-label={`إنقاص كمية ${l.productName}`}
-                className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
-                onClick={() => onQty(l.key, -1)}
-              >
-                <Minus className="mx-auto h-4 w-4" />
-              </button>
+              {/* At qty 1 the «−» used to delete the line silently, losing the add-ons and
+                  the note (critique 2027-01-02, F6). It is an explicit «إزالة» with an undo. */}
+              {l.quantity === 1 ? (
+                <button
+                  type="button"
+                  aria-label={`إزالة ${l.productName}`}
+                  className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
+                  onClick={() => onRemove(l)}
+                >
+                  <Trash2 className="mx-auto h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`إنقاص كمية ${l.productName}`}
+                  className="min-h-12 min-w-12 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-bold transition-colors hover:bg-[var(--color-bg)]"
+                  onClick={() => onQty(l.key, -1)}
+                >
+                  <Minus className="mx-auto h-4 w-4" />
+                </button>
+              )}
               <span className="flex w-8 items-center justify-center text-small font-bold">
                 <Num>{l.quantity}</Num>
               </span>
@@ -154,6 +170,7 @@ export function CartSheet({
           required
           aria-required="true"
           aria-invalid={nameTouched && guestLabel.trim().length === 0}
+          aria-describedby="guest-name-hint"
           onBlur={() => setNameTouched(true)}
           value={guestLabel}
           onChange={(e) => {
@@ -162,14 +179,22 @@ export function CartSheet({
           placeholder="مثال: أحمد"
           maxLength={40}
         />
-        <p className="hint">
-          {pickup
-            ? guestLabel.trim()
-              ? 'يظهر لطاقم المطعم — بناديك باسمك عند الاستلام'
-              : 'مطلوب قبل إرسال الطلب — بناديك باسمك عند الاستلام'
-            : guestLabel.trim()
-              ? 'يظهر لطاقم المطعم — ينادى به طلبك على الطاولة'
-              : 'مطلوب قبل إرسال الطلب — ينادى به طلبك على الطاولة'}
+        {/* The hint is the field's description, and an empty touched field says so out
+            loud instead of only disabling the button (critique 2027-01-02, F7). */}
+        <p
+          id="guest-name-hint"
+          className={`hint ${nameTouched && !guestLabel.trim() ? 'text-[var(--color-danger)]' : ''}`}
+          role={nameTouched && !guestLabel.trim() ? 'alert' : undefined}
+        >
+          {nameTouched && !guestLabel.trim()
+            ? 'اكتب اسمك — بنادي به طلبك.'
+            : pickup
+              ? guestLabel.trim()
+                ? 'يظهر لطاقم المطعم — بناديك باسمك عند الاستلام'
+                : 'مطلوب قبل إرسال الطلب — بناديك باسمك عند الاستلام'
+              : guestLabel.trim()
+                ? 'يظهر لطاقم المطعم — ينادى به طلبك على الطاولة'
+                : 'مطلوب قبل إرسال الطلب — ينادى به طلبك على الطاولة'}
         </p>
       </div>
 
@@ -281,6 +306,23 @@ export function CartSheet({
       </div>
 
       <div className="sticky bottom-0 z-[1] -mx-4 -mb-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 pb-4 pt-3">
+        {/* D10: the failure belongs INSIDE the sticky bar — below it, a long cart hid the
+            message under the fold and the tap looked like nothing happened (critique
+            2027-01-02, F4). Retry is secondary: «تأكيد الطلب» stays the one filled button
+            (F5). */}
+        {orderError && (
+          <div
+            role="alert"
+            className="mb-3 rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3 text-center"
+          >
+            <p className="mb-2 text-caption font-semibold text-[var(--color-danger)]">
+              {orderError}
+            </p>
+            <Button block size="sm" variant="secondary" disabled={submitting} onClick={onRetry}>
+              إعادة المحاولة
+            </Button>
+          </div>
+        )}
         <div className="mb-3 flex items-center justify-between">
           <span className="font-semibold">الإجمالي</span>
           <Money amount={total} currency={currency} className="text-h3 font-bold" />
@@ -323,21 +365,6 @@ export function CartSheet({
           </p>
         ) : null}
       </div>
-
-      {/* D10: retry — persistent error with a one-tap retry button */}
-      {orderError && (
-        <div
-          role="alert"
-          className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3 text-center"
-        >
-          <p className="mb-2 text-caption font-semibold text-[var(--color-danger)]">
-            {orderError}
-          </p>
-          <Button block size="sm" variant="danger" disabled={submitting} onClick={onRetry}>
-            إعادة المحاولة
-          </Button>
-        </div>
-      )}
 
       <p className="mt-2 text-center text-caption text-[var(--color-text-muted)]">
         الأسعار محدّثة من المطعم — الإجمالي النهائي قبل التأكيد

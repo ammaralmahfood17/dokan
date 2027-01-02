@@ -649,7 +649,9 @@ test('6. an empty cart has no confirm button, and a emptied cart disables it', a
   const confirm = cart.getByRole('button', { name: 'تأكيد الطلب', exact: true });
   await expect(confirm).toBeEnabled();
 
-  await cart.getByRole('button', { name: /^إنقاص كمية/ }).first().click(); // line removed (qty hits 0)
+  // At qty 1 the control is an explicit «إزالة» (the line is no longer decremented to zero
+  // silently); click it to empty the cart.
+  await cart.getByRole('button', { name: /^إزالة / }).first().click();
   await expect(cart.getByText(optionProductName)).toHaveCount(0);
   await expect(confirm).toBeDisabled();
 

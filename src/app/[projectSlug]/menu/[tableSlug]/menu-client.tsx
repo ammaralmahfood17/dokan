@@ -821,6 +821,20 @@ export function MenuClient({
     toast.success(alreadyInCart ? 'زادت الكمية' : 'أُضيف إلى السلة', { duration: 2000 });
   }, [currency, openProduct]);
 
+  /**
+   * Remove a line with an undo. The cart sheet's «−» at qty 1 used to decrement to zero and
+   * drop the add-ons and the note silently (critique 2027-01-02, F6); the whole previous
+   * cart is the undo snapshot, so «تراجع» restores the line exactly as it was.
+   */
+  const removeLineWithUndo = useCallback((line: CartLine) => {
+    const before = cartRef.current;
+    setCart(before.filter((l) => l.key !== line.key));
+    toast(`أزلنا ${line.productName}`, {
+      duration: 6000,
+      action: { label: 'تراجع', onClick: () => setCart(before) },
+    });
+  }, []);
+
   const updateQty = useCallback(
     (key: string, delta: number) => {
       // Cap increments at remaining stock, same rule as quickAdd — otherwise the
@@ -1429,6 +1443,7 @@ export function MenuClient({
           onPaymentPreferenceChange={setPaymentPreference}
           pickup={isPickup}
           onQty={updateQty}
+          onRemove={removeLineWithUndo}
           onEdit={openEdit}
           submitting={submitting}
           orderError={orderError}

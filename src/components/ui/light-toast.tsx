@@ -16,7 +16,8 @@ import { useEffect, useSyncExternalStore } from 'react';
  */
 
 type Kind = 'success' | 'error';
-type Item = { id: number; kind: Kind; message: string };
+type Action = { label: string; onClick: () => void };
+type Item = { id: number; kind: Kind; message: string; action?: Action };
 
 const EMPTY: Item[] = [];
 let items: Item[] = EMPTY;
@@ -52,11 +53,11 @@ function dismiss(id: number) {
   emit();
 }
 
-function push(kind: Kind, message: string, options?: { duration?: number }) {
+function push(kind: Kind, message: string, options?: { duration?: number; action?: Action }) {
   // Same lifetime the menu passed to sonner: errors linger, successes don't.
   const ttl = options?.duration ?? (kind === 'error' ? 2600 : 1600);
   const id = nextId++;
-  items = [...items, { id, kind, message }];
+  items = [...items, { id, kind, message, action: options?.action }];
   emit();
   timers.set(id, setTimeout(() => dismiss(id), ttl));
 }
@@ -65,10 +66,10 @@ export const lightToast = Object.assign(
   // `toast(msg)` — sonner's neutral form, which the menu uses for the
   // "prices were updated server-side" notice. Rendered in the success tone
   // because the message is informational, not a failure.
-  (message: string, options?: { duration?: number }) => push('success', message, options),
+  (message: string, options?: { duration?: number; action?: Action }) => push('success', message, options),
   {
-    success: (message: string, options?: { duration?: number }) => push('success', message, options),
-    error: (message: string, options?: { duration?: number }) => push('error', message, options),
+    success: (message: string, options?: { duration?: number; action?: Action }) => push('success', message, options),
+    error: (message: string, options?: { duration?: number; action?: Action }) => push('error', message, options),
   }
 );
 
@@ -101,6 +102,18 @@ export function LightToaster() {
           }`}
         >
           {item.message}
+          {item.action ? (
+            <button
+              type="button"
+              onClick={() => {
+                item.action?.onClick();
+                dismiss(item.id);
+              }}
+              className="pointer-events-auto ms-3 min-h-9 rounded-[var(--radius-sm)] border border-white/60 px-3 text-caption font-bold text-white"
+            >
+              {item.action.label}
+            </button>
+          ) : null}
         </div>
       ))}
     </div>
