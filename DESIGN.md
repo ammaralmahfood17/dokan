@@ -230,13 +230,17 @@ numbers, KPI figures; **IBM Plex Sans Arabic** is body, UI and prices.
 Weights are limited to **400 / 600 / 700**.
 No negative letter-spacing on Arabic — the script connects, and tracking breaks it.
 
-- **Display** 56px/1.25 (40px on phones) — landing hero only.
-- **H1** 32/1.3 · **H2** 24/1.35 · **H3** 18/1.4 — screen, section, card titles.
-- **Body** 16/1.7 — all prose. Customer surfaces never go below 16px.
-- **Small** 14/1.6 — secondary description, table cells.
-- **Caption** 12/1.5 — badges, hints. This is the absolute floor; `check:design`
+Fluid scale — every step is `clamp(min, rem + vi, max)` in `src/app/globals.css`
+(guard: `src/lib/type-scale.test.ts`, and `design-tokens.test.ts` compares this list to
+the tokens):
+
+- **Display** 40→56 / 1.2, 700 — landing hero only.
+- **H1** 22→28 / 1.25 · **H2** 20→26 / 1.3 · **H3** 16→19 / 1.4, 600 — screen, section, card titles.
+- **Body** 16→18 / 1.65 — all prose. Customer surfaces never go below 16px.
+- **Small** 13→15 / 1.55 — secondary description, table cells.
+- **Caption** 13→14 / 1.45 — badges, hints. This is the absolute floor; `check:design`
   fails any smaller text in the dashboard.
-- **Label** 14/600 — form labels and navigation.
+- **Label** 13→15 / 1.45, 600 — form labels and navigation.
 
 Numeric values use `tabular-nums` and are wrapped in `<Num>` / `<Money>`, which
 isolate the direction. Money is formatted once by `formatMoney` — never by
@@ -272,8 +276,8 @@ the Dokan logomark SVG.
 
 ## Shapes
 
-- **Radius scale:** 4px badges · 6px small controls · 10px buttons and inputs ·
-  14px cards and panels · 20px sheets and modals · full for pills and chips.
+- **Radius scale:** 4px badges · 8px small controls · 14px buttons and inputs ·
+  18px cards and panels · 24px sheets and modals · full for pills and chips.
 - Nothing off-scale. A 12px radius is not a token.
 - Pressed buttons scale to `0.98`; nothing else moves on tap.
 - Motion is 150–250ms, `ease-out` only, and animates background, border or opacity.
@@ -291,7 +295,7 @@ Source of truth: `src/components/ui`.
   `aria-invalid`. Latin-only fields get `dir="ltr"`.
 - **SearchInput** — 18px `Search` icon in a `padding-inline-start: 44px` lane; the
   icon never overlaps the text in RTL.
-- **Card / StatCard** — 18px radius, 24px padding, label / value / hint.
+- **Card / StatCard** — 18px radius (`--radius-lg`), 24px padding, label / value / hint.
 - **Badge / StatusBadge** — pill; the word is always present. New = pomegranate,
   preparing = warn, ready = success, delivered = neutral, cancelled = danger.
 - **FilterChip** — 48px pill; selected is filled primary, with the count inside `Num`.

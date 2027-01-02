@@ -137,7 +137,7 @@ export default function OnboardingPage() {
         <Stepper step={step} total={3} className="mb-6" />
 
         {error && (
-          <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-3 py-2 text-xs text-[var(--color-danger)]">
+          <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-3 py-2 text-caption text-[var(--color-danger)]">
             {error}
           </div>
         )}
@@ -148,12 +148,12 @@ export default function OnboardingPage() {
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]"
                 >
                   <Store className="h-5 w-5" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold">اسم المتجر</h1>
+                  <h1 className="text-h2 font-bold">اسم المتجر</h1>
                   <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
                     اختر اسماً لمتجرك — سيظهر للعملاء في القائمة.
                   </p>
@@ -174,7 +174,7 @@ export default function OnboardingPage() {
                 />
               </div>
               <div className="card card-body bg-[var(--color-bg)]">
-                <p className="text-xs text-[var(--color-text-muted)]">معاينة الرابط:</p>
+                <p className="text-caption text-[var(--color-text-muted)]">معاينة الرابط:</p>
                 <p className="mt-1 text-sm font-bold" dir="ltr">
                   {getSiteHost()}/{effectiveSlug || '…'}/menu/table-1
                 </p>
@@ -233,11 +233,11 @@ export default function OnboardingPage() {
           {step === 2 && (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]">
                   <Globe className="h-5 w-5" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold">الرابط والعملة</h1>
+                  <h1 className="text-h2 font-bold">الرابط والعملة</h1>
                   <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
                     عدّل معرّف المتجر واختر عملتك.
                   </p>
@@ -246,7 +246,7 @@ export default function OnboardingPage() {
               <div className="field">
                 <label className="label" htmlFor="slug-step2">معرّف الرابط</label>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[var(--color-text-muted)] shrink-0">/</span>
+                  <span className="text-caption text-[var(--color-text-muted)] shrink-0">/</span>
                   <input
                     id="slug-step2"
                     className="input"
@@ -316,11 +316,11 @@ export default function OnboardingPage() {
           {step === 3 && (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-tint)] text-[var(--color-primary)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)]">
                   <Palette className="h-5 w-5" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold">تأكيد المتجر</h1>
+                  <h1 className="text-h2 font-bold">تأكيد المتجر</h1>
                   <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
                     راجع بيانات متجرك قبل الإنشاء.
                   </p>
@@ -328,15 +328,15 @@ export default function OnboardingPage() {
               </div>
               <div className="card card-body space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-xs text-[var(--color-text-muted)]">الاسم</span>
+                  <span className="text-caption text-[var(--color-text-muted)]">الاسم</span>
                   <span className="text-sm font-bold">{name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-[var(--color-text-muted)]">الرابط</span>
+                  <span className="text-caption text-[var(--color-text-muted)]">الرابط</span>
                   <span className="text-sm font-bold" dir="ltr">{effectiveSlug}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-xs text-[var(--color-text-muted)]">العملة</span>
+                  <span className="text-caption text-[var(--color-text-muted)]">العملة</span>
                   <span className="text-sm font-bold">
                     {CURRENCIES.find((c) => c.value === currency)?.label || currency}
                   </span>

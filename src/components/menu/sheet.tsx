@@ -117,7 +117,7 @@ export function Sheet({
           <div className="flex items-center gap-2">
             {/* Drag handle: a 32×4 bar with a 44px hit area — the old 16px grip read as «⋯». */}
             <div
-              className="flex h-11 w-11 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+              className="flex h-11 w-11 cursor-grab touch-none items-center justify-center active:cursor-grabbing sm:hidden"
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}

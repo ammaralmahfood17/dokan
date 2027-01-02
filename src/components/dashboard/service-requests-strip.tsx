@@ -32,11 +32,11 @@ export function ServiceRequestsStrip({
           {requests.length}
         </span>
       </div>
-      <ul className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+      <ul className="grid gap-2 md:grid-cols-2">
         {requests.map((r) => (
           <li
             key={r.id}
-            className="flex min-w-[220px] shrink-0 items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-surface)] px-3.5 py-2.5"
+            className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-surface)] px-3.5 py-2.5"
           >
             <div className="min-w-0">
               <p className="text-label font-bold text-[var(--color-text)]">

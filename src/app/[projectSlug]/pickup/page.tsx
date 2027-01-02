@@ -31,7 +31,8 @@ export async function generateMetadata({
   const url = `${getSiteUrl()}/${projectSlug}/pickup`;
   const description = `اطلب من ${project.name} واستلم من سيارتك — اضغط «وصلت» ونطلع لك الطلب عند المواقف.`;
   return {
-    title: `اطلب للسيارة — ${project.name}`,
+    // absolute: the root template appends «— دكان», which read as «— دكان تجريبي — دكان».
+    title: { absolute: `اطلب للسيارة — ${project.name}` },
     description,
     alternates: { canonical: url },
     openGraph: {

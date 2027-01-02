@@ -205,7 +205,12 @@ export default function LandingPage() {
           {/* The kitchen board is the product: real tickets, real statuses, in the app's own colours. */}
           <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <p className="text-small font-semibold">المطبخ — فرع السيف</p>
+              <p className="flex items-center gap-2 text-small font-semibold">
+                المطبخ — فرع السيف
+                {/* A sample board showing live-looking numbers must say it is a sample
+                    (critique 2027-01-02, F22). */}
+                <Badge tone="neutral">مثال</Badge>
+              </p>
               <p className="flex items-center gap-1.5 text-caption text-[var(--color-success)]">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-success)]" />
                 متصل

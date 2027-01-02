@@ -319,3 +319,46 @@ describe('retired palette', () => {
     expect(hits, 'the public palette is violet; indigo/teal are retired').toEqual([]);
   });
 });
+
+/**
+ * DESIGN.md is the spec an agent reads before touching UI; it used to disagree with
+ * globals.css on the type scale and the radii (and with itself on the card radius) —
+ * critique 2027-01-02, F25. These two guards fail the day either drifts again.
+ */
+describe('DESIGN.md matches the tokens', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
+  const md = readFileSync(resolve(process.cwd(), 'DESIGN.md'), 'utf8');
+
+  it('every type step in DESIGN.md equals the clamp() endpoints in globals.css', () => {
+    const steps: [string, string][] = [
+      ['display', 'Display'],
+      ['h1', 'H1'],
+      ['h2', 'H2'],
+      ['h3', 'H3'],
+      ['body', 'Body'],
+      ['small', 'Small'],
+      ['caption', 'Caption'],
+      ['label', 'Label'],
+    ];
+    for (const [tokenName, mdName] of steps) {
+      const clamp = css.match(new RegExp(`--text-${tokenName}:\\s*clamp\\(([^)]+)\\)`));
+      expect(clamp, `--text-${tokenName} clamp`).toBeTruthy();
+      const parts = clamp![1].split(',').map((p) => p.trim());
+      const toPx = (v: string) => Math.round(parseFloat(v) * 16);
+      const range = `${toPx(parts[0])}→${toPx(parts[2])}`;
+      expect(md, `${mdName} should read ${range}`).toContain(range);
+    }
+  });
+
+  it('the radius scale in DESIGN.md equals the radius tokens', () => {
+    const tokens = ['xs', 'sm', 'md', 'lg', 'xl'].map((n) => {
+      const m = css.match(new RegExp(`--radius-${n}:\\s*(\\d+)px`));
+      expect(m, `--radius-${n}`).toBeTruthy();
+      return m![1];
+    });
+    const line = md.match(/\*\*Radius scale:\*\*([\s\S]*?)\n-/);
+    expect(line, 'DESIGN.md radius line').toBeTruthy();
+    const listed = [...line![1].matchAll(/(\d+)px/g)].map((m) => m[1]).slice(0, 5);
+    expect(listed).toEqual(tokens);
+  });
+});
