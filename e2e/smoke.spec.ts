@@ -127,14 +127,14 @@ test('2. public storefront renders RTL with real content, and its browse link wo
 
   expect(await page.getAttribute('html', 'dir')).toBe('rtl');
   await expect(page.locator('h1').first()).toContainText(STORE_NAME);
-  // Informational root (no silent redirect to the menu): a table picker since the
-  // root gained one, so a visitor without a QR can still reach their table.
-  await expect(page.getByText('أنا جالس على طاولة')).toBeVisible();
+  // Informational root (no silent redirect to the menu): a numbered table grid, so a
+  // visitor without a QR can pick their table and order (the link carries a signed token).
+  await expect(page.getByRole('heading', { name: 'اطلب من طاولتك' })).toBeVisible();
   expect(new URL(page.url()).pathname, 'the storefront root must not redirect').toBe(`/${slug}`);
 
-  const browse = page.getByRole('link', { name: 'تصفح القائمة' });
-  await expect(browse).toBeVisible();
-  await browse.click();
+  const tableOne = page.getByRole('link', { name: 'طاولة 1' });
+  await expect(tableOne).toBeVisible();
+  await tableOne.click();
   await page.waitForURL(new RegExp(`/${slug}/menu/table-1$`));
   // Browsing without a token is allowed but ordering is not. The CART BAR («عرض السلة») only
   // renders once the cart has items — so the assertion for a fresh token-less visit is that no

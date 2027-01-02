@@ -4,6 +4,8 @@ import { createAdminClient } from './supabase/admin';
 import { rateLimit, createRateLimitResponse } from './rate-limit';
 import { getClientIp } from './ip';
 import { requireTableToken } from './public-write-guard';
+import { isSignedTableToken } from './table-link-token';
+import { resolveSignedTable } from './table-token-resolve';
 import { sendPushToProject } from './push';
 import { sendTelegramServiceAlert } from './telegram';
 
@@ -61,6 +63,10 @@ async function resolveTable(
   tableToken: string
 ): Promise<{ id: string; number: number } | null> {
   if (tableToken !== '') {
+    if (isSignedTableToken(tableToken)) {
+      const signed = await resolveSignedTable(supabase, tableToken, projectId, projectSlug, tableSlug);
+      return signed ? { id: signed.id, number: signed.number } : null;
+    }
     const { data } = await supabase.rpc('resolve_table_by_token', {
       p_project_slug: projectSlug,
       p_table_token: tableToken,

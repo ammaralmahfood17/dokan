@@ -13,6 +13,8 @@ import { rateLimit, createRateLimitResponse } from '@/lib/rate-limit';
 import { tooLargeBody } from '@/lib/api/handler';
 import { getClientIp } from '@/lib/ip';
 import { isTableTokenRequired, requireTableToken } from '@/lib/public-write-guard';
+import { isSignedTableToken } from '@/lib/table-link-token';
+import { resolveSignedTable } from '@/lib/table-token-resolve';
 import { sendPushToProject } from '@/lib/push';
 import { sendTelegramAlert } from '@/lib/telegram';
 import { formatMoney, money, currencyDecimals } from '@/lib/utils';
@@ -207,10 +209,13 @@ export async function POST(request: NextRequest) {
     // depend only on projectSlug and the token, and used to cost three sequential
     // round trips (~200 ms each from Bahrain) before a single price was read.
     // The token only ever enters the SECURITY DEFINER RPC — never this process.
+    // A signed storefront link (`s.…`) is the one exception: it is verified here with HMAC
+    // and resolved to its table after this barrier (lib/table-token-resolve.ts).
+    const signedToken = !isPickup && isSignedTableToken(tableToken);
     const [availableRes, projectRes, resolvedRes] = await Promise.all([
       supabase.rpc('is_project_publicly_available', { p_slug: projectSlug }),
       supabase.from('projects').select('id, currency, is_accepting_orders, opening_hours').eq('slug', projectSlug).single(),
-      isPickup
+      isPickup || signedToken
         ? Promise.resolve({ data: null })
         : supabase.rpc('resolve_table_by_token', {
             p_project_slug: projectSlug,
@@ -246,9 +251,9 @@ export async function POST(request: NextRequest) {
 
     // The resolver returns the table's slug too, so the old extra `tables`
     // SELECT (a fourth barrier) is gone.
-    const resolvedTable = resolvedRes.data as
-      | { id: string; number: number; slug: string }
-      | null;
+    const resolvedTable = (signedToken
+      ? await resolveSignedTable(supabase, tableToken, project.id, projectSlug, tableSlug ?? '')
+      : resolvedRes.data) as { id: string; number: number; slug: string } | null;
 
     let tableId: string | null = resolvedTable?.id ?? null;
     let tableNumber: number | null = resolvedTable?.number ?? null;

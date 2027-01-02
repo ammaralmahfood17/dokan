@@ -8,7 +8,9 @@ import { getSiteUrl } from '@/lib/site-url';
 import { DokanCredit } from '@/components/brand/dokan-credit';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { Unavailable } from '@/components/menu/unavailable';
-import { ChevronLeft } from 'lucide-react';
+
+import { Num } from '@/components/ui/money';
+import { signTableSession } from '@/lib/table-link-token';
 
 /**
  * Prerendered + CDN-served (2026-12-22). This page used to render per request for the CSP nonce
@@ -163,31 +165,30 @@ export default async function StorefrontPage({
 
         {firstTable ? (
           <>
-            <Link
-              href={`/${projectSlug}/menu/${firstTable.slug}`}
-              className="btn btn-primary btn-lg mt-8 w-full"
-            >
-              تصفح القائمة
-            </Link>
-
-            <details className="mt-3 w-full text-start">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-1 rounded-[var(--radius-md)] text-small font-semibold text-[var(--color-accent)]">
-                أنا جالس على طاولة
-              </summary>
-              <ul className="mt-2 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)]">
-                {activeTables.map((table) => (
-                  <li key={table.id} className="border-b border-[var(--color-border)] last:border-b-0">
-                    <Link
-                      href={`/${projectSlug}/menu/${table.slug}`}
-                      className="flex min-h-12 items-center justify-between px-4 text-small hover:bg-[var(--color-hover)]"
-                    >
-                      <span>طاولة {table.number}</span>
-                      <ChevronLeft aria-hidden="true" className="h-4 w-4 text-[var(--color-text-secondary)]" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            {/* A numbered grid instead of 31 identical rows, and every link carries a
+                two-hour signed table token — these links used to promise an order and then
+                refuse it in the cart because the QR token was missing (critique 2027-01-02,
+                F2/F3/F23). The permanent QR credential still never leaves the database. */}
+            <h2 className="mt-8 text-h3 font-semibold text-[var(--color-text)]">اطلب من طاولتك</h2>
+            <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
+              اضغط رقم طاولتك — تفتح لك القائمة وتقدر ترسل طلبك على طول.
+            </p>
+            <ul className="mt-4 grid w-full grid-cols-4 gap-2 sm:grid-cols-5">
+              {activeTables.map((table) => (
+                <li key={table.id}>
+                  <Link
+                    href={`/${projectSlug}/menu/${table.slug}#k=${signTableSession(table.id, project.id, projectSlug)}`}
+                    aria-label={`طاولة ${table.number}`}
+                    className="flex min-h-12 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-body font-bold tabular-nums text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                  >
+                    <Num>{table.number}</Num>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-caption text-[var(--color-text-secondary)]">
+              أو امسح رمز QR الموجود على طاولتك.
+            </p>
           </>
         ) : null}
 

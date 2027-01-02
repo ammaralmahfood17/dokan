@@ -152,12 +152,13 @@ describe('form control boundaries meet WCAG 1.4.11 (3:1)', () => {
  * too: its tone pairs are resolved from the tokens and measured, and the specific class that
  * caused the 4.34:1 is named so it cannot come back.
  */
-const statusChip = readFileSync(resolve(process.cwd(), 'src/components/ui/status-chip.tsx'), 'utf8');
+// The chip's palette moved into the shared tone map (critique 2027-01-02, F10).
+const statusChip = readFileSync(resolve(process.cwd(), 'src/lib/status-tone.ts'), 'utf8');
 
 describe('StatusChip tones meet 4.5:1 (WCAG 1.4.3)', () => {
   const tones: [string, string, string][] = [
-    ['color-warn', 'color-warn-tint', 'pending'],
-    ['color-info', 'color-info-tint', 'preparing'],
+    ['color-accent', 'color-accent-tint', 'pending'],
+    ['color-warn', 'color-warn-tint', 'preparing'],
     ['color-success', 'color-success-tint', 'ready'],
     ['color-text-secondary', 'color-surface-sunken', 'delivered'],
     ['color-danger', 'color-danger-tint', 'cancelled'],
@@ -167,7 +168,7 @@ describe('StatusChip tones meet 4.5:1 (WCAG 1.4.3)', () => {
   });
 
   it('the delivered tone does not use text-muted on the sunken surface', () => {
-    const delivered = statusChip.match(/delivered:\s*'([^']+)'/)?.[1] ?? '';
+    const delivered = statusChip.match(/neutral:\s*'([^']+)'/)?.[1] ?? '';
     expect(delivered).not.toMatch(/color-text-muted/);
     expect(delivered).toMatch(/color-text-secondary/);
   });

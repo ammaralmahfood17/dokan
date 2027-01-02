@@ -5,6 +5,8 @@ import { tooLargeBody } from '@/lib/api/handler';
 import { getClientIp } from '@/lib/ip';
 import { sendPushToProject } from '@/lib/push';
 import { requireTableToken } from '@/lib/public-write-guard';
+import { isSignedTableToken } from '@/lib/table-link-token';
+import { resolveSignedTable } from '@/lib/table-token-resolve';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -115,6 +117,20 @@ export async function POST(request: NextRequest) {
 
       let tableId: string | null = null;
       if (tokenDecision.token !== '') {
+        if (isSignedTableToken(tokenDecision.token)) {
+          // A storefront table link (`s.…`): verified with HMAC instead of the QR RPC.
+          const signed = await resolveSignedTable(
+            admin,
+            tokenDecision.token,
+            project.id,
+            projectSlug,
+            tableSlug
+          );
+          if (!signed) {
+            return NextResponse.json({ error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' }, { status: 404 });
+          }
+          tableId = signed.id;
+        } else {
         const { data: resolved } = await admin.rpc('resolve_table_by_token', {
           p_project_slug: projectSlug,
           p_table_token: tokenDecision.token,
@@ -128,6 +144,7 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'الطاولة غير موجودة أو رمز الطاولة غير صالح' }, { status: 404 });
         }
         tableId = row.id;
+        }
       } else {
         const { data: bySlug } = await admin
           .from('tables')

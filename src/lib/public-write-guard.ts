@@ -68,7 +68,17 @@ export function requireTableToken(
     return { ok: false, status: 403, error: MISSING_TOKEN_ERROR };
   }
 
-  const token = typeof rawToken === 'string' ? rawToken.trim().toLowerCase() : '';
+  const raw = typeof rawToken === 'string' ? rawToken.trim() : '';
+
+  // A signed storefront link (`s.…`, see lib/table-link-token.ts) is verified by the route:
+  // it is base64url and case-sensitive, so it must not be lowercased or matched by TOKEN_RE.
+  if (raw.startsWith('s.')) {
+    if (raw.length <= 2 || raw.length > 512) {
+      return { ok: false, status: 404, error: INVALID_TOKEN_ERROR };
+    }
+    return { ok: true, token: raw };
+  }
+  const token = raw.toLowerCase();
 
   // ── A token WAS supplied ──
   // Malformed (or not a string at all): 404, in the window too. Accepting it as "tokenless"

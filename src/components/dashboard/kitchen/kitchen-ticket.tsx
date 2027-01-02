@@ -5,9 +5,19 @@
 // 2px danger border + red timer + "متأخر" badge when overdue (the 3-layer
 // overdue rule), timing badge (warn ≥5min), qty boxes, stage actions.
 import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, type OrderStatus, type OrderType } from '@/lib/types';
+import { ORDER_STATUS_TONE, type StatusTone } from '@/lib/status-tone';
 import { Ban, Check, Clock, Send } from 'lucide-react';
 import { VOID_REASONS, type TicketWithItems } from './use-kitchen-rounds';
 import { Num } from '@/components/ui/money';
+
+/** The bar above each KDS ticket — the tone map, rendered as a solid strip. */
+const TONE_BAR: Record<StatusTone, string> = {
+  accent: 'bg-[var(--color-primary)]',
+  warning: 'bg-[var(--color-warn)]',
+  success: 'bg-[var(--color-success)]',
+  danger: 'bg-[var(--color-danger)]',
+  neutral: 'bg-[var(--color-border-strong)]',
+};
 
 // FIX-C-002: أنواع محلية مستقلة (بنية التذكرة كما تصل من الـ parent)
 export type KitchenTicketLine = {
@@ -127,19 +137,13 @@ export function KitchenTicket({
       } ${highlighted ? 'ring-2 ring-[var(--color-primary)] ring-offset-2' : ''}`}
       data-order-id={order.id}
     >
-      {/* F8 (audit 2026-11-30): a status colour bar so a cook reads the board by colour — new is
-          amber, in-progress blue, ready green — before reading any text. */}
+      {/* A status colour bar so a cook reads the board by colour before reading any text.
+          The colours come from ORDER_STATUS_TONE — the same map as the order badge and the
+          table chip; KDS used to paint «قيد التحضير» the action colour (critique 2027-01-02,
+          F10). */}
       <span
         aria-hidden="true"
-        className={`-mx-3.5 -mt-3.5 mb-3 block h-1 ${
-          status === 'pending'
-            ? 'bg-[var(--color-warn)]'
-            : status === 'preparing'
-              ? 'bg-[var(--color-primary)]'
-              : status === 'ready'
-                ? 'bg-[var(--color-success)]'
-                : 'bg-[var(--color-border-strong)]'
-        }`}
+        className={`-mx-3.5 -mt-3.5 mb-3 block h-1 ${TONE_BAR[ORDER_STATUS_TONE[status]]}`}
       />
       {/* Head — mockup: big order number + table label, ⏱ timer */}
       <div className="mb-2 flex items-start justify-between gap-2">

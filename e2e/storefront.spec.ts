@@ -58,13 +58,13 @@ test.describe('Storefront root page', () => {
 
     // No silent redirect: the URL must still be the store root.
     expect(new URL(page.url()).pathname).toBe(`/${slug}`);
-    // The root is a table picker now (a QR-less visitor can pick their table here),
-    // not the old «امسح رمز QR» card.
-    await expect(page.getByText('أنا جالس على طاولة')).toBeVisible();
+    // The root is a numbered table grid now (a QR-less visitor picks their table and the
+    // link carries a signed token), not the old «امسح رمز QR» card and not 31 rows.
+    await expect(page.getByRole('heading', { name: 'اطلب من طاولتك' })).toBeVisible();
 
-    const browse = page.getByRole('link', { name: 'تصفح القائمة' });
-    await expect(browse).toHaveAttribute('href', `/${slug}/menu/table-1`);
-    await browse.click();
+    const tableOne = page.getByRole('link', { name: 'طاولة 1' });
+    await expect(tableOne).toHaveAttribute('href', new RegExp(`^/${slug}/menu/table-1#k=`));
+    await tableOne.click();
     await page.waitForURL(new RegExp(`/${slug}/menu/table-1$`));
   });
 

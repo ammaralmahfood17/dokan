@@ -12,6 +12,7 @@ import {
   SIGNUP_WHATSAPP_URL,
 } from '@/lib/support';
 import { PLAN_PRICE_BHD } from '@/lib/plan';
+import { ORDER_STATUS_TONE } from '@/lib/status-tone';
 import { serializeJsonLd } from '@/lib/jsonld';
 import { getSiteUrl } from '@/lib/site-url';
 import { Num, Money } from '@/components/ui/money';
@@ -214,7 +215,7 @@ export default function LandingPage() {
               {[
                 {
                   no: 1043,
-                  tone: 'accent' as const,
+                  tone: ORDER_STATUS_TONE.pending,
                   label: 'قيد الانتظار',
                   table: 4,
                   total: '2.500',
@@ -222,7 +223,7 @@ export default function LandingPage() {
                 },
                 {
                   no: 1042,
-                  tone: 'warning' as const,
+                  tone: ORDER_STATUS_TONE.preparing,
                   label: 'قيد التحضير',
                   table: 7,
                   total: '1.800',
@@ -230,7 +231,7 @@ export default function LandingPage() {
                 },
                 {
                   no: 1041,
-                  tone: 'success' as const,
+                  tone: ORDER_STATUS_TONE.ready,
                   label: 'جاهز',
                   table: 12,
                   total: '3.200',
