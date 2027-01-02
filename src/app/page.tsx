@@ -1,9 +1,5 @@
 import Link from 'next/link';
 import {
-  QrCode,
-  ChefHat,
-  Smartphone,
-  Package,
   MessageCircle,
   ArrowLeft,
   Check,
@@ -45,22 +41,18 @@ const STEPS = [
 
 const FEATURES = [
   {
-    icon: QrCode,
     title: 'QR للطاولات',
     body: 'كل طاولة لها رمز ورابط خاص. العميل يمسح ويطلب خلال ثوانٍ، بلا تطبيق.',
   },
   {
-    icon: ChefHat,
     title: 'طلبات لحظية وشاشة مطبخ',
     body: 'الطلب يظهر في المطبخ فور وصوله، مع تنبيه صوتي وحالة واضحة لكل تذكرة.',
   },
   {
-    icon: Smartphone,
     title: 'تطبيق قابل للتثبيت',
     body: 'ثبّت دكان على جوال الكاشير أو تابلت المطبخ من المتصفح مباشرة.',
   },
   {
-    icon: Package,
     title: 'مخزون ومكوّنات',
     body: 'كل صنف يخصم مكوّناته تلقائيًا، وتعرف شنو خلص قبل لا يخلص.',
   },
@@ -351,24 +343,105 @@ export default function LandingPage() {
           </figure>
         </section>
 
-        {/* FEATURES — four tiles */}
+        {/* TICKET RAIL — the product's own material (a docket, an order number, a status
+            that moves) instead of a generic four-tile feature grid (critique 2027-01-02, F23). */}
         <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
           <div className="mx-auto max-w-[1120px] px-4 py-16 md:py-20">
-            <h2 className="text-h2 font-bold">كل ما تحتاجه لتشغيل الطلبات</h2>
-            <ul className="mt-10 grid gap-4 md:grid-cols-2">
-              {FEATURES.map((feature) => {
-                const Icon = feature.icon;
-                return (
-                  <li
-                    key={feature.title}
-                    className="rounded-[var(--radius-lg)] border border-[var(--color-border)] p-6"
-                  >
-                    <Icon className="h-6 w-6 text-[var(--color-text)]" aria-hidden="true" />
-                    <h3 className="mt-4 text-h3 font-semibold">{feature.title}</h3>
-                    <p className="mt-1.5 text-small text-[var(--color-text-secondary)]">{feature.body}</p>
+            <h2 className="text-h2 font-bold">ورقة واحدة تلفّ كل شي</h2>
+            <p className="mt-3 max-w-[36em] text-body text-[var(--color-text-secondary)]">
+              نفس التذكرة تطلع على طاولة 7، وتقرأها المطبخ، وتروح للكاشير — برقم واحد وحالة
+              واحدة ما تتبدّل بين شاشة وشاشة.
+            </p>
+
+            <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-12">
+              <article
+                aria-label="مثال تذكرة طلب"
+                className="h-fit rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-5"
+              >
+                <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-dashed border-[var(--color-border)] pb-3">
+                  <span className="font-[family-name:var(--font-display)] text-h2 font-bold tabular-nums">
+                    #{' '}
+                    <Num>1043</Num>
+                  </span>
+                  <span className="text-caption font-semibold text-[var(--color-text-secondary)]">
+                    طاولة <Num>7</Num> · أبو علي
+                  </span>
+                </header>
+                <ul className="mt-3 space-y-2 text-small">
+                  <li className="flex items-baseline justify-between gap-3">
+                    <span>
+                      <Num>2</Num>× شاي كرك
+                    </span>
+                    <Money amount={3} className="font-semibold" />
                   </li>
-                );
-              })}
+                  <li className="flex items-baseline justify-between gap-3">
+                    <span>
+                      <Num>1</Num>× كيك شوكولاتة
+                    </span>
+                    <Money amount={1.5} className="font-semibold" />
+                  </li>
+                </ul>
+                <footer className="mt-3 flex items-baseline justify-between gap-3 border-t border-dashed border-[var(--color-border)] pt-3 text-body font-bold">
+                  <span>الإجمالي</span>
+                  <Money amount={4.5} />
+                </footer>
+              </article>
+
+              <ol className="grid content-center gap-3">
+                <li className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] p-4">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--color-warn)]"
+                  />
+                  <div>
+                    <h3 className="text-h3 font-semibold">قيد الانتظار</h3>
+                    <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
+                      وصلت من الجوال. المطبخ يشوفها قبل ما يقفل الزبون الشاشة.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] p-4">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--color-primary)]"
+                  />
+                  <div>
+                    <h3 className="text-h3 font-semibold">قيد التحضير</h3>
+                    <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
+                      صارت مع الشيف. كل طبق عليه صح لما يخلص، والتذكرة تعرف وين وصلت.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] p-4">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--color-success)]"
+                  />
+                  <div>
+                    <h3 className="text-h3 font-semibold">جاهز</h3>
+                    <p className="mt-0.5 text-small text-[var(--color-text-secondary)]">
+                      ناديناه بالاسم. الزبون يشوف رقمه على شاشته بلا ما يسأل أحد.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <ul className="mt-12 grid gap-x-10 gap-y-4 border-t border-[var(--color-border)] pt-8 md:grid-cols-2">
+              {FEATURES.map((feature) => (
+                <li key={feature.title} className="flex items-start gap-2.5">
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3 className="text-h3 font-semibold">{feature.title}</h3>
+                    <p className="mt-1 text-small text-[var(--color-text-secondary)]">
+                      {feature.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
