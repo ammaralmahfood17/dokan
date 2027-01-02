@@ -2,7 +2,12 @@ import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireSuperAdmin } from '@/lib/super-admin';
 import { ImpersonateButton } from '@/components/impersonate-button';
-import { CreateProjectForm, ProjectRowActions, RecordPaymentButton } from '@/components/project-admin-actions';
+import {
+  CreateProjectForm,
+  ProjectRowActions,
+  ProjectStatusActions,
+  RecordPaymentButton,
+} from '@/components/project-admin-actions';
 import type { Json } from '@/lib/database.types';
 
 /**
@@ -215,37 +220,16 @@ export default async function SuperAdminSubscriptionsPage({
                           projectName={p.name}
                         />
                       )}
-                      <form
-                        method="post"
-                        action={`/api/super-admin/renew?projectId=${p.id}`}
-                      >
-                        <button type="submit" className="btn btn-ghost btn-sm">
-                          +30 يوم
-                        </button>
-                      </form>
                       <RecordPaymentButton projectId={p.id} projectName={p.name} />
-                      {p.is_active && !p.suspended_at ? (
-                        <form
-                          method="post"
-                          action={`/api/super-admin/deactivate?projectId=${p.id}`}
-                        >
-                          <button type="submit" className="btn btn-ghost-danger btn-sm">
-                            إيقاف
-                          </button>
-                        </form>
-                      ) : (
-                        // The missing half (audit 2026-12-10): a suspended store had no way
-                        // back. Activation clears BOTH is_active and suspended_at, and purges
-                        // the storefront cache, so the store is open the moment it returns.
-                        <form
-                          method="post"
-                          action={`/api/super-admin/activate?projectId=${p.id}`}
-                        >
-                          <button type="submit" className="btn btn-ghost btn-sm">
-                            تنشيط
-                          </button>
-                        </form>
-                      )}
+                      {/* Renew / deactivate / activate now confirm first and post with fetch —
+                          the bare <form method=post> buttons dropped a live store on one
+                          mis-click and navigated to raw JSON (critique 2027-01-02, F5). */}
+                      <ProjectStatusActions
+                        projectId={p.id}
+                        projectName={p.name}
+                        active={!!p.is_active}
+                        suspended={!!p.suspended_at}
+                      />
                       <ProjectRowActions
                         projectId={p.id}
                         projectName={p.name}

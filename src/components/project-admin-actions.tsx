@@ -458,3 +458,144 @@ export function ConfirmUserButton({ userId, email }: { userId: string; email: st
     </Button>
   );
 }
+
+type StatusAction = 'renew' | 'deactivate' | 'activate';
+
+const STATUS_ACTIONS: Record<
+  StatusAction,
+  { path: string; label: string; confirm: string; cta: string; className: string }
+> = {
+  renew: {
+    path: '/api/super-admin/renew',
+    label: '+30 يوم',
+    confirm: 'يمتد الاشتراك ثلاثين يوماً من الآن، ويُسجَّل الإجراء في سجل الإدارة.',
+    cta: 'تمدّد 30 يوم',
+    className: 'btn btn-ghost btn-sm',
+  },
+  deactivate: {
+    path: '/api/super-admin/deactivate',
+    label: 'إيقاف',
+    confirm: 'يتوقف المنيو العام ولوحة التاجر فوراً. اكتب السبب — يُحفظ في سجل الإدارة.',
+    cta: 'أوقف المتجر',
+    className: 'btn btn-ghost-danger btn-sm',
+  },
+  activate: {
+    path: '/api/super-admin/activate',
+    label: 'تنشيط',
+    confirm: 'يرجع المتجر والمنيو العام للعمل فوراً.',
+    cta: 'نشّط المتجر',
+    className: 'btn btn-ghost-success btn-sm',
+  },
+};
+
+/**
+ * Subscription status actions WITH a confirmation step.
+ *
+ * The page used to render three bare `<form method="post">` buttons: «إيقاف» dropped a live
+ * merchant's store and menu on one mis-click next to «تسجيل دفع», and every click navigated to
+ * the route's raw JSON (critique 2027-01-02, F5). Deactivation also records a reason.
+ */
+export function ProjectStatusActions({
+  projectId,
+  projectName,
+  active,
+  suspended,
+}: {
+  projectId: string;
+  projectName: string;
+  active: boolean;
+  suspended: boolean;
+}) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState<StatusAction | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const action = confirming ? STATUS_ACTIONS[confirming] : null;
+  const needsReason = confirming === 'deactivate';
+  const blocked = busy || (needsReason && reason.trim().length < 3);
+
+  async function run() {
+    if (!confirming || blocked) return;
+    setBusy(true);
+    try {
+      const query = new URLSearchParams({ projectId });
+      if (needsReason) query.set('reason', reason.trim());
+      const res = await fetch(`${STATUS_ACTIONS[confirming].path}?${query}`, { method: 'POST' });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        toast.error(data.error || 'فشل الإجراء');
+        return;
+      }
+      toast.success(
+        confirming === 'renew'
+          ? `مُدّد ${projectName} 30 يوم`
+          : confirming === 'deactivate'
+            ? `أُوقف ${projectName}`
+            : `نُشّط ${projectName}`
+      );
+      setConfirming(null);
+      setReason('');
+      router.refresh();
+    } catch {
+      toast.error('فشل الاتصال');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const toggle: StatusAction = active && !suspended ? 'deactivate' : 'activate';
+
+  return (
+    <>
+      <button
+        type="button"
+        className={STATUS_ACTIONS.renew.className}
+        onClick={() => setConfirming('renew')}
+      >
+        {STATUS_ACTIONS.renew.label}
+      </button>
+      <button
+        type="button"
+        className={STATUS_ACTIONS[toggle].className}
+        onClick={() => setConfirming(toggle)}
+      >
+        {STATUS_ACTIONS[toggle].label}
+      </button>
+
+      {confirming && action && (
+        <Modal onClose={() => setConfirming(null)} title={`${action.label} — ${projectName}`}>
+          <div className="space-y-4">
+            <p className="text-sm text-[var(--color-text-secondary)]">{action.confirm}</p>
+            {needsReason && (
+              <label className="flex flex-col gap-1 text-xs font-semibold">
+                السبب
+                <textarea
+                  className="input min-h-[60px] resize-y py-2"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  maxLength={200}
+                  required
+                  placeholder="مثال: عدم تجديد الاشتراك"
+                />
+              </label>
+            )}
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                block
+                variant={confirming === 'deactivate' ? 'danger' : 'primary'}
+                disabled={blocked}
+                onClick={() => void run()}
+              >
+                {busy ? 'جاري…' : action.cta}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setConfirming(null)}>
+                إلغاء
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}

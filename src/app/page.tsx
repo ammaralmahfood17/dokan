@@ -15,9 +15,10 @@ import { getSiteUrl } from '@/lib/site-url';
 import { Num, Money } from '@/components/ui/money';
 import { Badge } from '@/components/ui/badge';
 import { DokanMark } from '@/components/brand/dokan-mark';
+import { DEMO_PROJECT_SLUG, DEMO_TABLE_SLUG, DEMO_TABLE_TOKEN } from '@/lib/demo';
 
 /** One public, ORDERABLE demo: the table token turns browse into a real order. */
-const DEMO_MENU = '/demo/menu/table-1#k=31c9c2aba39e9dd673d819718de1081f';
+const DEMO_MENU = `/${DEMO_PROJECT_SLUG}/menu/${DEMO_TABLE_SLUG}#k=${DEMO_TABLE_TOKEN}`;
 
 /** Landing page: prerendered (force-static) and CDN-served, with the static CSP for this path.
  *  It has no data reads — the per-request render existed only for the nonce (F-7) and became the

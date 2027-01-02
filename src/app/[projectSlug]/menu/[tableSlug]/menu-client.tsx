@@ -79,6 +79,7 @@ import { billRequestKey, recallBillRequest, rememberBillRequest } from '@/lib/bi
 // D7: offline indicator on the customer-facing menu (banner, not blocker).
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { isOpenAt, parseOpeningHours, todayHoursSummary } from '@/lib/opening-hours';
+import { DEMO_PROJECT_SLUG, DEMO_TABLE_SLUG, DEMO_TABLE_TOKEN } from '@/lib/demo';
 import {
   normaliseCarDescription,
   normalisePhone,
@@ -374,7 +375,7 @@ export function MenuClient({
   // Read the browser URL without a setState-in-effect (this repo's react-hooks rule rejects that,
   // correctly: it costs a cascading render). useSyncExternalStore is the supported way to read a
   // client-only value with a distinct server snapshot.
-  const tableToken = useSyncExternalStore(
+  const scannedToken = useSyncExternalStore(
     subscribeNever,
     () => {
       try {
@@ -389,6 +390,13 @@ export function MenuClient({
     },
     () => ''
   );
+  // F2 (critique 2027-01-02): the public demo store was orderable only from the landing link's
+  // `#k=` fragment — its own URL browsed and filled a cart that could never be sent. The demo's
+  // token is already public (that CTA carries it), so its menu falls back to it. This runs on
+  // the client only, so the cached HTML stays identical for every visitor (D3).
+  const tableToken =
+    scannedToken ||
+    (project.slug === DEMO_PROJECT_SLUG && tableSlug === DEMO_TABLE_SLUG ? DEMO_TABLE_TOKEN : '');
   // Two independent gates: the merchant closed the shop (browsable, not
   // orderable), and this visitor has a scanned table token.
   const acceptingOrders = project.is_accepting_orders !== false;
@@ -1283,6 +1291,16 @@ export function MenuClient({
             {acceptingOrders
               ? `المتجر مغلق حاليًا حسب ساعات العمل${hoursSummary ? ` (${hoursSummary})` : ''} — تفضّل القائمة، والطلب يتاح أول ما يفتح.`
               : 'المتجر مسكّر الحين — تفضّل القائمة، والطلب يتاح أول ما يفتح.'}
+          </p>
+        </div>
+      ) : null}
+
+      {/* F1 (critique 2027-01-02): a shared store link carries no table token, so a diner could
+          add items and only meet the QR gate inside the cart. Say it before the first tap. */}
+      {clientReady && orderingOpen && !isPickup && requireToken && !tableToken ? (
+        <div className="menu-shell px-4 pt-2" role="status">
+          <p className="rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-primary-tint)] px-3 py-2 text-caption text-[var(--color-text)]">
+            للطلب من الطاولة امسح رمز QR الموجود على طاولتك — تقدر تتصفّح القائمة الحين.
           </p>
         </div>
       ) : null}

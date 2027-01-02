@@ -71,6 +71,14 @@ export default function OnboardingPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Implicit submission: steps 1-2 have no submit button, so Enter in their one text
+    // field fired this handler and created the store with defaults, skipping the summary
+    // (critique 2027-01-02). Enter now advances the step instead.
+    if (step !== 3) {
+      if (step === 1 && name.trim().length >= 2) setStep(2);
+      else if (step === 2 && effectiveSlug.trim()) setStep(3);
+      return;
+    }
     setError(null);
     setLoading(true);
 
@@ -168,7 +176,7 @@ export default function OnboardingPage() {
               <div className="card card-body bg-[var(--color-bg)]">
                 <p className="text-xs text-[var(--color-text-muted)]">معاينة الرابط:</p>
                 <p className="mt-1 text-sm font-bold" dir="ltr">
-                  {getSiteHost()}/menu/{effectiveSlug || '…'}/table-1
+                  {getSiteHost()}/{effectiveSlug || '…'}/menu/table-1
                 </p>
               </div>
 
@@ -236,9 +244,9 @@ export default function OnboardingPage() {
                 </div>
               </div>
               <div className="field">
-                <label className="label" htmlFor="slug-step2">معرّف الرابط (slug)</label>
+                <label className="label" htmlFor="slug-step2">معرّف الرابط</label>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[var(--color-text-muted)] shrink-0">/menu/</span>
+                  <span className="text-xs text-[var(--color-text-muted)] shrink-0">/</span>
                   <input
                     id="slug-step2"
                     className="input"

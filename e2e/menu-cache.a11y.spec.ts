@@ -114,7 +114,10 @@ test('with REQUIRE_TABLE_TOKEN=true the gate follows the URL, client-side', asyn
   const bar = page.getByRole('button').filter({ hasText: 'عرض السلة' }).first();
   await expect(bar).toBeVisible();
   await bar.click();
-  await expect(page.getByText('امسح رمز QR الموجود على طاولتك')).toBeVisible();
+  // The menu carries the same sentence in its top banner now, so scope to the sheet.
+  await expect(
+    page.getByRole('dialog').getByText('امسح رمز QR الموجود على طاولتك')
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'تأكيد الطلب', exact: true })).toHaveCount(0);
 
   await html(page, `${STRICT_BASE}${MENU}?k=anything-at-all`);

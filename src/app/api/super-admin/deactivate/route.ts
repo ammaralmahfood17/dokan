@@ -14,6 +14,8 @@ export const POST = withSuperAdmin('deactivate', async (request, { userId, admin
   if (!isUuid(projectId)) {
     return NextResponse.json({ error: 'projectId مطلوب (UUID)' }, { status: 400 });
   }
+  // Optional operator note — the confirm dialog asks for one (critique 2027-01-02, F5).
+  const reason = (request.nextUrl.searchParams.get('reason') ?? '').trim().slice(0, 200);
 
   const { data: project } = await admin
     .from('projects')
@@ -38,7 +40,7 @@ export const POST = withSuperAdmin('deactivate', async (request, { userId, admin
     actorUserId: userId,
     action: 'project.deactivate',
     targetProjectId: projectId,
-    metadata: { projectName: project.name, slug: project.slug },
+    metadata: { projectName: project.name, slug: project.slug, reason: reason || null },
   });
 
   // F4: a deactivated store must stop serving its menu right away, not up to
