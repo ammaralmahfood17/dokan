@@ -360,8 +360,7 @@ export default function LandingPage() {
               >
                 <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-dashed border-[var(--color-border)] pb-3">
                   <span className="font-[family-name:var(--font-display)] text-h2 font-bold tabular-nums">
-                    #{' '}
-                    <Num>1043</Num>
+                    <Num>{'#'}1043</Num>
                   </span>
                   <span className="text-caption font-semibold text-[var(--color-text-secondary)]">
                     طاولة <Num>7</Num> · أبو علي
