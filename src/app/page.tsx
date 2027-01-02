@@ -243,7 +243,7 @@ export default function LandingPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-small font-semibold">
-                      #<Num>{ticket.no}</Num>
+                      <Num>{'#'}{ticket.no}</Num>
                     </p>
                     <Badge tone={ticket.tone}>{ticket.label}</Badge>
                   </div>
@@ -455,7 +455,7 @@ export default function LandingPage() {
             <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr] lg:gap-16">
               <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-8">
                 <p className="text-small font-semibold text-[var(--color-text-secondary)]">اشتراك شهري</p>
-                <p className="mt-2 flex items-baseline gap-2">
+                <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   {/* text-display here is 40px before any breakpoint: «11.000 BHD» in it is
                       wider than the 320px card's inner box and scrolled the whole landing
                       sideways (quality watch, 2027-01-02). h1 on phones, display from sm. */}
