@@ -4,6 +4,10 @@
  */
 export const SUPPORT_WHATSAPP_NUMBER = '97336897959';
 
+/** Footer's phone link — derived from the one number, never retyped. */
+export const SUPPORT_PHONE_TEL = `tel:+${SUPPORT_WHATSAPP_NUMBER}`;
+export const SUPPORT_PHONE_DISPLAY = `+${SUPPORT_WHATSAPP_NUMBER.slice(0, 3)} ${SUPPORT_WHATSAPP_NUMBER.slice(3, 7)} ${SUPPORT_WHATSAPP_NUMBER.slice(7)}`;
+
 function waUrl(text: string): string {
   return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }

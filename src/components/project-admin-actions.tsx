@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CreditCard } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
+import { PLAN_PRICE_BHD } from '@/lib/plan';
 
 /**
  * Phase D — project create / archive / hard-delete for super admins.
@@ -288,7 +289,8 @@ export function RecordPaymentButton({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState('7');
+  // Same number as the landing's plan card — it used to default to 7 (critique 2027-01-02, F18).
+  const [amount, setAmount] = useState(String(PLAN_PRICE_BHD));
   const [method, setMethod] = useState<'bank-transfer' | 'stc-pay'>('bank-transfer');
   const [receipt, setReceipt] = useState('');
   const [notes, setNotes] = useState('');

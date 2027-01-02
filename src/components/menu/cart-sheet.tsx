@@ -3,6 +3,7 @@
 // FIX-C-003: Cart sheet — extracted from menu-client.tsx. Renders the
 // customer's cart with qty steppers, order notes, total and submit + retry.
 import { Minus, Pencil, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Money, Num } from '@/components/ui/money';
 import type { CartLine } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -74,6 +75,10 @@ export function CartSheet({
   const total = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
   // PROD-02b: on the car path a missing phone disables the submit button.
   const phoneOk = normalisePhone(guestPhone) !== null;
+  // The name field is required, so it is empty the moment the sheet opens. Marking it
+  // aria-invalid then announced an error before the customer had done anything (critique
+  // 2027-01-02, F28) — it is an error only after they touched the field.
+  const [nameTouched, setNameTouched] = useState(false);
 
   return (
     <Sheet onClose={onClose} title="سلتك">
@@ -148,7 +153,8 @@ export function CartSheet({
           className="input"
           required
           aria-required="true"
-          aria-invalid={guestLabel.trim().length === 0}
+          aria-invalid={nameTouched && guestLabel.trim().length === 0}
+          onBlur={() => setNameTouched(true)}
           value={guestLabel}
           onChange={(e) => {
             if (e.target.value.length <= 40) onGuestLabelChange(e.target.value);

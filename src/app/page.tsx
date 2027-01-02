@@ -9,7 +9,13 @@ import {
   Check,
   Plus,
 } from 'lucide-react';
-import { SUPPORT_WHATSAPP_URL, SIGNUP_WHATSAPP_URL } from '@/lib/support';
+import {
+  SUPPORT_PHONE_DISPLAY,
+  SUPPORT_PHONE_TEL,
+  SUPPORT_WHATSAPP_URL,
+  SIGNUP_WHATSAPP_URL,
+} from '@/lib/support';
+import { PLAN_PRICE_BHD } from '@/lib/plan';
 import { serializeJsonLd } from '@/lib/jsonld';
 import { getSiteUrl } from '@/lib/site-url';
 import { Num, Money } from '@/components/ui/money';
@@ -32,7 +38,7 @@ const COPYRIGHT_YEAR = new Intl.DateTimeFormat('en-US', {
 }).format(new Date());
 
 const STEPS = [
-  { title: 'أنشئ متجرك', body: 'اسم المتجر ورابط القائمة، في دقيقة.' },
+  { title: 'راسلنا', body: 'نفتح لك الحساب ونرفع قائمتك معك في نفس اليوم.' },
   { title: 'أضف منتجاتك', body: 'الأصناف والأسعار والصور، أو ابدأ بمنتجات جاهزة.' },
   { title: 'استقبل الطلبات', body: 'اطبع QR للطاولات، وتابع الطلبات لحظيًا.' },
 ];
@@ -66,7 +72,7 @@ const PLAN_ITEMS = [
   'نقطة بيع (POS)',
   'لوحة تحكم كاملة',
   'طلبات غير محدودة',
-  'دعم عبر تيليجرام',
+  'دعم عبر واتساب',
   'بدون عمولة على الطلبات',
 ];
 
@@ -85,7 +91,7 @@ const FAQ = [
   },
   {
     q: 'كيف يكون الدعم؟',
-    a: 'عبر تيليجرام خلال ساعات العمل. نساعدك في الإعداد وأي استفسار تشغيلي.',
+    a: 'عبر واتساب خلال ساعات العمل. نساعدك في الإعداد وأي استفسار تشغيلي.',
   },
 ];
 
@@ -112,7 +118,7 @@ export default function LandingPage() {
           'منصة إدارة مطاعم ومقاهي مع قائمة QR للطاولات، طلبات لحظية، شاشة مطبخ ونقطة بيع — في البحرين والخليج.',
         offers: {
           '@type': 'Offer',
-          price: '11.000',
+          price: PLAN_PRICE_BHD.toFixed(3),
           priceCurrency: 'BHD',
           description: 'اشتراك شهري بعد تجربة 14 يومًا',
         },
@@ -193,7 +199,7 @@ export default function LandingPage() {
               <div>
                 <dt className="text-caption text-[var(--color-text-muted)]">الاشتراك</dt>
                 <dd className="mt-0.5 text-h3 font-bold">
-                  <Money amount={11} /> شهريًا
+                  <Money amount={PLAN_PRICE_BHD} /> شهريًا
                 </dd>
               </div>
               <div>
@@ -381,7 +387,10 @@ export default function LandingPage() {
                   {/* text-display here is 40px before any breakpoint: «11.000 BHD» in it is
                       wider than the 320px card's inner box and scrolled the whole landing
                       sideways (quality watch, 2027-01-02). h1 on phones, display from sm. */}
-                  <Money amount={11} className="text-h1 font-bold leading-none sm:text-display" />
+                  <Money
+                    amount={PLAN_PRICE_BHD}
+                    className="text-h1 font-bold leading-none sm:text-display"
+                  />
                   <span className="text-body font-semibold text-[var(--color-text-secondary)]">
                     / شهريًا
                   </span>
@@ -462,11 +471,11 @@ export default function LandingPage() {
               واتساب
             </a>
             <a
-              href="tel:+97336897959"
+              href={SUPPORT_PHONE_TEL}
               dir="ltr"
               className="inline-flex min-h-12 items-center tabular-nums"
             >
-              +973 3689 7959
+              {SUPPORT_PHONE_DISPLAY}
             </a>
           </nav>
         </div>

@@ -77,11 +77,8 @@ export default async function SuperAdminUsersPage() {
         </div>
       )}
 
-      {users.length >= 200 && (
-        <p className="mt-3 text-caption text-[var(--color-text-tertiary)]">
-          نعرض أول 200 حساب فقط — إذا العدد أكبر، نضيف ترقيم صفحات.
-        </p>
-      )}
+      {/* The «first 200 accounts» note claimed a cap the query never had — it pages through
+          up to 10,000 (critique 2027-01-02, F27). */}
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function Stepper({
             key={i}
             className={cn(
               'h-1.5 flex-1 rounded-full',
-              i < step ? 'bg-[var(--color-ink)]' : 'bg-[var(--color-border-strong)]'
+              i < step ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border-strong)]'
             )}
           />
         ))}

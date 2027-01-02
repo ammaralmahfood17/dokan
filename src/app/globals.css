@@ -566,6 +566,14 @@
 .input:focus, .select:focus, .textarea:focus {
   border-color: var(--color-accent);
 }
+/* Tailwind v4 paints placeholders as currentColor at 50% — on white that measured 3.4:1
+   for the menu's search field (16px text needs 4.5:1; critique 2027-01-02, F24). */
+.input::placeholder,
+.select::placeholder,
+.textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
 /* A read-only value (the store slug) used to look exactly like an editable field —
    merchants typed into it and nothing happened. Disabled fields now read as such. */
 .input:disabled, .select:disabled, .textarea:disabled {
