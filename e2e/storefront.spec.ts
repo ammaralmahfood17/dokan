@@ -65,7 +65,7 @@ test.describe('Storefront root page', () => {
     const tableOne = page.getByRole('link', { name: 'طاولة 1' });
     await expect(tableOne).toHaveAttribute('href', new RegExp(`^/${slug}/menu/table-1#k=`));
     await tableOne.click();
-    await page.waitForURL(new RegExp(`/${slug}/menu/table-1$`));
+    await page.waitForURL(new RegExp(`/${slug}/menu/table-1(#|$)`));
   });
 
   test('an unknown store slug renders the graceful unavailable page (force-static, no 404)', async ({ page }) => {

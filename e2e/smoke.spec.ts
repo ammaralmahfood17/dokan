@@ -135,7 +135,7 @@ test('2. public storefront renders RTL with real content, and its browse link wo
   const tableOne = page.getByRole('link', { name: 'طاولة 1' });
   await expect(tableOne).toBeVisible();
   await tableOne.click();
-  await page.waitForURL(new RegExp(`/${slug}/menu/table-1$`));
+  await page.waitForURL(new RegExp(`/${slug}/menu/table-1(#|$)`));
   // Browsing without a token is allowed but ordering is not. The CART BAR («عرض السلة») only
   // renders once the cart has items — so the assertion for a fresh token-less visit is that no
   // cart bar exists.
