@@ -11,6 +11,7 @@ import { Unavailable } from '@/components/menu/unavailable';
 
 import { Num } from '@/components/ui/money';
 import { signTableSession } from '@/lib/table-link-token';
+import { langOfText } from '@/lib/i18n';
 
 /**
  * Prerendered + CDN-served (2026-12-22). This page used to render per request for the CSP nonce
@@ -160,7 +161,14 @@ export default async function StorefrontPage({
           </span>
         )}
 
-        <h1 className="mt-5 text-h2 font-bold text-[var(--color-text)]">{project.name}</h1>
+        {/* Latin store names are read with an Arabic voice unless the element says otherwise
+            (the menu header already sets it). */}
+        <h1
+          lang={langOfText(project.name)}
+          className="mt-5 text-h2 font-bold text-[var(--color-text)]"
+        >
+          {project.name}
+        </h1>
         <p className="mt-2 text-small text-[var(--color-text-secondary)]">قائمة طعام ومشروبات</p>
 
         {firstTable ? (
@@ -200,7 +208,7 @@ export default async function StorefrontPage({
 
         <Link
           href={`/${projectSlug}/pickup`}
-          className={`btn btn-lg w-full ${firstTable ? 'btn-ghost mt-2' : 'btn-primary mt-8'}`}
+          className={`btn btn-lg w-full ${firstTable ? 'btn-secondary mt-2' : 'btn-primary mt-8'}`}
         >
           اطلب للسيارة
         </Link>

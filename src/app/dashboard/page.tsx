@@ -344,8 +344,11 @@ export default async function DashboardPage() {
             <Link href="/dashboard/pos" className="btn btn-primary">
               افتح نقطة البيع
             </Link>
-            <Link href={`/${ctx.project.slug}/menu/table-1`} className="btn btn-secondary">
-              قائمة الطاولة (كعميل)
+            {/* The storefront root, not /menu/table-1: the old link hardcoded table-1's slug
+                (404 once a merchant renames it) and carried no signed token, so its cart
+                refused to send (critique 2027-01-02, F6/F7). */}
+            <Link href={`/${ctx.project.slug}`} className="btn btn-secondary">
+              قائمة المتجر (كعميل)
             </Link>
           </div>
         </section>

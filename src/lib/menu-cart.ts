@@ -209,7 +209,9 @@ export function buildPickedLine(
   selectedOptionIds: string[],
   notesRaw: string,
   currency: string,
-  quantity = 1
+  quantity = 1,
+  /** The name the guest is reading on the card (English when the toggle is on). */
+  displayName?: string
 ): BuiltLine {
   const violation = validateOptionSelection(groups, selectedOptionIds);
   if (violation) return { ok: false, message: violation.message };
@@ -231,7 +233,7 @@ export function buildPickedLine(
     line: {
       key: lineKey(product.id, options.map((o) => o.id), notes),
       productId: product.id,
-      productName: product.name,
+      productName: displayName || product.name,
       unitPrice: money(Number(product.price) + optionTotal, dec),
       quantity: Math.max(1, Math.trunc(quantity)),
       addons: options,
@@ -241,11 +243,15 @@ export function buildPickedLine(
 }
 
 /** The line a quick-add produces: no varieties, no note, the product's price. */
-export function buildQuickLine(product: ProductWithOptions, currency: string): CartLine {
+export function buildQuickLine(
+  product: ProductWithOptions,
+  currency: string,
+  displayName?: string
+): CartLine {
   return {
     key: lineKey(product.id, [], ''),
     productId: product.id,
-    productName: product.name,
+    productName: displayName || product.name,
     unitPrice: money(Number(product.price), currencyDecimals(currency)),
     quantity: 1,
     addons: [],

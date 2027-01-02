@@ -14,6 +14,7 @@ export function CartSheet({
   open,
   lines,
   orderingEnabled = true,
+  blockedReason = null,
   currency,
   orderNotes,
   onOrderNotesChange,
@@ -44,6 +45,8 @@ export function CartSheet({
    * and the gate explains what to do instead of showing a dead button.
    */
   orderingEnabled?: boolean;
+  /** Why checkout is blocked — the QR card used to show even when the store was closed. */
+  blockedReason?: 'closed' | 'hours' | 'noToken' | null;
   lines: CartLine[];
   currency: string;
   orderNotes: string;
@@ -351,10 +354,26 @@ export function CartSheet({
              menu without scanning (or with a stale link), so tell them exactly what to do
              rather than failing at the server with a 403. */
           <div className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 text-center">
-            <p className="text-sm font-bold">امسح رمز QR الموجود على طاولتك</p>
-            <p className="mt-1 text-caption leading-relaxed text-[var(--color-text-secondary)]">
-              تقدر تتصفّح القائمة وتجهّز سلتك الآن — ولإتمام الطلب امسح الرمز الموجود على طاولتك.
-            </p>
+            {blockedReason === 'noToken' ? (
+              <>
+                <p className="text-sm font-bold">امسح رمز QR الموجود على طاولتك</p>
+                <p className="mt-1 text-caption leading-relaxed text-[var(--color-text-secondary)]">
+                  تقدر تتصفّح القائمة وتجهّز سلتك الآن — ولإتمام الطلب امسح الرمز الموجود على
+                  طاولتك.
+                </p>
+              </>
+            ) : (
+              /* Closed / outside hours: the guest already scanned — telling them to scan the
+                 QR was the wrong diagnosis (critique 2027-01-02, F3). */
+              <>
+                <p className="text-sm font-bold">
+                  {blockedReason === 'hours' ? 'المتجر مغلق حاليًا' : 'المتجر مسكّر الحين'}
+                </p>
+                <p className="mt-1 text-caption leading-relaxed text-[var(--color-text-secondary)]">
+                  سلتك محفوظة — الطلب يتاح أول ما يفتح المتجر.
+                </p>
+              </>
+            )}
           </div>
         )}
         {orderingEnabled && lines.length > 0 && (guestLabel.trim().length === 0 || (pickup && !phoneOk)) ? (

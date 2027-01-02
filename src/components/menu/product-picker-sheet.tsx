@@ -21,6 +21,7 @@ import type { ProductOptionGroup, ProductWithOptions } from '@/lib/types';
  */
 export function ProductPickerSheet({
   picker,
+  displayName,
   groups,
   selectedOptionIds,
   total,
@@ -36,6 +37,8 @@ export function ProductPickerSheet({
   onClose,
 }: {
   picker: ProductWithOptions;
+  /** Name in the active language — the title must match the card the guest tapped. */
+  displayName?: string;
   groups: ProductOptionGroup[];
   selectedOptionIds: string[];
   total: number;
@@ -54,11 +57,15 @@ export function ProductPickerSheet({
   onClose: () => void;
 }) {
   return (
-    <Sheet onClose={onClose} title={picker.name}>
+    <Sheet onClose={onClose} title={displayName || picker.name}>
       {picker.description && (
-        <p className="mb-3 text-sm text-[var(--color-text-secondary)]">{picker.description}</p>
+        /* text-small (raised to 16px inside .storefront) — text-sm stayed at 14px under the
+           guest-surface floor (critique 2027-01-02, F8). */
+        <p className="mb-3 text-small text-[var(--color-text-secondary)]">{picker.description}</p>
       )}
-      <p className="mb-3 text-base font-bold" style={{ color: 'var(--color-primary)' }} aria-live="polite">
+      {/* Price is information, not an action — the pomegranate belongs to the button below
+          (critique 2027-01-02, F14). */}
+      <p className="mb-3 text-base font-bold text-[var(--color-text)]" aria-live="polite">
         {formatMoney(total, currency)}
       </p>
       {groups.length > 0 && (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { History, Languages, ReceiptText, UserRound } from 'lucide-react';
 import { langOfText } from '@/lib/i18n';
 import { Sheet } from './sheet';
@@ -24,6 +25,8 @@ export function MenuHeader({
   hasOrders,
   onOpenOrders,
   pickup = false,
+  orderingOpen = true,
+  projectSlug,
   hasBill = false,
   onOpenBill,
 }: {
@@ -38,6 +41,13 @@ export function MenuHeader({
   onCallService: (kind: 'waiter' | 'bill') => void;
   /** Car pickup: the subtitle names the handover, not a table (critique 2027-01-02, F9). */
   pickup?: boolean;
+  /**
+   * False while the shop is closed or outside its hours. The service calls can only fail
+   * then, so the sheet says so instead of offering two dead buttons (critique 2027-01-02, F2).
+   */
+  orderingOpen?: boolean;
+  /** Used for the «تغيير» link next to the table number. */
+  projectSlug?: string;
   /** The device has a guest id (it has placed at least one order). */
   hasOrders: boolean;
   onOpenOrders: () => void;
@@ -73,38 +83,31 @@ export function MenuHeader({
             >
               {projectName}
             </h1>
-            <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
-              {pickup || tableNumber === null ? 'اطلب للسيارة' : <>طاولة <Num>{tableNumber}</Num></>}
+            {/* The table is the most important fact on the order, so it is a chip with a way
+                back to the picker — a mis-tap on the grid was uncorrectable (critique
+                2027-01-02, F10). */}
+            <p className="mt-0.5 flex items-center gap-2 text-caption text-[var(--color-text-secondary)]">
+              {pickup || tableNumber === null ? (
+                'اطلب للسيارة'
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-sunken)] px-2 py-0.5 font-bold text-[var(--color-text)]">
+                    طاولة <Num>{tableNumber}</Num>
+                  </span>
+                  {projectSlug ? (
+                    <Link
+                      href={`/${projectSlug}`}
+                      className="font-semibold text-[var(--color-accent)] underline-offset-2 hover:underline"
+                    >
+                      تغيير
+                    </Link>
+                  ) : null}
+                </>
+              )}
             </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
-            {hasBill && onOpenBill && (
-              <button
-                type="button"
-                onClick={onOpenBill}
-                aria-label="فاتورتي"
-                title="فاتورتي"
-                className="inline-flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-primary)] hover:bg-[var(--color-hover)]"
-              >
-                <ReceiptText className="h-4 w-4" aria-hidden="true" />
-                {/* A receipt glyph alone was a guessing game on a returning guest's phone
-                    (critique 2027-01-02, F18); the word rides along from 640px. */}
-                <span className="hidden sm:inline">فاتورتي</span>
-              </button>
-            )}
-            {hasOrders && (
-              <button
-                type="button"
-                onClick={onOpenOrders}
-                aria-label="طلباتي"
-                title="طلباتي"
-                className="inline-flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
-              >
-                <History className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">طلباتي</span>
-              </button>
-            )}
             {showLangToggle && (
               <button
                 type="button"
@@ -125,7 +128,7 @@ export function MenuHeader({
                 onClick={() => setServiceOpen(true)}
                 className="inline-flex h-12 items-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
               >
-                خدمة الطاولة
+                النادل والفاتورة
               </button>
             )}
           </div>
@@ -135,9 +138,17 @@ export function MenuHeader({
       {serviceOpen && (
         <Sheet title="خدمة الطاولة" onClose={() => setServiceOpen(false)}>
           <div className="space-y-2 pb-2">
+            {!orderingOpen && (
+              <p
+                role="status"
+                className="mb-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption font-semibold text-[var(--color-text-secondary)]"
+              >
+                المتجر مسكّر الحين — تقدر تطلب من الكاشير مباشرة.
+              </p>
+            )}
             <button
               type="button"
-              disabled={busyAction !== null}
+              disabled={busyAction !== null || !orderingOpen}
               onClick={() => {
                 onCallService('waiter');
                 setServiceOpen(false);
@@ -149,7 +160,7 @@ export function MenuHeader({
             </button>
             <button
               type="button"
-              disabled={busyAction !== null}
+              disabled={busyAction !== null || !orderingOpen}
               onClick={() => {
                 onCallService('bill');
                 setServiceOpen(false);

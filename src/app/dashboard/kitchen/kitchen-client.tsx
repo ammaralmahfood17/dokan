@@ -43,6 +43,8 @@ import { formatMoney } from '@/lib/money';
 import { useKitchenRounds, type TicketWithItems } from '@/components/dashboard/kitchen/use-kitchen-rounds';
 import { KitchenTablesStrip } from '@/components/dashboard/kitchen/kitchen-tables-strip';
 import { CancelOrderDialog } from '@/components/dashboard/orders/cancel-order-dialog';
+import { Modal } from '@/components/ui/modal';
+import { Button } from '@/components/ui/button';
 // FIX-C-003 (audit 2.4): العنوان الوامض + لوحة الطلبات/Realtime + الأوامر
 // مستخرجة — نقل حرفي بدون تغيير سلوك
 import { useTitleFlash } from '@/components/dashboard/kitchen/use-title-flash';
@@ -128,6 +130,9 @@ export function KitchenClient({
   const [station, setStation] = useState<string | 'all'>('all');
   const [stations, setStations] = useState<Station[]>(initialStations);
   const [stationsOpen, setStationsOpen] = useState(false);
+  // Bulk actions call every guest at once; one wet-finger tap used to be unrecoverable
+  // (critique 2027-01-02, F4).
+  const [bulkConfirm, setBulkConfirm] = useState<'start' | 'ready' | null>(null);
 
   // Deep link from a «طلب جديد» notification: `/dashboard/kitchen?order=<id>`
   // rings that ticket and scrolls it into view once (the client-only read lives
@@ -599,7 +604,7 @@ export function KitchenClient({
           {pendingCount > 0 && (
             <button
               type="button"
-              onClick={startAll}
+              onClick={() => setBulkConfirm('start')}
               disabled={!isOnline}
               className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-3 text-caption font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45 sm:px-4"
             >
@@ -611,7 +616,7 @@ export function KitchenClient({
           {preparingCount > 0 && (
             <button
               type="button"
-              onClick={readyAll}
+              onClick={() => setBulkConfirm('ready')}
               disabled={!isOnline}
               className="flex min-h-12 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-success-tint)] px-3 text-caption font-bold text-[var(--color-success)] transition-colors hover:bg-[var(--color-success)] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 sm:px-4"
             >
@@ -627,7 +632,9 @@ export function KitchenClient({
           </span>
           {/* The rare actions live behind one «المزيد» disclosure: the header held ten
               controls in a row and the cook had to find the two they use (F10). */}
-          <details className="relative hidden sm:block">
+          {/* Visible at every width: «محطات المطبخ» — the only door to StationsDialog — lives
+              inside it, and a cook on a phone could not reach it (critique 2027-01-02, F5). */}
+          <details className="relative">
             <summary
               aria-label="المزيد"
               title="المزيد"
@@ -877,6 +884,37 @@ export function KitchenClient({
           );
         })()}
       </div>
+
+      {bulkConfirm && (
+          <Modal
+            title={bulkConfirm === 'ready' ? 'جاهز للكل' : 'بدء الكل'}
+            onClose={() => setBulkConfirm(null)}
+          >
+            <div className="space-y-4">
+              <p className="text-sm text-[var(--color-text-secondary)]">
+                {bulkConfirm === 'ready'
+                  ? `بننادي كل الزبائن — ${preparingCount} ${preparingCount === 1 ? 'تذكرة' : 'تذاكر'} بتصير «جاهز» مرة واحدة.`
+                  : `بنبدأ تحضير ${pendingCount} ${pendingCount === 1 ? 'تذكرة' : 'تذاكر'} مرة واحدة.`}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  block
+                  onClick={() => {
+                    const action = bulkConfirm;
+                    setBulkConfirm(null);
+                    if (action === 'ready') readyAll();
+                    else startAll();
+                  }}
+                >
+                  {bulkConfirm === 'ready' ? 'نعم، جاهز للكل' : 'نعم، ابدأ الكل'}
+                </Button>
+                <Button variant="secondary" onClick={() => setBulkConfirm(null)}>
+                  إلغاء
+                </Button>
+              </div>
+            </div>
+          </Modal>
+      )}
 
       {cancelTarget && (
         <CancelOrderDialog

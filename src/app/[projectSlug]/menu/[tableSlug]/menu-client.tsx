@@ -407,6 +407,15 @@ export function MenuClient({
   const hoursSummary = openingHours ? todayHoursSummary(openingHours, new Date()) : null;
   const orderingOpen = acceptingOrders && openByHours;
   const orderingEnabled = orderingOpen && (isPickup || !requireToken || Boolean(tableToken));
+  // One cause, one message: the cart used to blame the QR for a closed shop (critique
+  // 2027-01-02, F3).
+  const blockedReason: 'closed' | 'hours' | 'noToken' | null = !orderingEnabled
+    ? !acceptingOrders
+      ? 'closed'
+      : !openByHours
+        ? 'hours'
+        : 'noToken'
+    : null;
   useEffect(() => {
     if (!orderingOpen) return;
     let alive = true;
@@ -760,7 +769,8 @@ export function MenuClient({
       selectedOptions,
       itemNotes,
       currency,
-      pickerQty
+      pickerQty,
+      displayName(picker)
     );
     if (!built.ok) {
       toast.error(built.message);
@@ -811,7 +821,7 @@ export function MenuClient({
     }
     // The line (and its key) come from lib/menu-cart, so a quick-add and a
     // picker-add of the same product land on the SAME cart line.
-    const line = buildQuickLine(p, currency);
+    const line = buildQuickLine(p, currency, displayName(p));
     const alreadyInCart = current.some((l) => l.key === line.key);
     setCart((prev) => addLine(prev, line).lines);
     // Visual feedback
@@ -819,7 +829,7 @@ export function MenuClient({
     if (lastAddedTimer.current) clearTimeout(lastAddedTimer.current);
     lastAddedTimer.current = setTimeout(() => setLastAddedKey(null), 800);
     toast.success(alreadyInCart ? 'زادت الكمية' : 'أُضيف إلى السلة', { duration: 2000 });
-  }, [currency, openProduct]);
+  }, [currency, openProduct, displayName]);
 
   /**
    * Remove a line with an undo. The cart sheet's «−» at qty 1 used to decrement to zero and
@@ -1250,6 +1260,8 @@ export function MenuClient({
         busyAction={busyAction}
         onCallService={callService}
         pickup={isPickup}
+        orderingOpen={orderingOpen}
+        projectSlug={project.slug}
         hasOrders={Boolean(activeOrder || lastOrder)}
         onOpenOrders={() => setOrdersOpen(true)}
         hasBill={tableBill !== null}
@@ -1384,6 +1396,7 @@ export function MenuClient({
       {picker && (
         <ProductPickerSheet
           picker={picker}
+          displayName={displayName(picker)}
           groups={pickerGroups}
           selectedOptionIds={selectedOptions}
           total={pickerTotal}
@@ -1428,6 +1441,7 @@ export function MenuClient({
         <CartSheet
           open={cartOpen}
           orderingEnabled={orderingEnabled}
+          blockedReason={blockedReason}
           lines={cart}
           currency={currency}
           orderNotes={orderNotes}

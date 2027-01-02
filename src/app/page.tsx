@@ -147,7 +147,7 @@ export default function LandingPage() {
               rel="noopener noreferrer"
               className="btn btn-ghost"
             >
-              اطلب متجرك
+              اطلب فتح متجرك
             </a>
           </nav>
         </div>
@@ -470,7 +470,7 @@ export default function LandingPage() {
                     className="text-h1 font-bold leading-none sm:text-display"
                   />
                   <span className="text-body font-semibold text-[var(--color-text-secondary)]">
-                    / شهريًا
+                    شهريًا
                   </span>
                 </p>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">

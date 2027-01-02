@@ -124,7 +124,7 @@ export function Modal({ title, children, onClose }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center bg-black/40 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center bg-black/50 sm:items-center sm:p-4"
       /* audit T1 #20: the backdrop click is a POINTER convenience; the semantic dialog is the
          panel below (role="dialog"), so this wrapper is presentational. Escape (handled on the
          document) remains the keyboard path. */
@@ -138,7 +138,7 @@ export function Modal({ title, children, onClose }: ModalProps) {
     >
       <div
         ref={trapRef}
-        className={`max-h-dvh w-full max-w-md overflow-y-auto rounded-b-none bg-[var(--color-surface)] sm:max-h-[85vh] sm:rounded-[var(--radius-md)] ${closing ? "modal-exit" : "modal-enter"} pb-safe-bottom`}
+        className={`max-h-dvh w-full max-w-md overflow-y-auto rounded-b-none bg-[var(--color-surface)] sm:max-h-[85vh] sm:rounded-[var(--radius-xl)] ${closing ? "modal-exit" : "modal-enter"} pb-safe-bottom`}
         style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
         role="dialog"
         aria-modal="true"

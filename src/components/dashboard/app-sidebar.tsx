@@ -492,7 +492,9 @@ export function AppSidebar({
                   )}
                 >
                   <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  {/* One label, five equal cells at 360px: without truncate «الطاولات و QR»
+                      wrapped to two lines inside a 64px bar (critique 2027-01-02, F21). */}
+                  <span className="max-w-full truncate px-0.5">{item.label}</span>
                 </Link>
               </li>
             );

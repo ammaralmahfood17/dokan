@@ -303,7 +303,7 @@ export function OrderSuccessState({
             </p>
           ) : null}
           {pushState === 'unknown' ? (
-            <p className="mt-2 text-center text-xs text-[var(--color-text-muted)]">
+            <p className="mt-2 text-center text-caption text-[var(--color-text-muted)]">
               بتقدر تسكّر المنيو — صفحة الطلب بتحفظ لك مكانك.
             </p>
           ) : null}

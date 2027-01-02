@@ -101,7 +101,7 @@ export function Sheet({
 
   return (
     <div
-      className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -110,7 +110,7 @@ export function Sheet({
     >
       <div
         ref={sheetRef}
-        className="max-h-[calc(100dvh_-_0.5rem)] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-lg)] bg-[var(--color-surface)] pb-safe-bottom shadow-float transition-transform duration-[var(--motion-modal)] sm:max-h-[85vh] sm:rounded-[var(--radius-lg)] animate-slide-up"
+        className="max-h-[calc(100dvh_-_0.5rem)] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-xl)] bg-[var(--color-surface)] pb-safe-bottom shadow-float transition-transform duration-[var(--motion-modal)] sm:max-h-[85vh] sm:rounded-[var(--radius-xl)] animate-slide-up"
       >
         {/* Drag handle + header */}
         <div className="sticky top-0 z-[var(--z-sticky)] flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3">
