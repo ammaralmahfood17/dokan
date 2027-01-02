@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/support';
 
 /**
  * The one error boundary every dashboard section renders.
@@ -27,11 +28,26 @@ export function SectionError({
     >
       <AlertTriangle className="h-12 w-12 text-[var(--color-danger)]" />
       <h2 className="text-lg font-semibold">حدث خطأ في هذه الصفحة</h2>
-      <p className="text-sm text-[var(--color-text-secondary)]">يرجى المحاولة مرة أخرى</p>
-      <button onClick={reset} className="btn btn-primary">
-        <RefreshCw className="h-4 w-4" />
-        إعادة المحاولة
-      </button>
+      {/* Named what failed and what is safe, and gave a way out (critique 2027-01-02, F20).
+          The old copy said only «يرجى المحاولة مرة أخرى» with no next step and no support. */}
+      <p className="max-w-[34em] text-sm text-[var(--color-text-secondary)]">
+        البيانات محفوظة — الطلبات والمنتجات ما تأثرت. جرّب مرة ثانية، وإذا استمرت المشكلة راسلنا
+        ونشوفها معك.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button onClick={reset} className="btn btn-primary">
+          <RefreshCw className="h-4 w-4" />
+          إعادة المحاولة
+        </button>
+        <a
+          href={SUPPORT_WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-secondary"
+        >
+          المساعدة والدعم
+        </a>
+      </div>
     </div>
   );
 }

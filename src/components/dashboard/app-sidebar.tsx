@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   Package,
@@ -18,6 +18,7 @@ import {
   LogOut,
   X,
   ChevronsUpDown,
+  MessageCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavPrefetch } from '@/lib/use-nav-prefetch';
@@ -25,6 +26,7 @@ import { AppBar } from '@/components/ui/app-bar';
 import { StoreOrderingToggle } from '@/components/dashboard/store-ordering-toggle';
 import { toast } from 'sonner';
 import type { StaffRole } from '@/lib/types';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/support';
 
 type NavItem = {
   href: string;
@@ -113,6 +115,45 @@ export function AppSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  // The drawer declared aria-modal but trapped nothing: Tab walked into the page behind it
+  // and Escape only worked if focus happened to be on the (unfocusable) backdrop
+  // (critique 2027-01-02, F19). Trap Tab, close on Escape from anywhere, restore focus.
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const panel = drawerRef.current;
+    panel?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !panel) return;
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((node) => node.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      opener?.focus?.();
+    };
+  }, [isOpen]);
   const [storeMenuOpen, setStoreMenuOpen] = useState(false);
   // Prefetch is a desktop affordance: on a phone/tablet it spends the waiter's
   // data on routes they may never open.
@@ -290,6 +331,17 @@ export function AppSidebar({
                     إعدادات المتجر
                   </Link>
                 )}
+                {/* The dashboard had no support entry at all — a merchant hitting an
+                    error had nowhere to go (critique 2027-01-02, F20). */}
+                <a
+                  href={SUPPORT_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-label font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[var(--color-text-secondary)]" aria-hidden="true" />
+                  المساعدة والدعم
+                </a>
                 <button
                   type="button"
                   onClick={logout}
@@ -357,9 +409,10 @@ export function AppSidebar({
             role="presentation"
             className="fixed inset-0 z-[var(--z-drawer)] bg-black/40 animate-fade-in"
             onClick={() => setIsOpen(false)}
-            onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false); }}
           />
           <div
+            ref={drawerRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="قائمة التنقل"
@@ -369,7 +422,7 @@ export function AppSidebar({
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-small font-bold text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] text-small font-bold text-[var(--color-text)]"
                 >
                   {initial}
                 </span>
@@ -393,6 +446,15 @@ export function AppSidebar({
             {navList(() => setIsOpen(false))}
 
             <div className="shrink-0 border-t border-[var(--color-border)] p-3">
+              <a
+                href={SUPPORT_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-start text-label font-semibold text-[var(--color-text-secondary)] transition-colors duration-[var(--motion-fast)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text)]"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                المساعدة والدعم
+              </a>
               <button
                 type="button"
                 onClick={logout}
@@ -440,3 +502,4 @@ export function AppSidebar({
     </>
   );
 }
+

@@ -7,6 +7,7 @@ import { ImpersonationBanner } from '@/components/impersonation-banner';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { getImpersonationById } from '@/lib/super-admin';
 import { Toaster } from 'sonner';
+import { RENEW_WHATSAPP_URL } from '@/lib/support';
 
 /** F-18: rendered per request so the proxy's CSP nonce reaches this page. */
 export const dynamic = 'force-dynamic';
@@ -80,8 +81,17 @@ export default async function DashboardLayout({
       )}
 
       {expiryWarn && (
-        <div role="status" className="border-b border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-4 py-2.5 text-center text-caption font-semibold text-[var(--color-danger)]">
-          {expiryWarn}
+        <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-4 py-2.5 text-center text-caption font-semibold text-[var(--color-danger)]">
+          <span>{expiryWarn}</span>
+          {/* The banner said «جدّد» and offered nothing to press (critique 2027-01-02, F20). */}
+          <a
+            href={RENEW_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] border border-[var(--color-danger)] px-3 py-1 font-bold text-[var(--color-danger)] underline-offset-2 hover:underline"
+          >
+            جدّد عبر واتساب
+          </a>
         </div>
       )}
 

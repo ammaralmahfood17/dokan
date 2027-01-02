@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { DokanMark } from '@/components/brand/dokan-mark';
 
 export function AuthShell({
   title,
@@ -19,13 +20,9 @@ export function AuthShell({
       <div className="w-full max-w-[400px]">
         <div className="mb-8 text-start">
           <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)]">
-            {/* The mark's letter is decoration; without aria-hidden the link read «د دكان». */}
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary)] text-lg font-bold text-white"
-            >
-              د
-            </span>
+            {/* The landing, the footer and «مدعوم بـ دكان» all use the ticket mark; sign-in
+                was the one screen still showing the letter «د» (critique 2027-01-02, F14). */}
+            <DokanMark className="h-10 w-10" />
             <span className="text-h3 font-bold">دكان</span>
           </Link>
           <h1 className="mt-6 text-h2 font-bold">{title}</h1>
