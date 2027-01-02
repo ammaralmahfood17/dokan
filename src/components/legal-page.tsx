@@ -68,7 +68,7 @@ export function LegalPage({
           ))}
         </div>
 
-        <p className="mt-6 text-center text-xs text-[var(--color-text-tertiary)]">
+        <p className="mt-6 text-center text-caption text-[var(--color-text-tertiary)]">
           هذه الصفحة جزء من منصة دكان — dokanstore.xyz
         </p>
       </main>

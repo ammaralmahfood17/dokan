@@ -116,7 +116,7 @@ export function CategoryManager({
               <Trash2 className="h-6 w-6 text-[var(--color-danger)]" />
             </div>
             <p className="mb-1 text-sm font-bold">{confirmDeleteCat.name}</p>
-            <p className="mb-5 text-xs text-[var(--color-text-secondary)]">
+            <p className="mb-5 text-caption text-[var(--color-text-secondary)]">
               هل أنت متأكد؟ المنتجات المرتبطة بهذا التصنيف ستبقى بدون تصنيف.
             </p>
             <div className="flex gap-2">

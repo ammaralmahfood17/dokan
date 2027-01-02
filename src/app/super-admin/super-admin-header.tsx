@@ -50,7 +50,7 @@ export function SuperAdminHeader() {
         </div>
 
         {/* Nav — wraps on narrow screens instead of overflowing */}
-        <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
+        <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 text-caption font-semibold">
           {/* An active state: the admin could not tell which page they were reading
               (critique 2027-01-02, F11). */}
           {NAV.map((item) => {

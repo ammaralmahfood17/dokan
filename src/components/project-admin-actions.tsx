@@ -53,7 +53,7 @@ export function CreateProjectForm() {
     <form onSubmit={submit} className="card card-body mb-6">
       <h2 className="mb-3 text-sm font-bold">إنشاء متجر لعميل</h2>
       <div className="grid gap-3 md:grid-cols-3">
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           اسم المتجر *
           <input
             className="input h-9"
@@ -64,7 +64,7 @@ export function CreateProjectForm() {
             placeholder="مثال: مقهى الخليج"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           إيميل المالك (مسجّل مسبقًا) *
           <input
             className="input h-9"
@@ -77,7 +77,7 @@ export function CreateProjectForm() {
             placeholder="owner@example.com"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           المعرّف (اختياري — يُولّد تلقائيًا)
           <input
             className="input h-9"
@@ -203,12 +203,12 @@ export function ProjectRowActions({
       {archiveOpen && !deletedAt && (
         <Modal onClose={() => setArchiveOpen(false)} title="أرشفة المتجر">
           <div className="space-y-4">
-            <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+            <p className="text-caption leading-relaxed text-[var(--color-text-secondary)]">
               الأرشفة تُغلق المتجر فورًا (لوحة الموظفين + المنيو العام) مع
               <span className="font-bold"> حفظ كل البيانات</span>. يمكن التراجع
               لاحقًا.
             </p>
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               السبب (إلزامي)
               <textarea
                 className="input min-h-[80px] resize-y py-2"
@@ -234,11 +234,11 @@ export function ProjectRowActions({
       {deleteOpen && deletedAt && canHardDelete && (
         <Modal onClose={() => setDeleteOpen(false)} title="حذف نهائي — لا رجعة">
           <div className="space-y-4">
-            <div className="rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger-tint)] p-3 text-xs leading-relaxed text-[var(--color-danger)]">
+            <div className="rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger-tint)] p-3 text-caption leading-relaxed text-[var(--color-danger)]">
               الحذف النهائي <span className="font-bold">يمسح بيانات التشغيل</span> بعد
               انتهاء فترة الاحتفاظ. يبقى سجل الدفعات محفوظًا لأغراض التدقيق المالي.
             </div>
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               اكتب اسم المتجر بالضبط للتأكيد: <span dir="ltr">{projectName}</span>
               <input
                 className="input h-9"
@@ -249,7 +249,7 @@ export function ProjectRowActions({
                 placeholder={projectName}
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               السبب (إلزامي)
               <textarea
                 className="input min-h-[80px] resize-y py-2"
@@ -356,7 +356,7 @@ export function RecordPaymentButton({
       {open && (
         <Modal onClose={() => setOpen(false)} title={`تسجيل دفع — ${projectName}`}>
           <form onSubmit={submit} className="space-y-4">
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               المبلغ (د.ب)
               <input
                 className="input h-9"
@@ -370,7 +370,7 @@ export function RecordPaymentButton({
                 onChange={(e) => setAmount(e.target.value)}
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               طريقة الدفع
               <select
                 className="input h-9"
@@ -381,7 +381,7 @@ export function RecordPaymentButton({
                 <option value="stc-pay">stc pay</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               رقم الإيصال (اختياري)
               <input
                 className="input h-9"
@@ -392,7 +392,7 @@ export function RecordPaymentButton({
                 placeholder="REF-12345"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold">
+            <label className="flex flex-col gap-1 text-caption font-semibold">
               ملاحظات (اختياري)
               <textarea
                 className="input min-h-[60px] resize-y py-2"
@@ -569,7 +569,7 @@ export function ProjectStatusActions({
           <div className="space-y-4">
             <p className="text-sm text-[var(--color-text-secondary)]">{action.confirm}</p>
             {needsReason && (
-              <label className="flex flex-col gap-1 text-xs font-semibold">
+              <label className="flex flex-col gap-1 text-caption font-semibold">
                 السبب
                 <textarea
                   className="input min-h-[60px] resize-y py-2"

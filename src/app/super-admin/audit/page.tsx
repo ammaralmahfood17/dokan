@@ -94,17 +94,17 @@ export default async function SuperAdminAuditPage({
     <div>
       <div className="mb-6">
         <h1 className="text-h1 font-bold">سجل العمليات</h1>
-        <p className="text-xs text-[var(--color-text-secondary)]">
+        <p className="text-caption text-[var(--color-text-secondary)]">
           كل إجراء من لوحة التحكم الرئيسية — من فعل ماذا ومتى
         </p>
       </div>
 
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2 text-sm">
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           المنفّذ (إيميل)
           <input name="actor" defaultValue={sp.actor ?? ''} className="input h-9 w-52" placeholder="owner@…" maxLength={120} />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           الإجراء
           <select name="action" defaultValue={sp.action ?? ''} className="select h-9 w-44">
             <option value="">الكل</option>
@@ -115,11 +115,11 @@ export default async function SuperAdminAuditPage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           من
           <input type="date" name="from" defaultValue={sp.from ?? ''} className="input h-9" />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
+        <label className="flex flex-col gap-1 text-caption font-semibold">
           إلى
           <input type="date" name="to" defaultValue={sp.to ?? ''} className="input h-9" />
         </label>
@@ -136,7 +136,7 @@ export default async function SuperAdminAuditPage({
       <div className="card overflow-x-auto" role="region" aria-label="سجل العمليات — جدول قابل للتمرير" tabIndex={0}>
         <table className="table-sticky-first w-full min-w-[720px] text-start text-sm">
           <thead>
-            <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
+            <tr className="border-b border-[var(--color-border)] text-caption text-[var(--color-text-secondary)]">
               <th className="px-3 py-2.5 font-semibold">الوقت</th>
               <th className="px-3 py-2.5 font-semibold">المنفّذ</th>
               <th className="px-3 py-2.5 font-semibold">الإجراء</th>

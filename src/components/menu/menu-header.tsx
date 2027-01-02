@@ -136,7 +136,7 @@ export function MenuHeader({
       </header>
 
       {serviceOpen && (
-        <Sheet title="خدمة الطاولة" onClose={() => setServiceOpen(false)}>
+        <Sheet title="النادل والفاتورة" onClose={() => setServiceOpen(false)}>
           <div className="space-y-2 pb-2">
             {!orderingOpen && (
               <p

@@ -99,7 +99,7 @@ export function NotificationPrefs({
         )}
         <div>
           <p className="text-sm font-bold">{embedded ? 'تفضيلات القنوات' : 'قنوات التنبيه'}</p>
-          <p className="text-xs text-[var(--color-text-secondary)]">
+          <p className="text-caption text-[var(--color-text-secondary)]">
             {embedded
               ? 'هل توصلك تنبيهات الطلبات الجديدة على تيليجرام؟'
               : 'اختار على أي قناة توصلك تنبيهات الطلبات الجديدة — حتى لو الموقع مقفول'}
@@ -118,7 +118,7 @@ export function NotificationPrefs({
             <Send className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" />
             <div>
               <p className="text-sm font-semibold">إشعارات تيليجرام</p>
-              <p className="text-xs text-[var(--color-text-secondary)]">
+              <p className="text-caption text-[var(--color-text-secondary)]">
                 تصل لمحادثاتك المربوطة بالبوت
               </p>
             </div>

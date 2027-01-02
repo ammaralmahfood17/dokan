@@ -116,21 +116,21 @@ export function InventoryClient({
         <div className="card card-body flex items-center gap-3">
           <Boxes className="h-5 w-5 text-[var(--color-primary)]" />
           <div>
-            <div className="text-xs text-[var(--color-text-secondary)]">المكونات</div>
+            <div className="text-caption text-[var(--color-text-secondary)]">المكونات</div>
             <div className="text-lg font-bold">{ingredients.length}</div>
           </div>
         </div>
         <div className="card card-body flex items-center gap-3">
           <AlertTriangle className="h-5 w-5 text-[var(--color-primary)]" />
           <div>
-            <div className="text-xs text-[var(--color-text-secondary)]">عند نقطة إعادة الطلب أو أقل</div>
+            <div className="text-caption text-[var(--color-text-secondary)]">عند نقطة إعادة الطلب أو أقل</div>
             <div className="text-lg font-bold">{lowStockCount}</div>
           </div>
         </div>
         <div className="card card-body flex items-center gap-3">
           <Truck className="h-5 w-5 text-[var(--color-primary)]" />
           <div>
-            <div className="text-xs text-[var(--color-text-secondary)]">الموردون</div>
+            <div className="text-caption text-[var(--color-text-secondary)]">الموردون</div>
             <div className="text-lg font-bold">{suppliers.length}</div>
           </div>
         </div>
@@ -285,7 +285,7 @@ export function InventoryClient({
       {stockTarget && (
         <Modal title={`حركة مخزون — ${stockTarget.name}`} onClose={() => setStockTarget(null)}>
           <form onSubmit={saveMovement} className="space-y-3">
-            <p className="text-xs text-[var(--color-text-secondary)]">
+            <p className="text-caption text-[var(--color-text-secondary)]">
               الرصيد الحالي: {quantity(stockTarget.quantity_on_hand)} {UNIT_LABELS[stockTarget.unit]}
             </p>
             <label className="block">
@@ -314,7 +314,7 @@ export function InventoryClient({
       {recipeProduct && (
         <Modal title={`وصفة: ${recipeProduct.name}`} onClose={() => setRecipeProduct(null)}>
           <form onSubmit={saveRecipe} className="space-y-3">
-            <p className="text-xs text-[var(--color-text-secondary)]">
+            <p className="text-caption text-[var(--color-text-secondary)]">
               الكميات لكل منتج واحد. تستخدم كل مادة وحدة الأساس المسجلة لها.
             </p>
             {recipeLines.map((line, index) => {

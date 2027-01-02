@@ -77,7 +77,7 @@ export default function DashboardError({
             <ErrorIcon details={details} />
           </div>
           <div className="min-w-0">
-            <span className="mb-1 inline-block rounded-full border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-xs font-bold text-[var(--color-danger)]">
+            <span className="mb-1 inline-block rounded-full border border-[var(--color-danger)]/20 bg-[var(--color-danger-tint)] px-2.5 py-0.5 text-caption font-bold text-[var(--color-danger)]">
               {details.badgeText}
             </span>
             <h2 className="text-base font-bold leading-snug text-[var(--color-text)]">
@@ -88,7 +88,7 @@ export default function DashboardError({
 
         {/* User-friendly message */}
         <div className="mb-4 space-y-2 rounded-[var(--radius-lg)] bg-[var(--color-bg)] p-4">
-          <p className="text-xs font-semibold leading-relaxed text-[var(--color-text)]">
+          <p className="text-caption font-semibold leading-relaxed text-[var(--color-text)]">
             {details.userMessage}
           </p>
           <p className="text-caption leading-relaxed text-[var(--color-text-secondary)]">
@@ -103,7 +103,7 @@ export default function DashboardError({
             onClick={() => setShowDetails((s) => !s)}
             aria-expanded={showDetails}
             aria-controls="error-details"
-            className="flex w-full items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]/60 hover:text-[var(--color-text)]"
+            className="flex w-full items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] px-3 py-2 text-caption font-semibold text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]/60 hover:text-[var(--color-text)]"
           >
             <span className="flex items-center gap-1.5">
               <Bug className="h-3.5 w-3.5" />
@@ -156,7 +156,7 @@ export default function DashboardError({
           <button
             type="button"
             onClick={() => reset()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:opacity-90"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[var(--color-primary)] px-4 py-2.5 text-caption font-bold text-white shadow-xs transition-colors hover:opacity-90"
           >
             <RefreshCw className="h-4 w-4" />
             <span>إعادة تحميل التطبيق والمحاولة</span>
@@ -165,7 +165,7 @@ export default function DashboardError({
             href={SUPPORT_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] px-4 py-2.5 text-xs font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] px-4 py-2.5 text-caption font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
           >
             راسل الدعم عبر واتساب
           </a>

@@ -69,19 +69,19 @@ export function IngredientsTab({
                   </span>
                 )}
               </div>
-              <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
+              <div className="mt-1 text-caption text-[var(--color-text-secondary)]">
                 {supplier?.name ?? 'بدون مورّد'}
                 {ingredient.supplier_sku ? ` · SKU ${ingredient.supplier_sku}` : ''}
               </div>
             </div>
             <div className="min-w-28">
-              <div className="text-xs text-[var(--color-text-secondary)]">الرصيد</div>
+              <div className="text-caption text-[var(--color-text-secondary)]">الرصيد</div>
               <div className="font-bold" dir="ltr">
                 {quantity(ingredient.quantity_on_hand)} {UNIT_LABELS[ingredient.unit]}
               </div>
             </div>
             <div className="min-w-28">
-              <div className="text-xs text-[var(--color-text-secondary)]">نقطة الطلب</div>
+              <div className="text-caption text-[var(--color-text-secondary)]">نقطة الطلب</div>
               <div className="font-semibold" dir="ltr">
                 {quantity(ingredient.reorder_point)} {UNIT_LABELS[ingredient.unit]}
               </div>
@@ -131,7 +131,7 @@ export function RecipesTab({
           <div key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
               <div className="font-bold">{product.name}</div>
-              <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
+              <div className="mt-1 text-caption text-[var(--color-text-secondary)]">
                 {lineCount ? `${lineCount} مكونات في الوصفة` : 'بدون وصفة — لا يُخصم مخزون مكونات'}
               </div>
             </div>
@@ -170,7 +170,7 @@ export function SuppliersTab({
           <div key={supplier.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
               <div className="font-bold">{supplier.name}</div>
-              <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
+              <div className="mt-1 text-caption text-[var(--color-text-secondary)]">
                 {[supplier.contact_name, supplier.phone, supplier.email].filter(Boolean).join(' · ') ||
                   'لا توجد بيانات تواصل'}
               </div>
@@ -211,7 +211,7 @@ export function MovementsHistoryTab({
                 )}
                 <div>
                   <div className="font-semibold">{ingredient?.name ?? 'مكوّن'}</div>
-                  <div className="text-xs text-[var(--color-text-secondary)]">
+                  <div className="text-caption text-[var(--color-text-secondary)]">
                     {MOVEMENT_LABELS[movement.movement_type]}
                     {movement.notes ? ` · ${movement.notes}` : ''}
                   </div>
@@ -225,11 +225,11 @@ export function MovementsHistoryTab({
                   {positive ? '+' : ''}
                   {quantity(movement.quantity_delta)} {UNIT_LABELS[movement.unit]}
                 </div>
-                <div className="text-xs text-[var(--color-text-secondary)]">
+                <div className="text-caption text-[var(--color-text-secondary)]">
                   الرصيد بعد الحركة: {quantity(movement.stock_after)} {UNIT_LABELS[movement.unit]}
                 </div>
               </div>
-              <time className="text-xs text-[var(--color-text-muted)]" dateTime={movement.created_at}>
+              <time className="text-caption text-[var(--color-text-muted)]" dateTime={movement.created_at}>
                 {new Intl.DateTimeFormat('ar-BH', {
                   dateStyle: 'short',
                   timeStyle: 'short',
@@ -240,7 +240,7 @@ export function MovementsHistoryTab({
           );
         })
       )}
-      <p className="p-3 text-center text-xs text-[var(--color-text-muted)]">
+      <p className="p-3 text-center text-caption text-[var(--color-text-muted)]">
         يعرض آخر 50 حركة. كل عملية بيع أو إلغاء تُسجل تلقائيًا.
       </p>
     </div>

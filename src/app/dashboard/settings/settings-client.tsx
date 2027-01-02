@@ -74,7 +74,7 @@ function SubscriptionCard({
             {expiryFmt.format(expiry)}
           </span>
           {daysLeft <= 7 && (
-            <span className="mt-1 block text-xs font-medium text-[var(--color-danger)]">
+            <span className="mt-1 block text-caption font-medium text-[var(--color-danger)]">
               {daysLeft <= 0 ? 'الاشتراك منتهٍ' : daysLeft === 1 ? 'ينتهي غدًا' : `متبقي ${daysLeft} أيام`}
             </span>
           )}
@@ -82,7 +82,7 @@ function SubscriptionCard({
       ) : (
         <p className="mb-1 text-sm text-[var(--color-text-secondary)]">اشتراك دائم (بدون تاريخ انتهاء)</p>
       )}
-      <p className="mt-2 text-xs text-[var(--color-text-secondary)]">
+      <p className="mt-2 text-caption text-[var(--color-text-secondary)]">
         للتمديد والتجديد تواصل مع إدارة دكان.
       </p>
     </div>
@@ -814,7 +814,7 @@ export function SettingsClient({
               <span className="text-lg font-bold text-[var(--color-danger)]">!</span>
             </div>
             <p className="mb-1 text-sm font-bold">إيقاف المتجر؟</p>
-            <p className="mb-5 text-xs text-[var(--color-text-secondary)]">
+            <p className="mb-5 text-caption text-[var(--color-text-secondary)]">
               القائمة العامة ستتوقف عن العملاء — روابط الطاولات و QR ما راح يفتحون المنيو حتى تعيد التشغيل.
             </p>
             <div className="flex gap-2">

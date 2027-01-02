@@ -51,7 +51,7 @@ export function OptionGroupEditor({
       </p>
 
       {groups.length === 0 && (
-        <p className="rounded-[var(--radius-md)] bg-[var(--color-surface)] px-3 py-4 text-center text-xs text-[var(--color-text-muted)]">
+        <p className="rounded-[var(--radius-md)] bg-[var(--color-surface)] px-3 py-4 text-center text-caption text-[var(--color-text-muted)]">
           ما فيه خيارات.
         </p>
       )}

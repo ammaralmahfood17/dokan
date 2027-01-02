@@ -142,7 +142,7 @@ export default async function SuperAdminSubscriptionsPage({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-h1 font-bold">الاشتراكات</h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">
+          <p className="text-caption text-[var(--color-text-secondary)]">
             {showArchived ? 'المشاريع المؤرشفة' : 'المشاريع النشطة'} — {rows.length} مشروع
           </p>
         </div>
@@ -173,7 +173,7 @@ export default async function SuperAdminSubscriptionsPage({
         <table className="table-sticky-first w-full min-w-[640px] text-start text-sm">
           {/* FIX-T-004: رأس ثابت عند التمرير (جدول الاشتراكات طويل) */}
           <thead className="sticky top-0 z-[var(--z-sticky)] bg-[var(--color-surface)]">
-            <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
+            <tr className="border-b border-[var(--color-border)] text-caption text-[var(--color-text-secondary)]">
               <th className="px-3 py-2.5 font-semibold">المتجر</th>
               <th className="px-3 py-2.5 font-semibold">المالك</th>
               <th className="px-3 py-2.5 font-semibold">الحالة</th>
@@ -259,7 +259,7 @@ export default async function SuperAdminSubscriptionsPage({
       <p className="mt-4 text-caption text-[var(--color-text-muted)]">
         كل إجراء (تجديد/إيقاف) يُسجَّل في سجل العمليات مع هوية المنفّذ وتوقيته.
       </p>
-      <Link href="/super-admin/audit" className="mt-1 inline-block text-xs font-semibold text-[var(--color-primary)]">
+      <Link href="/super-admin/audit" className="mt-1 inline-block text-caption font-semibold text-[var(--color-primary)]">
         ← عرض سجل العمليات
       </Link>
     </div>

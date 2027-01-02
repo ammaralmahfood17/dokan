@@ -376,7 +376,7 @@ export function FloorPlan({
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-[var(--color-text-secondary)]">
+        <p className="text-caption text-[var(--color-text-secondary)]">
           {editing
             ? 'اسحب الطاولة على مكانها — الحفظ تلقائي. ومن الكيبورد: ركّز الطاولة وحرّكها بالأسهم، وEnter يفتح جلستها.'
             : 'اضغط على الطاولة لفتح جلستها. لترتيب المخطط اضغط «تحرير المخطط».'}
@@ -511,7 +511,7 @@ export function FloorPlan({
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--color-text-secondary)]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-[var(--color-text-secondary)]">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-[var(--radius-xs)] border-2 border-[var(--color-success)] bg-[var(--color-success-tint)]" />
           متاحة

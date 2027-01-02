@@ -61,7 +61,7 @@ export function PosAddonPicker({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mb-3 text-xs text-[var(--color-text-secondary)]">اختر الخيارات</p>
+        <p className="mb-3 text-caption text-[var(--color-text-secondary)]">اختر الخيارات</p>
         <div className="mb-4 space-y-3">
           {groups.map((group) => {
             const choices = availableChoices(group);
@@ -105,7 +105,7 @@ export function PosAddonPicker({
                             </span>
                             {choice.name}
                           </span>
-                          <span className="shrink-0 text-xs text-[var(--color-text-secondary)]">
+                          <span className="shrink-0 text-caption text-[var(--color-text-secondary)]">
                             {Number(choice.price) > 0
                               ? `+${formatMoney(Number(choice.price), currency)}`
                               : null}

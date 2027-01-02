@@ -150,7 +150,7 @@ export default async function SuperAdminAnalyticsPage({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-h1 font-bold">التحليلات</h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">
+          <p className="text-caption text-[var(--color-text-secondary)]">
             إيرادات وطلبات كل المنصة — للطلبات الفعلية فقط (بدون طلبات الخدمة)
           </p>
         </div>
@@ -162,19 +162,19 @@ export default async function SuperAdminAnalyticsPage({
       {/* Aggregate cards */}
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">إيرادات اليوم</div>
+          <div className="text-caption font-semibold text-[var(--color-text-secondary)]">إيرادات اليوم</div>
           <div className="mt-1 text-lg font-bold">{formatMoney(revenueToday)}</div>
         </div>
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">آخر 7 أيام</div>
+          <div className="text-caption font-semibold text-[var(--color-text-secondary)]">آخر 7 أيام</div>
           <div className="mt-1 text-lg font-bold">{formatMoney(revenueWeek)}</div>
         </div>
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">آخر 30 يوم</div>
+          <div className="text-caption font-semibold text-[var(--color-text-secondary)]">آخر 30 يوم</div>
           <div className="mt-1 text-lg font-bold">{formatMoney(revenueMonth)}</div>
         </div>
         <div className="card card-body">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">مشاريع نشطة</div>
+          <div className="text-caption font-semibold text-[var(--color-text-secondary)]">مشاريع نشطة</div>
           <div className="mt-1 text-lg font-bold">{numFmt.format(activeCount)} / {numFmt.format(projRows.length)}</div>
         </div>
       </div>
@@ -208,7 +208,7 @@ export default async function SuperAdminAnalyticsPage({
       <div className="card overflow-x-auto">
         <table className="table-sticky-first w-full min-w-[680px] text-start text-sm">
           <thead>
-            <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
+            <tr className="border-b border-[var(--color-border)] text-caption text-[var(--color-text-secondary)]">
               <th className="px-3 py-2.5 font-semibold">المتجر</th>
               <th className="px-3 py-2.5 font-semibold">
                 <a href={sortHref('revenue')} className="hover:text-[var(--color-text)]">

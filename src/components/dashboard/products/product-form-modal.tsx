@@ -456,7 +456,7 @@ export function ProductFormModal({
             onChange={(e) => setStock(e.target.value)}
             placeholder="اتركه فارغاً = بدون حد"
           />
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+          <p className="mt-1 text-caption text-[var(--color-text-muted)]">
             {dailyStock
               ? 'العدد هو المتبقي اليوم فقط. يُدخل كل يوم من «كميات اليوم»، ويظهر الصنف نفداً حتى يُسجَّل.'
               : 'فارغ = بلا حد. عند وصول العدد إلى صفر يظهر الصنف «غير متوفر» تلقائياً، ويُرجَع العدد عند إلغاء الطلب. المتاح للطلب أعلاه يبقى مفتاحك اليدوي.'}

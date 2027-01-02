@@ -18,18 +18,21 @@ import {
 
 type OrderStatus = 'pending' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
 
+// Same four stages as the order page — the guest moved between the two screens and the
+// progress model changed (critique 2027-01-02, F16).
 const STEPS: { key: OrderStatus; label: string }[] = [
   { key: 'pending', label: 'قيد الانتظار' },
   { key: 'preparing', label: 'قيد التحضير' },
   { key: 'ready', label: 'جاهز' },
+  { key: 'delivered', label: 'تم التسليم' },
 ];
 
 function stepIndex(status: OrderStatus): number {
   switch (status) {
     case 'pending': return 0;
     case 'preparing': return 1;
-    case 'ready':
-    case 'delivered': return 2;
+    case 'ready': return 2;
+    case 'delivered': return 3;
     default: return -1; // cancelled
   }
 }

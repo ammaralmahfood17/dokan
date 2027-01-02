@@ -174,7 +174,7 @@ export function PushNotificationManager({
                 ? 'الإشعارات محظورة'
                 : 'إشعارات المتصفح'}
           </p>
-          <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
+          <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
             {isActive
               ? 'سيصلك إشعار حتى لو المتصفح مقفول عند وصول طلب جديد'
               : state === 'unsupported'

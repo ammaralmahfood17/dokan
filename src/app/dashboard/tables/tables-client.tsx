@@ -596,7 +596,7 @@ export function TablesClient({
                         {OCCUPANCY_LABEL[stateByTable.get(t.id) ?? 'free']}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
+                    <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
                       {/* One LTR run: as two separate spans the RTL paragraph reordered them
                           («2.700 BHD :1»), so the slug read as if it belonged to the price. */}
                       <bdi dir="ltr" className="inline-flex items-center gap-2">
@@ -839,7 +839,7 @@ export function TablesClient({
               alt="QR Code"
               className="mx-auto max-w-full rounded-[var(--radius-md)] border border-[var(--color-border)]"
             />
-            <p className="mt-3 break-all text-xs text-[var(--color-text-secondary)]" dir="ltr">
+            <p className="mt-3 break-all text-caption text-[var(--color-text-secondary)]" dir="ltr">
               {qrPreview.url}
             </p>
             <div className="mt-4 flex gap-2">
@@ -866,7 +866,7 @@ export function TablesClient({
               <Trash2 className="h-6 w-6 text-[var(--color-danger)]" />
             </div>
             <p className="mb-1 text-sm font-bold">طاولة {confirmDelete.number}</p>
-            <p className="mb-5 text-xs text-[var(--color-text-secondary)]">
+            <p className="mb-5 text-caption text-[var(--color-text-secondary)]">
               ستُخفى الطاولة من المنيو والمخطط، ويبقى سجل طلباتها ورابط QR محفوظاً.
               لا يمكن الإيقاف إذا كان عليها طلبات نشطة (قيد التحضير أو جاهزة).
             </p>

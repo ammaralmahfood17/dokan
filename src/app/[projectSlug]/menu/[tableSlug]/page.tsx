@@ -75,7 +75,9 @@ export async function generateMetadata({
   }
 
   const table = await getMenuTable(project.id, tableSlug);
-  const title = `${project.name} — القائمة`;
+  // absolute: the root template appends «— دكان», and the demo store is called «دكان
+  // تجريبي» — the tab read «دكان تجريبي — القائمة — دكان» (critique 2027-01-02, F22).
+  const title = { absolute: `${project.name} — القائمة` };
   // F-5: an unknown table slug answered 200 with a SELF-referential canonical and no noindex —
   // a textbook soft-404 that Google may index as a menu that does not exist. The response stays
   // 200 (a page with a real message beats a blank shell), so the SEO half is closed here:

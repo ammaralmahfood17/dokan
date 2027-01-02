@@ -112,7 +112,7 @@ export function AnalyticsClient({
       {/* Print-only header — FIX-A-008: h2 بدل h1 (هرمية عنوان واحدة لكل صفحة) */}
       <div className="hidden print:block mb-4">
         <h2 className="text-lg font-bold">تقرير الإحصائيات — {projectName}</h2>
-        <p className="text-xs text-[var(--color-text-secondary)]">
+        <p className="text-caption text-[var(--color-text-secondary)]">
           {RANGES.find((r) => r.value === range)?.label} · {formatBahrainDate(new Date())}
         </p>
       </div>
@@ -125,7 +125,7 @@ export function AnalyticsClient({
             type="button"
             onClick={() => setRange(r.value)}
             aria-pressed={range === r.value}
-            className={`min-h-12 rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+            className={`min-h-12 rounded-full px-4 py-1.5 text-caption font-bold transition-colors ${
               range === r.value
                 ? 'bg-[var(--color-primary)] text-white'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
@@ -172,7 +172,7 @@ export function AnalyticsClient({
         <div className="card card-body py-10 text-center">
           <RefreshCcw className="mx-auto mb-3 h-8 w-8 text-[var(--color-danger)]" />
           <h3 className="text-sm font-bold text-[var(--color-danger)]">{fetchError}</h3>
-          <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+          <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
             تحقق من اتصالك ثم أعد المحاولة.
           </p>
           <button
@@ -187,7 +187,7 @@ export function AnalyticsClient({
         <div className="card card-body py-10 text-center">
           <TrendingUp className="mx-auto mb-3 h-8 w-8 text-[var(--color-text-muted)]" />
           <h2 className="text-sm font-bold">ما فيه بيانات في هذه الفترة</h2>
-          <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+          <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
             أول طلب سيظهر هنا — جرّب فترات أطول أو افتح POS.
           </p>
         </div>
@@ -284,12 +284,12 @@ export function AnalyticsClient({
                 مرتّب بعدد الوحدات المباعة — الرقم الأول وحدات، ثم الإيراد
               </p>
               {topProducts.length === 0 ? (
-                <p className="text-xs text-[var(--color-text-muted)]">ما فيه منتجات مباعة في هذه الفترة</p>
+                <p className="text-caption text-[var(--color-text-muted)]">ما فيه منتجات مباعة في هذه الفترة</p>
               ) : (
                 <ul className="space-y-2.5">
                   {topProducts.map((p) => (
                     <li key={p.name}>
-                      <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+                      <div className="mb-1 flex items-center justify-between gap-2 text-caption">
                         <span className="truncate font-semibold">{p.name}</span>
                         <span className="shrink-0 font-bold text-[var(--color-text-secondary)]">
                           <Num>{p.quantity}</Num> وحدة · <span dir="ltr">{formatMoney(p.revenue, currency)}</span>
@@ -315,7 +315,7 @@ export function AnalyticsClient({
               <ul className="space-y-2.5">
                 {byType.map((t) => (
                   <li key={t.type}>
-                    <div className="mb-1 flex items-center justify-between text-xs">
+                    <div className="mb-1 flex items-center justify-between text-caption">
                       <span className="font-semibold">{t.type}</span>
                       <span className="text-[var(--color-text-secondary)]">{t.count}</span>
                     </div>

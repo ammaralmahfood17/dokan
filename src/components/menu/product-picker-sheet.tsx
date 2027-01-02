@@ -122,7 +122,7 @@ export function ProductPickerSheet({
                             </span>
                             {choice.name}
                           </span>
-                          <span className="shrink-0 text-xs text-[var(--color-text-secondary)]">
+                          <span className="shrink-0 text-caption text-[var(--color-text-secondary)]">
                             {Number(choice.price) > 0 ? (
                               /* The `+` must live INSIDE the isolate: outside it,
                                  RTL renders the surcharge as «0.200 BHD+». */
