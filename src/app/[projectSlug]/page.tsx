@@ -168,7 +168,13 @@ export default async function StorefrontPage({
             {/* A numbered grid instead of 31 identical rows, and every link carries a
                 two-hour signed table token — these links used to promise an order and then
                 refuse it in the cart because the QR token was missing (critique 2027-01-02,
-                F2/F3/F23). The permanent QR credential still never leaves the database. */}
+                F2/F3/F23). The permanent QR credential still never leaves the database.
+
+                OWNER DECISION (2027-01-02): keep it open — no proof-of-seat, no staff
+                confirmation step. A one-person shop (cashier cooks and serves) cannot take
+                another tap, and speed is the product. Remote ordering already exists on the
+                pickup path; if abuse ever shows up, shorten the token TTL — do not add a
+                confirm step to the counter. */}
             <h2 className="mt-8 text-h3 font-semibold text-[var(--color-text)]">اطلب من طاولتك</h2>
             <p className="mt-1 text-caption text-[var(--color-text-secondary)]">
               اضغط رقم طاولتك — تفتح لك القائمة وتقدر ترسل طلبك على طول.
