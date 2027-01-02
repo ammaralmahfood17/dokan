@@ -19,6 +19,7 @@ import {
   Maximize2,
   Minimize2,
   Monitor,
+  MoreHorizontal,
   Radio,
   SlidersHorizontal,
   Volume2,
@@ -479,7 +480,7 @@ export function KitchenClient({
       {/* Header — Scan Grid: title + tabs + actions */}
       <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 lg:px-5 lg:py-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 lg:flex-col lg:items-start lg:gap-0.5">
-          <h1 className="min-w-0 truncate font-display text-body font-bold text-[var(--color-text)]">
+          <h1 className="min-w-0 truncate font-display text-h2 font-bold text-[var(--color-text)]">
             {projectName} — شاشة المطبخ
           </h1>
           {/* Meta stacked UNDER the title: side by side the three blocks made the
@@ -619,37 +620,54 @@ export function KitchenClient({
               <span className="hidden sm:inline">جاهز للكل</span> ({preparingCount})
             </button>
           )}
-          {/* UX-U15: مؤشر الذروة الحي — مخفي على الهاتف لأن شريط المراحل يعرض العدد نفسه */}
-          <span className="hidden items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-primary-tint)] px-3 py-1.5 text-caption font-bold tabular-nums text-[var(--color-primary)] sm:flex" aria-live="polite">
-            تحضير: {preparingCount}
-          </span>
+          {/* The «تحضير: N» chip is gone: the same number is already on the «جاهز للكل (N)»
+              button and on the phase tab (critique 2027-01-02, F10). */}
           <span className="hidden whitespace-nowrap font-mono text-body tabular-nums text-[var(--color-text-muted)] sm:inline" dir="ltr">
             {time ?? '--:--'}
           </span>
-          {/* F7 (audit 2026-11-30): the return trip to the register, next to the shift controls. */}
-          {/* Phase 2b: stations are configured where they are felt — the kitchen screen —
-              and the button is here (not in the strip) so the FIRST station can be
-              created on a board that has none. */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setStationsOpen(true);
-            }}
-            aria-label="محطات المطبخ"
-            title="محطات المطبخ"
-            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
-          >
-            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <Link
-            href="/dashboard/pos"
-            aria-label="نقطة البيع"
-            title="نقطة البيع"
-            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:flex"
-          >
-            <Monitor className="h-5 w-5" />
-          </Link>
+          {/* The rare actions live behind one «المزيد» disclosure: the header held ten
+              controls in a row and the cook had to find the two they use (F10). */}
+          <details className="relative hidden sm:block">
+            <summary
+              aria-label="المزيد"
+              title="المزيد"
+              className="flex min-h-12 min-w-12 cursor-pointer list-none items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            >
+              <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+            </summary>
+            <div className="absolute end-0 z-[var(--z-dropdown)] mt-1 flex w-52 flex-col rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-float)]">
+              {/* Phase 2b: stations are configured where they are felt — the kitchen screen —
+                  and the button is here (not in the strip) so the FIRST station can be
+                  created on a board that has none. */}
+              <button
+                type="button"
+                onClick={() => setStationsOpen(true)}
+                className="flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                محطات المطبخ
+              </button>
+              <Link
+                href="/dashboard/pos"
+                className="flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+              >
+                <Monitor className="h-4 w-4" aria-hidden="true" />
+                نقطة البيع
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!soundOn) setSoundOn(true);
+                  playChime();
+                  toast.success('صوت التنبيه', { description: 'صوت الإشعار يعمل' });
+                }}
+                className="flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-small font-semibold text-[var(--color-text)] hover:bg-[var(--color-hover)]"
+              >
+                <BellRing className="h-4 w-4" aria-hidden="true" />
+                اختبار الصوت
+              </button>
+            </div>
+          </details>
           <button
             type="button"
             onClick={toggleFullscreen}
@@ -674,20 +692,6 @@ export function KitchenClient({
             ) : (
               <VolumeX className="h-5 w-5" aria-hidden="true" />
             )}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!soundOn) setSoundOn(true);
-              playChime();
-              toast.success('صوت التنبيه', { description: 'صوت الإشعار يعمل' });
-            }}
-            title="اختبار الصوت"
-            aria-label="اختبار الصوت"
-            className="hidden min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-success)] sm:flex"
-          >
-            <BellRing className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </header>

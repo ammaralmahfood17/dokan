@@ -5,7 +5,7 @@
 // 2px danger border + red timer + "متأخر" badge when overdue (the 3-layer
 // overdue rule), timing badge (warn ≥5min), qty boxes, stage actions.
 import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, type OrderStatus, type OrderType } from '@/lib/types';
-import { Ban, Check, Clock, RotateCcw, Send } from 'lucide-react';
+import { Ban, Check, Clock, Send } from 'lucide-react';
 import { VOID_REASONS, type TicketWithItems } from './use-kitchen-rounds';
 import { Num } from '@/components/ui/money';
 
@@ -288,17 +288,20 @@ export function KitchenTicket({
                                   ? `التراجع عن ${it.name}`
                                   : `تعليم ${it.name} جاهزاً`
                             }
+                            title={isVoid ? undefined : isDone ? 'تراجع' : 'جاهز'}
                             className={`flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border ${
                               isDone
                                 ? 'border-[var(--color-success)] bg-[var(--color-success-tint)] text-[var(--color-success)]'
                                 : 'border-[var(--color-border-strong)] text-[var(--color-text-tertiary)]'
                             }`}
                           >
-                            {isDone ? (
-                              <Check className="h-4 w-4" aria-hidden="true" />
-                            ) : (
-                              <RotateCcw className="h-3.5 w-3.5 opacity-0" aria-hidden="true" />
-                            )}
+                            {/* Both states carry the same glyph: a 44px square with an
+                                invisible icon read as decoration, and in station mode this
+                                is the only control that finishes a dish (F9). */}
+                            <Check
+                              className={`h-4 w-4 ${isDone ? '' : 'opacity-45'}`}
+                              aria-hidden="true"
+                            />
                           </button>
                           <span
                             className={`text-label font-semibold ${
