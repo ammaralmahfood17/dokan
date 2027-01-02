@@ -85,9 +85,12 @@ export function MenuHeader({
                 onClick={onOpenBill}
                 aria-label="فاتورتي"
                 title="فاتورتي"
-                className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-primary)] hover:bg-[var(--color-hover)]"
+                className="inline-flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-primary)] hover:bg-[var(--color-hover)]"
               >
                 <ReceiptText className="h-4 w-4" aria-hidden="true" />
+                {/* A receipt glyph alone was a guessing game on a returning guest's phone
+                    (critique 2027-01-02, F18); the word rides along from 640px. */}
+                <span className="hidden sm:inline">فاتورتي</span>
               </button>
             )}
             {hasOrders && (
@@ -96,9 +99,10 @@ export function MenuHeader({
                 onClick={onOpenOrders}
                 aria-label="طلباتي"
                 title="طلباتي"
-                className="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
+                className="inline-flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-2 text-small font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)]"
               >
                 <History className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">طلباتي</span>
               </button>
             )}
             {showLangToggle && (
