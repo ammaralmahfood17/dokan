@@ -753,6 +753,22 @@
 }
 
 
+/* The menu's category rail: a fading horizontal scroller on phones, and wrapped pills from
+   768px so every category is reachable with a mouse (critique 2027-01-02, F8). */
+.menu-cats {
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+}
+@media (min-width: 768px) {
+  .menu-cats {
+    flex-wrap: wrap;
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
 /* ==========================================================================
    Focus ring — an outline, NOT a shadow (spec §8 kept the shadow only as support)
    --------------------------------------------------------------------------

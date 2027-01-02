@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { DokanMark } from '@/components/brand/dokan-mark';
 
 /**
  * Super-admin top bar (client) — nav links + a real sign-out button.
@@ -13,8 +14,16 @@ import { LogOut, ShieldCheck } from 'lucide-react';
  * tenant dashboard). Sign-out must clear the session cookie then reload
  * to /login.
  */
+const NAV = [
+  { href: '/super-admin/subscriptions', label: 'الاشتراكات' },
+  { href: '/super-admin/users', label: 'الحسابات' },
+  { href: '/super-admin/analytics', label: 'التحليلات' },
+  { href: '/super-admin/audit', label: 'سجل العمليات' },
+];
+
 export function SuperAdminHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
@@ -34,38 +43,33 @@ export function SuperAdminHeader() {
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 sm:py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-danger)] text-xs font-bold text-white">
-            <ShieldCheck className="h-4 w-4" />
-          </span>
+          {/* Neutral mark: red is for danger messages, not for a logo tile (critique
+              2027-01-02, F21). */}
+          <DokanMark className="h-8 w-8 shrink-0" />
           <span className="truncate text-sm font-bold">لوحة التحكم</span>
         </div>
 
         {/* Nav — wraps on narrow screens instead of overflowing */}
         <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 text-xs font-semibold">
-          <Link
-            href="/super-admin/subscriptions"
-            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
-          >
-            الاشتراكات
-          </Link>
-          <Link
-            href="/super-admin/users"
-            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
-          >
-            الحسابات
-          </Link>
-          <Link
-            href="/super-admin/analytics"
-            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
-          >
-            التحليلات
-          </Link>
-          <Link
-            href="/super-admin/audit"
-            className="inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]"
-          >
-            سجل العمليات
-          </Link>
+          {/* An active state: the admin could not tell which page they were reading
+              (critique 2027-01-02, F11). */}
+          {NAV.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex min-h-12 items-center rounded-[var(--radius-md)] px-2.5 py-2 transition-colors ${
+                  active
+                    ? 'bg-[var(--color-primary-tint)] text-[var(--color-primary)]'
+                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text)]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <button
             type="button"
             onClick={handleLogout}

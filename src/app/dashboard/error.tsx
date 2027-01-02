@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/support';
 import {
   AlertTriangle,
   Database,
@@ -148,6 +149,9 @@ export default function DashboardError({
         </div>
 
         {/* Action Buttons */}
+        {/* A merchant who hits this screen needs a human, not just Reload (critique
+            2027-01-02, F24). The report copy already carries the error id; the support row
+            is the way out. */}
         <div className="flex flex-col gap-2 sm:flex-row">
           <button
             type="button"
@@ -157,6 +161,14 @@ export default function DashboardError({
             <RefreshCw className="h-4 w-4" />
             <span>إعادة تحميل التطبيق والمحاولة</span>
           </button>
+          <a
+            href={SUPPORT_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] px-4 py-2.5 text-xs font-bold text-[var(--color-text)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            راسل الدعم عبر واتساب
+          </a>
         </div>
       </div>
     </div>

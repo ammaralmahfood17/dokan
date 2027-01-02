@@ -1249,6 +1249,7 @@ export function MenuClient({
         onToggleLang={toggleLang}
         busyAction={busyAction}
         onCallService={callService}
+        pickup={isPickup}
         hasOrders={Boolean(activeOrder || lastOrder)}
         onOpenOrders={() => setOrdersOpen(true)}
         hasBill={tableBill !== null}

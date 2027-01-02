@@ -23,6 +23,7 @@ export function MenuHeader({
   onCallService,
   hasOrders,
   onOpenOrders,
+  pickup = false,
   hasBill = false,
   onOpenBill,
 }: {
@@ -35,6 +36,8 @@ export function MenuHeader({
   onToggleLang: () => void;
   busyAction: 'waiter' | 'bill' | null;
   onCallService: (kind: 'waiter' | 'bill') => void;
+  /** Car pickup: the subtitle names the handover, not a table (critique 2027-01-02, F9). */
+  pickup?: boolean;
   /** The device has a guest id (it has placed at least one order). */
   hasOrders: boolean;
   onOpenOrders: () => void;
@@ -71,7 +74,7 @@ export function MenuHeader({
               {projectName}
             </h1>
             <p className="mt-0.5 text-caption text-[var(--color-text-secondary)]">
-              {tableNumber === null ? 'استلام من المتجر' : <>طاولة <Num>{tableNumber}</Num></>}
+              {pickup || tableNumber === null ? 'اطلب للسيارة' : <>طاولة <Num>{tableNumber}</Num></>}
             </p>
           </div>
 

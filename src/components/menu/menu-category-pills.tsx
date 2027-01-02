@@ -22,17 +22,10 @@ export function MenuCategoryPills({
 }) {
   return (
     <div className="sticky top-[var(--menu-header-h,64px)] z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      {/* FIX-R-003: fade على الحواف يشير لوجود محتوى إضافي (scrollbar مخفي) */}
-      <div
-        className="menu-shell flex gap-2 overflow-x-auto px-4 py-2"
-        style={{
-          scrollbarWidth: 'none',
-          maskImage:
-            'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
-          WebkitMaskImage:
-            'linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)',
-        }}
-      >
+      {/* Phones: a fading scroll rail. From 768px every pill wraps so a mouse user can
+          reach «قهوة مختصة» and «إضافات» — they were unreachable without Shift+wheel
+          (critique 2027-01-02, F8). */}
+      <div className="menu-cats menu-shell flex gap-2 overflow-x-auto px-4 py-2">
         <FilterPill active={activeCategory === 'all'} onClick={() => onSelect('all')}>
           الكل
         </FilterPill>
